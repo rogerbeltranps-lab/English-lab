@@ -202,6 +202,27 @@ if (process.env.EL_DEMO_LV) Object.values(D.tm).forEach((t) => { t.formative = {
 if (process.env.EL_DEMO_LV) { const ls = '4eso-seasons-and-celebrations', its = [];
   CAT.filter((a) => a.ls === ls && /getting-started|celebrations-around|where-traditions/.test(a.id)).forEach((a) => ((global.EL_SECTIONS || {})[a.id] || []).forEach(([t]) => its.push(a.id + '#' + t)));
   D.ls[ls].planEdits = Object.assign({}, D.ls[ls].planEdits, { '4ESOA': { agenda: JSON.stringify({ days: { '2026-11-05': its } }) } }); }
+// 📅 This week on Home (EL_DEMO_WEEK=1; Roger, 28 Nov 2026): every group's LS2 Time plan from 9 Nov to 4 Dec, two tabs a class, a closing class
+// game, shadowing every third class; past days ticked as done in class, so Home's 📅 This week card has the four lines of each class
+if (process.env.EL_DEMO_WEEK) {
+  require(path.join(ROOT, 'lab/game/decks/index.js'));
+  const SHD = 'note:🎬 Shadowing with the whole class', today = global.ELWeek.today();
+  for (const g of global.EL_GROUPS) {
+    const ls = LS2[g.course], lps = CAT.filter((a) => a.ls === ls && !a.checkpoint && !a.optional && ((global.EL_SECTIONS || {})[a.id] || []).length);
+    const q = lps.flatMap((a) => global.EL_SECTIONS[a.id].map(([s]) => [a, s])), days = {}, ticks = {};
+    global.ELWeek.classDays(g.id, '2026-11-09', '2026-12-04').forEach((d, k) => {
+      const two = q.splice(0, 2); if (!two.length) return;
+      const a = two[two.length - 1][0], n = lps.indexOf(a) + 1, kind = k % 2 ? 'grammar' : 'vocab', G = global.EL_GAMES || [];
+      // the LP's own game, else the nearest earlier LP's game of that kind; one coming class has none, to show "No closing game yet"
+      let deck = null; for (let m = n; m > 0 && !deck; m--) deck = G.find((z) => z.id === `${g.course}-ls2-lp${m}-${kind}`);
+      if (d === '2026-12-02') deck = null;
+      const its = [...(k % 3 === 0 ? [SHD] : []), ...two.map(([b, s]) => b.id + '#' + s), ...(deck ? [a.id + '#game:' + deck.id] : [])];
+      days[d] = its; if (d < today) its.forEach((it) => { ticks[ls + '|@' + d + '#' + it] = d; });
+    });
+    D.ls[ls].planEdits = Object.assign({}, D.ls[ls].planEdits, { [g.id]: { agenda: JSON.stringify({ v: 1, days }) } });
+    D.tk[g.id] = { ticks: Object.assign({}, (D.tk[g.id] || {}).ticks, ticks) };
+  }
+}
 // 🗣 Speaking analyses (EL_DEMO_SPEAK=1): Roig's analysis of the 2 ESO A Getting started recordings (all but the last two), teacher only
 if (process.env.EL_DEMO_SPEAK) {
   const c = '2eso', ls = LS2[c], gs = CAT.find((a) => a.id === c + '/ls2-getting-started'), doc = D.spk = {}, d = doc['spk_' + ls + '_2ESOA'] = {};
