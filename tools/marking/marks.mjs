@@ -47,7 +47,7 @@ const GO=process.argv.includes("--now")?new Date().toISOString():new Date(corrAt
 const PROJECT="english-lab-ietm",ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),"../..");
 const ctx={console};ctx.window=ctx;if(process.env.EL_TODAY)ctx.EL_TODAY=process.env.EL_TODAY;   // a date for tests
 vm.createContext(ctx);
-for(const f of ["el-catalog.js","el-sections.js","el-criteria.js","el-plan.js","el-week.js","el-grading.js","el-marking.js"])vm.runInContext(fs.readFileSync(path.join(ROOT,"shared/js",f),"utf8"),ctx,{filename:f});
+for(const f of ["el-catalog.js","el-sections.js","el-criteria.js","el-plan.js","el-week.js","el-grading.js","el-inclusion.js","el-marking.js"])vm.runInContext(fs.readFileSync(path.join(ROOT,"shared/js",f),"utf8"),ctx,{filename:f});
 const W=ctx.window,CA_RT=["beginners"];
 // A possible copy that was clearly pasted (ELMark.pasted: most of the text pasted, little typed) is sent back at once instead of waiting
 // in the teacher's To do (Roger, 4 Nov 2026: "when this happens and you see it on Wednesdays, you can automatically send redo"): the flag
@@ -102,6 +102,9 @@ const roster=NEW?Object.fromEntries(await Promise.all(NEWS.map(async([,s])=>{con
 // unmk() puts the real words back in what is saved (a correction, a feedback, an answer), so nothing the student sees changes.
 const NAMES=nameWords([...Object.values(NEW?Object.fromEntries(await list("roster")):roster),...studs]),MAPS={};
 const mk=(uid,v)=>maskDeep(v,NAMES,MAPS[uid]=MAPS[uid]||{}),unmk=(uid,t)=>t==null?t:unmask(t,MAPS[uid]);
+// 🤝 Inclusion (Roger, 28 Nov 2026): what whoever corrects needs to know about a student's adaptations (roster/{email}.inc: plain switches,
+// no plan or need named), as an ADAPTED note on their line of the sheet
+const adaptOf=s=>W.elIncMarkNote((roster[((s&&s.email)||"").toLowerCase()]||{}).inc)||"";
 const TESTERS=JSON.parse((/TESTERS=(\[[^\]]*\])/.exec(fs.readFileSync(path.join(ROOT,"shared/js/el-firebase.js"),"utf8"))||[,"[]"])[1]),isTester=s=>TESTERS.includes((s.email||"").toLowerCase());   // as ELCloud.isTester
 const cache={};
 const once=(k,f)=>cache[k]||(cache[k]=f());   // each document read once per run
@@ -129,7 +132,7 @@ function sheetOf(grp,m,rows){const a=W.EL_CATALOG.find(x=>x.id===m.a),g=W.EL_GRA
   const names=Object.fromEntries((W.EL_LEVELS||[]).map(l=>[l.id,l.name]));
   const text=W.ELMark.sheet({aid:m.a,title:a.title,step:m.step,stepName:m.name,group:grp.name,date:W.ELWeek.today(),crits:m.c,
     crit:Object.fromEntries(m.c.map(c=>[c,`${c} · ${W.elCompetence(c)}: ${W.elCriterion(course,c)||""}`])),ind:g.ind,
-    students:[...codes].map(([code,u])=>({code,route:names[by[u].route]||by[u].route,ca:!by[u].route||CA_RT.includes(by[u].route),exam:by[u].exam,ty:by[u].h.ty,fields:mk(u,by[u].h.f)}))});
+    students:[...codes].map(([code,u])=>({code,route:names[by[u].route]||by[u].route,ca:!by[u].route||CA_RT.includes(by[u].route),exam:by[u].exam,adapt:adaptOf(by[u].s),ty:by[u].h.ty,fields:mk(u,by[u].h.f)}))});
   return {text,codes:new Map([...codes].map(([c,u])=>[c,by[u]]))}}
 
 // ---- Corrections without a level (Roger, 31 Oct 2026: "the idea is that if they work more, they can have all the corrections"): every
@@ -169,7 +172,7 @@ const lvOpts=(a,mode,step)=>{const L=wCrits(a,mode,step),course=a.ls.split("-")[
 function fbSheetOf(grp,a,step,rows){const course=a.ls.split("-")[0],codes=W.ELMark.codes(rows.map(r=>r.s.uid)),by=Object.fromEntries(rows.map(r=>[r.s.uid,r]));
   const names=Object.fromEntries((W.EL_LEVELS||[]).map(l=>[l.id,l.name])),lo=rows[0].mode!=="reply"?lvOpts(a,rows[0].mode,step):{lvc:[],crit:{},ind:{}};
   const text=W.ELMark.sheet({aid:a.id,title:a.title,step,stepName:rows[0].title||STEPNAME[step]||step,group:grp.name,date:W.ELWeek.today(),crits:[],...lo,mode:rows[0].mode,
-    students:[...codes].map(([code,u])=>({code,route:names[by[u].route]||by[u].route,ca:!by[u].route||CA_RT.includes(by[u].route),exam:by[u].exam,ty:by[u].h.ty,fields:mk(u,by[u].h.f)}))});
+    students:[...codes].map(([code,u])=>({code,route:names[by[u].route]||by[u].route,ca:!by[u].route||CA_RT.includes(by[u].route),exam:by[u].exam,adapt:adaptOf(by[u].s),ty:by[u].h.ty,fields:mk(u,by[u].h.f)}))});
   return {text,codes:new Map([...codes].map(([c,u])=>[c,by[u]])),lvc:lo.lvc}}
 
 // Writings and speakings corrected before they got a level (Roger, 21 Nov 2026 for writings, 24 Nov 2026 for speakings): lv-sheet / lv-apply

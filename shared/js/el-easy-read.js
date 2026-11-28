@@ -17,6 +17,12 @@
   const DEF = { on: false, big: true, plain: true, cream: false, ruler: false, letters: false };
   let S = Object.assign({}, DEF);
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  // 🤝 Inclusion (el-inclusion.js "easy"): for a student with Easy reading on by default it starts on, until they choose themselves on
+  // this device (their own choice, once saved, always wins). el_inc is the copy el-cloud.js keeps of their adaptations; no reads.
+  const chosen = () => { try { return localStorage.getItem(KEY) != null; } catch (e) { return true; } };
+  const incEasy = () => { try { return !!(JSON.parse(localStorage.getItem('el_inc') || '{}') || {}).easy; } catch (e) { return false; } };
+  if (!chosen() && incEasy()) S.on = true;
+  root.addEventListener('el-inc', e => { if (chosen()) return; const on = !!(e.detail && e.detail.easy); if (on !== !!S.on) { S.on = on; try { apply(); } catch (x) {} } });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const BOX = '.reading, .wx-text';
   const SKIP = 'script,style,textarea,input,select,button,.el-ra-bar,.el-er-bar,.el-er-panel,.el-er-dim,.el-er-l';

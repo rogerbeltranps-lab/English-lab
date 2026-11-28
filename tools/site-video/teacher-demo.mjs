@@ -23,7 +23,7 @@ const SUR = ['Puigdollers', 'Serrallonga', 'Vilalta', 'Ferrerons', 'Solanes', 'R
 global.window = global;
 // el-catalog.js sets up the video player on load: a bare document is enough in Node
 global.document = global.document || { documentElement: { classList: { toggle() {} } }, addEventListener() {}, getElementById: () => null, querySelector: () => null };
-for (const f of ['el-catalog', 'el-sections', 'el-criteria', 'el-plan', 'el-week', 'el-grading', 'el-points']) require(path.join(ROOT, 'shared/js', f + '.js'));
+for (const f of ['el-catalog', 'el-sections', 'el-criteria', 'el-plan', 'el-week', 'el-grading', 'el-points', 'el-inclusion']) require(path.join(ROOT, 'shared/js', f + '.js'));
 const CAT = global.EL_CATALOG, ACT = global.EL_ACTIONS;
 
 const D = { st: {}, ro: {}, rs: {}, lv: {}, pg: {}, ls: {}, pt: {}, tm: {}, tk: {}, pb: [], sg: [], replies: {}, ck: {}, cp: {} };
@@ -283,6 +283,11 @@ if (LIST && fs.existsSync(LIST)) {
   const clash = Object.values(D.ro).filter((r) => real.includes(r.surname1.toLowerCase()) && real.includes(r.first.toLowerCase()));
   if (clash.length) { console.error('Names that may be real:', clash.map((r) => r.first + ' ' + r.surname1).join(', ')); process.exit(1); }
 }
+
+// 🤝 Inclusion: a few invented students with a profile and the adaptations it brings (no rnd() calls, so the rest of the demo stays the same)
+D.inc = { p: {}, n: {} };
+Object.keys(D.ro).forEach((e, i) => { if (i % 7 !== 3) return; const k = [['cur'], ['met', 'dis'], ['nou'], ['met', 'tdah'], ['cur', 'dil']][Math.floor(i / 7) % 5];
+  D.inc.p[e] = k; D.ro[e].inc = global.elIncFrom(k); if (k.includes('dil')) { D.ro[e].inc.lvl = '2s'; D.inc.n[e] = 'Check the plan with the tutor in January'; } });
 
 // ---- serve the repo with the data injected ----
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.mp4': 'video/mp4' };
