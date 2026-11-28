@@ -4,7 +4,8 @@
 // Levels: NA 2.5 · AS 5 · AN 7.5 · AE 10 · no evidence 0. Marks to levels: under 5 NA · 5–6.9 AS · 7–8.9 AN · 9–10 AE.
 window.EL_DEGREES=["NA","AS","AN","AE"];
 window.EL_DEGREE_MARK={NA:2.5,AS:5,AN:7.5,AE:10};
-window.elDegree=m=>m==null||isNaN(m)?null:m<5?"NA":m<7?"AS":m<9?"AN":"AE";
+// The degree of the mark as it is shown, one decimal (Roger, 28 Nov 2026: "a 9 should be an excellent"): 8.96 shows as 9, so it is AE.
+window.elDegree=m=>{if(m==null||isNaN(m))return null;m=Math.round(m*10)/10;return m<5?"NA":m<7?"AS":m<9?"AN":"AE"};
 window.elDegreeDown=l=>l?EL_DEGREES[Math.max(0,EL_DEGREES.indexOf(l)-1)]:l;
 // Sections that count for more than one criterion (named in the notes under the criteria, e.g. "Vocabulary (4.1, 5.1)").
 window.elExamShared=e=>e.sections.filter(x=>(x[3]||[]).length>1).map(x=>x[1]+" ("+x[3].join(", ")+")");
