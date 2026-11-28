@@ -24,7 +24,7 @@
   if (!chosen() && incEasy()) S.on = true;
   root.addEventListener('el-inc', e => { if (chosen()) return; const on = !!(e.detail && e.detail.easy); if (on !== !!S.on) { S.on = on; try { apply(); } catch (x) {} } });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-  const BOX = '.reading, .wx-text';
+  const BOX = '.reading, .wx-text, [data-reading]';   // [data-reading]: a reading drawn another way (the 4 ESO LS2 autumn chat)
   const SKIP = 'script,style,textarea,input,select,button,.el-ra-bar,.el-er-bar,.el-er-panel,.el-er-dim,.el-er-l';
   const doc = document, html = doc.documentElement;
 
@@ -193,13 +193,13 @@
   let timer = 0, busy = false;
   function scan() {
     clearTimeout(timer);
-    timer = setTimeout(() => { if (busy) return; busy = true; try { doc.querySelectorAll(BOX).forEach(attach); } finally { busy = false; } }, 80);
+    timer = setTimeout(() => { if (busy) return; busy = true; try { doc.querySelectorAll(BOX).forEach(b => { if (!(b.matches('[data-reading]') && b.querySelector('.reading, .wx-text'))) attach(b); }); } finally { busy = false; } }, 80);
   }
   root.ELEasyRead = { scan, get: () => Object.assign({}, S) };
   css(); apply();
   const go = () => { scan(); new MutationObserver(scan).observe(doc.body, { childList: true, subtree: true }); };
   if (doc.body) go(); else doc.addEventListener('DOMContentLoaded', go);
   // 🖍 Underline (Roger, 25 Nov 2026): its button sits beside this one (shared/js/el-underline.js)
-  if (ME && !root.ELUnderline && !doc.querySelector('script[src*="el-underline.js"]')) { const u = doc.createElement('script'); u.src = new URL('el-underline.js?v=2', ME).href; doc.head.appendChild(u); }
+  if (ME && !root.ELUnderline && !doc.querySelector('script[src*="el-underline.js"]')) { const u = doc.createElement('script'); u.src = new URL('el-underline.js?v=3', ME).href; doc.head.appendChild(u); }
   root.addEventListener('storage', e => { if (e.key === KEY) { try { S = Object.assign({}, DEF, JSON.parse(e.newValue || '{}')); } catch (x) {} apply(); } });
 })(window);

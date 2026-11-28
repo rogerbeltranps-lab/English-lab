@@ -12,7 +12,7 @@
 (function (root) {
   if (root.ELUnderline) return;
   const doc = document, html = doc.documentElement;
-  const BOX = '.reading, .wx-text';
+  const BOX = '.reading, .wx-text, [data-reading]';   // [data-reading]: a reading drawn another way (the 4 ESO LS2 autumn chat)
   const SKIP = 'script,style,textarea,input,select,button,.el-ra-bar,.el-er-bar,.el-er-dim,.el-ul-panel';
   const PENS = ['u', 'y', 'g', 'p'];
   const ca = () => /^beginners$/.test(String(root.level || (doc.querySelector('.route.active') || {}).dataset?.level || ''));
@@ -275,7 +275,7 @@
   let timer = 0, obs = null;
   function scan() {
     clearTimeout(timer);
-    timer = setTimeout(() => { mine = true; try { doc.querySelectorAll(BOX).forEach(attach); } finally { obs && obs.takeRecords(); mine = false; } }, 150);
+    timer = setTimeout(() => { mine = true; try { doc.querySelectorAll(BOX).forEach(b => { if (!(b.matches('[data-reading]') && b.querySelector('.reading, .wx-text'))) attach(b); }); } finally { obs && obs.takeRecords(); mine = false; } }, 150);
   }
   root.ELUnderline = { scan };
   css();
