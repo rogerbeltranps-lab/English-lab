@@ -436,6 +436,7 @@
   body.tph .lpall .pfullb{display:inline-flex;align-items:center;min-height:36px;font-weight:700}
   body.tph .lpall.psm:not(.pfull) .psum{display:block;margin:4px -4px 0}
   body.tph .psum .psh,body.tph .psum .psr{display:grid;grid-template-columns:minmax(0,1fr) 54px 62px 52px 60px;align-items:center;gap:0 4px;text-align:center}
+  body.tph .psum.psx .psh,body.tph .psum.psx .psr{grid-template-columns:minmax(0,1fr) 42px 46px 40px 44px 50px}
   body.tph .psum .psh{position:sticky;top:0;z-index:2;padding:6px 8px;background:#f1f5f9;border-radius:10px;font-size:11.5px;font-weight:700;line-height:1.2;color:#475569}
   body.tph .psum .psh>:first-child,body.tph .psum .psn{text-align:left}
   body.tph .psum .psr{min-height:54px;padding:6px 8px;border-bottom:1px solid #e9eef5;color:#0f172a;text-decoration:none;font-size:15px;-webkit-tap-highlight-color:transparent}

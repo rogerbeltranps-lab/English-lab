@@ -332,7 +332,7 @@ table.shortnm .stu{min-width:0;width:72px;max-width:72px;white-space:normal;text
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128u"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128v"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -4374,9 +4374,9 @@ function progress(studs,list,stu,ids){
   // on a phone (Roger, 28 Nov 2026: "tables are very difficult to see"): the same summary as a list that fits the screen, one line per
   // student (Done · Late · Level of activities · term mark), a tap opens the student's sheet; ▦ Whole table shows the table (el-phone.css 8c)
   const inn=h=>String(h||"").replace(/^<td[^>]*>/,"").replace(/<\/td>$/,""),
-    psum=stu?`<div class="psum" role="table" aria-label="Summary, one line per student"><div class="psh" role="row"><span role="columnheader">Student</span><span role="columnheader">✅ Done</span><span role="columnheader">⏰ Late</span><span role="columnheader">📐 Level</span>${TN?`<span role="columnheader">🗓 ${esc(tName(TN))}</span>`:""}</div>`
+    psum=stu?`<div class="psum${ex?" psx":""}" role="table" aria-label="Summary, one line per student"><div class="psh" role="row"><span role="columnheader">Student</span><span role="columnheader">✅ Done</span><span role="columnheader">⏰ Late</span><span role="columnheader">📐 Level</span>${ex?`<span role="columnheader">📝 Exam</span>`:""}${TN?`<span role="columnheader">🗓 ${esc(tName(TN))}</span>`:""}</div>`
       +studs.map(s=>{const lv=level(s.uid,S.ls),x=TN?(s.away?termFinal(null):tMark(s)):null;
-        return `<a href="#" class="psr${s.away?" away":""}" role="row" data-tph="chip" data-u="${esc(s.uid)}"><span class="psn" role="cell"><b>${esc(shortName(s).mid)}</b>${lv?`<small class="route r-${lv}">${LV[lv]}</small>`:s.away?`<small class="muted">not signed in yet</small>`:""}</span><span role="cell">${inn(doneTd(s))}</span><span role="cell">${inn(lateTd(s))}</span><span role="cell">${inn(lvlTd(s))}</span>${TN?`<span role="cell">${x.m==null?"–":`<b>${f1(x.m)}</b><small>${deg(elDegree(x.m))}</small>`}</span>`:""}</a>`}).join("")+`</div>`:"";
+        return `<a href="#" class="psr${s.away?" away":""}" role="row" data-tph="chip" data-u="${esc(s.uid)}"><span class="psn" role="cell"><b>${esc(shortName(s).mid)}</b>${lv?`<small class="route r-${lv}">${LV[lv]}</small>`:s.away?`<small class="muted">not signed in yet</small>`:""}</span><span role="cell">${inn(doneTd(s))}</span><span role="cell">${inn(lateTd(s))}</span><span role="cell">${inn(lvlTd(s))}</span>${ex?`<span role="cell">${(m=>m?`<b>${f1(m.mark)}</b>`:`<small class="muted">–</small>`)(s.away?null:examMark(s.uid,S.ls))}</span>`:""}${TN?`<span role="cell">${x.m==null?"–":`<b>${f1(x.m)}</b><small>${deg(elDegree(x.m))}</small>`}</span>`:""}</a>`}).join("")+`</div>`:"";
   return psum+(hidN?`<p class="muted lphid">🏫 Only what you have done in class so far: ${hidN===all.length?"no learning path of this LS yet":plural(hidN,"learning path")+" with nothing done in class yet left out"}. 📋 All activities shows every one.</p>`:"")
     +`<table><thead>${h1}${any?h2:""}</thead><tbody>${b}</tbody></table>`;
 }
@@ -6496,7 +6496,7 @@ S.nosum=(()=>{try{return localStorage.getItem("el_t_nosum")==="1"}catch(e){retur
 // Points, Bonus, Class performance, Class games, 📝 Exam and Total come back with ⚙ Columns. Cells carry cx-<key>; the table hides a
 // column with the class h-<key> (colsApply), so ticking a box changes nothing else. The choice stays on this computer (el_t_cols).
 const TCOLS=[["lv","Level"],["done","✅ Done"],["late","⏰ Late"],["work","All work (every LS of the term)"],["pts","Points"],["bonus","Bonus"],["perf","Class performance"],["games","Class games"],["lvl","📐 Level of activities"],["exam","📝 Exam"],["tot","Total"]],
-  TCOLS_OFF=["work","pts","bonus","perf","games","exam","tot"];
+  TCOLS_OFF=["work","pts","bonus","perf","games","tot"];   // 📝 Exam shows by default (Roger, 28 Nov 2026: "here the exams are missing!")
 S.cols=(()=>{try{const o=JSON.parse(localStorage.getItem("el_t_cols")||"null");if(o&&typeof o==="object")return o}catch(e){}return {}})();
 const colOn=k=>S.cols[k]!=null?!!S.cols[k]:!TCOLS_OFF.includes(k);
 const cxTd=(h,k)=>String(h||"").replace(/^<td(?: class="([^"]*)")?/,(m,c)=>`<td class="${c?c+" ":""}cx-${k}"`);
