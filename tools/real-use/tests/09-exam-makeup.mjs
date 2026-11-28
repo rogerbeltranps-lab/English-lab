@@ -39,7 +39,8 @@ export default [
     t.ok(!gone, 'after ↺ Redo it another day, the old try is still the exam (it was not set aside)');
     const kept = Object.values(await t.list('students/u-alex/exams')).find((x) => x.of === KEY);
     t.ok(kept && kept.exam && kept.exam.started === OLD && kept.result && kept.result.sections, 'the old try and its marks were not kept apart (no copy with them)');
-    const r = (await t.read(RES)) || {};
+    // the results are cleared after the try is deleted (wxRedo: copy, delete, then patch), so wait for that write too
+    const r = (await t.until(() => t.read(RES), (x) => x && !x.sections && x.showFrom === HOLD, 12000)) || {};
     t.ok(!r.sections && !r.levels?.writing && r.showFrom === HOLD, 'the old try\'s marks are still in the results (or not held): ' + JSON.stringify(r).slice(0, 160));
     const l = (await t.read('ls/' + LS4)) || {};
     t.ok(((l.webExam || {})['4ESOA'] || {}).reset?.['u-alex'] === OLD, 'the old try was not marked as set aside on the LS (reset)');
