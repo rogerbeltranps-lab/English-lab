@@ -159,6 +159,39 @@ for (const size of SIZES) {
     if (!/^LS2\b/.test(a2) || !/^LS2\b/.test(b4)) extra.push(`after 🏠 Home a group's page stays on another LS (2ESO A: "${a2}", 4ESO B: "${b4}"), not the one the group is doing now`);
     await report(label('Dashboard', size, "a group's page opens on its current LS"), size, c, extra);
   }
+  // A group's 7 tabs and each of their sub-tabs (Roger, 28 Nov 2026, iPhone: "Now I cant navegate well the web with my cellphone": one
+  // page wider than the phone, 🔓 Learning paths open, made Safari zoom the whole dashboard out): each opens, lit, and fits a phone
+  {
+    const tap = (sel) => c.page.evaluate((s) => { const e = document.querySelector(s); if (e) e.click(); return !!e; }, sel).then((ok) => settle(c.page, 500).then(() => ok));
+    await tap('#tabs button[data-g="4ESOA"]');
+    const tabs = await c.page.$$eval('.gtabs a[data-t]', (a) => a.map((e) => e.dataset.t));
+    if (tabs.length !== 7) problems.push(label('Dashboard', size, `a group's page has ${tabs.length} tabs, not 7`));
+    for (const t of tabs) {
+      await tap(`.gtabs a[data-t="${t}"]`);
+      const subs = await c.page.$$eval('.gsubs a[data-p],.gsubs a[data-do="yearview"]', (a) => a.map((e) => e.dataset.p || 'year'));
+      for (const q of subs.length ? subs : [null]) {
+        if (q) await tap(q === 'year' ? '.gsubs a[data-do="yearview"]' : `.gsubs a[data-p="${q}"]`);
+        const on = await c.page.evaluate(() => ({ t: document.querySelector('.gtabs a.on')?.dataset.t, n: (document.getElementById('main')?.innerText || '').trim().length }));
+        const extra = await look(c.page, size);
+        if (on.t !== t) extra.push(`the tab is not lit (lit: ${on.t || 'nothing'})`);
+        if (on.n < 150) extra.push('the page is empty');
+        await report(label('Dashboard', size, `4ESO A › ${t}${q ? ' › ' + q : ''}`), size, c, extra);
+      }
+    }
+    // 📋 Activities done in class on a phone: the summary list that fits the screen, and ▦ Whole table still there
+    if (size.phone) {
+      await tap('.gtabs a[data-t="prog"]'); await tap('.gsubs a[data-p="students"]');
+      const v = await c.page.evaluate(() => { const vis = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; };
+        return { list: vis('#main .lpall .psum .psr'), table: vis('#main .lpall .wrap>table'), btn: vis('#main .lpall [data-do="pfull"]') }; });
+      const extra = [];
+      if (!v.list || v.table) extra.push('the progress table does not open on its summary list (one line per student)');
+      if (!v.btn) extra.push('▦ Whole table is missing');
+      await tap('#main .lpall [data-do="pfull"]');
+      if (!(await c.page.evaluate(() => { const e = document.querySelector('#main .lpall .wrap>table'); return !!e && e.getClientRects().length > 0; }))) extra.push('▦ Whole table does not show the table');
+      extra.push(...await look(c.page, size));
+      await report(label('Dashboard', size, 'progress summary list'), size, c, extra);
+    }
+  }
   await c.ctx.close();
 }
 

@@ -400,3 +400,71 @@
   .hwd{scroll-snap-align:start}
   .hwkh .hwkall{margin-left:0}
 }
+
+/* 8c. The teacher's dashboard on a big iPhone (Roger, 28 Nov 2026, iPhone Pro Max: "table are very difficult to see and the bar at the
+   bottom is a bit cut at the edges … Now I cant navegate well the web with my cellphone"). Teacher pages only; students' pages unchanged.
+   • The tab bar floats: 10 px from the sides and the bottom, rounded, so the screen's round corners never cut Home or More. It is the
+     teacher's bar on the dashboard (#tptabs) and on his other pages (elTeacherTabs): both carry aria-label "Dashboard menu".
+   • No page is wider than the screen (a page that was made Safari zoom the whole dashboard out, bar included): 🔓 Learning paths open is
+     one card per learning path instead of a 6-column table.
+   • 📋 Activities done in class opens on a list that fits the screen (.psum, teacher.html progress()): one line per student with Done,
+     Late, Level and the term mark; a tap opens the student's sheet; ▦ Whole table shows the table, ☰ Summary goes back.
+   • Every wide table scrolls sideways inside its own box with its first column (the name) staying in place, and its text is bigger.
+   • The rows of chips above a table (Term, LS, Daily work…) are one line that scrolls sideways: a chip never wraps into a ball. */
+@media (max-width:640px){
+  body.elptab .elptabs[aria-label="Dashboard menu"]{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
+    border:1px solid #e2e8f0;border-radius:26px;padding:5px 6px;box-shadow:0 8px 24px rgba(15,23,42,.16),0 1px 3px rgba(15,23,42,.08)}
+  body.elptab:has(>.elptabs[aria-label="Dashboard menu"]){padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+  body.tph #fsctl{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body.tph #tpmore .tpsh{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  /* 🔓 Learning paths open: cards */
+  body.tph table.lpo,body.tph table.lpo tbody{display:block;width:auto}
+  body.tph table.lpo tr:first-child{display:none}
+  body.tph table.lpo tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start;margin:0 0 10px;padding:12px;border:1px solid #e2e8f0;border-radius:14px;background:#fff}
+  body.tph table.lpo td{display:block;border:0;padding:0;background:none;text-align:left;font-size:14px;line-height:1.4;min-width:0}
+  body.tph table.lpo td:first-child{grid-column:1;font-size:15.5px;font-weight:700}
+  body.tph table.lpo td:last-child{grid-column:2;grid-row:1}
+  body.tph table.lpo td:not(:first-child):not(:last-child){grid-column:1/-1}
+  body.tph table.lpo td.lpsum::before{display:block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64748b}
+  body.tph table.lpo td.lpsum:nth-child(3)::before{content:"Vocabulary"}
+  body.tph table.lpo td.lpsum:nth-child(4)::before{content:"Grammar"}
+  body.tph table.lpo td.lpsum:nth-child(5)::before{content:"What we do"}
+  body.tph table.lpo .tog{min-height:36px;white-space:nowrap}
+  /* 📋 Activities done in class: the summary list */
+  body.tph .lpall.psm:not(.pfull) .wrap{max-height:none;overflow:visible;border:0;border-radius:0}
+  body.tph .lpall.psm:not(.pfull) .wrap>table,body.tph .lpall.psm:not(.pfull) .wrap>.lphid,body.tph .lpall.psm:not(.pfull)>.bar>:not(.pfullb),body.tph .lpall.psm.pfull .psum{display:none}
+  body.tph .lpall .pfullb{display:inline-flex;align-items:center;min-height:36px;font-weight:700}
+  body.tph .lpall.psm:not(.pfull) .psum{display:block;margin:4px -4px 0}
+  body.tph .psum .psh,body.tph .psum .psr{display:grid;grid-template-columns:minmax(0,1fr) 54px 62px 52px 60px;align-items:center;gap:0 4px;text-align:center}
+  body.tph .psum .psh{position:sticky;top:0;z-index:2;padding:6px 8px;background:#f1f5f9;border-radius:10px;font-size:11.5px;font-weight:700;line-height:1.2;color:#475569}
+  body.tph .psum .psh>:first-child,body.tph .psum .psn{text-align:left}
+  body.tph .psum .psr{min-height:54px;padding:6px 8px;border-bottom:1px solid #e9eef5;color:#0f172a;text-decoration:none;font-size:15px;-webkit-tap-highlight-color:transparent}
+  body.tph .psum .psr:active{background:#f1f5f9}
+  body.tph .psum .psr.away{color:#94a3b8}
+  body.tph .psum .psn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+  body.tph .psum .psn b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:650}
+  body.tph .psum .psn .route{font-size:11px;padding:0 7px}
+  body.tph .psum .psr small{display:block;font-size:11px;line-height:1.2}
+  body.tph .psum .psr br{display:none}
+  /* wide tables: the first column stays, bigger text */
+  body.tph :is(.wrap,.qwrap){overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  body.tph :is(.wrap,.qwrap) table{font-size:13.5px}
+  body.tph :is(.wrap,.qwrap) table:not(.plan):not(.acts):not(.ctab):not(.mat):not(.vyt) :is(thead tr:first-child>th:first-child,tbody td:first-child){position:sticky;left:0;z-index:1;
+    min-width:124px;max-width:150px;white-space:normal;overflow-wrap:break-word;text-align:left;box-shadow:5px 0 6px -5px rgba(15,23,42,.28)}
+  body.tph :is(.wrap,.qwrap) table:not(.plan):not(.acts):not(.ctab):not(.mat):not(.vyt) thead tr:first-child>th:first-child{z-index:3}
+  body.tph .wrap table.vyt :is(th,td):nth-child(2){position:sticky;left:0;z-index:1;min-width:124px;max-width:150px;white-space:normal;box-shadow:5px 0 6px -5px rgba(15,23,42,.28)}
+  body.tph .wrap table.vyt thead th:nth-child(2){z-index:3}
+  body.tph .wrap th.stu,body.tph .wrap td.stu{font-size:13.5px;min-width:128px;width:128px;max-width:128px}
+  /* the rows of chips: one line each */
+  body.tph #main .lsbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px -16px 10px;padding:2px 16px}
+  body.tph #main .lsbar>*{flex:none;white-space:nowrap}
+  body.tph #main .lsbar .chip{min-height:34px;padding:4px 13px}
+}
+@media (max-width:640px){body.tph table.lpo td.lpsum:has(>small.muted:only-child){display:none}}
+/* 🗓 Timetable on a phone: the group's name above its classes (a class with its day, time and ✕ did not fit beside the name at 390 px) */
+@media (max-width:640px){
+  body.tph .tttab,body.tph .tttab tbody,body.tph .tttab tr,body.tph .tttab td{display:block;width:auto}
+  body.tph .tttab tr:first-child{display:none}
+  body.tph .tttab td{border:0;padding:2px 0}body.tph .tttab tr{padding:8px 0;border-bottom:1px solid #e2e8f0}
+  body.tph .ttslot{flex-wrap:wrap;margin-right:6px;max-width:100%;box-sizing:border-box}   /* a day off from … to …: two dates, on two lines */
+}
