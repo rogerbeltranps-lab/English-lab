@@ -387,3 +387,13 @@
   .hw-h3w{display:block}.hw-f{margin-top:6px}
   .hw .hw-t td.hw-go{grid-column:2;text-align:left}
 }
+
+/* 8c. Home on a phone (Roger, 28 Nov 2026): each group box's heading (name, LS1 · LS2 · now chips, 🎓 Class mode) wraps, so the group's
+   name keeps the whole width; 📅 This week scrolls sideways inside its card, a day at a time. */
+@media (max-width:640px){
+  .brf .bhr{flex-wrap:wrap}
+  .brf .bhr .bhd{flex:1 1 100%}
+  .hwkg{grid-template-columns:repeat(5,minmax(78vw,1fr));scroll-snap-type:x mandatory}
+  .hwd{scroll-snap-align:start}
+  .hwkh .hwkall{margin-left:0}
+}

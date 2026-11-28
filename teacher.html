@@ -140,6 +140,15 @@ tfoot tr.avg td{background:#f1f5f9;border-top:2px solid #94a3b8}
 .cont{background:#3157d5;color:#fff;border-radius:22px;padding:26px 28px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px #3157d533}.cont .ck{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#d6e0ff}
 .cont .ct{font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.01em}.cont .cs{font-size:16px;color:#e3e9ff}.cont .cs b{color:#fff}.cont .crow{display:flex;align-items:center;gap:12px;max-width:520px}.cont .cbar{flex:1;height:10px;border-radius:999px;background:#2443ad;overflow:hidden}.cont .cbar span{display:block;height:100%;background:#fff;border-radius:999px}.cont .cn{font-size:14px;font-weight:700;white-space:nowrap}
 .cont .cgo{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.cont .cgo a,.cont .cgo button{background:#fff;color:#2443ad;border:0;border-radius:14px;padding:13px 26px;font-size:17px;font-weight:800;text-decoration:none;margin:0;cursor:pointer}.cont .cgo .s2{background:#2443ad;color:#fff}.cont .cgo .rel{background:#fee2e2;color:#991b1b}.cont .cgo a:hover,.cont .cgo button:hover{outline:3px solid #c7d4ff}
+.hwk{padding:12px 14px}.hwkh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hwkt{font:inherit;font-size:16px;background:none;border:0;padding:2px 4px;cursor:pointer;color:#0f172a}.hwkt b{font-size:16px}
+.hwkn{display:inline-flex;gap:4px}.hwkall{margin-left:auto;font-size:13px}.hwkg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.hwd{border:1px solid #e2e8f0;border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:6px;min-width:0;background:#fff}.hwd.today{border:2px solid #2563eb}.hwd.past{background:#f8fafc}
+.hwd h4{margin:0;font-size:13px;color:#334155}.hwc,.hwc *{text-decoration:none!important}.hwc{display:flex;flex-direction:column;gap:2px;border-left:4px solid #2563eb;background:#eff6ff;border-radius:8px;padding:5px 7px;font-size:12px;line-height:1.35;color:#0f172a;text-decoration:none}
+.hwc.c2eso{border-left-color:#16a34a;background:#ecfdf3}.hwc:hover{filter:brightness(.97)}.hwc>b{font-size:12.5px}.hwl{display:flex;gap:4px}.hwl i{font-style:normal;flex:none;width:17px;text-align:center}.hwl.say span{font-style:italic}
+.hwl.ex{color:#991b1b;font-weight:700}.hwok{color:#15803d;font-weight:800}.hwrep{font-style:normal;color:#9a3412;background:#ffedd5;border-radius:6px;padding:0 4px;font-size:11px;white-space:nowrap}
+.hwx{background:#fee2e2;border-left:4px solid #dc2626;border-radius:8px;padding:4px 7px;font-size:12px;font-weight:700;color:#991b1b}.hwkk{margin:6px 0 0;font-size:12px}
+.brf .bls{display:inline-flex;gap:4px;flex:none;align-self:center}.brf .bls .chip{font-size:12px;padding:3px 9px}
+@media(max-width:1100px){.hwkg{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto}}
 .brfs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}@media(max-width:1100px){.brfs{grid-template-columns:1fr}}
 .brf{background:#fff;border:1px solid #e2e8f0;border-left:6px solid #2563eb;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}.brf.c2eso{border-left-color:#16a34a}
 .bcols,.bcol{display:flex;flex-direction:column;gap:8px;min-width:0}.brf.one{margin:0 0 16px}.brf.one .bcols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}@media(max-width:1000px){.brf.one .bcols{grid-template-columns:1fr}}.brf.one .bhd b{font-size:18px}.brf .bhd{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:#0f172a}.brf .bhd b{font-size:21px}.brf .bhd span{font-size:13px;color:#64748b}.brf .bhd:hover b{color:#3157d5}
@@ -294,7 +303,7 @@ table.shortnm .stu{min-width:0;width:72px;max-width:72px;white-space:normal;text
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128d"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128e"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -1814,17 +1823,18 @@ function remSave(g,b){try{const n=ELWeek.now(g.id);if(!n||n.ls!==b.ls||!b.studs.
   const steps=M?M.items.map(x=>x.port?{port:x.port.f+" "+x.port.c}:{sk:elVoyage.sk(x.sk,true),t:x.t,pc:pc[x.key]}):beds.flatMap(z=>z.plants.map(q=>({sk:{n:"",i:"",c:"#475569"},t:q.name,pc:pc[q.key]})));
   const L=EL_LS.find(y=>y.id===ls);localStorage.setItem("el_rem_"+g.id,JSON.stringify({at:Date.now(),g:g.id,gname:g.name,ls:L?lsLabel(L):ls,N,lps,steps}))}catch(e){console.warn("finish reminder",e)}}
 const agLabOf=(gid,a)=>{const x=ELWeek.now(gid);return x&&x.p?agLab(Object.assign({gid},x),a):shortTi(a)};
-function briefBox(g,ls0){const b=brief(g,ls0);remSave(g,b);const t=ELWeek.today(),l=EL_LS.find(y=>y.id===b.ls),xp=b.ls&&(ls0?planX(ls0,g.id):ELWeek.now(g.id)),nx=ELWeek.nextExam(g.id,S.D.ls);   // 📝 the group's next exam of any LS (the term exam too), never a past one (Roger, 25 Nov 2026)
+function briefBox(g,ls0,pick){const b=brief(g,ls0),one=ls0&&!pick;remSave(g,b);const t=ELWeek.today(),l=EL_LS.find(y=>y.id===b.ls),xp=b.ls&&(ls0?planX(ls0,g.id):ELWeek.now(g.id)),nx=ELWeek.nextExam(g.id,S.D.ls);   // 📝 the group's next exam of any LS (the term exam too), never a past one (Roger, 25 Nov 2026)
   const c=nextClass(g.id),when=c?(c.now?`in class now · ${c.start}–${c.end}`:`next class ${c.date===t?"today":c.date===ELWeek.add(t,1)?"tomorrow":ELWeek.date(c.date)} · ${c.start}`):"";
   const N=b.studs.length,stat=(ic,lab,p,tip,go)=>`<a class="bst" href="${go.href||"#"}" ${go.href?`target="_blank" rel="noopener"`:`data-do="bgo" data-g="${g.id}" data-p="${go.p}" data-ls="${b.ls}"`} title="${esc(tip)} · ${esc(go.t)}">${elRing(p,"",40,tip)}<span><b>${ic} ${lab}</b><small>${p==null?"nothing yet":p+" % right"}</small></span></a>`;
   const gl=((window.EL_GAMES||[]).find(z=>z.course===g.course&&l&&String(z.ls||"").toLowerCase().endsWith(l.title.split(" · ").pop().toLowerCase()))||{}).ls||"",
     gres={href:`lab/game/results.html?g=${encodeURIComponent(g.id)}${gl?"&ls="+encodeURIComponent(gl):""}`,t:"click: the games' results (new tab)"};
-  const lps=b.lps.length?b.lps.map(z=>`<a class="blp" href="#" data-do="bgo" data-g="${g.id}" data-p="students" data-ls="${b.ls}" data-lp="${esc(z.a.id)}" title="Open it in ${esc(g.name)}'s Students' progress table · ${esc(z.lab)}: on average ${z.pc??0} % of its steps done · ${z.fin} of ${N} students finished every step"><span class="bln">${esc(z.lab)}</span><span class="bbar"><i style="width:${z.pc||0}%;background:${bCol(z.pc)}"></i></span><b>${z.pc??0} %</b><small>${z.fin}/${N} finished</small></a>`).join("")
+  const only=(gradingFor(b.ls,g.id)||{}).only;
+  const lps=only?`<p class="muted">${esc(l?lsLabel(l).split(" · ")[0]:"This LS")}'s learning paths were practice and kept no steps: only its exam and final product count.</p>`:b.lps.length?b.lps.map(z=>`<a class="blp" href="#" data-do="bgo" data-g="${g.id}" data-p="students" data-ls="${b.ls}" data-lp="${esc(z.a.id)}" title="Open it in ${esc(g.name)}'s Students' progress table · ${esc(z.lab)}: on average ${z.pc??0} % of its steps done · ${z.fin} of ${N} students finished every step"><span class="bln">${esc(z.lab)}</span><span class="bbar"><i style="width:${z.pc||0}%;background:${bCol(z.pc)}"></i></span><b>${z.pc??0} %</b><small>${z.fin}/${N} finished</small></a>`).join("")
     :`<p class="muted">No learning path open for ${esc(g.name)} yet.</p>`;
   const exs=b.exams.map(e=>`<a class="bex" href="#" data-do="bgo" data-g="${g.id}" data-p="marks" data-ls="${e.l.id}" title="Open ${esc(g.name)}'s assessment details for ${lsLabel(e.l)}"><b>${lsLabel(e.l).split(" · ")[0]}</b> ${e.ex==null?`<span class="muted">exam not marked yet</span>`:`exam <b>${f1(e.ex)}</b> <small>(${e.n})</small>${e.ls!=null?` · LS mark <b>${f1(e.ls)}</b> <small>(${e.ln})</small>`:""}`}</a>`).join("");
-  return `<div class="brf c${g.course} ${ls0?"one":""}">${ls0?`<div class="bhd"><b>📊 How ${esc(g.name)} is doing</b><span>`:`<div class="bhr"><a class="bhd" href="#" data-do="tab" data-g="${g.id}" title="Open ${esc(g.name)}"><b>${esc(g.name)}</b><span>`}${l?lsLabel(l):"No time plan yet"}${nx?` · 📝 ${esc(exTitle(nx))} ${exWhen(nx.n)}`:""}${when?" · "+when:""} · ${N} students</span>${ls0?"</div>":"</a>"+bCm(g,c)+"</div>"}`
+  return `<div class="brf c${g.course} ${one?"one":""}">${one?`<div class="bhd"><b>📊 How ${esc(g.name)} is doing</b><span>`:`<div class="bhr"><a class="bhd" href="#" data-do="tab" data-g="${g.id}" title="Open ${esc(g.name)}"><b>${esc(g.name)}</b><span>`}${l?lsLabel(l):"No time plan yet"}${nx?` · 📝 ${esc(exTitle(nx))} ${exWhen(nx.n)}`:""}${when?" · "+when:""} · ${N} students</span>${one?"</div>":"</a>"+(pick?hlsChips(g,b.ls):"")+bCm(g,c)+"</div>"}`
     +`<div class="bcols"><div class="bcol"><h3>Work done in each learning path</h3><div class="blps">${lps}</div></div><div class="bcol">`
-    +classRings(g,b)
+    +(only?`<h3>Class work</h3><p class="muted">No first tries were kept in ${esc(l?lsLabel(l).split(" · ")[0]:"this LS")}: compare its exam below.</p>`:classRings(g,b))
     +`<h3>Assessment details <small class="muted">· average marks out of 10 (students)</small></h3><div class="bexs">${exs||`<span class="muted">No exam in this course yet.</span>`}</div></div></div>${xRings(g,b.xr)}</div>`}
 // 🎓 Class mode on each group's Home card, any day (Roger, 21 Nov 2026: "I dont see the class mode button, is it because is saturday?"):
 // the top-right 🎓 only shows for the group open or in class, so on Home at the weekend there was none. It opens the class page of the
@@ -1862,7 +1872,67 @@ function homePage(){const t=ELWeek.today(),np=pbNew().length,nw=sgNew().length,n
   GR.forEach(g=>loadGames(g.id));
   const d=new Date(t+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
   return `<div class="ph"><h1 class="hi">Hi, Roger${window.ELCheer?`! ${esc(ELCheer.teacher(t,S.cheer||0))} <button class="cheer" data-do="cheer" title="Another sentence">↻</button>`:""}</h1><p class="sub">${esc(d)}</p></div>`
-    +(al?`<div class="gal">${al}</div>`:"")+`<div class="brfs">${GR.map(g=>briefBox(g)).join("")}</div>`}
+    +(al?`<div class="gal">${al}</div>`:"")+hwkCard()+`<div class="brfs">${GR.map(g=>briefBox(g,hlsOf(g),true)).join("")}</div>`}
+// ---- 🔀 The LS of each group's box on Home (Roger, 28 Nov 2026: "I should be able to see the exam 1 or 2 or whichever LS also on the work
+// done"): chips LS1 · LS2 · now … in the box's heading; the whole box follows the LS picked (work done in each learning path, 🙌 Class work and
+// the 📝 exam rings). It opens on the LS the group is doing now (ELWeek.now); a pick stays on this computer (localStorage el_t_hls).
+const HLS_K="el_t_hls";
+S.hls=(()=>{try{const v=JSON.parse(localStorage.getItem(HLS_K)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}})();
+// the LSs a group's box offers: the course's LSs from the first to the one the group is doing now
+function hlsList(g){const all=EL_LS.filter(l=>l.course===g.course),now=(ELWeek.now(g.id)||{}).ls,i=all.findIndex(l=>l.id===now);return i<0?all.filter(l=>(S.D.ls[l.id]||{}).status==="open"):all.slice(0,i+1)}
+function hlsOf(g){const v=S.hls[g.id],now=(ELWeek.now(g.id)||{}).ls;return v&&v!==now&&hlsList(g).some(l=>l.id===v)?v:null}
+function hlsChips(g,cur){const L=hlsList(g),now=(ELWeek.now(g.id)||{}).ls;if(L.length<2)return "";
+  return `<span class="bls" role="group" aria-label="LS of this box">${L.map(l=>{const nm=lsLabel(l).split(" · ")[0];return `<button type="button" class="chip ${l.id===cur?"on":""}" data-do="hls" data-g="${g.id}" data-ls="${l.id}" title="Show ${esc(lsLabel(l))} in this box: its work done, class work and exam">${esc(nm)}${l.id===now?" · now":""}</button>`}).join("")}</span>`}
+// ---- 📅 This week on Home (Roger, 28 Nov 2026: "maybe we could add a calendar"; "In the weekly agenda I want to see the two main activities
+// and the warm up and closing activities"; "I want to see the saying so that I see that they don't repeat from one day to another (we can
+// repeat them every now and then)"). Above the group boxes, Monday to Friday of this week (the coming week at the weekend; ‹ › for others),
+// each class of each group on its day, in time order: 💬 the saying of the day (the one class mode shows, el-warmup.js sayFor) with 🔁 when the
+// group had the same saying in the 4 weeks before, 🔥 the warm-up game and its words, 🗣 shadowing, ① ② … the activities of the Time plan for that
+// class, 🎮 the closing game, 📝 the exam; ✓ on what is ticked as done. A click opens the group's 📅 Time plan. Read only: everything comes from the
+// Time plan agenda, the timetable and 📝 Exam dates, so it reads nothing new. Folded or open stays on this computer (el_t_hwk).
+S.hwkOff=0;S.hwkShut=(()=>{try{return localStorage.getItem("el_t_hwk")==="0"}catch(e){return false}})();
+const NUMS=["①","②","③","④","⑤","⑥","⑦","⑧","⑨"];
+// the group's plan (with its agenda) that has day d, else null
+function hwkPlan(gid,d){for(const x of ELWeek.plans(gid)){if(!AGOK(x.ls))continue;const xa=Object.assign({gid},x),ag=agOf(xa);if(ag&&(((ag.days||{})[d]||[]).length||ag.exam===d))return xa}return null}
+function hwkTime(gid,d){const T=window.EL_TIMETABLE,dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d+"T12:00").getDay()],s=((T&&T.groups&&T.groups[gid])||[]).find(v=>String(v).startsWith(dn+" "));return s?String(s).slice(4):""}
+// 🔁 the last class day in the 4 weeks before d when the group had the same saying, or null
+function hwkSame(gid,d,say){if(!say)return null;
+  return ELWeek.classDays(gid,ELWeek.add(d,-28),ELWeek.add(d,-1)).reverse().find(c=>{const y=hwkPlan(gid,c);return y&&wuOn(agOf(y),c)&&wuSay(y,c)[0]===say})||null}
+// a class game's name: as on the Time plan, else from the game's deck ("LP3 · grammar game")
+const hwkGame=it=>{const n=itName(it);if(!/^game:/.test(n))return n;const z=(window.EL_GAMES||[]).find(g=>"game:"+g.id===n);return z?String(z.lp||"").split(" · ")[0]+" · "+({vocab:"vocabulary",grammar:"grammar"}[z.kind]||"class")+" game":"Class game"};
+const isGameIt=it=>{const i=String(it).indexOf("#");return i>0&&isGame(it.slice(i+1))};
+function hwkClass(g,d){const x=hwkPlan(g.id,d),tm=hwkTime(g.id,d),go=x?`href="#" data-do="bgo" data-g="${g.id}" data-p="plan" data-ls="${x.ls}"`:`href="#" data-do="tab" data-g="${g.id}"`;
+  const hd=`<b>${tm?esc(tm)+" · ":""}${esc(g.name)}</b>`;
+  if(!x)return `<a class="hwc c${g.course}" ${go} title="Nothing on ${esc(g.name)}'s Time plan for this day yet">${hd}<span class="muted">Nothing planned yet</span></a>`;
+  const ag=agOf(x),its=(ag.days||{})[d]||[],tk=tkOf(x),ok=it=>tk[x.ls+"|"+itKey(d,it)]?` <span class="hwok" title="Done in class">✓</span>`:"",L=[];
+  const line=(ic,txt,cls,tip)=>L.push(`<span class="hwl ${cls||""}"${tip?` title="${esc(tip)}"`:""}><i>${ic}</i><span>${txt}</span></span>`);
+  if(its.includes("self"))line("🧑‍🎓","Self study");
+  if(wuOn(ag,d)){const y=wuSay(x,d),same=hwkSame(g.id,d,y[0]),lps=wuLps(x,d);
+    if(y[0])line("💬",`“${esc(y[0])}”${same?` <b class="hwrep" title="${esc(g.name)} had this saying on ${esc(ELWeek.date(same))} too">🔁 ${esc(ELWeek.date(same))}</b>`:""}`,"say",[y[1],y[2]].filter(Boolean).join(" · "));
+    line("🔥",`Warm-up game${lps.length?" · "+esc(lps.join(" + "))+" words":""}`)}
+  if(its.includes(SHD))line("🗣","Shadowing"+ok(SHD));
+  let n=0;
+  its.filter(it=>it!=="self"&&it!==SHD&&!isGameIt(it)).forEach(it=>{
+    if(/^note:/.test(it))return line("📝",esc(it.slice(5))+ok(it),"nt");
+    const a=byId(it.slice(0,it.indexOf("#")));if(!a)return;const lp=(((ag.lab||{})[a.id]||agLab(x,a)).match(/^(LP\d+|Final product|🎲 Surprise questions|📖 .*)/)||[])[1]||shortTi(a),p=it.slice(it.indexOf("#")+1);
+    line(NUMS[n++]||"•",esc(p?lp+" · "+itName(it):lp)+ok(it))});
+  its.filter(isGameIt).forEach(it=>line("🎮",esc(hwkGame(it))+ok(it)));
+  if(ag.exam===d)line("📝","Exam"+ok("exam"),"ex");
+  return `<a class="hwc c${g.course}" ${go} title="Open ${esc(g.name)}'s 📅 Time plan">${hd}${L.join("")||`<span class="muted">Nothing planned yet</span>`}</a>`}
+function hwkCard(){const o=wkOpen(),wd=(new Date(o+"T12:00").getDay()+6)%7,mon=ELWeek.add(ELWeek.add(o,-wd),7*S.hwkOff),t=ELWeek.today(),T=window.EL_TIMETABLE||{};
+  const days=[0,1,2,3,4].map(k=>ELWeek.add(mon,k)),off=d=>(T.off||[]).some(v=>Array.isArray(v)?v[0]<=d&&d<=v[1]:v===d);
+  const ttl=S.hwkOff===0?(o!==t?"Coming week":"This week"):S.hwkOff===1&&o===t?"Next week":S.hwkOff===-1&&o===t?"Last week":"Week of "+ELWeek.date(mon);
+  if(S.hwkShut)return `<div class="box hwk shut"><button type="button" class="hwkt" data-do="hwkfold" aria-expanded="false" title="Open the week">▸ <b>📅 ${esc(ttl)}</b> <small class="muted">${esc(ELWeek.date(days[0]))} – ${esc(ELWeek.date(days[4]))}</small></button></div>`;
+  wuNeed();
+  const xs=GR.flatMap(g=>ELWeek.examsOf(g.id,S.D.ls).filter(e=>!e.plan&&days.includes(e.d)).map(e=>Object.assign({g},e)));
+  const cell=d=>{const cls=GR.filter(g=>ELWeek.isClass(g.id,d)).sort((a,b)=>{const h=s=>{const m=String(s).match(/(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:0};return h(hwkTime(a.id,d))-h(hwkTime(b.id,d))});
+    const ex=xs.filter(e=>e.d===d).map(e=>`<span class="hwx">📝 ${esc(e.g.name)} · ${esc(exTitle(e))}</span>`).join("");
+    return `<div class="hwd ${d===t?"today":""} ${d<t?"past":""}"><h4>${esc(ELWeek.date(d))}${d===t?" · today":""}</h4>${ex}${off(d)?`<span class="muted">🎉 No classes</span>`:cls.map(g=>hwkClass(g,d)).join("")||`<span class="muted">No English classes</span>`}</div>`};
+  return `<div class="box hwk"><div class="hwkh"><button type="button" class="hwkt" data-do="hwkfold" aria-expanded="true" title="Fold the week away">▾ <b>📅 ${esc(ttl)}</b></button>`
+    +`<span class="hwkn"><button type="button" class="chip" data-do="hwkgo" data-v="-1" title="The week before">‹</button><button type="button" class="chip ${S.hwkOff===0?"on":""}" data-do="hwkgo" data-v="0">${esc(ELWeek.date(days[0]))} – ${esc(ELWeek.date(days[4]))}</button><button type="button" class="chip" data-do="hwkgo" data-v="1" title="The week after">›</button></span>`
+    +`<a class="hwkall" href="#" data-do="hplace" data-p="week" title="Every group's week on the Time plan">Open the Time plan ›</a></div>`
+    +`<div class="hwkg">${days.map(cell).join("")}</div>`
+    +`<p class="muted hwkk">💬 saying of the day (🔁 the group had it in the last 4 weeks) · 🔥 warm-up game · 🗣 shadowing · ① ② the activities · 🎮 closing game · ✓ done in class. All from your 📅 Time plan; a click opens it.</p></div>`}
 function render0(){
   const D=S.D;S.P=people();
   const studs=Object.values(S.P),inGr=g=>studs.filter(s=>!s.tester&&(s.group||"none")===g&&!(g==="none"&&((S.D.acc||{}).hidden||{})[s.uid])),n=g=>inGr(g).length,cnt=g=>listed()?inGr(g).filter(s=>!s.away).length+"/"+n(g):n(g);
@@ -5424,10 +5494,15 @@ const wuDecks=(x,d)=>{const ag=agOf(x),G=(window.EL_GAMES||[]).filter(g=>g.kind=
     if(/^game:(?!cb-)/.test(p))add(p.slice(5));else if(a&&!/\/book\.html$/.test(a.path||""))gamesOf(a).forEach(z=>{if(!isCb(z[0]))add(z[2].id)})});
   on(d);if(!ids.length)Object.keys(ag.days||{}).filter(z=>z<d).sort().reverse().some(z=>{on(z);return ids.length});return ids};
 let wuLoad=null;
+// the warm-up's module (sayings and games), loaded once; the page draws again when it arrives
+const wuNeed=()=>{if(window.ELWu)return true;if(!wuLoad)wuLoad=import("./shared/js/el-warmup.js?v=20261128").then(m=>{window.ELWu=m;render()}).catch(e=>console.warn("warm-up",e));return false};
+// the words of the day's warm-up game: the learning paths of its class games ("LP3 + LP4")
+const wuLps=(x,d)=>{const G=window.EL_GAMES||[];return [...new Set(wuDecks(x,d).map(id=>String((G.find(g=>g.id===id)||{}).lp||"").split(" · ")[0]).filter(Boolean))]};
+// 💬 the saying class mode shows that day for the group: [saying, meaning, Catalan] (or [] before the module is loaded)
+function wuSay(x,d){if(!wuNeed())return [];const ds=wuDecks(x,d),pre=ds.length?ds:acts(x.ls).flatMap(a=>gamesOf(a).filter(z=>!isCb(z[0])).map(z=>z[2].id));return ELWu.sayFor(x.gid,pre,d)||[]}
 function wuRow(x,d){if(!wuOn(agOf(x),d))return "";
-  if(!window.ELWu){if(!wuLoad)wuLoad=import("./shared/js/el-warmup.js?v=20261118").then(m=>{window.ELWu=m;render()}).catch(e=>console.warn("warm-up",e));return ""}
-  const ds=wuDecks(x,d),G=window.EL_GAMES||[],lps=[...new Set(ds.map(id=>String((G.find(g=>g.id===id)||{}).lp||"").split(" · ")[0]).filter(Boolean))];
-  const pre=ds.length?ds:acts(x.ls).flatMap(a=>gamesOf(a).filter(z=>!isCb(z[0])).map(z=>z[2].id)),say=ELWu.sayFor(x.gid,pre,d)||[];
+  if(!wuNeed())return "";
+  const lps=wuLps(x,d),say=wuSay(x,d);
   return `<div class="agwu" title="Class mode opens with it, before anything else: the saying of the day, then a quick whole-class game (Hangman, Word order, Spot the mistake or No vowels, a different one each class)${lps.length?" with the words of "+esc(lps.join(" + ")):""}">`
     +`${wuSel(x,d)}<b>🔥 Warm-up</b><span class="agiw c fix" title="Whole class">${wkIco("c")}</span>${say[0]?` <span class="agwus" title="${esc(say[1]||"")}${say[2]?" · "+esc(say[2]):""}">💬 “${esc(say[0])}”</span>`:""}<small>🎲 game${lps.length?" · "+esc(lps.join(" + "))+" words":""}</small></div>`}
 function agDay(x,d,c){const ag=agOf(x),hwS=hwItems(x),t=ELWeek.today(),its=(ag.days[d]||[]),isEx=ag.exam===d,self=its.includes("self"),tkb=dayIts(ag,d);
@@ -7296,7 +7371,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     S.g=k.g;S.tutor="all";if(k.ls){S.ls=k.ls;S.lsHand=true}else if(S.place==="home")lsNow();render();scrollTo(0,0)},ask:()=>{e.preventDefault();e.stopPropagation();S.g=k.g;S.tutor="all";S.year=S.reps=false;S.place="todo";render();
     const li=[...document.querySelectorAll("li")].find(l=>l.textContent.trim().startsWith("🎯"));
     if(li){li.scrollIntoView({block:"center"});li.classList.add("askhi");setTimeout(()=>li.classList.remove("askhi"),2500)}else scrollTo(0,0)},
-    place:()=>{e.preventDefault();if(k.p==="msgs"){S.msgTab=k.t||null;S.pbOpen=S.sgOpen=null}if(k.p==="cov"&&t.classList.contains("tile"))S.cov.auto=true;t.classList.contains("back")?navBack(k.p):goPlace(k.p)},bgo:()=>{e.preventDefault();S.tutor="all";S.year=S.reps=false;S.stuBoth=false;
+    place:()=>{e.preventDefault();if(k.p==="msgs"){S.msgTab=k.t||null;S.pbOpen=S.sgOpen=null}if(k.p==="cov"&&t.classList.contains("tile"))S.cov.auto=true;t.classList.contains("back")?navBack(k.p):goPlace(k.p)},hls:()=>{const g=GR.find(x=>x.id===k.g);if(!g)return;const now=(ELWeek.now(g.id)||{}).ls;if(k.ls===now)delete S.hls[g.id];else S.hls[g.id]=k.ls;try{localStorage.setItem(HLS_K,JSON.stringify(S.hls))}catch(e){}render()},
+    hwkfold:()=>{S.hwkShut=!S.hwkShut;try{localStorage.setItem("el_t_hwk",S.hwkShut?"0":"1")}catch(e){}render()},hwkgo:()=>{S.hwkOff=+k.v?S.hwkOff+ +k.v:0;render()},
+    bgo:()=>{e.preventDefault();S.tutor="all";S.year=S.reps=false;S.stuBoth=false;
       if(k.p==="qa"){S.qa.ls=k.ls;S.qa.g=k.g;S.g="qa";S.place="home";render();scrollTo(0,0);return}
       S.g=k.g;S.ls=k.ls||null;S.lsHand=!!k.ls;const l=EL_LS.find(x=>x.id===k.ls);if(l)S.term="t"+lsTerm(l);
       if(k.lp){acts(k.ls).forEach(x=>{if(x.id!==k.lp)S.folded.add(x.id)});S.folded.delete(k.lp)}if(k.p==="todo")S.open.add("cpbox");

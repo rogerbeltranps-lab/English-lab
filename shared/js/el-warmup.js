@@ -57,11 +57,16 @@ const SAY_TOPIC={
     ["An apple a day keeps the doctor away.","Eating well keeps you healthy.",""],
     ["Variety is the spice of life.","Doing different things makes life fun.",""]]};
 const hash=t=>{let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
-// sayFor(group, class game ids, "YYYY-MM-DD"): the saying of that day; the teacher's 📅 Time plan shows it on each class day (teacher.html wuRow)
+// sayFor(group, class game ids, "YYYY-MM-DD"): the saying of that day; the teacher's 📅 Time plan and Home's 📅 This week show it on each
+// class day (teacher.html wuRow, hwkClass). Counted in school days (Monday to Friday), so two classes in a row never share it (Roger, 28 Nov
+// 2026: "I want to see the saying so that I see that they don't repeat from one day to another (we can repeat them every now and then)"; the
+// old count in calendar days gave a group the same saying three classes apart): one school day a saying of the LS's topic, the next a general
+// one, each list in turn, so a topic saying comes back after 12 school days (about 7 classes) and a general one after 26.
 export function sayFor(g,decks,day){const pre=String((decks||[])[0]||"").split("-").slice(0,2).join("-"),top=SAY_TOPIC[pre]||[],gen=SAY_GEN;
-  const d=day||new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"}),n=Math.round(Date.parse(d+"T12:00:00Z")/864e5)+hash(g)%997,at=(l,k)=>l[k%l.length];
-  if(!top.length)return at(gen,n);
-  return n%3?at(top,n-Math.floor(n/3)):at(gen,Math.floor(n/3))}   // two days of the topic's, then a general one
+  const d=day||new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"}),n=Math.floor(Date.parse(d+"T12:00:00Z")/864e5)+3,wd=n%7;   // day 0 (1 Jan 1970) was a Thursday: +3 makes weeks start on Monday (wd 0)
+  const w=Math.floor(n/7)*5+Math.min(wd,4)+hash(g)%997,at=(l,k)=>l[k%l.length];
+  if(!top.length)return at(gen,w);
+  return w%2?at(gen,(w-1)/2):at(top,w/2)}
 const sayOfDay=o=>sayFor(o.g,o.decks);
 
 let root=null,box=null,S=null,keyH=null;
