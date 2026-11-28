@@ -450,6 +450,50 @@ function leaveAs(clear){
   localStorage.removeItem(AS_LOADED);if(wipeKeys()&&!onDash)stale=true;
 }
 const asExit=()=>{leaveAs(true);location.href=DASH};
+// 👁 Student view on any page (Roger, 28 Nov 2026: "I want to be able to choose students view in any page I'm on and turn it off and on").
+// The teacher's bar has 👁 Student view on every page (not the dashboard, which has its own list, not the projector's class page and not
+// Towards Nativeness, his own course that students never see); it opens a window to pick a student (el-as-pick.js), and the same page opens
+// again as that student sees it (el_as in this tab, as when the dashboard opens their board). In the student view, ⇄ changes the student and
+// ✕ turns it off on the same page (the board, which is the student's own page, goes back to the dashboard as before). Read-only as always.
+const asPage=()=>!onDash&&!tnLs()&&!/\/class\.html$/.test(location.pathname);
+const asParam=()=>onBoard||/\/lab\/practice\.html$/.test(location.pathname);   // pages that start the student view from ?student=
+const asCourse=()=>(relPath.match(/^((2|4)eso)\//)||[])[1]||null;
+function asGo(uid){const u=new URL(location.href);if(asParam()){if(uid)u.searchParams.set("student",uid);else u.searchParams.delete("student")}
+  if(u.href===location.href)location.reload();else location.replace(u.href)}
+function asOn(s){if(!s||!s.uid)return;asSave({uid:s.uid,name:s.name||"",email:s.email||"",group:s.group||null});
+  try{origSet.call(localStorage,"el_sv_last",JSON.stringify({uid:s.uid,name:s.name||"",email:s.email||"",group:s.group||null}))}catch(e){}
+  frozen=true;asGo(s.uid)}
+function asOff(){if(onBoard){asExit();return}leaveAs(true);frozen=true;asGo(null)}
+// the students of a group, by name: the dashboard's copy in this browser (IndexedDB el-teacher, no reads), or else, once per tab, the group's
+// student documents (one read per student, only when the window opens on a device where the dashboard has never been opened)
+async function asList(gid){
+  await loadScript("shared/js/el-catalog.js",()=>window.EL_GROUPS&&window.elRouteOf);
+  const c=((window.EL_GROUPS||[]).find(x=>x.id===gid)||{}).course,L=window.EL_LS||[],
+    ls=(L.find(x=>x.id===lsId&&x.course===c)||L.filter(x=>x.course===c&&!x.personal).slice(-1)[0]||{}).id||lsId,
+    lvName=l=>((window.EL_LEVELS||[]).find(x=>x.id===l)||{}).name||"",
+    rt=lv=>{try{return lv&&window.elRouteOf?lvName(elRouteOf(lv,ls).level):""}catch(e){return ""}},
+    me=(user||{}).uid,keepOut=s=>!s||!s.uid||s.uid===me||isTeacher(s)||isTester(s);
+  let raw=null;
+  try{raw=await new Promise(ok=>{const r=indexedDB.open("el-teacher");r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}ok(null)};r.onerror=()=>ok(null);
+    r.onsuccess=()=>{const d=r.result;try{const q=d.transaction("kv").objectStore("kv").get("el_t_cache_v1");q.onsuccess=()=>{ok(q.result&&q.result.raw||null);d.close()};q.onerror=()=>{ok(null);d.close()}}catch(e){ok(null);d.close()}}})}catch(e){raw=null}
+  let out=[];
+  if(raw&&raw.st){const ro=raw.ro||{},listed=Object.keys(ro).length>0;
+    out=Object.values(raw.st).filter(s=>{if(keepOut(s))return false;const r=ro[(s.email||"").toLowerCase()];return (r?r.group:listed?null:s.group)===gid})
+      .map(s=>{const r=ro[(s.email||"").toLowerCase()]||{};return {uid:s.uid,name:r.first?r.first+(r.surname1?" "+r.surname1:"")+(r.surname2?" "+r.surname2:""):s.name||s.email||"",email:s.email||"",group:gid,level:rt((raw.lv||{})[s.uid])}})}
+  if(!out.length){const k="el_sv_list_"+gid;let c2=null;try{c2=JSON.parse(sessionStorage.getItem(k)||"null")}catch(e){}
+    if(!c2){const q=await getDocs(query(collection(db,"students"),where("group","==",gid)));c2=q.docs.map(d=>Object.assign({uid:d.id},d.data())).filter(s=>!keepOut(s)).map(s=>({uid:s.uid,name:s.name||s.email||"",email:s.email||"",group:gid}));
+      try{sessionStorage.setItem(k,JSON.stringify(c2))}catch(e){}}
+    out=c2}
+  return out.sort((a,b)=>String(a.name).localeCompare(String(b.name),"ca",{sensitivity:"base"}))}
+async function asPick(){
+  await loadScript("shared/js/el-catalog.js",()=>window.EL_GROUPS);
+  const c=asCourse(),G=(window.EL_GROUPS||[]).filter(x=>!c||x.course===c);if(!G.length)return;
+  let last=null,keptG=null;try{last=JSON.parse(localStorage.getItem("el_sv_last")||"null");keptG=localStorage.getItem("el_sv_g")}catch(e){}
+  const inClass=(()=>{try{return ((window.ELWeek&&ELWeek.classAt())||{}).gid||null}catch(e){return null}})(),has=g=>G.some(x=>x.id===g);
+  const g=[AS&&AS.group,inClass,keptG,last&&last.group].find(has)||G[0].id;
+  const m=await import(new URL("shared/js/el-as-pick.js",ROOT).href);
+  m.open({groups:G,g,list:asList,last:last&&has(last.group)?last:null,current:AS?AS.uid:null,pick:asOn,off:AS?asOff:null,
+    onGroup:x=>{try{origSet.call(localStorage,"el_sv_g",x)}catch(e){}}})}
 const asWho=()=>(AS.name||AS.email||"this student")+(AS.group?" · "+(((window.EL_GROUPS||[]).find(x=>x.id===AS.group)||{}).name||AS.group):"")+((myLevel||homeLevel)&&AS.group&&window.elLevelLabel?" · "+elLevelLabel(courseOf(AS.group),myLevel||homeLevel):"");
 // The student view shows the pages exactly as the student sees them, with only a red frame round the screen (Roger, 7 Nov 2026: "I need
 // to see what students really see, I don't want to see this yellow thing, maybe a red line surrounding the screen"). The frame lets every
@@ -457,10 +501,14 @@ const asWho=()=>(AS.name||AS.email||"this student")+(AS.group?" · "+(((window.E
 function asBanner(){if(!AS||document.getElementById("el-as-frame"))return;
   const f=document.createElement("div");f.id="el-as-frame";
   f.style.cssText="position:fixed;inset:0;border:4px solid #dc2626;pointer-events:none;z-index:2147483646";
-  const t=document.createElement("button");t.type="button";t.textContent="👁 "+(AS.name||AS.email||"Student")+" · ✕";
-  t.title="Student view (read-only, nothing is saved). Click to exit and go back to your dashboard.";t.onclick=asExit;
-  t.style.cssText="position:absolute;top:0;left:50%;transform:translateX(-50%);pointer-events:auto;border:0;border-radius:0 0 8px 8px;background:#dc2626;color:#fff;font:600 11px system-ui,sans-serif;padding:1px 8px 2px;cursor:pointer;opacity:.85";
-  f.append(t);(document.body||document.documentElement).append(f);
+  // the tag: the student's name opens the window to see another student (⇄), ✕ turns the student view off on this page
+  const t=document.createElement("span");t.id="el-as-tag";
+  t.style.cssText="position:absolute;top:0;left:50%;transform:translateX(-50%);pointer-events:auto;display:flex;border-radius:0 0 8px 8px;background:#dc2626;opacity:.88;overflow:hidden;white-space:nowrap";
+  const tb=(txt,tip,f)=>{const x=document.createElement("button");x.type="button";x.textContent=txt;x.title=tip;x.setAttribute("aria-label",tip);x.onclick=f;
+    x.style.cssText="border:0;background:none;color:#fff;font:600 11px system-ui,sans-serif;padding:1px 8px 2px;cursor:pointer";return x};
+  const sw=tb("👁 "+(AS.name||AS.email||"Student")+" ⇄","Student view (read-only, nothing is saved): see this page as another student",()=>asPick());
+  const off=tb("✕",onBoard?"Turn off the student view: back to your dashboard":"Turn off the student view: this page as you see it",asOff);off.style.borderLeft="1px solid rgba(255,255,255,.45)";
+  t.append(sw,off);f.append(t);(document.body||document.documentElement).append(f);
   // never on paper (Roger, 13 Nov 2026: "No vull la línia vermella que surt aquí", the printed notebook)
   const ps=document.createElement("style");ps.textContent="@media print{#el-as-frame{display:none!important}}";document.head.append(ps)}
 // The learning path the teacher has pulled up for the group (ls/{id}.push[group], elPullFor in el-catalog.js; Roger, 2 Nov 2026): on any
@@ -868,7 +916,8 @@ function bar(){
       el.append(ic("⚠️",ca?"Avisa d'un problema":"Report a problem",no,"#b45309")," ",ic("💡",ca?"Suggereix una idea":"Suggest an idea",no)," ");
       if(nbellEl)el.append(nbellEl," ");   // the student's own 📬, as they see it (shared/js/el-notify.js)
       if(isTeacher(u)&&bellEl)el.append(bellEl," ");   // the teacher's 🔔 here too (Roger, 25 Nov 2026: "notifications should also appear here")
-      el.append(ic("✕","Exit the student view: back to your dashboard",asExit,"#dc2626"))}
+      if(asPage())el.append(ic("⇄","See this page as another student",()=>asPick(),"#991b1b")," ");
+      el.append(ic("✕",onBoard?"Turn off the student view: back to your dashboard":"Turn off the student view: this page as you see it",asOff,"#dc2626"))}
     else if(isStudent(u)&&!isTeacher(u)){
       const mz=mzBar(!repEn());if(mz)el.append(mz," ");
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
@@ -886,6 +935,7 @@ function bar(){
       else if(isTeacher(u)){const p=b("⚠️ Problem",()=>reportProblem(u));p.style.background="#b45309";p.title="Report a problem on this page: Beltran looks at it straight away (technical ones are fixed and you get an email)";el.append(p," ")}
       if(isStudent(u)){const i=b("💡 Idea",()=>suggest(u));i.title=repEn()?"Suggest an improvement to the website":"Suggereix una millora per a la web";el.append(i," ")}
       if(isTeacher(u)&&bellEl)el.append(bellEl," ");
+      if(isTeacher(u)&&asPage()){const v=b("👁",()=>asPick());v.id="el-sv-btn";v.innerHTML='👁<span class="elsv-lg"> Student view</span>';v.setAttribute("aria-label","Student view");v.style.background="#dc2626";v.title="See this page as one of your students sees it (read-only: nothing is saved or changed). Turn it off with ✕.";el.append(v," ")}
       if(isTester(u))testerSel(u,el);
       el.append(b("Sign out",logout))}};
 }
@@ -973,7 +1023,7 @@ const elWhoPlace=()=>window.elWhoPlace();
 // the icons' names on hover (bar above) and the student's name under "English with Roger"
 function tipCss(){if(document.getElementById("elcb-css"))return;const st=document.createElement("style");st.id="elcb-css";
   st.textContent='#el-cloud-bar .elcb-i{position:relative;font-size:15px;line-height:1.2}#el-cloud-bar .elcb-i:hover:after,#el-cloud-bar .elcb-i:focus-visible:after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 9px);background:#0f172a;color:#fff;font:600 12px/1.3 system-ui,sans-serif;padding:5px 9px;border-radius:8px;white-space:nowrap;box-shadow:0 4px 12px #0003;pointer-events:none;z-index:2}'
-    +'#el-cloud-bar .elcb-mz{display:inline-flex;align-items:center;gap:3px;text-decoration:none;margin:-22px 2px -4px 0;padding:0;background:none}#el-cloud-bar .elcb-mz .elmz-img{width:50px!important;height:50px!important}#el-cloud-bar .elcb-mz:hover .elmz-img{transform:translateY(-2px) rotate(-2deg)}#el-cloud-bar .elcb-mz .elmz-badge{font-size:14px}@media (max-width:640px){html body #el-cloud-bar[style]{margin-bottom:76px!important}#el-cloud-bar .elcb-nm{flex-basis:100%;text-align:center}#el-cloud-bar .elcb-mz{margin-top:-14px}#el-cloud-bar .elcb-mz .elmz-img{width:44px!important;height:44px!important}}'
+    +'#el-cloud-bar .elcb-mz{display:inline-flex;align-items:center;gap:3px;text-decoration:none;margin:-22px 2px -4px 0;padding:0;background:none}#el-cloud-bar .elcb-mz .elmz-img{width:50px!important;height:50px!important}#el-cloud-bar .elcb-mz:hover .elmz-img{transform:translateY(-2px) rotate(-2deg)}#el-cloud-bar .elcb-mz .elmz-badge{font-size:14px}#el-sv-btn{white-space:nowrap}@media (max-width:640px){#el-sv-btn .elsv-lg{display:none}#el-cloud-bar{max-width:calc(100vw - 20px);box-sizing:border-box;flex-wrap:wrap;justify-content:center;row-gap:6px}html body #el-cloud-bar[style]{margin-bottom:76px!important}#el-cloud-bar .elcb-nm{flex-basis:100%;text-align:center}#el-cloud-bar .elcb-mz{margin-top:-14px}#el-cloud-bar .elcb-mz .elmz-img{width:44px!important;height:44px!important}}'
     +'.el-who{flex:none;padding:0 10px;margin:-2px 0 10px;font:600 .88rem/1.35 Inter,system-ui,sans-serif;color:#475569!important;overflow-wrap:anywhere}aside.side>.el-who{margin:-15px 0 0}aside.sidebar>.el-who{margin:-6px 0 14px}nav.tside>.el-who{padding:0 12px;margin:-10px 0 8px}@media (max-width:980px){nav.tside>.el-who{display:none}}body.elmini .elmtop+.el-who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;padding:0 8px 0 56px;margin:-10px 0 0;opacity:0;transition:opacity .12s ease}body.elmini :is(.elrail,aside.side):is(.elopen,:has(:focus-visible))>.elmtop+.el-who{opacity:1;transition-delay:.12s}@media (hover:hover){body.elmini :is(.elrail,aside.side):hover>.elmtop+.el-who{opacity:1;transition-delay:.27s}}@media (max-width:980px){body.elmini .elmtop+.el-who,.elrail>.el-who{display:none}}@media print{.el-who{display:none}}';
   document.head.appendChild(st)}
 // Every page's own menu gets a link to the board ("My activities") for a signed-in student, or to the dashboard for the teacher,
@@ -2179,6 +2229,10 @@ onAuthStateChanged(auth,async u=>{
   if(u&&learner(u)){const prev=localStorage.getItem("el_uid");if(prev!==u.uid){if(!tnMe(u))wipeLocal();origSet.call(localStorage,"el_uid",u.uid)}}
   myRoster=u&&isStudent(u)&&!isTester(u)?await onRoster(u):undefined;
   if(myRoster===null){await refuse(u);return}
+  // 🤝 Inclusion: the student's adaptations (roster/{email}.inc, plain switches set by the teacher; el-inclusion.js) come with the list
+  // entry read above, so no extra read. Kept in this browser (el_inc) for the pages that start before sign-in ends (Aa Easy reading).
+  if(myRoster!==undefined&&!AS)try{const inc=(myRoster&&myRoster.inc)||null,was=localStorage.getItem("el_inc")||"",now=inc?JSON.stringify(inc):"";
+    if(was!==now){if(now)origSet.call(localStorage,"el_inc",now);else localStorage.removeItem("el_inc");window.dispatchEvent(new CustomEvent("el-inc",{detail:inc}))}}catch(e){}
   if(u&&isStudent(u))try{myGroup=viewGroup(u)||await ensureGroup(u)}catch(e){console.warn("group",e)}
   if(u&&isStudent(u)&&!seesAll(u)&&!AS){if(await mtCheck(u))return}else mtHide();   // 🛠 maintenance: the message instead of the page
   // A route the teacher set on the student list before their first sign-in (roster/{email}.route = {level, ls}, teacher.html listRoute):
@@ -2272,4 +2326,4 @@ document.addEventListener("visibilitychange",newDayReload);window.addEventListen
 const micRef=()=>{if(!user||AS||!isStudent(user)||!myGroup)throw new Error("not a student");return doc(db,"live",myGroup,"micHelp",(user.email||"").toLowerCase())};
 const micHelp=m=>setDoc(micRef(),{name:String(user.displayName||user.email||"").slice(0,120),page:String(m.page||"").slice(0,300),step:String(m.step||"").slice(0,80),title:String(m.title||"").slice(0,200),at:serverTimestamp()});
 const micHelpDone=()=>{try{return deleteDoc(micRef())}catch(e){return Promise.resolve()}};
-window.ELCloud={submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};
+window.ELCloud={inc:()=>(myRoster&&myRoster.inc)||null,submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};

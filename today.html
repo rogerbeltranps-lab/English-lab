@@ -427,7 +427,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-term-report.js?v=20261128j"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261128h"></script>
+<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=1"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -492,7 +492,11 @@ async function load(u){
     F.getDoc(F.doc(db,"points",mail)).then(p=>{if(p.exists())D.pt=p.data()}).catch(()=>{}),
     F.getDoc(F.doc(db,"myGames",mail)).then(g=>{if(g.exists())D.mg=g.data().games||{}}).catch(()=>{}),   // 🧩 📚 class game circles (gamesCard)
     D.me.group?F.getDoc(F.doc(db,"teams",D.me.group)).then(t=>{if(t.exists())D.tm=t.data()}).catch(()=>{}):null,
-    AS?null:ELCloud.announcements().then(a=>{D.ann=a}).catch(e=>console.warn("announcements",e))]);
+    AS?null:ELCloud.announcements().then(a=>{D.ann=a}).catch(e=>console.warn("announcements",e)),
+    // 🤝 Inclusion: the student's adaptations (roster/{email}.inc; el-inclusion.js). Their own page has them from sign-in (ELCloud.inc, no
+    // read); the teacher's student view reads the list entry once
+    AS&&mail?F.getDoc(F.doc(db,"roster",mail)).then(r=>{D.inc=r.exists()?r.data().inc||null:null}).catch(()=>{}):null]);
+  if(!AS&&ELCloud.inc)D.inc=ELCloud.inc();
   return D;
 }
 const all=()=>!DEMO&&!AS&&(ELCloud.isTeacher(U)||(ELCloud.isTester(U)&&!ELCloud.viewGroup()));   // teacher and testers see every LS (not in a group's student view)
@@ -533,7 +537,7 @@ const lsHref=l=>`${l.course}/${l.id.slice(l.course.length+1)}/index.html`,lsName
 function nav(g,lss){
   const cs=all()?Object.keys(COURSES):g&&COURSES[g.course]?[g.course]:[];
   // the same menu as every other student page: elStudentMenu in shared/js/el-catalog.js (Roger, 7 Nov 2026: "this should always be the same")
-  const pl=placeNow(),here={examprep:"examprep",mistakes:"mistakes",home:"board",marks:"marks",progress:"progress",books:"books",lang:"lang",help:"help",phone:"phone"}[pl]||"";
+  const pl=placeNow(),here={examprep:"examprep",mistakes:"mistakes",home:"board",marks:"progress",progress:"progress",books:"books",lang:"lang",help:"help",phone:"phone"}[pl]||"";
   if(!all())try{localStorage.setItem("el_menu_ls",JSON.stringify(lss.map(l=>l.id)))}catch(e){}   // the other pages show the same LSs
   const html=elStudentMenu({root:"",courses:cs,lss,ca:lang()==="ca",board:location.search||"today.html",here,app:APP()});
   document.querySelectorAll(".nvs,.nvs-m").forEach(n=>n.innerHTML=html);
@@ -560,7 +564,7 @@ const helpGuide=()=>{
     part("☰",t("El menú","The menu"),t("Per anar a qualsevol lloc de la web","To go anywhere on the website"),img("menu",t("El menú de l'esquerra","The menu on the left"),"narrow"),[
       t("El menú de l'esquerra és igual a totes les pàgines. Al mòbil el trobes a baix.","The menu on the left is the same on every page. On a phone it is at the bottom."),
       t("<b>🏠 El meu tauler</b>: torna a l'inici. <b>🗂 El meu curs</b> i a sota cada <b>LS</b>: obre la pàgina d'una Learning Situation.","<b>🏠 My dashboard</b>: back to the start. <b>🗂 My course</b> and each <b>LS</b> below it: open the page of a Learning Situation."),
-      t("<b>🎓 El meu progrés</b>: com avances, i a sota <b>📊 Les meves notes</b>: les teves activitats, notes i exàmens.","<b>🎓 My progress</b>: how you are getting on, and under it <b>📊 My marks</b>: your activities, marks and exams."),
+      t("<b>🎓 El meu progrés</b>: com avances, amb les seves pestanyes; una d'elles és <b>📊 Les meves notes</b>: les teves activitats, notes i exàmens.","<b>🎓 My progress</b>: how you are getting on, in tabs; one of them is <b>📊 My marks</b>: your activities, marks and exams."),
       t("<b>📚 Estudia</b>: <b>🎯 Pràctica general</b>, <b>🧠 Targetes</b> i <b>📝 Exàmens de prova</b>.","<b>📚 Study</b>: <b>🎯 General practice</b>, <b>🧠 Flashcards</b> and <b>📝 Mock exams</b>."),
       t("<b>📖 Llibres</b>, <b>🔤 Imprimeix la gramàtica i el vocabulari</b> (els resums per estudiar), <b>🎲 Jocs</b> i <b>❓ Ajuda</b> (aquesta pàgina, on també trobes <b>📱 Estudia amb el mòbil</b>).","<b>📖 Books</b>, <b>🔤 Print your grammar and vocab</b> (summaries to study), <b>🎲 Games</b> and <b>❓ Help</b> (this page, where you also find <b>📱 Study on your phone</b>).")]),
     part("📚",t("La pàgina d'una LS","An LS page"),t("Els learning paths i el producte final","The learning paths and the final product"),img("ls",t("La pàgina de la LS","The LS page")),[
@@ -698,9 +702,8 @@ function meBox(lss,ls){
     bt=(w,i,l)=>`<button type="button" data-do="pbar" data-w="${w}"><i aria-hidden="true">${i}</i><span>${l}</span></button>`;
   return `<div class="pme"><div class="pmeh"><span class="pmea" aria-hidden="true">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${esc(g?g.name:"")}${ls?" · "+lsName(ls):""}</small></div></div>`
     +levelBox(ls)
-    // the same order as the side menu (Roger, 26 Nov 2026): 🎓 My progress with 📊 My marks, then 📚 Study
-    +`<h2>${t("El meu progrés","My progress")}</h2><div class="pml">`+r("#progress","🎓",t("El meu progrés","My progress"),t("les notes de cada LS, per trimestres","your marks in each LS, by term"))
-    +r("#marks","📊",t("Les meves notes","My marks"),t("nota de la LS, el que tens endarrerit, exàmens","LS mark, what's late, exams"))+`</div>`
+    // the same order as the side menu (Roger, 26 Nov 2026): 🎓 My progress (📊 My marks is one of its tabs: 28 Nov 2026), then 📚 Study
+    +`<h2>${t("El meu progrés","My progress")}</h2><div class="pml">`+r("#progress","🎓",t("El meu progrés","My progress"),t("com treballes, les teves habilitats, notes i informes","how you're working, your skills, marks and reports"))+`</div>`
     +`<h2>${t("Estudia","Study")}</h2><div class="pml">`+r("#mistakes","🔁",t("Aprèn dels teus errors","Learn from your mistakes"),t("els errors dels jocs, els writings i les activitats","mistakes from games, writings and activities"))+r("lab/practice.html"+(AS?"?student="+encodeURIComponent(AS):""),"🎯",t("Pràctica general","General practice"),t("vocabulari, gramàtica i les quatre habilitats de cada LS","vocabulary, grammar and the four skills of each LS"))+r("lab/practice.html"+(AS?"?student="+encodeURIComponent(AS):"")+"#deck","🧠",t("Targetes","Flashcards"),t("el vocabulari i la gramàtica de cada LS","the vocabulary and grammar of each LS"))+r("#exam-practice","📝",t("Exàmens de prova","Mock exams"),t("els exàmens de pràctica de cada LS","the practice exams of each LS"))
     +(ls?(window.elLsNum&&elLsNum(ls)!=="LS1"?r(lsHref(ls)+"#notes","📓",t("La meva llibreta","My notebook"),t("índex, teoria, vocabulari i els teus apunts","index, theory, vocabulary and your notes")):r(lsHref(ls)+"#notes","🎯",t("Què entra a l'examen","What's in the exam"),t("el que hem fet, paraules clau, teoria i els teus apunts","what we've done, key terms, theory and your notes"))):"")+`</div>`
     +`<h2>${t("Més","More")}</h2><div class="pml">`+r("#units","🗂",t("Les meves Learning Situations","My Learning Situations"))
@@ -712,7 +715,7 @@ function homeHtml(lss,ls,info){
   workData(lss);const miss=(S.wtabs||0)+tabsMiss(lateList(lss)),me=U&&U.uid;
   const unread=(D.ann||[]).filter(a=>String(a.text||"").trim()&&me&&!(a.read||{})[me]).length;
   const alerts=(miss?`<a class="hal late" href="#marks">⏰ <b>${miss>1?t(`Tens ${miss} activitats endarrerides`,`You have ${miss} late activities`):t("Tens 1 activitat endarrerida","You have 1 late activity")}</b><span>${miss>1?t("Mira-les","See them"):t("Mira-la","See it")} →</span></a>`:"")
-    +(lvNew()?`<a class="hal news" href="#marks">📐 <b>${t("Nou: ara compta com de bé fas cada activitat","New: how well you do each activity now counts")}</b><span>${t("Tens dues setmanes per entregar-la","You have two weeks to hand it in")} →</span></a>`:"")
+    +(lvNew()?`<a class="hal news" href="#marks">📐 <b>${t("Nou: ara compta com de bé fas cada activitat","New: how well you do each activity now counts")}</b><span>${t(`Tens ${WK()[0]} setmanes per entregar-la`,`You have ${WK()[1]} weeks to hand it in`)} →</span></a>`:"")
     +(unread?`<a class="hal news" href="#news">📣 <b>${unread>1?t(`${unread} anuncis nous del professor`,`${unread} new announcements from your teacher`):t("1 anunci nou del professor","1 new announcement from your teacher")}</b><span>${t("Llegeix","Read")} →</span></a>`:"");
   const nx=nextFor(ls,info),{p,gi}=planOf(ls),num=p&&gi>=0&&nx?lpNums(p,gi)(nx.a):"";
   const cont=nx?`<div class="cont"><div class="ck">${t("Continua on ho vas deixar","Continue where you left off")}</div><div class="ct">${num?num+" · ":""}${esc(nx.a.title)}</div>`
@@ -1101,8 +1104,8 @@ function marksHead(lss,ls){if(EL_CATALOG.some(a=>a.ls===ls.id&&a.checkpoint))cpL
     +(lss.length>1?`<div class="mkls">${lss.map(l=>`<button type="button" class="${l.id===ls.id?"on":""}" data-do="ls" data-ls="${l.id}" title="${esc(lsState(l))}">${lsName(l)}</button>`).join("")}</div>`:"")+`</div>`}
 const cpMark=ls=>{if(!D.cpd)return null;let s=0,m=0;cpList(ls).forEach(a=>{const d=cpOf(a),x=d&&(d.fb||d.sc);if(x&&x.max){s+=+x.score;m+=+x.max}});return m?{s,m}:null};
 // the rule in plain words (Roger, 24 Nov 2026: "feedback will have NA to AE and students will have 2 weeks to turn in, after that they will have a NA")
-const lvRule=()=>t(`Des del ${when(lvFrom())}, compta <b>com de bé</b> fas cada activitat: Excel·lent, Notable, Satisfactori o No assoliment. Tens <b>dues setmanes</b> des de la classe (o des que són deures) per entregar-la; després és No assoliment i compta 0. Les vacances no compten.`,
-  `From ${when(lvFrom())}, <b>how well</b> you do each activity counts: Excellent, Very good, Satisfactory or Not satisfactory. You have <b>two weeks</b> from the class (or from when it is set as homework) to hand it in; after that it is Not satisfactory (No assoliment) and counts 0. Holidays don't count.`);
+const lvRule=()=>t(`Des del ${when(lvFrom())}, compta <b>com de bé</b> fas cada activitat: Excel·lent, Notable, Satisfactori o No assoliment. Tens <b>${WK()[0]} setmanes</b> des de la classe (o des que són deures) per entregar-la; després és No assoliment i compta 0. Les vacances no compten.`,
+  `From ${when(lvFrom())}, <b>how well</b> you do each activity counts: Excellent, Very good, Satisfactory or Not satisfactory. You have <b>${WK()[1]} weeks</b> from the class (or from when it is set as homework) to hand it in; after that it is Not satisfactory (No assoliment) and counts 0. Holidays don't count.`);
 const lvNew=()=>{if(!lvTerm()||ELWeek.today()>elHandInBy(lvFrom()))return false;try{return localStorage.getItem("el_lv_seen")!=="1"}catch(e){return true}};
 function marksHome(lss,ls){try{if(lvTerm())localStorage.setItem("el_lv_seen","1")}catch(e){}const M=lsMarks(ls),g=(window.EL_GRADING||{})[ls.id],W=workData(lss);
   const pr=D.me.group?(ELWeek.plans(D.me.group)||[]).find(y=>y.ls===ls.id):null,exDay=pr?ELWeek.exam(pr.p,pr.gi):null;
@@ -1341,7 +1344,10 @@ const ptBestOf=id=>{const p=D.pt||{},tm=D.tm||{},ok=tm.bestOk||{};return Math.ma
 // the activities that were due to before the Monday exam"): {b: what counts, could: what it would be with nothing missing, miss}
 const myBonus=id=>{const could=elBonus(+(D.pt||{})[id]||0,ptBestOf(id)),miss=could>0?ptMissOf(id):[];return {b:miss.length?0:could,could,miss}};
 // a term mark with my bonus, capped at 10 (n = 1, 2, 3; only a term that has started)
-const withBonus=(m,n)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIndex(x=>x.id===elTerm())+1<n)return {m,b:0};const x=myBonus(T.id);return {m:Math.min(10,m+x.b),base:m,b:x.b,x}};
+// 🛟 the safety net (🤝 Inclusion, el-inclusion.js "net"): under 5 with every activity due in the term done = 5 (teacher.html termFinal)
+const withBonus=(m,n)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIndex(x=>x.id===elTerm())+1<n)return {m,b:0};const x=myBonus(T.id);
+  if(INC().net&&m<5&&D.me.group)try{m=elIncNet(m,INC(),ptMissOf(T.id).length)}catch(e){}
+  return {m:Math.min(10,m+x.b),base:m,b:x.b,x}};
 function pointsLine(){
   const p=D.pt||{},bestOf=ptBestOf,missOf=ptMissOf;
   if(!EL_TERMS.some(x=>+p[x.id]>0)&&!bestOf(elTerm()))return "";   // no points in my group yet
@@ -1629,7 +1635,7 @@ function lsMarks(ls){const g=(window.EL_GRADING||{})[ls.id];if(!g||!g.blocks)ret
     const total=exam!=null&&fp!=null?g.blocks.reduce((n,b)=>n+val[b.id]*b.w,0)/g.blocks.reduce((n,b)=>n+b.w,0):null;
     return {only:true,exam,fp,daily:null,total,w:{daily:0,exam:W("exam"),fp:W("fp")}}}
   const exam=em?elBoosted(got.reduce((n,[k])=>n+(+sc[k].score),0)/em*10,xf):p.exam??null;
-  const v={exam,fp:p.fp??(fpMissed(ls)?0:null),gv:p.gv??null,other:p.other??null};
+  const v={exam,fp:p.fp??(fpMissed(ls)?0:null),gv:p.gv??null,other:INC().four?null:p.other??null};   // 🤝 only the four skills: the other competences are left out
   const cw=g.blocks.filter(b=>b.id!=="exam"&&b.id!=="fp"),cs=cw.filter(b=>v[b.id]!=null),cont=cs.length?cs.reduce((n,b)=>n+v[b.id]*b.w,0)/cs.reduce((n,b)=>n+b.w,0):null;
   const has=g.blocks.filter(b=>v[b.id]!=null),total=has.length?has.reduce((n,b)=>n+v[b.id]*b.w,0)/has.reduce((n,b)=>n+b.w,0):null;
   return {exam,fp:v.fp,daily:cont,total,v,w:{daily:elFormativeShare(ls.id),exam:W("exam"),fp:W("fp")}}}
@@ -1686,7 +1692,7 @@ function zeroLine(ls,M,g,P){const zs=zeroSteps(ls,g);if(!zs.length)return "";
 function progressBox(ls){const g=(window.EL_GRADING||{})[ls.id];if(!g||g.only||!g.blocks)return "";
   const x=D.rs[ls.id+"/assessment"]||{},p=x.progress||{},e=g.exam,sc=x.sections||{};
   const M=lsMarks(ls),v=M.v,exam=M.exam,cont=M.daily,total=M.total,W=id=>(g.blocks.find(b=>b.id===id)||{}).w||0,share=M.w.daily;
-  const cw=g.blocks.filter(b=>b.id!=="exam"&&b.id!=="fp");
+  const cw=g.blocks.filter(b=>b.id!=="exam"&&b.id!=="fp"&&!(b.id==="other"&&INC().four));   // 🤝 only the four skills: no "Other competences" row
   const pr=(ELWeek.plans(D.me.group)||[]).find(y=>y.ls===ls.id),exDay=pr?ELWeek.exam(pr.p,pr.gi):null;
   // in tabs (activities), as everywhere on the board (Roger, 7 Nov 2026): due = tabs of the paths whose day has passed, done = those done
   const dw=D.me.group?elDueWork(D.me.group,elTerm(),l=>D.ls[l]).filter(([a])=>a.ls===ls.id):[],due={length:dw.reduce((n,[a,,o])=>n+elTabsTotal(a,o),0)},done=due.length-tabsMiss(dw);
@@ -1752,6 +1758,9 @@ const NMCA={"Listening":"Comprensió oral","Reading":"Comprensió lectora","Voca
   "Video: local link (group)":"Vídeo: relació amb el nostre entorn (grup)","My vlog":"El meu vlog","My script and slides":"El meu guió i les diapositives","My fact file and credits":"La meva fitxa i els crèdits"};
 const nmT=n=>EN?n:NMCA[n]||n;
 // a final-product row (rows marked by level, not LS1's rubric mark) on criterion c with no mark yet: the "other" half of c waits for it
+// 🤝 Inclusion: this student's adaptations (plain switches; el-inclusion.js), {} for everyone else
+const INC=()=>(D&&(D.inc||(D.me&&D.me.inc)))||{};
+const WK=()=>INC().time?["tres","three"]:["dues","two"];   // ⏳ More time: three weeks to hand in, not two
 const fpWait=(g,P,c)=>{const f=g.fp;if(!f||f.mark||!f.rows)return false;const rs=f.rows.filter(r=>r.c===c);return rs.length>0&&rs.every(r=>(P.fp||{})[r.step+"|"+r.c]==null)};
 function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)return [];
   const x=D.rs[l.id+"/assessment"]||{},pr=x.progress||{},P=pr.parts||{},sc=x.sections||{},fin=x.final||{},SC=window.EL_STEP_CRITERIA||{};
@@ -1783,6 +1792,7 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
     else if(b.id==="other")pcs=spread(g.other||[],w,null,["📚 "+t("Feina diària als learning paths","Daily work in the learning paths"),""]).map(y=>Object.assign(y,{m:fpWait(g,P,y.c)?null:(P.other||{})[y.c]??null}))
       .flatMap(y=>seg.other&&seg.other[y.c]?seg.other[y.c].map(e=>Object.assign({},y,{w:y.w*e.f,m:y.m==null?null:e.m,tt:e.t})):[y]);
     pcs.forEach(y=>{if(!/^\d+\.\d/.test(String(y.c))||!(y.w>0))return;   // English criteria only ("5.1"); transversals and process/teamwork out
+      if(INC().four){if(!elIncComm(y.c))return;y.eq=true}   // 🤝 only the four communicative competences, 25 % each (termMark)
       if(fin[y.c])y.m=EL_DEGREE_MARK[fin[y.c]]??y.m;y.term=y.tt||term;y.ls=l;out.push(y)})});
   // "by how much it is worked", as the dashboard (teacher.html lsWork/byWork): each competence's share of the LS is how many steps of the LS
   // activities work on its criteria (a step with two criteria counts half for each); the pieces keep their proportions inside their competence.
@@ -1795,7 +1805,10 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
   return out}
 // the term mark (Roger, 9 Nov 2026, decision card "Yes, show the term mark"): as the dashboard's whole-year view (byComp(...).mark): the
 // competences' marks weighted by their share, i.e. every piece of the term with a mark, weighted
-const termMark=ps=>{const h=ps.filter(y=>y.m!=null&&y.w>0),w=h.reduce((n,y)=>n+y.w,0);return w?h.reduce((n,y)=>n+y.m*y.w,0)/w:null};
+// 🤝 "Only the four skills" (el-inclusion.js; pieces marked eq): each competence with a mark weighs the same (teacher.html byComp)
+const termMark=ps=>{const h=ps.filter(y=>y.m!=null&&y.w>0),w=h.reduce((n,y)=>n+y.w,0);if(!w)return null;
+  if(h.some(y=>y.eq)){const by={};h.forEach(y=>{const k=String(y.c).split(".")[0],K=by[k]=by[k]||{w:0,m:0};K.w+=y.w;K.m+=y.m*y.w});const ks=Object.values(by);return ks.reduce((n,K)=>n+K.m/K.w,0)/ks.length}
+  return h.reduce((n,y)=>n+y.m*y.w,0)/w};
 // competences of some pieces: {k: {m, crit: {c: {m, w, src}}}}; a mark is the weighted average of the pieces that have one
 function compOfPieces(ps){const o={};ps.forEach(y=>{const k=String(y.c).split(".")[0],K=o[k]=o[k]||{w:0,sw:0,sm:0,crit:{}},C=K.crit[y.c]=K.crit[y.c]||{w:0,sw:0,sm:0,src:new Map(),ls:new Set()};if(y.ls)C.ls.add(y.ls);(C.pcs=C.pcs||[]).push(y);
     K.w+=y.w;C.w+=y.w;if(!C.src.has(y.src[0]))C.src.set(y.src[0],new Set());if(y.src[1])C.src.get(y.src[0]).add(y.src[1]);if(y.m!=null){K.sw+=y.w;K.sm+=y.m*y.w;C.sw+=y.w;C.sm+=y.m*y.w}});
@@ -2187,7 +2200,8 @@ function yearPcs(ps){const by={};ps.forEach(y=>{if(y.m==null||!(y.w>0))return;co
     return Object.assign({},y,{w:y.w/K.t[y.term]*(+y.term||1)/tn*K.sw})})}
 // the year mark with each term's points bonus, weighted the same way (as teacher.html yMark)
 function yearMark(ps){const m=termMark(yearPcs(ps));if(m==null)return {m};const ts=EL_TERMS.map((_,i)=>[i+1,withBonus(termMark(ps.filter(y=>y.term===i+1)),i+1)]).filter(([,x])=>x.m!=null),
-  w=ts.reduce((a,[n])=>a+n,0),b=w?Math.round(ts.reduce((a,[n,x])=>a+n*(x.b||0),0)/w*100)/100:0;return {m:Math.min(10,m+b),base:m,b,ts}}
+  w=ts.reduce((a,[n])=>a+n,0),b=w?Math.round(ts.reduce((a,[n,x])=>a+n*(x.b||0),0)/w*100)/100:0,yy=Math.min(10,m+b);
+  return {m:INC().net&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy,base:m,b,ts}}   // 🛟 every term passed (with the safety net) = the year is not under 5
 // the reports this page can open (the teacher's student view: all four), as chips at the top when there is more than one
 function repSwitch(term){const ks=REP_TS.filter(k=>repOk(k));if(ks.length<2)return "";
   return `<div class="pgterms rpsw" style="margin:0 0 10px" role="group" aria-label="${t("Informe","Report")}">${ks.map(k=>`<a class="pgt${k===term?" on":""}" href="${repHash(k)}"${k===term?' aria-current="page"':""}><b>${k==="y"?"🎓 "+t("Final del curs","Final, whole year"):esc(tmName(+k.slice(1)))}</b><small>${repDr(k)?t("esborrany","draft"):t("versió final","final version")}</small></a>`).join("")}</div>`}
@@ -2292,7 +2306,7 @@ function howCalc(tm,course){
   const inf=x=>D.ls[x]||{},R=howData(tm,course);if(!R||!R.due)return null;
   const lvOn=lvFm()[id]==="levels",addD=(d,n)=>ELWeek.add(d,n),starts={};
   const by=x=>{if(!lvOn)return null;const f=starts[x.ls]||(starts[x.ls]=elHandInStarts(inf(x.ls),D.me.group)),st=f(x.a.id,x.tab)||x.day;if(!st||st<lvFrom())return null;
-    const fl=(((D.rs[x.a.id]||{}).flags)||{})[x.tab];return elHandInBy(st,fl&&fl.done==="redo"?fl.at:null)};
+    const fl=(((D.rs[x.a.id]||{}).flags)||{})[x.tab];return elHandInBy(st,fl&&fl.done==="redo"?fl.at:null,elIncDays(INC()))};
   const rows=R.rows.slice().sort((x,y)=>x.day<y.day?-1:x.day>y.day?1:0).map(x=>{const b=by(x);return Object.assign({},x,{by:b,lv:x.done&&!(b&&x.at&&x.at>b)?hwLevel(x.a,x.tab):null,
     late:!!(b&&(x.done?x.at&&x.at>b:today>b))})});
   const VD={steady:["ok",t("🟢 Feina constant","🟢 Steady work"),t("Fas la majoria d'activitats durant la setmana després de la classe.","You do most activities within a week of the class.")],
@@ -2330,7 +2344,7 @@ function howCard(tm,course){
     const T=hwTitle(x.a,x.tab),href=esc(tabHref(x.a,x.tab));
     body+=`<tr><td class="hw-day">${dd(x.day)}</td><td><a class="hw-act" href="${href}"><span aria-hidden="true">${T.ic}</span> ${T.k?`<b>${esc(T.k)}:</b> `:""}${esc(T.ti)}</a></td><td>${stOf(x)}</td>${lvOn?`<td>${lvOf(x)}</td>`:""}<td class="hw-go">${x.done?"":`<a class="hw-do" href="${href}">${t("Fes-la","Do it")} ›</a>`}</td></tr>`});
   if(!body)body=`<tr><td colspan="${nc}" class="hw-empty">${f==="late"?"🎉 "+t("No tens res tard.","Nothing late."):f==="todo"?"🎉 "+t("No tens res per fer ara mateix.","Nothing to do right now."):t("Encara res.","Nothing yet.")}</td></tr>`;
-  const rule=lvOn?t("Cada activitat té un nivell. Tens <b>2 setmanes</b> des de la classe per fer-la; si no, és <b>No assoliment</b>. Fer-la durant la setmana després de la classe és el que t'ajuda més.","Every activity has a level. You have <b>2 weeks</b> from the class to hand it in; after that it is <b>Not satisfactory (No assoliment)</b>. Doing it within a week of the class is what helps you most.")
+  const rule=lvOn?t(`Cada activitat té un nivell. Tens <b>${INC().time?3:2} setmanes</b> des de la classe per fer-la; si no, és <b>No assoliment</b>. Fer-la durant la setmana després de la classe és el que t'ajuda més.`,`Every activity has a level. You have <b>${INC().time?3:2} weeks</b> from the class to hand it in; after that it is <b>Not satisfactory (No assoliment)</b>. Doing it within a week of the class is what helps you most.`)
     :t("Fes cada activitat durant la setmana després de la classe: és el que t'ajuda més.","Do each activity within a week of the class: it is what helps you most.");
   return `<div class="box fv hw">${fvHead("📋",t("Com estic treballant","How I'm working"),`${esc(EL_TERMS[tm-1][EN?"en":"ca"])}${to>=today?t(", fins avui",", so far"):""}`)}${tiles}`
     +`<div class="hw-h3w"><h3 class="hw-h3">📅 ${t("El que hem fet a classe, i com t'ha anat","What we did in class, and how it went for you")}</h3>${fch}</div>`
@@ -2621,7 +2635,7 @@ const lvFm=()=>(D.tm&&D.tm.formative)||{},lvFrom=()=>lvFm().from||window.EL_LV_F
 const lvTerm=d=>lvFm()[elTerm(d)]==="levels";
 function lvBy(ls,a,tab){if(!D.me.group||!window.elHandInStarts)return null;const k=ls+"|"+D.me.group;S.lvs=S.lvs||{};
   const f=S.lvs[k]||(S.lvs[k]=elHandInStarts(D.ls[ls]||{},D.me.group)),st=f(a.id,tab);if(!st||st<lvFrom()||!lvTerm(st))return null;
-  const fl=((((D.rs||{})[a.id]||{}).flags)||{})[tab];return elHandInBy(st,fl&&fl.done==="redo"?fl.at:null)}
+  const fl=((((D.rs||{})[a.id]||{}).flags)||{})[tab];return elHandInBy(st,fl&&fl.done==="redo"?fl.at:null,elIncDays(INC()))}
 const lvTag=by=>!by?"":ELWeek.today()>by?` <small class="lvby na">${t("No assoliment · no entregada a temps","Not satisfactory · not handed in on time")}</small>`
   :` <small class="lvby">📅 ${t("entrega-la fins al","hand it in by")} ${when(by)}</small>`;
 function todoItems(lss){if(!D.me.group)return [];

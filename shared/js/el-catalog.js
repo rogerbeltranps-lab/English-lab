@@ -771,7 +771,7 @@ window.elMenuLs=function(courses,group){
     .sort((a,b)=>(((info(b.id)||{}).status==="open")-((info(a.id)||{}).status==="open")));   // open LS first, as the board
 };
 // o: {root (site root URL, "" on today.html), courses:["4eso"], lss (LS list; default elMenuLs), group, ca (Catalan labels), board (the
-// board's URL, ?student= in the teacher's student view), here: "board"|"marks"|"course:<c>"|"ls:<id>"|"books"|"lang"|"games"|"practise"|"flashcards"|"help"|"phone",
+// board's URL, ?student= in the teacher's student view), here: "board"|"progress"|"course:<c>"|"ls:<id>"|"books"|"lang"|"games"|"practise"|"flashcards"|"help"|"phone",
 // app (opened as a home-screen app: no 📱)} → the buttons' HTML (classes nv, nv sub, on; shared/css/el-app.css and ls-home.css)
 window.elStudentMenu=function(o){
   const R=o.root||"",t=(ca,en)=>o.ca?ca:en,cs=o.courses||[],CN={"2eso":"2 ESO","4eso":"4 ESO"},board=o.board||R+"today.html",here=o.here||"";
@@ -779,7 +779,7 @@ window.elStudentMenu=function(o){
   const b=(k,cls,h,ic,txt,x)=>{const on=k&&k===here;return `<a class="nv${cls}${on?" on":""}" href="${h}"${on?' aria-current="page"':""}${x||""}><span class="ic${/^LS\d/.test(ic)?" lsn":""}" aria-hidden="true">${ic}</span><span class="lb">${txt}</span></a>`};
   const bq=board.split("#")[0];
   // The order (Roger, 26 Nov 2026, doc "New student's organization menu"): 🏠 My dashboard · 🗂 My course · N ESO and its LSs (an LS
-  // appears when the teacher opens it) · 🎓 My progress with 📊 My marks under it ("Details -> My marks") · 📚 Study (a heading, not a
+  // appears when the teacher opens it) · 🎓 My progress (📊 My marks is its tab, not in the menu: 28 Nov 2026) · 📚 Study (a heading, not a
   // link) with 🔁 Learn from your mistakes first (the board's #mistakes; Roger, 28 Nov 2026: "I want learn from my mistakes at the top"),
   // 🎯 General practice (lab/practice.html), 🧠 Flashcards (lab/practice.html#deck) and 📝 Mock exams (the board's #exam-practice) · 📖 Books · 🔤 Print your grammar and vocab (the board's #language) · 🎲 Games · ❓ Help. 📱 Study on your phone
   // is no longer in the menu: it is a link inside ❓ Help.
@@ -796,7 +796,9 @@ window.elStudentMenu=function(o){
   return b("board","",bq,"🏠",t("El meu tauler","My dashboard"))
     +cs.map(c=>grp("course:"+c,b("course:"+c,"",R+c+"/index.html","🗂",`${t("El meu curs","My course")} · ${CN[c]}`),
       lss.filter(l=>l.course===c).map(l=>b("ls:"+l.id," sub",R+l.course+"/"+l.id.slice(l.course.length+1)+"/index.html",elLsNum(l)||"📚",q(String(l.title).replace(/^\S+ · /,"")))).join(""))).join("")
-    +grp("progress",b("progress","",bq+"#progress","🎓",t("El meu progrés","My progress")),b("marks"," sub",bq+"#marks","📊",t("Les meves notes","My marks")))
+    // 🎓 My progress alone: 📊 My marks is one of its tabs, so it is no longer a sub-item (Roger, 28 Nov 2026: "we dont need my marks in
+    // the left menu"); on #marks the board passes here "progress", so My progress is lit
+    +b("progress","",bq+"#progress","🎓",t("El meu progrés","My progress"))
     +grp("study",`<span class="nv grp" role="button" tabindex="0"><span class="ic" aria-hidden="true">📚</span><span class="lb">${t("Estudia","Study")}</span><span class="nvc" aria-hidden="true">▾</span></span>`,
       b("mistakes"," sub",bq+"#mistakes","🔁",t("Aprèn dels teus errors","Learn from your mistakes"))+b("practise"," sub",R+"lab/practice.html","🎯",t("Pràctica general","General practice"))+b("flashcards"," sub",fl+"#deck","🧠",t("Targetes","Flashcards"))+b("examprep"," sub",bq+"#exam-practice","📝",t("Exàmens de prova","Mock exams")))
     +(cs.length?b("books","",bq+"#books","📖",t("Llibres","Books"))+b("lang","",bq+"#language","🔤",t("Imprimeix la gramàtica i el vocabulari","Print your grammar and vocab")):"")
@@ -865,7 +867,7 @@ window.EL_TMENU=[
   ["lss","🧭","Learning situations",{g:"lss"},"Every LS by course: its learning paths, groups, status and materials"],
   ["qa","🔎","Questions",{g:"qa"},"Which questions students answer well or badly the first time, by route and group"],
   ["cres","📊","Class results",{g:"cres"},"Grammar and reading together, lesson by lesson: who did it and the % right on their first check"],
-  // 🤝 Inclusion goes here, after 📊 Class results, when it is built
+  ["inc","🤝","Inclusion",{g:"inc"},"PSI, newcomers and other needs: tick what each student has and the site adapts their marks, deadlines, readings and term report"],
   "lab:Resources",
   ["mat","📚","Materials",{g:"mat"},"Class games, paper worksheets and study PDFs of every LS"],
   ["practise","🎯","Practise",{href:"lab/practice.html"},"The students' Practise, at every level"],
