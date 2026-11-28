@@ -212,7 +212,10 @@ if (process.env.EL_DEMO_WEEK) {
     const q = lps.flatMap((a) => global.EL_SECTIONS[a.id].map(([s]) => [a, s])), days = {}, ticks = {};
     global.ELWeek.classDays(g.id, '2026-11-09', '2026-12-04').forEach((d, k) => {
       const two = q.splice(0, 2); if (!two.length) return;
-      const a = two[two.length - 1][0], n = lps.indexOf(a) + 1, deck = (global.EL_GAMES || []).find((z) => z.id === `${g.course}-ls2-lp${n}-${k % 2 ? 'grammar' : 'vocab'}`);
+      const a = two[two.length - 1][0], n = lps.indexOf(a) + 1, kind = k % 2 ? 'grammar' : 'vocab', G = global.EL_GAMES || [];
+      // the LP's own game, else the nearest earlier LP's game of that kind; one coming class has none, to show "No closing game yet"
+      let deck = null; for (let m = n; m > 0 && !deck; m--) deck = G.find((z) => z.id === `${g.course}-ls2-lp${m}-${kind}`);
+      if (d === '2026-12-02') deck = null;
       const its = [...(k % 3 === 0 ? [SHD] : []), ...two.map(([b, s]) => b.id + '#' + s), ...(deck ? [a.id + '#game:' + deck.id] : [])];
       days[d] = its; if (d < today) its.forEach((it) => { ticks[ls + '|@' + d + '#' + it] = d; });
     });

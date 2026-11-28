@@ -145,7 +145,7 @@ tfoot tr.avg td{background:#f1f5f9;border-top:2px solid #94a3b8}
 .hwd{border:1px solid #e2e8f0;border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:6px;min-width:0;background:#fff}.hwd.today{border:2px solid #2563eb}.hwd.past{background:#f8fafc}
 .hwd h4{margin:0;font-size:13px;color:#334155}.hwc,.hwc *{text-decoration:none!important}.hwc{display:flex;flex-direction:column;gap:2px;border-left:4px solid #2563eb;background:#eff6ff;border-radius:8px;padding:5px 7px;font-size:12px;line-height:1.35;color:#0f172a;text-decoration:none}
 .hwc.c2eso{border-left-color:#16a34a;background:#ecfdf3}.hwc:hover{filter:brightness(.97)}.hwc>b{font-size:12.5px}.hwl{display:flex;gap:4px}.hwl i{font-style:normal;flex:none;width:17px;text-align:center}.hwl.say span{font-style:italic}
-.hwl.ex{color:#991b1b;font-weight:700}.hwok{color:#15803d;font-weight:800}.hwrep{font-style:normal;color:#9a3412;background:#ffedd5;border-radius:6px;padding:0 4px;font-size:11px;white-space:nowrap}
+.hwl.ex{color:#991b1b;font-weight:700}.hwl.nog span{color:#9a3412;background:#ffedd5;border-radius:6px;padding:0 4px;font-weight:700}.hwok{color:#15803d;font-weight:800}.hwrep{font-style:normal;color:#9a3412;background:#ffedd5;border-radius:6px;padding:0 4px;font-size:11px;white-space:nowrap}
 .hwx{background:#fee2e2;border-left:4px solid #dc2626;border-radius:8px;padding:4px 7px;font-size:12px;font-weight:700;color:#991b1b}.hwkk{margin:6px 0 0;font-size:12px}
 .brf .bls{display:inline-flex;gap:4px;flex:none;align-self:center}.brf .bls .chip{font-size:12px;padding:3px 9px}
 @media(max-width:1100px){.hwkg{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto}}
@@ -1898,8 +1898,8 @@ function hwkTime(gid,d){const T=window.EL_TIMETABLE,dn=["Sun","Mon","Tue","Wed",
 // 🔁 the last class day in the 4 weeks before d when the group had the same saying, or null
 function hwkSame(gid,d,say){if(!say)return null;
   return ELWeek.classDays(gid,ELWeek.add(d,-28),ELWeek.add(d,-1)).reverse().find(c=>{const y=hwkPlan(gid,c);return y&&wuOn(agOf(y),c)&&wuSay(y,c)[0]===say})||null}
-// a class game's name: as on the Time plan, else from the game's deck ("LP3 · grammar game")
-const hwkGame=it=>{const n=itName(it);if(!/^game:/.test(n))return n;const z=(window.EL_GAMES||[]).find(g=>"game:"+g.id===n);return z?String(z.lp||"").split(" · ")[0]+" · "+({vocab:"vocabulary",grammar:"grammar"}[z.kind]||"class")+" game":"Class game"};
+// a class game's name: as on the Time plan, else from the game's deck in the same words ("🧩 Grammar · LS2")
+const hwkGame=it=>{const n=itName(it);if(!/^game:/.test(n))return n;const z=(window.EL_GAMES||[]).find(g=>"game:"+g.id===n);return z?({vocab:"📚 Vocabulary",grammar:"🧩 Grammar"}[z.kind]||"🎲 Class game")+" · "+String(z.ls||"").split(" · ")[0]:"Class game"};
 const isGameIt=it=>{const i=String(it).indexOf("#");return i>0&&isGame(it.slice(i+1))};
 function hwkClass(g,d){const x=hwkPlan(g.id,d),tm=hwkTime(g.id,d),go=x?`href="#" data-do="bgo" data-g="${g.id}" data-p="plan" data-ls="${x.ls}"`:`href="#" data-do="tab" data-g="${g.id}"`;
   const hd=`<b>${tm?esc(tm)+" · ":""}${esc(g.name)}</b>`;
@@ -1917,6 +1917,9 @@ function hwkClass(g,d){const x=hwkPlan(g.id,d),tm=hwkTime(g.id,d),go=x?`href="#"
     const a=byId(it.slice(0,it.indexOf("#")));if(!a)return;const lp=(((ag.lab||{})[a.id]||agLab(x,a)).match(/^(LP\d+|Final product|🎲 Surprise questions|📖 .*)/)||[])[1]||shortTi(a),p=it.slice(it.indexOf("#")+1);
     line(NUMS[n++]||"•",esc(p?lp+" · "+itName(it):lp)+ok(it))});
   its.filter(isGameIt).forEach(it=>line("🎮",esc(hwkGame(it))+ok(it)));
+  // every class ends with a grammar or vocabulary game (Roger, 28 Nov 2026: "remember I like to finish with a grammar or vocabulary games"):
+  // a class from today on with activities but no game says so, to add one on the Time plan
+  if(n&&!its.some(isGameIt)&&ag.exam!==d&&d>=ELWeek.today())line("🎮","No closing game yet","nog","Add a 🧩 Grammar or 📚 Vocabulary game to this class on the 📅 Time plan");
   if(ag.exam===d)line("📝","Exam"+ok("exam"),"ex");
   return `<a class="hwc c${g.course}" ${go} title="Open ${esc(g.name)}'s 📅 Time plan">${hd}${L.join("")||`<span class="muted">Nothing planned yet</span>`}</a>`}
 function hwkCard(){const o=wkOpen(),wd=(new Date(o+"T12:00").getDay()+6)%7,mon=ELWeek.add(ELWeek.add(o,-wd),7*S.hwkOff),t=ELWeek.today(),T=window.EL_TIMETABLE||{};
@@ -1932,7 +1935,7 @@ function hwkCard(){const o=wkOpen(),wd=(new Date(o+"T12:00").getDay()+6)%7,mon=E
     +`<span class="hwkn"><button type="button" class="chip" data-do="hwkgo" data-v="-1" title="The week before">‹</button><button type="button" class="chip ${S.hwkOff===0?"on":""}" data-do="hwkgo" data-v="0">${esc(ELWeek.date(days[0]))} – ${esc(ELWeek.date(days[4]))}</button><button type="button" class="chip" data-do="hwkgo" data-v="1" title="The week after">›</button></span>`
     +`<a class="hwkall" href="#" data-do="hplace" data-p="week" title="Every group's week on the Time plan">Open the Time plan ›</a></div>`
     +`<div class="hwkg">${days.map(cell).join("")}</div>`
-    +`<p class="muted hwkk">💬 saying of the day (🔁 the group had it in the last 4 weeks) · 🔥 warm-up game · 🗣 shadowing · ① ② the activities · 🎮 closing game · ✓ done in class. All from your 📅 Time plan; a click opens it.</p></div>`}
+    +`<p class="muted hwkk">💬 saying of the day (🔁 the group had it in the last 4 weeks) · 🔥 warm-up game · 🗣 shadowing · ① ② the activities · 🎮 closing game (grammar or vocabulary; “No closing game yet” when a coming class has none) · ✓ done in class. All from your 📅 Time plan; a click opens it.</p></div>`}
 function render0(){
   const D=S.D;S.P=people();
   const studs=Object.values(S.P),inGr=g=>studs.filter(s=>!s.tester&&(s.group||"none")===g&&!(g==="none"&&((S.D.acc||{}).hidden||{})[s.uid])),n=g=>inGr(g).length,cnt=g=>listed()?inGr(g).filter(s=>!s.away).length+"/"+n(g):n(g);
