@@ -467,4 +467,11 @@
   body.tph .tttab tr:first-child{display:none}
   body.tph .tttab td{border:0;padding:2px 0}body.tph .tttab tr{padding:8px 0;border-bottom:1px solid #e2e8f0}
   body.tph .ttslot{flex-wrap:wrap;margin-right:6px;max-width:100%;box-sizing:border-box}   /* a day off from … to …: two dates, on two lines */
+  /* 👥 Class list and one page per student (part 5, 28 Nov 2026): the list scrolls sideways with the name in place (8c above); the
+     student's page stacks its cards two by two and its boxes one under the other */
+  body.tph .clf .cfind{max-width:none;flex:1 1 100%}
+  body.tph .scards{grid-template-columns:1fr 1fr;gap:8px}body.tph .sc1 b{font-size:18px}
+  body.tph .sgrid{grid-template-columns:minmax(0,1fr)}
+  body.tph .sbar{grid-template-columns:minmax(0,1fr) 44px 80px}
+  body.tph .sph h1{font-size:22px}
 }

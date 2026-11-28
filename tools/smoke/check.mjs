@@ -178,6 +178,26 @@ for (const size of SIZES) {
         await report(label('Dashboard', size, `4ESO A › ${t}${q ? ' › ' + q : ''}`), size, c, extra);
       }
     }
+    // 👥 Class list → one student's page (part 5, 28 Nov 2026): the list has a line per student, Open › opens their page, and each of its
+    // eight tabs opens, lit, with something on it, on every screen
+    {
+      await tap('.gtabs a[data-t="stu"]'); await tap('.gsubs a[data-p="roster"]');
+      const n = await c.page.$$eval('#main tr.cl-r', (r) => r.length);
+      const extra = n ? [] : ['the Class list has no students'];
+      await tap('#main tr.cl-r button[data-do="stuopen"]');
+      const st = await c.page.$$eval('#main .stabs a[data-t]', (a) => a.map((e) => e.dataset.t));
+      if (st.length !== 8) extra.push(`a student's page has ${st.length} tabs, not 8`);
+      await report(label('Dashboard', size, '4ESO A › Class list'), size, c, extra);
+      for (const t of st) {
+        await tap(`#main .stabs a[data-t="${t}"]`);
+        const on = await c.page.evaluate(() => ({ t: document.querySelector('#main .stabs a.on')?.dataset.t, g: document.querySelector('.gtabs a.on')?.dataset.t, n: (document.querySelector('#main .stabs')?.nextElementSibling?.innerText || '').trim().length }));
+        const ex = await look(c.page, size);
+        if (on.t !== t) ex.push(`the student's tab is not lit (lit: ${on.t || 'nothing'})`);
+        if (on.g !== 'stu') ex.push('👥 Students is not lit on a student\'s page');
+        if (on.n < 10) ex.push('the tab is empty');
+        await report(label('Dashboard', size, `4ESO A › a student's page › ${t}`), size, c, ex);
+      }
+    }
     // 📋 Activities done in class on a phone: the summary list that fits the screen, and ▦ Whole table still there
     if (size.phone) {
       await tap('.gtabs a[data-t="prog"]'); await tap('.gsubs a[data-p="students"]');

@@ -225,6 +225,19 @@ table.fpt td,table.fpt th{text-align:left;vertical-align:middle}table.fpt td.n{w
 .gsubs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .gsubs a{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;background:#eef1f6;color:#334155;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
 .gsubs a:hover{background:#e0e7ff;color:#1e3a8a}.gsubs a.on{background:#dbeafe;color:#1d4ed8;box-shadow:inset 0 0 0 1px #93c5fd}
+/* 👥 Class list + one page per student (part 5, 28 Nov 2026) */
+.clf{align-items:center;gap:8px}.clf .cfind{max-width:260px}
+table.cltab td,table.cltab th{text-align:center;white-space:nowrap;padding-left:8px;padding-right:8px}table.cltab thead th{white-space:normal;font-size:13px;line-height:1.25;min-width:56px}table.cltab td.stu,table.cltab th.stu{text-align:left}
+table.cltab tbody tr:hover{background:#f8fafc}table.cltab .chip{padding:3px 10px}
+.sph{margin:0 0 10px}.sph h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px}.sph .crumb{margin:0}.sacts{margin-top:8px;gap:6px}
+.gsubs.stabs{border-bottom:2px solid #e2e8f0;gap:2px;margin:6px 0 14px}.gsubs.stabs a{background:none;border-radius:8px 8px 0 0;margin-bottom:-2px;border-bottom:2px solid transparent}
+.gsubs.stabs a.on{background:none;box-shadow:none;color:#1d4ed8;border-bottom-color:#1d4ed8}
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.sc1{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.sc1 b{font-size:20px;line-height:1.25;color:#0f172a}.sc1 span{font-size:13px;color:#64748b}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sgrid>.box{margin:0}
+.sbar{display:grid;grid-template-columns:150px 52px 1fr;align-items:center;gap:8px;margin:6px 0}.sbar i{height:10px;background:#f1f5f9;border-radius:99px;overflow:hidden}.sbar em{display:block;height:100%;border-radius:99px}
+.sneed{margin:0;padding-left:18px}.sneed li{margin:4px 0}
+table.stl td,table.stl th{text-align:center}
 a.tile.c2eso{border-left:6px solid #16a34a}a.tile.c4eso{border-left:6px solid #2563eb}a.tile.c2eso .ti b,a.tile.c4eso .ti b{font-size:20px}
 details.how{margin:4px 0 10px}details.how>summary{color:#3157d5;font-weight:700;font-size:14px;cursor:pointer}
 @media (max-width:980px){.tshell{grid-template-columns:1fr;gap:6px}.tside{position:sticky;top:0;z-index:20;flex-direction:row;overflow-x:auto;max-height:none;padding:8px 0;background:rgba(248,250,252,.96);backdrop-filter:blur(10px);border-bottom:1px solid #e5e7eb}
@@ -317,7 +330,7 @@ table.shortnm .stu{min-width:0;width:72px;max-width:72px;white-space:normal;text
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128t"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128u"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -1693,11 +1706,11 @@ const gtCenter=()=>document.querySelectorAll("#main .gtabs,#main .gsubs").forEac
 // 🗂 A group's 7 tabs and their sub-tabs (Roger, 28 Nov 2026, part 3 of the dashboard proposal): [id, icon, name, places]. Every sub-tab is
 // one of the old tiles' places, unchanged ("year" = 📆 Term and year marks, S.year; "games" = 🎮 Class games and theory, a new tab). A tab
 // opens the sub-tab last used in it (S.gsub), so another group in the menu keeps the same place, as before.
-const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att"]],
+const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att","lv1"]],
   ["prog","📈","Progress",["students","prog","spk","fd","games"]],["mark","✅","Marking",["todo","fp","exams"]],["rep","🎓","Marks and reports",["marks","year","reports"]],["msg","💬","Messages",["msgs"]]];
 const GSUB={home:["⭐","Overview","the alerts, the class briefing and the ⛵ class map with 🧭 Class steps"],voyage:["⛵","Class voyage","every student by steps done and LS mark so far: who needs a push"],
   plan:["📅","Time plan","your agenda: drag learning paths to class days"],paths:["📈","Learning paths","open and lock, assessment criteria"],cov:["🎯","Coverage","criteria, competences, grammar and lexicon worked, this LS and the year"],
-  roster:["👥","Class list","the levels from the LS1 exam (every student's route) and the student list"],att:["🙋","Attendance","who was absent or late in each class: the register"],
+  roster:["👥","Class list","one line per student: how they work, activities done, level, term mark, attendance, streak; Open › for their own page"],lv1:["🧭","Levels and student list","the levels from the LS1 exam (every student's route) and the student list (import, add, edit)"],att:["🙋","Attendance","who was absent or late in each class: the register"],
   students:["📋","Activities done in class","every LS and term: progress, answers, exam, points, levels (it was 👥 Students' progress)"],prog:["🌱","Skills over time","skill mastery over time, skills radar, criteria: the group or one student"],
   spk:["🗣","Speaking","words said well and wrong, vocabulary, grammar, how they build the talk: only for you"],fd:["🧠","Flashcards","who studies them, and their decks as they see them"],
   games:["🎮","Class games and theory","the class games of this LS: % right, each student's answers and theory notes (opens in a new tab)"],
@@ -1726,7 +1739,7 @@ const ATT={g:null,list:null,busy:false,err:""};
 function attLoad(gid,force){if(!force&&ATT.g===gid&&(ATT.list||ATT.busy))return;ATT.g=gid;ATT.list=null;ATT.err="";
   if(DEMO){ATT.list=[];return}ATT.busy=true;
   F.getDocs(F.query(F.collection(db(),"attendance"),F.where("group","==",gid))).then(q=>{if(ATT.g===gid)ATT.list=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>a.start-b.start)},
-    e=>{console.warn("attendance",e);if(ATT.g===gid){ATT.err=e.code||e.message||String(e);ATT.list=[]}}).then(()=>{ATT.busy=false;if(S.place==="att"&&S.g===gid)render()})}
+    e=>{console.warn("attendance",e);if(ATT.g===gid){ATT.err=e.code||e.message||String(e);ATT.list=[]}}).then(()=>{ATT.busy=false;if(["att","roster","one"].includes(S.place)&&S.g===gid)render()})}
 const attSt=(r,e)=>(r.late||{})[e]?"late":(r.absent||{})[e]?"abs":"ok";
 function attPage(grp){attLoad(grp.id);
   const head=`<div class="bar"><button class="g" data-do="attre">🔄 Update</button> <span class="muted">Saved from the class panel at the start of each class (🙋 Save attendance). Tap a cell to change it: ✓ here → ✗ absent → ⏰ late.</span></div>`;
@@ -2044,7 +2057,11 @@ function render0(){
     // below it (routes, points, student list) are for the whole group
     students:()=>stuBar(grp,lss,mine)+`<div class="bar">${stuF}</div>`+lpAll,
     // 👥 Students › Class list: the levels from the LS1 exam (every student and their route) and the student list (part 3, 28 Nov 2026)
-    roster:()=>(t=>t?`<div class="bar stuf">${t}</div>`:"")(showTBtn(studs))+routesBox(grp,inG.filter(s=>!s.tester))+rosterBox(shown),
+    // 👥 Students › Class list = one line per student, Open › = their own page (part 5, 28 Nov 2026); the levels from the LS1 exam and the
+    // student list (import, add, edit; part 3's Class list) moved to the next sub-tab, 🧭 Levels and student list, unchanged
+    roster:()=>`<div class="bar stuf">${stuF}${showTBtn(studs)}</div>`+classList(grp,shown),
+    lv1:()=>(t=>t?`<div class="bar stuf">${t}</div>`:"")(showTBtn(studs))+routesBox(grp,inG.filter(s=>!s.tester))+rosterBox(shown),
+    one:()=>{const s0=S.P[S.stuU];if(!s0||s0.group!==grp.id&&!s0.tester){S.place="roster";return place.roster()}return stuPage(grp,s0)},
     msgs:()=>msgsBoxes(),
     cov:()=>covPage(grp,ls),
     att:()=>attPage(grp),
@@ -2063,7 +2080,7 @@ function render0(){
   const np=pbNew().length,nw=sgNew().length,nr=msgNew(grp.id).length,x=p&&gi>=0?{ls,p,gi,gid:grp.id}:null,nb=x?behind(x).length:0;
   const fa=fpAct(ls,list),fw=fa?fpWaiting(fa,inG.filter(s=>!s.away&&!s.tester)):0,tLate=/❌|Possible copy/.test(todoH);
   if(!place[S.place]&&!S.year&&!S.reps)S.place="home";
-  const gcur=S.year?"year":S.reps?"reports":S.place==="plan2"?"plan":S.place,gt=GTABS.find(t=>t[3].includes(gcur))||GTABS[0];S.gsub[gt[0]]=gcur;
+  const gcur=S.year?"year":S.reps?"reports":S.place==="plan2"?"plan":S.place==="one"?"roster":S.place,gt=GTABS.find(t=>t[3].includes(gcur))||GTABS[0];S.gsub[gt[0]]=gcur;
   const subB={plan:[nb,true],todo:[nTodo,tLate],fp:[fw,false],msgs:[np+nw+nr,!!np],cov:gt[0]==="plan"?[covGaps(grp,ls),true]:[0]},
     tabB={plan:subB.plan,mark:[nTodo+fw,tLate],msg:subB.msgs},bdg=b=>b&&b[0]?`<span class="tb ${b[1]?"late":""}">${b[0]}</span>`:"";
   const tabs=`<nav class="gtabs" aria-label="${esc(grp.name)}">${GTABS.map(t=>`<a href="#" class="${t===gt?"on":""}" data-do="gtab" data-t="${t[0]}" title="${esc(t[3].filter(q=>q!=="home").map(q=>GSUB[q][1]).join(" · "))}">${t[1]} ${t[2]}${bdg(tabB[t[0]])}</a>`).join("")}</nav>`
@@ -2072,7 +2089,7 @@ function render0(){
         :`<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
   if(S.year){$("#main").innerHTML=headOf(false)+tabs+`<div class="bar">${filters}</div>`+yearView(grp,shown);return}
   if(S.reps){$("#main").innerHTML=headOf(false)+tabs+repView(grp,shown);return}
-  if(S.place!=="home"){const wide=["students","roster","att","msgs","fd","reports"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
+  if(S.place!=="home"){const wide=["students","roster","lv1","one","att","msgs","fd","reports"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
   else{
     const al=lsWarn(ls,grp,mine(EL_LS.find(l=>l.id===ls)))
       +(nb?tAlert("plan","⏰",`${plural(nb,"earlier session")} not ticked`,"Tick them"):"")
@@ -6343,6 +6360,87 @@ function pbClaude(id){
 // ---- student list (roster): import from Excel, add, edit, remove
 // (Roger, 9 Nov 2026: "here I have repeated info") no separate 🎮 Class games table in the Student list: the 🧩 📚 circles and 📝 notes are
 // next to every name in the Learning paths table above; hover a circle for every game the student played.
+// ---- 👥 Class list and one page per student (Roger, 28 Nov 2026, part 5 of the dashboard proposal: the mockup's student list and student
+// page; "ok go"). The Class list is one line per student: Level · How they work · Activities done · within a week · 📐 Level of activities ·
+// 🗓 term mark so far · 🙋 Attendance · ⚡ Streak · Last activity · Open ›. Every number is worked out the way the student's own 🎓 My progress
+// › 📋 How I'm working and the 📄 Term report work it out (elTrepTabs over the term so far), so the three always agree. No new Firestore reads:
+// 🙋 the group's attendance is the same read as the Attendance tab (once per visit), and ⚡ the flashcards are read only with ⚡ Show streaks
+// (one read per student, as 🧠 Flashcards). Open › (or a name) opens the student's own page (S.place "one", S.stuU): their header (level,
+// tutor, email, 🔑 Email their login, ✉️ Send a message, 👁 Student view, ⚙️ Details = the old window) and eight tabs (S.stuT).
+const STU_PF={steady:["🟢","Steady"],behind:["🟡","Behind"],last:["🟠","Last minute"],none:["🔴","Nothing done"]};
+let STUC={d:null,t:0,m:new Map()};
+function stuData(s,grp){if(STUC.d!==S.D||Date.now()-STUC.t>5000)STUC={d:S.D,t:Date.now(),m:new Map()};const key=s.uid+"|"+grp.id;if(STUC.m.has(key))return STUC.m.get(key);
+  const tm=EL_TERMS.findIndex(x=>x.id===elTerm())+1,T=EL_TERMS[tm-1],today=ELWeek.today(),o={tm,tName:T?T.en:"",H:null,lvl:null,mark:null,last:""};
+  if(s.uid&&!s.away&&T&&window.elTrepTabs){const [from,to]=elTermSpan("t"+tm);
+    if(!(from&&from>=today))try{o.H=elTrepTabs(EL_LS.filter(l=>l.course===grp.course).map(l=>l.id),{group:grp.id,pg:S.D.pg[s.uid]||{},infoOf:x=>S.D.ls[x]||{},term:{from,to:to<today?to:today}})}catch(e){console.warn("class list",e)}}
+  if(o.H){const v=[];o.H.rows.forEach(r=>{if(r.at&&r.at>o.last)o.last=r.at;(window.elSecSteps?elSecSteps(r.a,r.tab):[r.tab]).forEach(k=>{if((r.a.skip||[]).includes(k)||stepMode(r.a.id,k,grp.id)!=="levels")return;
+      const x=k==="recall"||isCpStep(r.a.id,k)?firstV(s.uid,r.a.id,k,grp.id):lvV(s.uid,r.a.id,k,grp.id);if(x!=null)v.push(x)})});o.lvl=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+  if(T&&s.uid){try{const TI=EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id)),bk="best|"+grp.id+"|"+tm;
+    if(!STUC.m.has(bk))STUC.m.set(bk,withS("term",T.id,()=>ptBestOk(grp.id)));
+    o.mark=termFinal(byComp(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm)).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)))}catch(e){console.warn("class list mark",e)}}
+  STUC.m.set(key,o);return o}
+// 🙋 attendance of one student: classes saved for the group, absences and late arrivals (null while the register is not read)
+function stuAtt(s,gid){if(ATT.g!==gid||!ATT.list)return null;const e=String(s.email||"").toLowerCase(),L=ATT.list;if(!L.length||!e)return {n:L.length,abs:0,late:0,pct:null,list:[]};
+  const list=L.filter(r=>attSt(r,e)!=="ok").map(r=>({r,st:attSt(r,e)})),abs=list.filter(x=>x.st==="abs").length;
+  return {n:L.length,abs,late:list.length-abs,pct:Math.round((L.length-abs)/L.length*100),list}}
+const stuStreak=(s,grp)=>s.uid&&s.uid in FDT.d?fdtStats(FDT.d[s.uid],EL_LS.filter(l=>l.course===grp.course)):null;
+const stuAgo=d=>{if(!d)return "–";const t=ELWeek.today(),n=Math.round((Date.parse(t+"T12:00:00Z")-Date.parse(d+"T12:00:00Z"))/864e5);return n<=0?"today":n===1?"yesterday":n<7?n+" days ago":ELWeek.date(d)};
+const stuLvBadge=(u,ls)=>{const l=level(u,ls);return l?`<span class="route r-${l}">${LV[l]}</span>`:'<span class="muted">–</span>'};
+function classList(grp,studs){attLoad(grp.id);const q=norm(S.stuQ||""),lss=EL_LS.filter(l=>l.course===grp.course),noFd=studs.some(s=>s.uid&&!s.away&&!(s.uid in FDT.d));
+  const rows=studs.map(s=>{const x=stuData(s,grp),H=x.H,a=stuAtt(s,grp.id),f=stuStreak(s,grp),pf=H&&STU_PF[H.profile],lv=x.lvl!=null?elDegree(x.lvl):null;
+    const open=s.uid?`data-do="stuopen" data-u="${esc(s.uid)}"`:`data-do="stu" data-u="${esc(s.uid||"")}"`;
+    return `<tr class="cl-r" data-nm="${esc(norm(fullName(s)))}"${q&&!norm(fullName(s)).includes(q)?" hidden":""}><td class="stu"><a href="#" ${open}>${name(s)}</a>${s.tester?' <span class="tag">tester</span>':""}</td>`
+      +`<td>${s.away?'<span class="muted">not signed in yet</span>':stuLvBadge(s.uid,S.ls)}</td>`
+      +`<td style="text-align:left">${pf?`${pf[0]} ${pf[1]}`:'<span class="muted">–</span>'}</td>`
+      +`<td>${H&&H.due?`<b style="color:${elPctCol(H.done/H.due*100)}">${H.done}/${H.due}</b>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${H&&H.due?`<b style="color:${elPctCol(H.inWeek)}">${H.inWeek} %</b>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${lv?`<b class="deg" style="color:${LVCOL[lv]}" title="${esc(f1(x.lvl)+" / 10")}">${lv}</b>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${x.mark&&x.mark.m!=null?`${tfCell(x.mark)} <small>${deg(elDegree(x.mark.m))}</small>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${a&&a.pct!=null?`<b style="color:${elPctCol(a.pct)}" title="${esc(a.abs+" absent · "+a.late+" late, of "+a.n+" classes saved")}">${a.pct} %</b>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${f?(f.streak?`⚡ ${f.streak}`:f.used?"⚡ 0":'<span class="muted">not used</span>'):'<span class="muted">–</span>'}</td>`
+      +`<td class="muted">${s.away?"–":esc(stuAgo(x.last))}</td>`
+      +`<td><button class="chip" ${open}>Open ›</button></td></tr>`}).join("");
+  const T=EL_TERMS.find(t=>t.id===elTerm());
+  return `<div class="box cl"><div class="bar clf"><input id="stufind" class="cfind" type="search" placeholder="🔍 Find a student" value="${esc(S.stuQ||"")}" autocomplete="off">`
+    +(noFd?`<button class="chip" data-do="fdtall" data-g="${esc(grp.id)}" title="Reads each student's flashcards once (${studs.filter(s=>s.uid&&!s.away).length} reads), as 🧠 Flashcards does">⚡ Show streaks</button>`:"")+`</div>`
+    +`<div class="wrap clw"><table class="cltab"><thead><tr><th class="stu">Student</th><th>Level</th><th>How they work</th><th title="Activities done of the ones done in class or set as homework in ${esc(T?T.en:"the term")} so far">Activities done</th><th title="Done within a week of their class">Within a week</th><th title="📐 The level of their activities so far (from Mon 30 Nov 2026)">📐 Level</th><th>🗓 ${esc(T?T.en:"Term")} so far</th><th title="Classes they were here, of the classes saved in 🙋 Attendance">🙋 Attendance</th><th title="🧠 Flashcards: days in a row">⚡ Streak</th><th title="The last day they finished an activity of the term">Last activity</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    +`<p class="muted" style="margin:8px 0 0">The same numbers each student sees in 🎓 My progress › 📋 How I'm working. Open › is the student's own page: their activities, exams, final products, reports, flashcards, attendance and messages, with 🔑 Email their login and the student view.</p></div>`}
+document.addEventListener("input",e=>{if(e.target.id!=="stufind")return;S.stuQ=e.target.value;const q=norm(S.stuQ);document.querySelectorAll("#main tr.cl-r").forEach(r=>r.hidden=!!q&&!r.dataset.nm.includes(q))});
+const STU_TABS=[["ov","⭐","Overview"],["act","📋","Activities"],["ex","📝","Exams"],["fp","🎬","Final products"],["rep","📄","Reports"],["fd","🧠","Flashcards"],["att","🙋","Attendance"],["msg","💬","Messages"]];
+function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"ov",x=stuData(s,grp),H=x.H,lss=EL_LS.filter(l=>l.course===grp.course),mineLs=lss.filter(l=>elLsForGroup(l,S.D.ls[l.id],grp.id));
+  const nw=msgSent(u).filter(msgWait).length,rq=((S.D.lv[u]||{})[S.ls]||{}).request;
+  const info=[s.ro&&s.ro.tutor?"tutor: "+esc(s.ro.tutor):"",s.email?`✉️ ${esc(s.email)}`:"<b>no email yet</b>"].filter(Boolean).join(" · ");
+  const head=`<div class="ph sph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="roster">‹ ${esc(grp.name)} · Students</a></p><h1>${name(s)} ${stuLvBadge(u,S.ls)}</h1>`
+    +`<div class="sub"><span class="muted">${info}</span></div><div class="bar sacts">${loginLine(u)?`<button class="chip" data-do="loginmail" data-u="${esc(u)}">🔑 Email their login</button>`:""}<button class="chip" data-do="msgnew" data-u="${esc(u)}">✉️ Send a message</button>`
+    +`<a class="chip" href="today.html?student=${encodeURIComponent(u)}" target="_blank" rel="noopener" title="Their board, as they see it (read-only)">👁 Student view ↗</a><button class="chip" data-do="stu" data-u="${esc(u)}" title="Group, level, the student list entry and the visit history">⚙️ Details</button></div></div>`;
+  const tabs=`<nav class="gsubs stabs" aria-label="${esc(fullName(s))}">${STU_TABS.map(([k,ic,lb])=>`<a href="#" data-do="stutab" data-t="${k}"${k===t?' class="on" aria-current="true"':""}>${ic} ${lb}${k==="msg"&&nw?`<span class="tb late">${nw}</span>`:""}</a>`).join("")}</nav>`;
+  const card=(big,lab,col)=>`<div class="sc1"><b${col?` style="color:${col}"`:""}>${big}</b><span>${lab}</span></div>`,lv=x.lvl!=null?elDegree(x.lvl):null,f=stuStreak(s,grp),a=stuAtt(s,grp.id);
+  const T={
+    ov:()=>{const pr=prStu(u),sk=PR_K.map(k=>{const v=mineLs.map(l=>(pr.act[l.id]||{})[k]).filter(z=>z&&z.n),z=v.reduce((o,y)=>({s:o.s+y.s,n:o.n+y.n}),{s:0,n:0});return [k,z.n?Math.round(z.s/z.n*100):null]});
+      let need=[];try{need=corrScan().wait.filter(i=>i.u===u&&i.k==="copy")}catch(e){}
+      const marks=lss.filter(l=>mineLs.includes(l)).map(l=>{const r=lsPtsOf(s,l.id);return r&&r.m!=null?`${esc(lsLabel(l).split(" · ")[0])} <b>${f1(r.m)}</b> ${deg(elDegree(r.m))}`:r&&r.pt?`${esc(lsLabel(l).split(" · ")[0])} <span class="muted">${esc(f1(r.pt.sum??0))} points so far</span>`:""}).filter(Boolean);
+      const terms=EL_TERMS.slice(0,x.tm).map((T0,i)=>{const m=stuData(s,grp).tm===i+1?x.mark:withS("term",T0.id,()=>{try{const TI=lss.flatMap(l=>lsItems(l,grp.id));return termFinal(byComp(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1)).mark,termBonus(s,T0,ptBestOk(grp.id)))}catch(e){return null}});
+        return m&&m.m!=null?`${esc(T0.en)}${i+1===x.tm?" so far":""}: ${tfCell(m)} ${deg(elDegree(m.m))}`:""}).filter(Boolean);
+      return `<div class="scards">${card(x.mark&&x.mark.m!=null?f1(x.mark.m):"–",`🗓 ${esc(x.tName)} so far${x.mark&&x.mark.m!=null?" ("+elDegree(x.mark.m)+")":""}`)}`
+        +card(H&&H.due?`${H.done}/${H.due}`:"–",`activities done in class${H&&H.due?` · ${H.inWeek} % within a week`:""}`,H&&H.due?elPctCol(H.done/H.due*100):"")
+        +card(lv||"–","📐 level of activities",lv?LVCOL[lv]:"")+card(H&&STU_PF[H.profile]?STU_PF[H.profile].join(" "):"–","how they work")
+        +card(f?"⚡ "+f.streak:"⚡ –",f?"flashcard days in a row":`<a href="#" data-do="stutab" data-t="fd">see 🧠 Flashcards</a>`)+card(a&&a.pct!=null?a.pct+" %":"–","🙋 attendance"+(a&&a.n?` · ${a.abs} absent, ${a.late} late`:""),a&&a.pct!=null?elPctCol(a.pct):"")+`</div>`
+        +`<div class="sgrid"><div class="box"><h2>💪 Skills <small class="muted">activities, all tries</small></h2>${sk.map(([k,v])=>`<div class="sbar"><span>${PR_SK[k][0]} ${k}</span><b>${v==null?"–":v+" %"}</b><i><em style="width:${v||0}%;background:${v==null?"#e5e7eb":elPctCol(v)}"></em></i></div>`).join("")}<p class="muted">The 📈 week by week chart is in 📈 Progress › 🌱 Skills over time.</p></div>`
+        +`<div class="box"><h2>👉 Needs you</h2>${need.length||nw||rq?`<ul class="sneed">${need.map(i=>`<li>🚩 Possible copy: ${esc(i.name||"")} <a href="#" data-do="tab" data-g="flg">Check it ›</a></li>`).join("")}${nw?`<li>💬 ${plural(nw,"new answer")} to your messages <a href="#" data-do="stutab" data-t="msg">Read ›</a></li>`:""}${rq?`<li>🎯 Asks for ${esc(LV[rq])} <a href="#" data-do="stu" data-u="${esc(u)}">Answer ›</a></li>`:""}</ul>`:'<p class="muted">Nothing waiting for you.</p>'}`
+        +`<h2 style="margin-top:14px">🎓 Marks</h2>${terms.length||marks.length?`<p>${[...terms,...marks].join("<br>")}</p>`:'<p class="muted">No marks yet.</p>'}</div></div>`},
+    act:()=>{const R=H?H.rows.slice().sort((p,q)=>p.day<q.day?1:p.day>q.day?-1:0):[];
+      const list=R.length?`<div class="wrap"><table class="stl"><thead><tr><th>Class day</th><th style="text-align:left">Activity</th><th>Done</th></tr></thead><tbody>${R.map(r=>{const sec=((window.EL_SECTIONS||{})[r.a.id]||[]).find(z=>z[0]===r.tab),w=r.at&&r.at<=ELWeek.add(r.day,7);
+          return `<tr><td>${esc(ELWeek.date(r.day))}</td><td style="text-align:left"><a href="#" data-do="cell" data-u="${esc(u)}" data-a="${esc(r.a.id)}">${esc(r.a.title.split(":")[0])} › ${esc(sec?sec[1]:r.tab)}</a></td><td>${r.done?(!r.at?"✅ done":w?"✅ within a week":`🕗 later (${esc(ELWeek.date(r.at))})`):"⏳ to do"}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="muted">Nothing done in class yet this term.</p>`;
+      return `<div class="box"><h2>📋 What we did in class, and how it went for them <small class="muted">${esc(x.tName)}, newest first · a click opens their answers</small></h2>${list}</div>`
+        +`<div class="box"><h2>📈 Learning paths of ${esc(lsLabel(EL_LS.find(l=>l.id===S.ls)||{title:S.ls}))}</h2><div class="wrap"><table class="stl"><tbody>${acts(S.ls).map(a0=>{const c=cell(u,a0);return `<tr><td style="text-align:left">${a0.title} ${a0.criteria.map(pill).join("")}</td><td class="sc ${c.c}" data-do="cell" data-u="${esc(u)}" data-a="${a0.id}">${c.t}</td></tr>`}).join("")}</tbody></table></div><p class="muted">The LS picker at the top of the group page changes the LS.</p></div>`},
+    ex:()=>{const L=mineLs.filter(l=>exOf(l.id));return `<div class="box"><h2>📝 Exams</h2>${L.length?`<div class="wrap"><table class="stl"><thead><tr><th style="text-align:left">LS</th><th>Mark</th></tr></thead><tbody>${L.map(l=>`<tr><td style="text-align:left">${esc(lsLabel(l))}</td>${exCell(u,l.id)}</tr>`).join("")}</tbody></table></div><p class="muted">A mark opens their exam report, as they see it; 🔍 the points of each section.</p>`:'<p class="muted">No exams yet.</p>'}</div>`},
+    fp:()=>{const L=mineLs.map(l=>[l,fpAct(l.id)]).filter(([,a0])=>a0);return `<div class="box"><h2>🎬 Final products</h2>${L.length?`<div class="wrap"><table class="stl"><tbody>${L.map(([l,a0])=>{const c=cell(u,a0);return `<tr><td style="text-align:left">${esc(lsLabel(l))}<br><small class="muted">${esc(a0.title)}</small></td><td class="sc ${c.c}" data-do="cell" data-u="${esc(u)}" data-a="${a0.id}">${c.t}</td></tr>`}).join("")}</tbody></table></div><p class="muted">A click opens what they handed in and your marking. Every student's final product is in ✅ Marking › 🎬 Final product.</p>`:'<p class="muted">No final products yet.</p>'}</div>`},
+    rep:()=>`<div class="box"><h2>📄 Reports</h2><p>${[["#report","📄 Term 1 report"],["#report-t2","📄 Term 2 report"],["#report-t3","📄 Term 3 report"],["#report-y","🎓 Final report of the year"]].slice(0,Math.max(1,x.tm)).map(([h,l])=>`<a class="chip" href="today.html?student=${encodeURIComponent(u)}${h}" target="_blank" rel="noopener">${l} ↗</a>`).join(" ")}</p><p class="muted">Each opens the report as the student sees it. Rebuild, show the draft or publish in 🎓 Marks and reports › 📄 Term reports.</p></div>`,
+    fd:()=>{if(!(u in FDT.d)){fdtLoad(u).then(()=>{if(S.place==="one"&&S.stuU===u)render()});return `<div class="box"><p class="muted">Loading their flashcards…</p></div>`}
+      const z=stuStreak(s,grp);return `<div class="box"><h2>🧠 Flashcards</h2>${z&&z.used?`<div class="scards">${card("⚡ "+z.streak,"days in a row")}${card(z.wk.size+" / 7","days this week")}${card(z.rev7,"cards this week")}${card(z.learnt,"cards learnt")}${card(z.p30?Math.round(z.r30/z.p30*100)+" %":"–","remembered, last 30 days")}${card(esc(stuAgo(z.last)),"last studied")}</div>`:'<p class="muted">Not used yet.</p>'}<p><a class="chip" href="lab/practice.html?student=${encodeURIComponent(u)}#deck" target="_blank" rel="noopener">🧠 Their decks, as they see them ↗</a></p></div>`},
+    att:()=>{if(!a)return `<div class="box"><p class="muted">Loading the register…</p></div>`;return `<div class="box"><h2>🙋 Attendance</h2>${a.n?`<p><b>${a.pct} %</b> of ${plural(a.n,"class")} saved · ${a.abs} absent · ${a.late} late</p>${a.list.length?`<ul>${a.list.map(({r,st})=>`<li>${esc(ELWeek.date(r.day||attYmd(r.start)))} ${attHm(r.start)}: ${st==="abs"?"✗ absent":"⏰ late, connected "+attHm(r.late[String(s.email||"").toLowerCase()])}</li>`).join("")}</ul>`:'<p class="muted">Here every class.</p>'}`:'<p class="muted">No attendance saved for this group yet.</p>'}<p class="muted">Change a class in 👥 Students › 🙋 Attendance.</p></div>`},
+    msg:()=>`<div class="box"><h2>💬 Messages</h2>${msgLine(u)||'<p class="muted">No school email: messages can\'t reach them.</p>'}</div>`};
+  return head+tabs+T[t]()}
 function rosterBox(studs){
   const ro=Object.values(S.D.ro),noMail=ro.filter(r=>!r.email);
   const body=(S.D.roErr?'<p><b>The student list could not be read.</b> Publish the Firestore rules (<code>firebase deploy --only firestore:rules</code>) and reload.</p>':"")
@@ -7444,7 +7542,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
       goPlace(k.p);if(k.lp)requestAnimationFrame(()=>{const t=document.querySelector("#main .lpall"),h=[...document.querySelectorAll("#main th.lp[data-a]")].find(x=>x.dataset.a===k.lp);
         if(t)t.scrollIntoView({block:"start"});if(h)h.scrollIntoView({block:"nearest",inline:"center"})})},lsone:()=>{e.preventDefault();S.g="lss";S.ls=k.ls;goPlace("one")},hplace:()=>{e.preventDefault();S.g="plan";S.tutor="all";goPlace(k.p)},tp2go:()=>{e.preventDefault();if(k.g){S.g=k.g;S.tutor="all";S.ls=k.ls||null;S.year=S.reps=false}if(k.prog){S.tp2prog=true;S.tp2one=S.g}else S.tp2one=k.one?S.g:"";S.tp2back=k.one?k.back||"week":"";if(k.one){if(tp2Phone())S.tp2foc=true;else tp2Full(true)}goPlace("plan2")},tp2prog:()=>{S.tp2prog=!S.tp2prog;render()},nosum:()=>nosum(),allacts:()=>{S.allActs=!S.allActs;try{localStorage.setItem("el_t_allacts",S.allActs?"1":"0")}catch(e){}render()},shortnm:()=>shortnm(),showt:()=>{S.showT=!S.showT;try{localStorage.setItem("el_t_showtester",S.showT?"1":"0")}catch(e){}render()},tp2one:()=>{S.tp2one=k.g;render()},tp2pg:()=>{if(S.g!==k.g){S.g=k.g;S.tutor="all";render()}},tp2fs:()=>tp2Full(),tp2x:()=>{const bk=S.tp2back||"plan";S.tp2foc=false;S.tp2prog=false;S.tp2one="";S.tp2back="";tp2Full(false);if(bk==="week"){S.g="plan";S.tutor="all"}goPlace(bk)},cov:()=>{if(k.k==="gaps")S.cov.gaps=t.checked;else S.cov[k.k]=k.v;render()},
     covgo:()=>{Object.assign(S.cov,{t:k.t,v:"ls",gaps:false});render();const r=[...document.querySelectorAll("#main tr[data-cvk]")].find(x=>x.dataset.cvk===k.k);
-      if(r){r.scrollIntoView({behavior:"smooth",block:"center"});r.classList.remove("cvflash");void r.offsetWidth;r.classList.add("cvflash")}},route:()=>{S.route=k.r;render()},vysort:()=>{S.vySort=k.s;render()},prsk:()=>{S.prSk=k.s;render()},fdtre:()=>{Object.keys(FDT.d).forEach(u=>{if((S.P[u]||{}).group===k.g)delete FDT.d[u]});render()},spkyear:()=>{S.spkYear=!!k.v;render()},spkstu:()=>{e.preventDefault();S.spkU=k.u;render();scrollTo(0,0)},
+      if(r){r.scrollIntoView({behavior:"smooth",block:"center"});r.classList.remove("cvflash");void r.offsetWidth;r.classList.add("cvflash")}},route:()=>{S.route=k.r;render()},vysort:()=>{S.vySort=k.s;render()},prsk:()=>{S.prSk=k.s;render()},fdtre:()=>{Object.keys(FDT.d).forEach(u=>{if((S.P[u]||{}).group===k.g)delete FDT.d[u]});render()},spkyear:()=>{S.spkYear=!!k.v;render()},spkstu:()=>{e.preventDefault();S.spkU=k.u;render();scrollTo(0,0)},stuopen:()=>{e.preventDefault();S.place="one";S.stuU=k.u;S.stuT="ov";render();scrollTo(0,0)},stutab:()=>{e.preventDefault();S.stuT=k.t;render()},fdtall:()=>{Promise.all(Object.values(S.P).filter(s=>s.group===k.g&&s.uid&&!s.away&&!(s.uid in FDT.d)).map(fdtLoad)).then(render)},
     spkrun:()=>{S.spkDone=null;spkRun(SPK.todo||[],SPK.gid)},spkstop:()=>{if(SPK.run)SPK.run.stop=true;t.disabled=true},
     spkagain:async()=>{const a=byId(k.a),s=S.P[k.u],x=a&&k.s!=="fp"&&(((pstate(k.u,a)||{}).steps||{})[k.s]),r=k.s==="fp"?a&&s&&spkFpRec(s,a):x&&x.audio&&{u:k.u,s,a,k:k.s,ls:a.ls,fid:x.audio.id,secs:x.audio.s||null,at:x.date||null,title:x.title||""};
       if(!r)return;t.disabled=true;t.textContent="⏳ Roig is listening…";
