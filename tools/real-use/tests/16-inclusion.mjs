@@ -52,4 +52,32 @@ export default [{
     const st2 = await t.until(() => t.read('settings/inclusion'), (x) => x && !(x.p || {})[EMAIL], 15000);
     t.ok(st2 && !(st2.p || {})[EMAIL], '🗑 Clear all left the profile in settings/inclusion');
   },
+}, {
+  // Roger, 28 Nov 2026: "the ticks are missing". Ticks saved while the dashboard's copy of the student list was older (tools/inclusion/apply.mjs,
+  // or the dashboard on his other computer) showed the profiles but empty switches, and a Save there would have wiped them.
+  name: '🤝 Inclusion: ticks saved from elsewhere show on the dashboard at the next open, with no 🔄 Update',
+  async run(t) {
+    const { roger } = await school(t);
+    const d = await t.device(roger, { now: NOW });
+    const q = await d.open('teacher.html');
+    await q.click('#tabs [data-g="inc"]');
+    await q.locator('#main select[data-do="incadd"]').waitFor({ timeout: 20000 });
+    await q.waitForTimeout(2500);   // the dashboard keeps its copy of the student list in this browser
+    await q.close();
+    // saved from elsewhere, as tools/inclusion/apply.mjs does: switches on the list entry, profiles teacher only, with the time
+    await t.seed({ [RO]: { group: '4ESOA', first: 'Alex', surname1: 'Sample', inc: { four: true, net: true, time: true } },
+      'settings/inclusion': { p: { [EMAIL]: ['cur'] }, n: {}, updated: { __ts: Date.now() } } });
+    const q2 = await d.open('teacher.html');
+    await q2.click('#tabs [data-g="inc"]');
+    await q2.waitForFunction(() => /PSI curricular/.test(document.querySelector('#main').innerText), null, { timeout: 20000 }).catch(() => {});
+    await q2.waitForFunction(() => document.querySelectorAll('#main .inct .inca').length >= 3, null, { timeout: 20000 }).catch(() => {});
+    t.ok(await q2.locator('#main .inct .inca').count() >= 3, 'the adaptations saved from elsewhere do not show on the dashboard (it kept its old copy of the student list)');
+    // Roger, 28 Nov 2026: "when I hover over an icon I want to see the explanation of it"
+    await q2.locator('#main .inct .inca').first().hover();
+    const tipTxt = await q2.locator('.itip:not([hidden])').innerText({ timeout: 5000 }).catch(() => '');
+    t.ok(/Only the four skills/.test(tipTxt) && /CE2 to CE5/.test(tipTxt), 'hovering an adaptation icon does not show what it does: ' + JSON.stringify(tipTxt));
+    if (process.env.RU_SHOT) await q2.screenshot({ path: process.env.RU_SHOT });
+    await q2.locator('#main [data-do="incdlg"]').first().click();
+    t.ok(await q2.locator('#dlg .incr.on').count() >= 3, "the student's window shows the switches off, so a Save would wipe them");
+  },
 }];

@@ -81,5 +81,6 @@ for(const t of todo){
   await api("PATCH",DOCS+"roster/"+encodeURIComponent(t.id)+"?currentDocument.exists=true&updateMask.fieldPaths=inc",{fields:t.inc?{inc:fsv(t.inc)}:{}});
   if(t.p.length)P[t.id]=t.p;else delete P[t.id];if(t.note)N[t.id]=t.note;else delete N[t.id];
 }
-await api("PATCH",DOCS+"settings/inclusion?updateMask.fieldPaths=p&updateMask.fieldPaths=n",{fields:{p:fsv(P),n:fsv(N)}});
+// updated: the dashboard compares it with its copy of the student list and reads the list again when the ticks are newer (incStale)
+await api("PATCH",DOCS+"settings/inclusion?updateMask.fieldPaths=p&updateMask.fieldPaths=n&updateMask.fieldPaths=updated",{fields:{p:fsv(P),n:fsv(N),updated:{timestampValue:new Date().toISOString()}}});
 console.log(`\nSaved: ${todo.length} students (roster/{email}.inc and settings/inclusion). Roger: hard reload the dashboard.`);
