@@ -86,6 +86,8 @@ tfoot tr.avg td{background:#f1f5f9;border-top:2px solid #94a3b8}
 @media (max-width:640px){.crgc{flex:1 1 140px;min-width:0}.crq div{grid-template-columns:70px 44px 1fr}.crq small{display:none}.crt th:nth-child(5),.crt td:nth-child(5){display:none}}
 
 /* 🌱 Progress (prPage; charts: shared/js/el-charts.js) */
+.gamesfr{display:block;width:100%;min-height:500px;border:0;border-radius:14px;background:#fff}
+.elc-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 4px;font-size:14px;color:#1e293b}.elc-k{display:inline-flex;align-items:center;gap:6px;font-weight:600}.elc-k svg{flex:none}
 .fdt .prhd{margin-bottom:6px}.fdt .prhd>span{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fdt .prstats{grid-template-columns:repeat(3,minmax(0,1fr))}.fdt table{width:100%;border-collapse:collapse;font-size:14px}.fdt th,.fdt td{padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:left;white-space:nowrap}
 .fdt th{font-size:12.5px;color:#475569;font-weight:600}.fdt td.n{text-align:right}.fdt tr.no td{color:#94a3b8}.fdt .fdd{display:inline-flex;gap:3px}.fdt .fdd i{width:11px;height:11px;border-radius:3px;background:#e2e8f0}.fdt .fdd i.on{background:#7c3aed}
 @media (max-width:640px){.fdt .prstats{grid-template-columns:1fr}}
@@ -212,6 +214,7 @@ table.fpt td,table.fpt th{text-align:left;vertical-align:middle}table.fpt td.n{w
 .xrwrap{grid-template-columns:minmax(0,max-content) minmax(420px,1fr)}.xrside{display:flex;flex-direction:column;top:44px;height:calc(100vh - 56px);max-height:none;padding:8px 10px}table.xrt td{white-space:nowrap}.xrside iframe{flex:1;width:100%;border:0;margin-top:6px;border-top:1px solid #e2e8f0}
 @media(max-width:1000px){.xrside{display:none}}table.xrt tbody tr[data-xrsel]{cursor:pointer}table.xrt tbody tr[data-xrsel]:hover td{background:#f8fafc}table.xrt tbody tr.on td{background:#eff6ff}table.xrt tbody tr.on td.n{box-shadow:inset 4px 0 0 #2563eb}
 /* ⚙ Columns of the progress table (colsApply) */
+/* the summary list and its ▦ Whole table switch are for a phone only (el-phone.css 8c) */.psum,.pfullb{display:none}
 .lpall table.h-lv .cx-lv,.lpall table.h-done .cx-done,.lpall table.h-late .cx-late,.lpall table.h-work .cx-work,.lpall table.h-pts .cx-pts,.lpall table.h-bonus .cx-bonus,.lpall table.h-perf .cx-perf,.lpall table.h-games .cx-games,.lpall table.h-lvl .cx-lvl,.lpall table.h-exam .cx-exam,.lpall table.h-tot .cx-tot{display:none}
 .lpall td.cx-late b,.lpall td.cx-done b{white-space:nowrap}.colsd{position:relative;display:inline-block}.colsd>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;background:#e2e8f0;color:#0f172a;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:400;user-select:none}.colsd[open]>summary{background:#dbeafe;color:#1d4ed8}.colsd>summary::-webkit-details-marker{display:none}
 .colsd .colsm{position:absolute;z-index:60;top:calc(100% + 4px);left:0;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 24px #0f172a24;padding:8px 12px;min-width:220px}
@@ -244,6 +247,19 @@ table.inct td .chip,table.inct td:nth-child(2){white-space:nowrap}
 .gsubs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .gsubs a{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;background:#eef1f6;color:#334155;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
 .gsubs a:hover{background:#e0e7ff;color:#1e3a8a}.gsubs a.on{background:#dbeafe;color:#1d4ed8;box-shadow:inset 0 0 0 1px #93c5fd}
+/* 👥 Class list + one page per student (part 5, 28 Nov 2026) */
+.clf{align-items:center;gap:8px}.clf .cfind{max-width:260px}
+table.cltab td,table.cltab th{text-align:center;white-space:nowrap;padding-left:8px;padding-right:8px}table.cltab thead th{white-space:normal;font-size:13px;line-height:1.25;min-width:56px}table.cltab td.stu,table.cltab th.stu{text-align:left}
+table.cltab tbody tr:hover{background:#f8fafc}table.cltab .chip{padding:3px 10px}
+.sph{margin:0 0 10px}.sph h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px}.sph .crumb{margin:0}.sacts{margin-top:8px;gap:6px}
+.gsubs.stabs{border-bottom:2px solid #e2e8f0;gap:2px;margin:6px 0 14px}.gsubs.stabs a{background:none;border-radius:8px 8px 0 0;margin-bottom:-2px;border-bottom:2px solid transparent}
+.gsubs.stabs a.on{background:none;box-shadow:none;color:#1d4ed8;border-bottom-color:#1d4ed8}
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.sc1{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.sc1 b{font-size:20px;line-height:1.25;color:#0f172a}.sc1 span{font-size:13px;color:#64748b}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sgrid>.box{margin:0}
+.sbar{display:grid;grid-template-columns:150px 52px 1fr;align-items:center;gap:8px;margin:6px 0}.sbar i{height:10px;background:#f1f5f9;border-radius:99px;overflow:hidden}.sbar em{display:block;height:100%;border-radius:99px}
+.sneed{margin:0;padding-left:18px}.sneed li{margin:4px 0}
+table.stl td,table.stl th{text-align:center}
 a.tile.c2eso{border-left:6px solid #16a34a}a.tile.c4eso{border-left:6px solid #2563eb}a.tile.c2eso .ti b,a.tile.c4eso .ti b{font-size:20px}
 details.how{margin:4px 0 10px}details.how>summary{color:#3157d5;font-weight:700;font-size:14px;cursor:pointer}
 @media (max-width:980px){.tshell{grid-template-columns:1fr;gap:6px}.tside{position:sticky;top:0;z-index:20;flex-direction:row;overflow-x:auto;max-height:none;padding:8px 0;background:rgba(248,250,252,.96);backdrop-filter:blur(10px);border-bottom:1px solid #e5e7eb}
@@ -336,7 +352,7 @@ table.shortnm .stu{min-width:0;width:72px;max-width:72px;white-space:normal;text
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128f"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128v"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -373,13 +389,13 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=1"></script>
+<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=2"></script>
 <script src="shared/js/el-term-report.js?v=20261128j"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
 <script src="lab/game/decks/index.js"></script>
 <script src="shared/print/lp-list.js"></script>
-<script src="shared/js/el-step-titles.js" defer></script><script src="shared/js/el-voyage.js?v=20261125b" defer></script><script src="shared/js/el-charts.js?v=20261127" defer></script><!-- 🌱 Progress: the skill of each step (as the LS page) and the charts -->
+<script src="shared/js/el-step-titles.js" defer></script><script src="shared/js/el-voyage.js?v=20261125b" defer></script><script src="shared/js/el-charts.js?v=20261128k" defer></script><!-- 🌱 Progress: the skill of each step (as the LS page) and the charts -->
 <script type="module">
 import {replyText,replyColor,replyMsgs,otherLabel,MSG_MAX} from "./shared/js/el-reply.js";
 import {ANN_MAX,annMs,annLast,annHtml,annText,annTranslate,annCardHtml,annCardStyle,lateHold} from "./shared/js/el-announce.js";
@@ -1255,10 +1271,9 @@ function otherCrit(u,c){const g=G(),A=segSt(g.auto[c]||[]),T=segSt(g.teacher[c]|
 // Transversal competences (Roger, 30 Oct 2026): the CC, CD, CPSAA and entrepreneurial criteria in EL_GRADING[ls].other are assessed and
 // shown apart, but they never count in the LS mark: the 20 % block is the English integrated competences only.
 const isTransC=c=>/^(CC|CD|CPSAA|CE)\s?\d/.test(String(c)),engOther=g=>(g.other||[]).filter(c=>!isTransC(c)),transOther=g=>(g.other||[]).filter(isTransC);
-const otherBlock=u=>incU(u).four?null:avg(engOther(G()).map(c=>otherCrit(u,c).mark));   // 🤝 only the four skills: the integrated competences are left out, never 0
+const otherBlock=u=>avg(engOther(G()).map(c=>otherCrit(u,c).mark));   // the LS mark has the same parts for everyone (🤝 Inclusion changes only the term and year marks)
 const fpBlock=u=>{const f=G().fp;if(f.mark){const x=res(u,f.a);return x.max?(x.score||0)/x.max*10:S.zero?0:null}
-  // 🤝 only the four skills: the rows of the communicative criteria alone (all the rows when the final product has none)
-  const cr=incU(u).four?f.rows.filter(r=>elIncComm(r.c)):[];return wavg((cr.length?cr:f.rows).map(r=>[lvMark(lvOf(u,f.a,r.step,r.c)),r.w]))};
+  return wavg(f.rows.map(r=>[lvMark(lvOf(u,f.a,r.step,r.c)),r.w]))};
 const secMax=(e,k)=>{const s=e.sections.find(x=>x[0]===k);return s&&s[2]||e.max};   // a section may have its own maximum ([key, name, max])
 // Exam per criterion (sections with criteria, [key, name, max, criteria]; elExamByCrit in el-grading.js): mark /10 and the points behind it
 const exCrits=e=>[...new Set(e.sections.flatMap(x=>x[3]||[]))],secPills=cs=>(cs||[]).map(pill).join(" ");
@@ -1274,7 +1289,7 @@ function examBlock(u){const e=G().exam,x=res(u,asId(S.ls)).sections||{},f=exF(u,
   return any?elBoosted(s/m*10,f):S.zero?0:null}
 const hasBlock=id=>G().blocks.some(b=>b.id===id),hasTeams=()=>(G().moments||[]).some(m=>m.group);   // LS1 has only the exam and the final product
 function grade(s){const B={exam:examBlock(s.uid),fp:fpBlock(s.uid),gv:hasBlock("gv")?gvBlock(s.uid,s.group):{},other:hasBlock("other")?otherBlock(s.uid):null};
-  return {B,total:wavg(G().blocks.filter(b=>!(b.id==="other"&&incOf(s).four)).map(b=>[b.id==="gv"?B.gv.mark:B[b.id],b.w]))}}
+  return {B,total:wavg(G().blocks.map(b=>[b.id==="gv"?B.gv.mark:B[b.id],b.w]))}}
 // Suggested degree of one criterion from its evidence (grading.md section 3): each later piece weighs `later` times the one before;
 // for levelOnly criteria (4.1, 2.2) an exam score never sets the degree without a teacher level.
 function suggest(u,c){const g=G(),ev=g.evidence[c];if(!ev)return null;let w=1,sw=0,sv=0,lv=false;
@@ -1330,7 +1345,7 @@ function tabState(a,info,gid,id){if(a.optional)return {s:"open"};if(elSecLocked(
 function lpBox(ls,grp){
   const info=S.D.ls[ls]||{},list=acts(ls),set=Array.isArray((info.open||{})[grp.id]),n=list.filter(a=>elLpOpen(a,info,grp.id)).length;
   const body=`<details class="how"><summary>ⓘ How it works</summary><p class="muted">${grp.name} can only do the open ones. A locked learning path shows “not open yet” on the student's board and page, and nothing is saved in it. Open each recall checkpoint together with the learning path after it (a locked checkpoint does not block the next one). Under “Sections” you can also open the tabs inside a learning path one by one as you teach (or with 🔓/🔒 on each tab of the learning path page, in teacher mode, and in the Time plan): students see a locked section read-only, with their saved answers. A section you have opened stays on the to-do list of every student who has not finished it, and they can still do it after you lock it again. It works while the LS is Open.${(info.status||"hidden")==="hidden"?` <b style="color:#dc2626">The LS is Hidden now, so students cannot open any of them: open the LS first (red box above).</b>`:""}${set?"":` <b>Not set for ${grp.name} yet:</b> practice activities are open and graded ones only if they were enabled before; your first click saves the list for this group.`}</p></details>`
-    +`<table class="acts"><tr><th>Learning path</th><th>Sections</th>${LPSUM_TH}<th>${grp.name}</th></tr>`+list.map(a=>{const on=elLpOpen(a,info,grp.id),secs=(window.EL_SECTIONS||{})[a.id]||[],off=elSecLocked(a,info,grp.id);
+    +`<table class="acts lpo"><tr><th>Learning path</th><th>Sections</th>${LPSUM_TH}<th>${grp.name}</th></tr>`+list.map(a=>{const on=elLpOpen(a,info,grp.id),secs=(window.EL_SECTIONS||{})[a.id]||[],off=elSecLocked(a,info,grp.id);
       const was=((((info.secOpened||{})[grp.id])||{})[a.id.replace("/","__")])||[];
       if(a.optional)return `<tr><td>${esc(a.title)} ${a.criteria.map(pill).join("")} <small class="muted">(optional practice)</small></td><td style="text-align:left"><small class="muted">Every tab always open · never To do, homework, late or missing · not in any score</small></td>${lpSumCells(a)}<td><button type="button" class="tog yes" title="Always open for every group (Roger, 9 Nov 2026): students practise it when they want">✔ Always open</button></td></tr>`;
       const sec=secs.length?secs.map(([id,t])=>`<button class="sec ${off.includes(id)?"off":""}" data-do="sec" data-a="${a.id}" data-p="${id}" title="${off.includes(id)?(was.includes(id)&&elSecSteps(a,id).length?"Locked (opened before): read-only for students who finished it; students who have not finished it can still do it. Click to open it":"Locked: students see it read-only. Click to open it"):"Open: click to lock it"}">${off.includes(id)?"🔒":"✔"} ${esc(t)}</button>`).join("")
@@ -1753,14 +1768,14 @@ const gtCenter=()=>document.querySelectorAll("#main .gtabs,#main .gsubs").forEac
 // 🗂 A group's 7 tabs and their sub-tabs (Roger, 28 Nov 2026, part 3 of the dashboard proposal): [id, icon, name, places]. Every sub-tab is
 // one of the old tiles' places, unchanged ("year" = 📆 Term and year marks, S.year; "games" = 🎮 Class games and theory, a new tab). A tab
 // opens the sub-tab last used in it (S.gsub), so another group in the menu keeps the same place, as before.
-const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att","inc"]],
+const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att","lv1","inc"]],
   ["prog","📈","Progress",["students","prog","spk","fd","games"]],["mark","✅","Marking",["todo","fp","exams"]],["rep","🎓","Marks and reports",["marks","year","reports"]],["msg","💬","Messages",["msgs"]]];
 const GSUB={home:["⭐","Overview","the alerts, the class briefing and the ⛵ class map with 🧭 Class steps"],voyage:["⛵","Class voyage","every student by steps done and LS mark so far: who needs a push"],
   plan:["📅","Time plan","your agenda: drag learning paths to class days"],paths:["📈","Learning paths","open and lock, assessment criteria"],cov:["🎯","Coverage","criteria, competences, grammar and lexicon worked, this LS and the year"],
-  roster:["👥","Class list","the levels from the LS1 exam (every student's route) and the student list"],att:["🙋","Attendance","who was absent or late in each class: the register"],inc:["🤝","Inclusion","PSI, newcomers and other needs: what each student has and what the site does for them (only you)"],
+  roster:["👥","Class list","one line per student: how they work, activities done, level, term mark, attendance, streak; Open › for their own page"],lv1:["🧭","Levels and student list","the levels from the LS1 exam (every student's route) and the student list (import, add, edit)"],att:["🙋","Attendance","who was absent or late in each class: the register"],inc:["🤝","Inclusion","PSI, newcomers and other needs: what each student has and what the site does for them (only you)"],
   students:["📋","Activities done in class","every LS and term: progress, answers, exam, points, levels (it was 👥 Students' progress)"],prog:["🌱","Skills over time","skill mastery over time, skills radar, criteria: the group or one student"],
   spk:["🗣","Speaking","words said well and wrong, vocabulary, grammar, how they build the talk: only for you"],fd:["🧠","Flashcards","who studies them, and their decks as they see them"],
-  games:["🎮","Class games and theory","the class games of this LS: % right, each student's answers and theory notes (opens in a new tab)"],
+  games:["🎮","Class games and theory","the class games of this LS: % right, each student's answers and theory notes"],
   todo:["✅","To do","comments, marking, possible copies, level requests"],fp:["🎬","Final product","mark the students' work: videos, Roig's drafts, your marks"],exams:["📝","Exams","every student's exam mark and their report, as they see it"],
   marks:["📊","Assessment details","LS grade, criteria, self-assessment"],year:["📆","Term and year marks","every term's mark and the year's, and how many students reach each degree"],
   reports:["📄","Term reports","each student's Term 1, 2 or 3 report or final report of the year"],msgs:["💬","Messages","announcements, problems, ideas"]};
@@ -1786,7 +1801,7 @@ const ATT={g:null,list:null,busy:false,err:""};
 function attLoad(gid,force){if(!force&&ATT.g===gid&&(ATT.list||ATT.busy))return;ATT.g=gid;ATT.list=null;ATT.err="";
   if(DEMO){ATT.list=[];return}ATT.busy=true;
   F.getDocs(F.query(F.collection(db(),"attendance"),F.where("group","==",gid))).then(q=>{if(ATT.g===gid)ATT.list=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>a.start-b.start)},
-    e=>{console.warn("attendance",e);if(ATT.g===gid){ATT.err=e.code||e.message||String(e);ATT.list=[]}}).then(()=>{ATT.busy=false;if(S.place==="att"&&S.g===gid)render()})}
+    e=>{console.warn("attendance",e);if(ATT.g===gid){ATT.err=e.code||e.message||String(e);ATT.list=[]}}).then(()=>{ATT.busy=false;if(["att","roster","one"].includes(S.place)&&S.g===gid)render()})}
 const attSt=(r,e)=>(r.late||{})[e]?"late":(r.absent||{})[e]?"abs":"ok";
 function attPage(grp){attLoad(grp.id);
   const head=`<div class="bar"><button class="g" data-do="attre">🔄 Update</button> <span class="muted">Saved from the class panel at the start of each class (🙋 Save attendance). Tap a cell to change it: ✓ here → ✗ absent → ⏰ late.</span></div>`;
@@ -1812,6 +1827,8 @@ function attCell(id,e){const r=(ATT.list||[]).find(x=>x.id===id);if(!r)return;co
 const gamesHref=(grp,ls)=>{const l=EL_LS.find(y=>y.id===ls),lsT=l?l.title.split(" · ").pop().toLowerCase():"",c=grp.course||(ls||"").split("-")[0];
   const gl=((window.EL_GAMES||[]).find(g=>g.course===c&&lsT&&String(g.ls||"").toLowerCase().endsWith(lsT))||{}).ls||"";
   return `lab/game/results.html?g=${encodeURIComponent(grp.id)}${gl?"&ls="+encodeURIComponent(gl):""}`};
+// the 🎮 Class games and theory frame takes the height of the page inside it, so the dashboard scrolls as one page
+window.gfFit=f=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.max(500,d.documentElement.scrollHeight)+"px"};fit();new ResizeObserver(fit).observe(d.body)}catch(e){f.style.height="80vh"}};
 const tAlert=(p,ic,txt,go,cls,t)=>`<a class="hal ${cls||"late"}" href="#" data-do="place" data-p="${p}"${t?` data-t="${t}"`:""}>${ic} ${txt}<span>${go} →</span></a>`;
 const placeHead=(back,p)=>`<div class="ph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="home">‹ ${back}</a></p><h1 class="pt">${PLACES[p]?PLACES[p].join(" "):""}</h1></div>`;
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
@@ -2086,8 +2103,8 @@ function render0(){
   const stuTermLs=termLss(lss,S.term,S.g),stuBoth=S.place==="students"&&S.stuBoth&&stuTermLs.length>1,stuIds=stuBoth?stuTermLs.map(l=>l.id):[ls],
     stuList=stuBoth?stuIds.flatMap(acts):S.place==="students"&&!stuTermLs.some(l=>l.id===ls)?[]:list,stuP=S.place==="students"||S.place==="plan2"&&!!S.tp2prog,
     stuOnly=stuIds.filter(id=>(gradingFor(id,S.g)||{}).only).map(id=>lsLabel(EL_LS.find(l=>l.id===id)).split(" · ")[0]);
-  const lpAll=`<div class="box lpall"><h2>${stuList.length?"Learning paths and activities":"Points"}${stuList.length&&stuOnly.length?` <small class="muted">(${stuBoth?esc(stuOnly.join(", ")):"this LS"}: only the exam and the final product count, so its learning paths are not shown)</small>`:""}</h2>${fold("pthow","How points work",ptHow(S.g),"key")}${fold("key","Key",`<p class="muted"><b>Click any tab cell</b> to see what the student answered there (every question with their first try, what is on the page now and the right answer; a checkpoint shows its answers), and 👁 to open it as they see it. <b>📝 Exam</b>: click a mark for the student's exam report (it opens here, as they see it on their board), 🔍 for the points of each section and the mark per criterion. <b>Points, All work and Bonus</b> are of the term chosen above. Click a learning path to fold or unfold its activities. Each activity shows the assessment criterion it gives evidence for (proposal pending your review); – means language practice with no criterion. Click a score to see the detail, give feedback or mark it. Click a student for their email, tutor, group and route. Click a route to change it at any time: a student has one level, the same in every LS (set every route at once in “Routes from the LS1 exam”). <b>Score</b> = 1 point for each step done (the ✔ in the step columns): it shows how much of the path is done, not how well, and it is not the LS mark (that uses the first try of the checkpoints and the tabs done by the class deadline). Hover a score to see the missing steps. ✅ green = every step done (only this counts as done for the bonus and the missing lists) · 📤 submitted = the student pressed Submit (it does not mean everything is done) · 🟡 marked done = pressed Mark as done · 💬 has feedback · ✉️ a final product comment waits for your answer. <b>write</b> (the writing of each learning path, handed in to you and corrected by Beltran on Wednesday): 📨 Wed waiting for Wednesday · 📨 new handed in again after the correction · ✏️ corrected · ⚠️ copy? possible copy in the To do · 🔁 redo · ❌ late (missed the last Wednesday run) · NA/AS/AN/AE the level, when the writing is a level moment. Click any of them to open the writing and its correction (⚠️ copy? opens the check: why, the writing log, Accept or Redo), where ↩ Send it back asks the student to change it and hand it in again (↩ sent back until they do). Grey rows: on the student list, not signed in yet.</p>`,"key")}
-      <div class="bar"><button class="g" data-do="unfold">Unfold all</button><button class="g" data-do="fold-all">Fold all</button>${shown.length&&stuList.length?allBtn():""}${shown.length?colsBtn(stuP)+nmBtn():""}${shown.length?gzBar():""}${shown.length?`<button class="g gfsb" data-do="gfs" title="${S.gfs?"Back to the dashboard (Esc)":"Show this table on the whole screen"}">${S.gfs?"✕ Exit full screen":"⛶ Table full screen"}</button>`:""}</div>${shown.length?`<div class="wrap">${progress(shown,stuList,stuP,stuIds)}</div>`:'<p class="muted">No students in this group'+(S.route==="all"&&S.tutor==="all"?listed()?" on the student list.":" yet. Import the student list (below) so every student appears.":" with this filter.")+"</p>"}</div>`;
+  const lpAll=`<div class="box lpall${stuP?" psm":""}${stuP&&S.pfull?" pfull":""}"><h2>${stuList.length?"Learning paths and activities":"Points"}${stuList.length&&stuOnly.length?` <small class="muted">(${stuBoth?esc(stuOnly.join(", ")):"this LS"}: only the exam and the final product count, so its learning paths are not shown)</small>`:""}</h2>${fold("pthow","How points work",ptHow(S.g),"key")}${fold("key","Key",`<p class="muted"><b>Click any tab cell</b> to see what the student answered there (every question with their first try, what is on the page now and the right answer; a checkpoint shows its answers), and 👁 to open it as they see it. <b>📝 Exam</b>: click a mark for the student's exam report (it opens here, as they see it on their board), 🔍 for the points of each section and the mark per criterion. <b>Points, All work and Bonus</b> are of the term chosen above. Click a learning path to fold or unfold its activities. Each activity shows the assessment criterion it gives evidence for (proposal pending your review); – means language practice with no criterion. Click a score to see the detail, give feedback or mark it. Click a student for their email, tutor, group and route. Click a route to change it at any time: a student has one level, the same in every LS (set every route at once in “Routes from the LS1 exam”). <b>Score</b> = 1 point for each step done (the ✔ in the step columns): it shows how much of the path is done, not how well, and it is not the LS mark (that uses the first try of the checkpoints and the tabs done by the class deadline). Hover a score to see the missing steps. ✅ green = every step done (only this counts as done for the bonus and the missing lists) · 📤 submitted = the student pressed Submit (it does not mean everything is done) · 🟡 marked done = pressed Mark as done · 💬 has feedback · ✉️ a final product comment waits for your answer. <b>write</b> (the writing of each learning path, handed in to you and corrected by Beltran on Wednesday): 📨 Wed waiting for Wednesday · 📨 new handed in again after the correction · ✏️ corrected · ⚠️ copy? possible copy in the To do · 🔁 redo · ❌ late (missed the last Wednesday run) · NA/AS/AN/AE the level, when the writing is a level moment. Click any of them to open the writing and its correction (⚠️ copy? opens the check: why, the writing log, Accept or Redo), where ↩ Send it back asks the student to change it and hand it in again (↩ sent back until they do). Grey rows: on the student list, not signed in yet.</p>`,"key")}
+      <div class="bar">${stuP&&shown.length?`<button class="g pfullb${S.pfull?" on":""}" data-do="pfull" title="${S.pfull?"Back to the summary, one line per student":"The whole table, with every learning path: it scrolls sideways"}">${S.pfull?"☰ Summary":"▦ Whole table"}</button>`:""}<button class="g" data-do="unfold">Unfold all</button><button class="g" data-do="fold-all">Fold all</button>${shown.length&&stuList.length?allBtn():""}${shown.length?colsBtn(stuP)+nmBtn():""}${shown.length?gzBar():""}${shown.length?`<button class="g gfsb" data-do="gfs" title="${S.gfs?"Back to the dashboard (Esc)":"Show this table on the whole screen"}">${S.gfs?"✕ Exit full screen":"⛶ Table full screen"}</button>`:""}</div>${shown.length?`<div class="wrap">${progress(shown,stuList,stuP,stuIds)}</div>`:'<p class="muted">No students in this group'+(S.route==="all"&&S.tutor==="all"?listed()?" on the student list.":" yet. Import the student list (below) so every student appears.":" with this filter.")+"</p>"}</div>`;
   const legendB=`<div class="box">${fold("legend","Assessment criteria in this LS",`<p class="muted">Click a criterion anywhere on the page to read it and see which activities give evidence for it.</p>${legend(list)}`)}</div>`;
   const resultB=(G()&&G().only?"":`<div class="box">${G()&&G().evidence?fold("result","Result per assessment criterion",`<p class="muted">The degree each student reaches in every LS criterion. <span class="sug">AN?</span> is the suggestion from the evidence (teacher levels; an exam score adds to a level but never sets 4.1 or 2.2 alone; the later piece weighs ${G().later} times the earlier one). Click a cell to see the evidence and confirm or change it: confirmed degrees show in colour with ✓. Scale NA 2.5 · AS 5 · AN 7.5 · AE 10; under 5 NA · 5–6.9 AS · 7–8.9 AN · 9–10 AE.</p>${shown.length?`<div class="wrap">${degrees(shown)}</div>`:""}`)
       :fold("result","Result per assessment criterion",`<p class="muted">Sum of the points of the graded activities linked to each criterion. The final product counts with the mark you enter.</p>${shown.length?`<div class="wrap">${criteria(shown,list)}</div>`:""}`)}</div>`);
@@ -2105,7 +2122,11 @@ function render0(){
     // below it (routes, points, student list) are for the whole group
     students:()=>stuBar(grp,lss,mine)+`<div class="bar">${stuF}</div>`+lpAll,
     // 👥 Students › Class list: the levels from the LS1 exam (every student and their route) and the student list (part 3, 28 Nov 2026)
-    roster:()=>(t=>t?`<div class="bar stuf">${t}</div>`:"")(showTBtn(studs))+routesBox(grp,inG.filter(s=>!s.tester))+rosterBox(shown),
+    // 👥 Students › Class list = one line per student, Open › = their own page (part 5, 28 Nov 2026); the levels from the LS1 exam and the
+    // student list (import, add, edit; part 3's Class list) moved to the next sub-tab, 🧭 Levels and student list, unchanged
+    roster:()=>`<div class="bar stuf">${stuF}${showTBtn(studs)}</div>`+classList(grp,shown),
+    lv1:()=>(t=>t?`<div class="bar stuf">${t}</div>`:"")(showTBtn(studs))+routesBox(grp,inG.filter(s=>!s.tester))+rosterBox(shown),
+    one:()=>{const s0=S.P[S.stuU];if(!s0||s0.group!==grp.id&&!s0.tester){S.place="roster";return place.roster()}return stuPage(grp,s0)},
     msgs:()=>msgsBoxes(),
     cov:()=>covPage(grp,ls),
     att:()=>attPage(grp),
@@ -2117,7 +2138,10 @@ function render0(){
     prog:()=>prPage(grp,ls,inG.filter(s=>!s.away&&!s.tester)),
     fd:()=>fdtBox(grp,inG.filter(s=>!s.away&&!s.tester&&s.uid),EL_LS.filter(l=>l.course===grp.course)),
     spk:()=>spkPage(grp,ls,inG.filter(s=>!s.away&&!s.tester)),
-    reports:()=>repView(grp,inG.filter(s=>!s.away&&!s.tester),true)};
+    reports:()=>repView(grp,inG.filter(s=>!s.away&&!s.tester),true),
+    // 🎮 Class games and theory inside the dashboard (Roger, 28 Nov 2026: "Games shouldnt open a niew lil[nk]"): the game results page in a
+    // frame that grows with it (same site, same sign-in), for this group and LS; ↗ still opens it alone in a new tab
+    games:()=>{const h=gamesHref(grp,ls)+(DEMO?"&demo=1":"")+"&embed=1";return `<div class="bar"><a class="chip" href="${h.replace("&embed=1","")}" target="_blank" rel="noopener">↗ Open in a new tab</a></div><iframe id="gamesfr" class="gamesfr" title="Class games and theory" src="${h}" onload="gfFit(this)"></iframe>`}};
   // 🗂 the group page in 7 tabs (Roger, 28 Nov 2026: "It's too messy… I dont want you to delete any one at all, only organize it better like
   // other similar webs do"; part 3 of the proposal *Teacher dashboard: a tidier layout*, "go"): the 15 tiles became ⭐ Overview · 📅 Plan ·
   // 👥 Students · 📈 Progress · ✅ Marking · 🎓 Marks and reports · 💬 Messages, always at the top, each with a row of sub-tabs that are the
@@ -2125,16 +2149,15 @@ function render0(){
   const np=pbNew().length,nw=sgNew().length,nr=msgNew(grp.id).length,x=p&&gi>=0?{ls,p,gi,gid:grp.id}:null,nb=x?behind(x).length:0;
   const fa=fpAct(ls,list),fw=fa?fpWaiting(fa,inG.filter(s=>!s.away&&!s.tester)):0,tLate=/❌|Possible copy/.test(todoH);
   if(!place[S.place]&&!S.year&&!S.reps)S.place="home";
-  const gcur=S.year?"year":S.reps?"reports":S.place==="plan2"?"plan":S.place,gt=GTABS.find(t=>t[3].includes(gcur))||GTABS[0];S.gsub[gt[0]]=gcur;
+  const gcur=S.year?"year":S.reps?"reports":S.place==="plan2"?"plan":S.place==="one"?"roster":S.place,gt=GTABS.find(t=>t[3].includes(gcur))||GTABS[0];S.gsub[gt[0]]=gcur;
   const subB={plan:[nb,true],todo:[nTodo,tLate],fp:[fw,false],msgs:[np+nw+nr,!!np],cov:gt[0]==="plan"?[covGaps(grp,ls),true]:[0]},
     tabB={plan:subB.plan,mark:[nTodo+fw,tLate],msg:subB.msgs},bdg=b=>b&&b[0]?`<span class="tb ${b[1]?"late":""}">${b[0]}</span>`:"";
   const tabs=`<nav class="gtabs" aria-label="${esc(grp.name)}">${GTABS.map(t=>`<a href="#" class="${t===gt?"on":""}" data-do="gtab" data-t="${t[0]}" title="${esc(t[3].filter(q=>q!=="home").map(q=>GSUB[q][1]).join(" · "))}">${t[1]} ${t[2]}${bdg(tabB[t[0]])}</a>`).join("")}</nav>`
     +(gt[3].length>1?`<div class="gsubs">${gt[3].map(q=>{const u=GSUB[q],on=q===gcur?' class="on" aria-current="true"':"";
-      return q==="games"?`<a href="${gamesHref(grp,ls)}" target="_blank" rel="noopener" title="${esc(u[2])}">${u[0]} ${u[1]} ↗</a>`
-        :`<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
+      return `<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
   if(S.year){$("#main").innerHTML=headOf(false)+tabs+`<div class="bar">${filters}</div>`+yearView(grp,shown);return}
   if(S.reps){$("#main").innerHTML=headOf(false)+tabs+repView(grp,shown);return}
-  if(S.place!=="home"){const wide=["students","roster","att","inc","msgs","fd","reports"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
+  if(S.place!=="home"){const wide=["students","roster","lv1","one","att","inc","msgs","fd","reports","games"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
   else{
     const al=lsWarn(ls,grp,mine(EL_LS.find(l=>l.id===ls)))
       +(nb?tAlert("plan","⏰",`${plural(nb,"earlier session")} not ticked`,"Tick them"):"")
@@ -2420,7 +2443,7 @@ function spkTrend(done,me){if(!window.ELCharts)return "";
   const table=`<details class="prtab"><summary>See it as a table</summary><div class="wrap"><table><thead><tr><th>Week of</th><th>Recordings</th>${ser.map(s=>`<th>${s.icon} ${esc(s.label)}</th>`).join("")}<th>🔗 Connectors</th><th>⏱ Words a minute</th></tr></thead><tbody>`
     +W.map((w,i)=>B[i].length?`<tr><td>${esc(lab(w))}</td><td>${B[i].length}</td>${ser.map(s=>`<td>${tv(s.v[i],i,s.label.includes("level"))}</td>`).join("")}<td>${avg(B[i],"conn")==null?"–":f1(avg(B[i],"conn"))}</td><td>${avg(B[i],"wpm")==null?"–":Math.round(avg(B[i],"wpm"))}</td></tr>`:"").join("")+`</tbody></table></div></details>`;
   return `<div class="box"><h2>📈 Over time</h2><p class="muted">${me?"Each week's recordings":"The group's recordings, averaged week by week"}: the % of words Roig heard said clearly, the % of correct sentences, and the pronunciation and structure levels (4 = 100 %). Hover a week for connectors and words a minute.</p>`
-    +chg+ELCharts.line({x:W.map(lab),tips,series:ser,h:280,noEnds:true,...(innerWidth<600?{w:420,h:320}:{}),aria:"Speaking over time, week by week"})+table+`</div>`}
+    +chg+(ELCharts.key?ELCharts.key(ser):"")+ELCharts.line({x:W.map(lab),tips,series:ser,h:280,noEnds:true,...(innerWidth<600?{w:420,h:320}:{}),aria:"Speaking over time, week by week"})+table+`</div>`}
 function spkPage(grp,ls,studs){studs=studs.filter(s=>s.uid);if(window.ELCharts)ELCharts.wire();const lss=EL_LS.filter(l=>l.course===grp.course),ids=S.spkYear?lss.map(l=>l.id):[ls];
   if(!spkEnsure(grp.id,ids,"spk"))return `<div class="box"><p class="muted">🗣 Loading the speaking analyses…</p></div>`;
   const me=studs.find(s=>s.uid===S.spkU)||null;if(!me)S.spkU="";
@@ -4381,7 +4404,11 @@ function progress(studs,list,stu,ids){
       :c.k==="e"?`<th title="The exam of ${esc(lsShort(id))} (out of 10), with the assessment criteria its sections give evidence for. Click a mark for the sections and the mark per criterion">📝 Exam${exPills(id)}</th>`
       :(gradingFor(id,S.g)||{}).only?`<th title="${esc(lsShort(id))}: the LS mark out of 10 (exam and final product by their weights)">Total<br><small class="muted">LS mark</small></th>`
       :`<th title="${esc(lsShort(id))}: the points of its graded learning paths (as the Total column of one LS), or the steps done when they are practice">Total</th>`).join("")});
-  row.forEach(e=>{if(e.mark){h1+=markTh;return}const a=e.a,vis=()=>e.cols,open=()=>openE(e),lsb=()=>lsbE(e);const fpo=fpIds.has(a.id),head=`${multi?`<small class="lstag">${esc(lsShort(a.ls))}</small> `:""}${fpo?"🎬":open(a)?"▾":"▸"} ${elLpOpen(a,S.D.ls[a.ls],S.g)?"":'<span title="Locked for this group">🔒</span> '}<span title="${esc(a.criteria.length?"Assessment criteria: "+a.criteria.join(", "):"")}">${a.title}</span><br><small class="muted">${a.graded&&!a.manual&&!a.checkpoint&&steps(a).length>1?(tt(a)?"":`Score: 1 point per step done (${a.points} ${lpCols(a).some(c=>c.ks.length>1)?"points: Vocabulary counts 2, its study cards and its sentences":"steps"})`):pts(a)+(tt(a)?"<br>":"")}</small>${tt(a)?`<small class="muted" title="Only the tabs done in class so far are shown (a class day of the Time plan before today, ticked as done, or set as homework); the Score counts their steps. 📋 All activities shows every tab.">🏫 ${vis(a).length} of ${lpCols(a).length} tabs done in class</small>`:""}`;
+  // 📝 Exam just before the term mark when the exam counts in the term on screen (Roger, 28 Nov 2026: "the term mark should be after the
+  // exam... not before!"); an exam of a later term stays at the right end, with the parts of the next term
+  const exTh=ex?`<th class="first cx-exam"${rs} title="The exam of this LS (out of 10), with the assessment criteria its sections give evidence for. Click a mark for the sections and the mark per criterion">📝 Exam${exPills(S.ls)}</th>`:"",
+    exB=!!(ex&&TN&&row.some(e=>e.mark)&&itTerm(S.ls,"exam")<=TN);
+  row.forEach(e=>{if(e.mark){h1+=(exB?exTh:"")+markTh;return}const a=e.a,vis=()=>e.cols,open=()=>openE(e),lsb=()=>lsbE(e);const fpo=fpIds.has(a.id),head=`${multi?`<small class="lstag">${esc(lsShort(a.ls))}</small> `:""}${fpo?"🎬":open(a)?"▾":"▸"} ${elLpOpen(a,S.D.ls[a.ls],S.g)?"":'<span title="Locked for this group">🔒</span> '}<span title="${esc(a.criteria.length?"Assessment criteria: "+a.criteria.join(", "):"")}">${a.title}</span><br><small class="muted">${a.graded&&!a.manual&&!a.checkpoint&&steps(a).length>1?(tt(a)?"":`Score: 1 point per step done (${a.points} ${lpCols(a).some(c=>c.ks.length>1)?"points: Vocabulary counts 2, its study cards and its sentences":"steps"})`):pts(a)+(tt(a)?"<br>":"")}</small>${tt(a)?`<small class="muted" title="Only the tabs done in class so far are shown (a class day of the Time plan before today, ticked as done, or set as homework); the Score counts their steps. 📋 All activities shows every tab.">🏫 ${vis(a).length} of ${lpCols(a).length} tabs done in class</small>`:""}`;
     const hd=head+(TN&&e.r?`<br><small class="muted tmnext">→ ${esc(tName(fpo?itTerm(a.ls,"fp"):TN+1))}${e.part?" · its tabs still to count":""}</small>`:"");
     if(open(a)){h1+=`<th class="lp first${lsb(a)}" colspan="${vis(a).length+1}" data-do="fold" data-a="${a.id}">${hd}</th>`;
       // 🏠 per tab (Roger, 9 Nov 2026: "the homework button should only be per SLP"): one small 🏠 on each tab's column, not on the learning
@@ -4391,26 +4418,32 @@ function progress(studs,list,stu,ids){
     else h1+=`<th class="lp first${lsb(a)}"${rs}${fpo?' title="Final product: only its score here (open it in 🎬 Final product)"':` data-do="fold" data-a="${a.id}"`}>${hd}</th>`});
   // 📝 Exam beside Total, after the learning paths (Roger, 11 Nov 2026: "where is the exam?"): with ◧ Hide Route, Points… it was hidden with
   // the summary columns; now it always shows. LS1 (only an exam and a final product: G().only) has Total = the LS mark, exam 75 · FP 25.
-  h1+=(multi?"":(ex?`<th class="first cx-exam"${rs} title="The exam of this LS (out of 10), with the assessment criteria its sections give evidence for. Click a mark for the sections and the mark per criterion">📝 Exam${exPills(S.ls)}</th>`:"")
+  h1+=(multi?"":(ex&&!exB?exTh:"")
     +(lsM?`<th class="first cx-tot"${rs} style="white-space:nowrap" title="The LS mark out of 10: ${esc(lsW)}. Hover a mark for the sum">Total<br><small class="muted">LS mark</small><br><small class="muted">${esc(lsG.blocks.map(b=>(b.id==="fp"?"FP":"exam")+" "+b.w).join(" · "))}</small></th>`:`<th class="first cx-tot"${rs} title="The points of every graded learning path of this LS">Total</th>`))+"</tr>";h2+="</tr>";
-  let b="";const cols=row.reduce((n,e)=>n+(e.mark?2:openE(e)?e.cols.length+1:1),0);
+  let b="";const cols=row.reduce((n,e)=>n+(e.mark?(exB?3:2):openE(e)?e.cols.length+1:1),0);
   studs.forEach(s=>{const r=S.D.rs[s.uid]||{};let ts=0,tm=0;
     const who=`<td class="stu"><a data-do="stu" data-u="${s.uid}"><span class="nmf">${name(s)}</span><span class="nms" title="${name(s)}">${esc(shortName(s).short)}</span></a>${s.tester?'<span class="tag">tester</span>':""}${stu?"":gameRings(s)}${multi?"":notesLink(s,S.ls)}${pChip(s)}</td>`;
     const gcell=(id,cl)=>`<td class="first gcol${cl||""}${multi?"":" cx-games"}">${s.away?"–":gl&&gl.busy?'<small class="muted">loading…</small>':(gameRings(s,id)||'<small class="muted">–</small>')+(multi?" "+notesLink(s,id):"")}</td>`;
     const pc=(stu?doneTd(s)+lateTd(s)+ptCols(s,best)+cxTd(perfCell(s),"perf"):"")+(gc&&!multi?gcell(S.ls):"")+(multi?ids.map(id=>sumCols(id).map((c,i)=>c.k==="g"?gcell(id," lsb"):c.k==="e"?(s.away?"<td>–</td>":exCell(s.uid,id).replace('class="first ','class="')):(()=>{if(s.away)return "<td>–</td>";const og=gradingFor(id,S.g);if(og&&og.only)return withLs(id,()=>lsCell(s,og)).replace('class="first" ','');const {ts,tm}=lsTot(s.uid,id);
       if(tm)return `<td><b>${ts}/${tm}</b><br><small>${Math.round(ts/tm*100)}%</small></td>`;let n=0,N=0;list.forEach(a=>{if(a.ls!==id||a.manual)return;const d=doneSet(s.uid,a),st=steps(a);N+=st.length;n+=st.filter(k=>d.has(k)).length});
       return `<td title="Steps done in the learning paths of ${esc(lsShort(id))} (practice, not graded)">${N?`<b>${n}/${N}</b><br><small class="muted">steps</small>`:"–"}</td>`})()).join("")).join(""):"");
-    if(s.away){b+=`<tr class="away">${who}${cxTd(awayRt(s),"lv")}${pc}${cols?`<td colspan="${cols}" class="first" style="text-align:left">${s.email?"Not signed in yet":"No email yet: cannot sign in (click the name to add it)"}</td>`:""}${multi?"":(ex?'<td class="first cx-exam">–</td>':"")+'<td class="first cx-tot">–</td>'}</tr>`;return}
+    if(s.away){b+=`<tr class="away">${who}${cxTd(awayRt(s),"lv")}${pc}${cols?`<td colspan="${cols}" class="first" style="text-align:left">${s.email?"Not signed in yet":"No email yet: cannot sign in (click the name to add it)"}</td>`:""}${multi?"":(ex&&!exB?'<td class="first cx-exam">–</td>':"")+'<td class="first cx-tot">–</td>'}</tr>`;return}
     b+=`<tr>${who}${cxTd(rtCell(s.uid),"lv")}${pc}`;
-    row.forEach(e=>{if(e.mark){b+=markTd(s);return}const a=e.a,vis=()=>e.cols,open=()=>openE(e),lsb=()=>lsbE(e);const d=doneSet(s.uid,a),x=r[a.id];let c=cell(s.uid,a);
+    row.forEach(e=>{if(e.mark){b+=(exB?cxTd(exCell(s.uid,S.ls),"exam"):"")+markTd(s);return}const a=e.a,vis=()=>e.cols,open=()=>openE(e),lsb=()=>lsbE(e);const d=doneSet(s.uid,a),x=r[a.id];let c=cell(s.uid,a);
       if(open(a))b+=vis(a).map(([c,ci],i)=>`<td class="ac st ${i?"":"first"+lsb(a)} ${colSkip(a,c)?"skip":""}" data-do="step" data-u="${s.uid}" data-a="${esc(a.id)}" data-c="${ci}">${colCell(s.uid,a,c,d)}</td>`).join("");
       if(e.part)c=scDone(s.uid,a,c,d,x,e.cols,`its tabs ${e.r?"still to count (after "+tName(TN)+")":"in "+tName(TN)}`);else if(tt(a))c=scDone(s.uid,a,c,d,x,vis(a));
       b+=`<td class="sc ${c.c} ${open(a)?"":"first"+lsb(a)}" data-do="cell" data-u="${s.uid}" data-a="${a.id}"${c.tip?` title="${esc(c.tip)}"`:""}>${c.t}</td>`;
       });
     all.forEach(a=>{const x=r[a.id],y=a.graded&&x&&x.max&&scOf(s.uid,a);if(y){ts+=y.score;tm+=y.max}});   // Total: every learning path, also the ones not shown
-    b+=(multi?"":(ex?cxTd(exCell(s.uid,S.ls),"exam"):"")+(lsM?cxTd(lsCell(s),"tot"):`<td class="first cx-tot"><b>${tm?ts+"/"+tm:"–"}</b>${tm?"<br><small>"+Math.round(ts/tm*100)+"%</small>":""}</td>`))+"</tr>"});
+    b+=(multi?"":(ex&&!exB?cxTd(exCell(s.uid,S.ls),"exam"):"")+(lsM?cxTd(lsCell(s),"tot"):`<td class="first cx-tot"><b>${tm?ts+"/"+tm:"–"}</b>${tm?"<br><small>"+Math.round(ts/tm*100)+"%</small>":""}</td>`))+"</tr>"});
   const hidN=all.length-list.length;
-  return (hidN?`<p class="muted lphid">🏫 Only what you have done in class so far: ${hidN===all.length?"no learning path of this LS yet":plural(hidN,"learning path")+" with nothing done in class yet left out"}. 📋 All activities shows every one.</p>`:"")
+  // on a phone (Roger, 28 Nov 2026: "tables are very difficult to see"): the same summary as a list that fits the screen, one line per
+  // student (Done · Late · Level of activities · term mark), a tap opens the student's sheet; ▦ Whole table shows the table (el-phone.css 8c)
+  const inn=h=>String(h||"").replace(/^<td[^>]*>/,"").replace(/<\/td>$/,""),
+    psum=stu?`<div class="psum${ex?" psx":""}" role="table" aria-label="Summary, one line per student"><div class="psh" role="row"><span role="columnheader">Student</span><span role="columnheader">✅ Done</span><span role="columnheader">⏰ Late</span><span role="columnheader">📐 Level</span>${ex?`<span role="columnheader">📝 Exam</span>`:""}${TN?`<span role="columnheader">🗓 ${esc(tName(TN))}</span>`:""}</div>`
+      +studs.map(s=>{const lv=level(s.uid,S.ls),x=TN?(s.away?termFinal(null):tMark(s)):null;
+        return `<a href="#" class="psr${s.away?" away":""}" role="row" data-tph="chip" data-u="${esc(s.uid)}"><span class="psn" role="cell"><b>${esc(shortName(s).mid)}</b>${lv?`<small class="route r-${lv}">${LV[lv]}</small>`:s.away?`<small class="muted">not signed in yet</small>`:""}</span><span role="cell">${inn(doneTd(s))}</span><span role="cell">${inn(lateTd(s))}</span><span role="cell">${inn(lvlTd(s))}</span>${ex?`<span role="cell">${(m=>m?`<b>${f1(m.mark)}</b>`:`<small class="muted">–</small>`)(s.away?null:examMark(s.uid,S.ls))}</span>`:""}${TN?`<span role="cell">${x.m==null?"–":`<b>${f1(x.m)}</b><small>${deg(elDegree(x.m))}</small>`}</span>`:""}</a>`}).join("")+`</div>`:"";
+  return psum+(hidN?`<p class="muted lphid">🏫 Only what you have done in class so far: ${hidN===all.length?"no learning path of this LS yet":plural(hidN,"learning path")+" with nothing done in class yet left out"}. 📋 All activities shows every one.</p>`:"")
     +`<table><thead>${h1}${any?h2:""}</thead><tbody>${b}</tbody></table>`;
 }
 function criteria(studs,list){
@@ -6408,6 +6441,87 @@ function pbClaude(id){
 // ---- student list (roster): import from Excel, add, edit, remove
 // (Roger, 9 Nov 2026: "here I have repeated info") no separate 🎮 Class games table in the Student list: the 🧩 📚 circles and 📝 notes are
 // next to every name in the Learning paths table above; hover a circle for every game the student played.
+// ---- 👥 Class list and one page per student (Roger, 28 Nov 2026, part 5 of the dashboard proposal: the mockup's student list and student
+// page; "ok go"). The Class list is one line per student: Level · How they work · Activities done · within a week · 📐 Level of activities ·
+// 🗓 term mark so far · 🙋 Attendance · ⚡ Streak · Last activity · Open ›. Every number is worked out the way the student's own 🎓 My progress
+// › 📋 How I'm working and the 📄 Term report work it out (elTrepTabs over the term so far), so the three always agree. No new Firestore reads:
+// 🙋 the group's attendance is the same read as the Attendance tab (once per visit), and ⚡ the flashcards are read only with ⚡ Show streaks
+// (one read per student, as 🧠 Flashcards). Open › (or a name) opens the student's own page (S.place "one", S.stuU): their header (level,
+// tutor, email, 🔑 Email their login, ✉️ Send a message, 👁 Student view, ⚙️ Details = the old window) and eight tabs (S.stuT).
+const STU_PF={steady:["🟢","Steady"],behind:["🟡","Behind"],last:["🟠","Last minute"],none:["🔴","Nothing done"]};
+let STUC={d:null,t:0,m:new Map()};
+function stuData(s,grp){if(STUC.d!==S.D||Date.now()-STUC.t>5000)STUC={d:S.D,t:Date.now(),m:new Map()};const key=s.uid+"|"+grp.id;if(STUC.m.has(key))return STUC.m.get(key);
+  const tm=EL_TERMS.findIndex(x=>x.id===elTerm())+1,T=EL_TERMS[tm-1],today=ELWeek.today(),o={tm,tName:T?T.en:"",H:null,lvl:null,mark:null,last:""};
+  if(s.uid&&!s.away&&T&&window.elTrepTabs){const [from,to]=elTermSpan("t"+tm);
+    if(!(from&&from>=today))try{o.H=elTrepTabs(EL_LS.filter(l=>l.course===grp.course).map(l=>l.id),{group:grp.id,pg:S.D.pg[s.uid]||{},infoOf:x=>S.D.ls[x]||{},term:{from,to:to<today?to:today}})}catch(e){console.warn("class list",e)}}
+  if(o.H){const v=[];o.H.rows.forEach(r=>{if(r.at&&r.at>o.last)o.last=r.at;(window.elSecSteps?elSecSteps(r.a,r.tab):[r.tab]).forEach(k=>{if((r.a.skip||[]).includes(k)||stepMode(r.a.id,k,grp.id)!=="levels")return;
+      const x=k==="recall"||isCpStep(r.a.id,k)?firstV(s.uid,r.a.id,k,grp.id):lvV(s.uid,r.a.id,k,grp.id);if(x!=null)v.push(x)})});o.lvl=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+  if(T&&s.uid){try{const TI=EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id)),bk="best|"+grp.id+"|"+tm;
+    if(!STUC.m.has(bk))STUC.m.set(bk,withS("term",T.id,()=>ptBestOk(grp.id)));
+    o.mark=termFinal(byComp(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm)).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)))}catch(e){console.warn("class list mark",e)}}
+  STUC.m.set(key,o);return o}
+// 🙋 attendance of one student: classes saved for the group, absences and late arrivals (null while the register is not read)
+function stuAtt(s,gid){if(ATT.g!==gid||!ATT.list)return null;const e=String(s.email||"").toLowerCase(),L=ATT.list;if(!L.length||!e)return {n:L.length,abs:0,late:0,pct:null,list:[]};
+  const list=L.filter(r=>attSt(r,e)!=="ok").map(r=>({r,st:attSt(r,e)})),abs=list.filter(x=>x.st==="abs").length;
+  return {n:L.length,abs,late:list.length-abs,pct:Math.round((L.length-abs)/L.length*100),list}}
+const stuStreak=(s,grp)=>s.uid&&s.uid in FDT.d?fdtStats(FDT.d[s.uid],EL_LS.filter(l=>l.course===grp.course)):null;
+const stuAgo=d=>{if(!d)return "–";const t=ELWeek.today(),n=Math.round((Date.parse(t+"T12:00:00Z")-Date.parse(d+"T12:00:00Z"))/864e5);return n<=0?"today":n===1?"yesterday":n<7?n+" days ago":ELWeek.date(d)};
+const stuLvBadge=(u,ls)=>{const l=level(u,ls);return l?`<span class="route r-${l}">${LV[l]}</span>`:'<span class="muted">–</span>'};
+function classList(grp,studs){attLoad(grp.id);const q=norm(S.stuQ||""),lss=EL_LS.filter(l=>l.course===grp.course),noFd=studs.some(s=>s.uid&&!s.away&&!(s.uid in FDT.d));
+  const rows=studs.map(s=>{const x=stuData(s,grp),H=x.H,a=stuAtt(s,grp.id),f=stuStreak(s,grp),pf=H&&STU_PF[H.profile],lv=x.lvl!=null?elDegree(x.lvl):null;
+    const open=s.uid?`data-do="stuopen" data-u="${esc(s.uid)}"`:`data-do="stu" data-u="${esc(s.uid||"")}"`;
+    return `<tr class="cl-r" data-nm="${esc(norm(fullName(s)))}"${q&&!norm(fullName(s)).includes(q)?" hidden":""}><td class="stu"><a href="#" ${open}>${name(s)}</a>${s.tester?' <span class="tag">tester</span>':""}</td>`
+      +`<td>${s.away?'<span class="muted">not signed in yet</span>':stuLvBadge(s.uid,S.ls)}</td>`
+      +`<td style="text-align:left">${pf?`${pf[0]} ${pf[1]}`:'<span class="muted">–</span>'}</td>`
+      +`<td>${H&&H.due?`<b style="color:${elPctCol(H.done/H.due*100)}">${H.done}/${H.due}</b>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${H&&H.due?`<b style="color:${elPctCol(H.inWeek)}">${H.inWeek} %</b>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${lv?`<b class="deg" style="color:${LVCOL[lv]}" title="${esc(f1(x.lvl)+" / 10")}">${lv}</b>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${x.mark&&x.mark.m!=null?`${tfCell(x.mark)} <small>${deg(elDegree(x.mark.m))}</small>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${a&&a.pct!=null?`<b style="color:${elPctCol(a.pct)}" title="${esc(a.abs+" absent · "+a.late+" late, of "+a.n+" classes saved")}">${a.pct} %</b>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${f?(f.streak?`⚡ ${f.streak}`:f.used?"⚡ 0":'<span class="muted">not used</span>'):'<span class="muted">–</span>'}</td>`
+      +`<td class="muted">${s.away?"–":esc(stuAgo(x.last))}</td>`
+      +`<td><button class="chip" ${open}>Open ›</button></td></tr>`}).join("");
+  const T=EL_TERMS.find(t=>t.id===elTerm());
+  return `<div class="box cl"><div class="bar clf"><input id="stufind" class="cfind" type="search" placeholder="🔍 Find a student" value="${esc(S.stuQ||"")}" autocomplete="off">`
+    +(noFd?`<button class="chip" data-do="fdtall" data-g="${esc(grp.id)}" title="Reads each student's flashcards once (${studs.filter(s=>s.uid&&!s.away).length} reads), as 🧠 Flashcards does">⚡ Show streaks</button>`:"")+`</div>`
+    +`<div class="wrap clw"><table class="cltab"><thead><tr><th class="stu">Student</th><th>Level</th><th>How they work</th><th title="Activities done of the ones done in class or set as homework in ${esc(T?T.en:"the term")} so far">Activities done</th><th title="Done within a week of their class">Within a week</th><th title="📐 The level of their activities so far (from Mon 30 Nov 2026)">📐 Level</th><th>🗓 ${esc(T?T.en:"Term")} so far</th><th title="Classes they were here, of the classes saved in 🙋 Attendance">🙋 Attendance</th><th title="🧠 Flashcards: days in a row">⚡ Streak</th><th title="The last day they finished an activity of the term">Last activity</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    +`<p class="muted" style="margin:8px 0 0">The same numbers each student sees in 🎓 My progress › 📋 How I'm working. Open › is the student's own page: their activities, exams, final products, reports, flashcards, attendance and messages, with 🔑 Email their login and the student view.</p></div>`}
+document.addEventListener("input",e=>{if(e.target.id!=="stufind")return;S.stuQ=e.target.value;const q=norm(S.stuQ);document.querySelectorAll("#main tr.cl-r").forEach(r=>r.hidden=!!q&&!r.dataset.nm.includes(q))});
+const STU_TABS=[["ov","⭐","Overview"],["act","📋","Activities"],["ex","📝","Exams"],["fp","🎬","Final products"],["rep","📄","Reports"],["fd","🧠","Flashcards"],["att","🙋","Attendance"],["msg","💬","Messages"]];
+function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"ov",x=stuData(s,grp),H=x.H,lss=EL_LS.filter(l=>l.course===grp.course),mineLs=lss.filter(l=>elLsForGroup(l,S.D.ls[l.id],grp.id));
+  const nw=msgSent(u).filter(msgWait).length,rq=((S.D.lv[u]||{})[S.ls]||{}).request;
+  const info=[s.ro&&s.ro.tutor?"tutor: "+esc(s.ro.tutor):"",s.email?`✉️ ${esc(s.email)}`:"<b>no email yet</b>"].filter(Boolean).join(" · ");
+  const head=`<div class="ph sph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="roster">‹ ${esc(grp.name)} · Students</a></p><h1>${name(s)} ${stuLvBadge(u,S.ls)}</h1>`
+    +`<div class="sub"><span class="muted">${info}</span></div><div class="bar sacts">${loginLine(u)?`<button class="chip" data-do="loginmail" data-u="${esc(u)}">🔑 Email their login</button>`:""}<button class="chip" data-do="msgnew" data-u="${esc(u)}">✉️ Send a message</button>`
+    +`<a class="chip" href="today.html?student=${encodeURIComponent(u)}" target="_blank" rel="noopener" title="Their board, as they see it (read-only)">👁 Student view ↗</a><button class="chip" data-do="stu" data-u="${esc(u)}" title="Group, level, the student list entry and the visit history">⚙️ Details</button></div></div>`;
+  const tabs=`<nav class="gsubs stabs" aria-label="${esc(fullName(s))}">${STU_TABS.map(([k,ic,lb])=>`<a href="#" data-do="stutab" data-t="${k}"${k===t?' class="on" aria-current="true"':""}>${ic} ${lb}${k==="msg"&&nw?`<span class="tb late">${nw}</span>`:""}</a>`).join("")}</nav>`;
+  const card=(big,lab,col)=>`<div class="sc1"><b${col?` style="color:${col}"`:""}>${big}</b><span>${lab}</span></div>`,lv=x.lvl!=null?elDegree(x.lvl):null,f=stuStreak(s,grp),a=stuAtt(s,grp.id);
+  const T={
+    ov:()=>{const pr=prStu(u),sk=PR_K.map(k=>{const v=mineLs.map(l=>(pr.act[l.id]||{})[k]).filter(z=>z&&z.n),z=v.reduce((o,y)=>({s:o.s+y.s,n:o.n+y.n}),{s:0,n:0});return [k,z.n?Math.round(z.s/z.n*100):null]});
+      let need=[];try{need=corrScan().wait.filter(i=>i.u===u&&i.k==="copy")}catch(e){}
+      const marks=lss.filter(l=>mineLs.includes(l)).map(l=>{const r=lsPtsOf(s,l.id);return r&&r.m!=null?`${esc(lsLabel(l).split(" · ")[0])} <b>${f1(r.m)}</b> ${deg(elDegree(r.m))}`:r&&r.pt?`${esc(lsLabel(l).split(" · ")[0])} <span class="muted">${esc(f1(r.pt.sum??0))} points so far</span>`:""}).filter(Boolean);
+      const terms=EL_TERMS.slice(0,x.tm).map((T0,i)=>{const m=stuData(s,grp).tm===i+1?x.mark:withS("term",T0.id,()=>{try{const TI=lss.flatMap(l=>lsItems(l,grp.id));return termFinal(byComp(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1)).mark,termBonus(s,T0,ptBestOk(grp.id)))}catch(e){return null}});
+        return m&&m.m!=null?`${esc(T0.en)}${i+1===x.tm?" so far":""}: ${tfCell(m)} ${deg(elDegree(m.m))}`:""}).filter(Boolean);
+      return `<div class="scards">${card(x.mark&&x.mark.m!=null?f1(x.mark.m):"–",`🗓 ${esc(x.tName)} so far${x.mark&&x.mark.m!=null?" ("+elDegree(x.mark.m)+")":""}`)}`
+        +card(H&&H.due?`${H.done}/${H.due}`:"–",`activities done in class${H&&H.due?` · ${H.inWeek} % within a week`:""}`,H&&H.due?elPctCol(H.done/H.due*100):"")
+        +card(lv||"–","📐 level of activities",lv?LVCOL[lv]:"")+card(H&&STU_PF[H.profile]?STU_PF[H.profile].join(" "):"–","how they work")
+        +card(f?"⚡ "+f.streak:"⚡ –",f?"flashcard days in a row":`<a href="#" data-do="stutab" data-t="fd">see 🧠 Flashcards</a>`)+card(a&&a.pct!=null?a.pct+" %":"–","🙋 attendance"+(a&&a.n?` · ${a.abs} absent, ${a.late} late`:""),a&&a.pct!=null?elPctCol(a.pct):"")+`</div>`
+        +`<div class="sgrid"><div class="box"><h2>💪 Skills <small class="muted">activities, all tries</small></h2>${sk.map(([k,v])=>`<div class="sbar"><span>${PR_SK[k][0]} ${k}</span><b>${v==null?"–":v+" %"}</b><i><em style="width:${v||0}%;background:${v==null?"#e5e7eb":elPctCol(v)}"></em></i></div>`).join("")}<p class="muted">The 📈 week by week chart is in 📈 Progress › 🌱 Skills over time.</p></div>`
+        +`<div class="box"><h2>👉 Needs you</h2>${need.length||nw||rq?`<ul class="sneed">${need.map(i=>`<li>🚩 Possible copy: ${esc(i.name||"")} <a href="#" data-do="tab" data-g="flg">Check it ›</a></li>`).join("")}${nw?`<li>💬 ${plural(nw,"new answer")} to your messages <a href="#" data-do="stutab" data-t="msg">Read ›</a></li>`:""}${rq?`<li>🎯 Asks for ${esc(LV[rq])} <a href="#" data-do="stu" data-u="${esc(u)}">Answer ›</a></li>`:""}</ul>`:'<p class="muted">Nothing waiting for you.</p>'}`
+        +`<h2 style="margin-top:14px">🎓 Marks</h2>${terms.length||marks.length?`<p>${[...terms,...marks].join("<br>")}</p>`:'<p class="muted">No marks yet.</p>'}</div></div>`},
+    act:()=>{const R=H?H.rows.slice().sort((p,q)=>p.day<q.day?1:p.day>q.day?-1:0):[];
+      const list=R.length?`<div class="wrap"><table class="stl"><thead><tr><th>Class day</th><th style="text-align:left">Activity</th><th>Done</th></tr></thead><tbody>${R.map(r=>{const sec=((window.EL_SECTIONS||{})[r.a.id]||[]).find(z=>z[0]===r.tab),w=r.at&&r.at<=ELWeek.add(r.day,7);
+          return `<tr><td>${esc(ELWeek.date(r.day))}</td><td style="text-align:left"><a href="#" data-do="cell" data-u="${esc(u)}" data-a="${esc(r.a.id)}">${esc(r.a.title.split(":")[0])} › ${esc(sec?sec[1]:r.tab)}</a></td><td>${r.done?(!r.at?"✅ done":w?"✅ within a week":`🕗 later (${esc(ELWeek.date(r.at))})`):"⏳ to do"}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="muted">Nothing done in class yet this term.</p>`;
+      return `<div class="box"><h2>📋 What we did in class, and how it went for them <small class="muted">${esc(x.tName)}, newest first · a click opens their answers</small></h2>${list}</div>`
+        +`<div class="box"><h2>📈 Learning paths of ${esc(lsLabel(EL_LS.find(l=>l.id===S.ls)||{title:S.ls}))}</h2><div class="wrap"><table class="stl"><tbody>${acts(S.ls).map(a0=>{const c=cell(u,a0);return `<tr><td style="text-align:left">${a0.title} ${a0.criteria.map(pill).join("")}</td><td class="sc ${c.c}" data-do="cell" data-u="${esc(u)}" data-a="${a0.id}">${c.t}</td></tr>`}).join("")}</tbody></table></div><p class="muted">The LS picker at the top of the group page changes the LS.</p></div>`},
+    ex:()=>{const L=mineLs.filter(l=>exOf(l.id));return `<div class="box"><h2>📝 Exams</h2>${L.length?`<div class="wrap"><table class="stl"><thead><tr><th style="text-align:left">LS</th><th>Mark</th></tr></thead><tbody>${L.map(l=>`<tr><td style="text-align:left">${esc(lsLabel(l))}</td>${exCell(u,l.id)}</tr>`).join("")}</tbody></table></div><p class="muted">A mark opens their exam report, as they see it; 🔍 the points of each section.</p>`:'<p class="muted">No exams yet.</p>'}</div>`},
+    fp:()=>{const L=mineLs.map(l=>[l,fpAct(l.id)]).filter(([,a0])=>a0);return `<div class="box"><h2>🎬 Final products</h2>${L.length?`<div class="wrap"><table class="stl"><tbody>${L.map(([l,a0])=>{const c=cell(u,a0);return `<tr><td style="text-align:left">${esc(lsLabel(l))}<br><small class="muted">${esc(a0.title)}</small></td><td class="sc ${c.c}" data-do="cell" data-u="${esc(u)}" data-a="${a0.id}">${c.t}</td></tr>`}).join("")}</tbody></table></div><p class="muted">A click opens what they handed in and your marking. Every student's final product is in ✅ Marking › 🎬 Final product.</p>`:'<p class="muted">No final products yet.</p>'}</div>`},
+    rep:()=>`<div class="box"><h2>📄 Reports</h2><p>${[["#report","📄 Term 1 report"],["#report-t2","📄 Term 2 report"],["#report-t3","📄 Term 3 report"],["#report-y","🎓 Final report of the year"]].slice(0,Math.max(1,x.tm)).map(([h,l])=>`<a class="chip" href="today.html?student=${encodeURIComponent(u)}${h}" target="_blank" rel="noopener">${l} ↗</a>`).join(" ")}</p><p class="muted">Each opens the report as the student sees it. Rebuild, show the draft or publish in 🎓 Marks and reports › 📄 Term reports.</p></div>`,
+    fd:()=>{if(!(u in FDT.d)){fdtLoad(u).then(()=>{if(S.place==="one"&&S.stuU===u)render()});return `<div class="box"><p class="muted">Loading their flashcards…</p></div>`}
+      const z=stuStreak(s,grp);return `<div class="box"><h2>🧠 Flashcards</h2>${z&&z.used?`<div class="scards">${card("⚡ "+z.streak,"days in a row")}${card(z.wk.size+" / 7","days this week")}${card(z.rev7,"cards this week")}${card(z.learnt,"cards learnt")}${card(z.p30?Math.round(z.r30/z.p30*100)+" %":"–","remembered, last 30 days")}${card(esc(stuAgo(z.last)),"last studied")}</div>`:'<p class="muted">Not used yet.</p>'}<p><a class="chip" href="lab/practice.html?student=${encodeURIComponent(u)}#deck" target="_blank" rel="noopener">🧠 Their decks, as they see them ↗</a></p></div>`},
+    att:()=>{if(!a)return `<div class="box"><p class="muted">Loading the register…</p></div>`;return `<div class="box"><h2>🙋 Attendance</h2>${a.n?`<p><b>${a.pct} %</b> of ${plural(a.n,"class")} saved · ${a.abs} absent · ${a.late} late</p>${a.list.length?`<ul>${a.list.map(({r,st})=>`<li>${esc(ELWeek.date(r.day||attYmd(r.start)))} ${attHm(r.start)}: ${st==="abs"?"✗ absent":"⏰ late, connected "+attHm(r.late[String(s.email||"").toLowerCase()])}</li>`).join("")}</ul>`:'<p class="muted">Here every class.</p>'}`:'<p class="muted">No attendance saved for this group yet.</p>'}<p class="muted">Change a class in 👥 Students › 🙋 Attendance.</p></div>`},
+    msg:()=>`<div class="box"><h2>💬 Messages</h2>${msgLine(u)||'<p class="muted">No school email: messages can\'t reach them.</p>'}</div>`};
+  return head+tabs+T[t]()}
 // ---- 🤝 Inclusion (Roger, 28 Nov 2026: "I imagined that I ticked criteria like: metodologic, curricular, TDAH, dislexia, discalculia… all
 // the possibilities, so that we can design groups of adaptation"; "make the PSIs options … when adapting the way we assess them, the
 // reports should work automatically"). shared/js/el-inclusion.js has the two lists (profiles, adaptations) and the suggested table.
@@ -6434,7 +6548,7 @@ function incStudents(gid){const all=incListed(gid),rows=all.filter(incHas),rest=
       :`<p class="muted">No student has a profile here yet.</p>`)
     +add+`<p class="muted" style="margin-top:8px">${Object.entries(EL_INC_HOW).map(([k,v])=>`<span class="inca h-${k}">${v[0]}</span> ${v[1]}`).join(" · ")}. Hover an icon to read what it does.</p></div>`}
 // one student's ticks: profiles on top (teacher only), the adaptations they bring under them, each one a switch Roger can change
-function incDlg(u,keep){const s=S.P[u];if(!s||!s.rid){alert("This student is not on the student list yet: add them to the list first (👥 Students › Class list).");return}
+function incDlg(u,keep){const s=S.P[u];if(!s||!s.rid){alert("This student is not on the student list yet: add them to the list first (👥 Students › 🧭 Levels and student list).");return}
   if(!keep||INCD.u!==u)Object.assign(INCD,{u,p:new Set(incProf(s)),a:Object.assign({},incOf(s)),n:((S.D.inc||{}).n||{})[s.rid]||"",dirty:false});
   const M=incMapNow(),chip=p=>`<button class="chip incpc ${INCD.p.has(p[0])?"on":""}" data-do="incp" data-k="${p[0]}" title="${esc(p[3]+(M[p[0]].length?" · brings: "+M[p[0]].map(k=>(EL_INC_ADAPT.find(a=>a[0]===k)||[])[2]).join(", "):" · brings no adaptation by itself"))}">${esc(p[2])}</button>`;
   const from=new Set([...INCD.p].flatMap(k=>M[k]||[])),sw=a=>{const on=!!INCD.a[a[0]],h=EL_INC_HOW[a[4]];
@@ -6469,7 +6583,7 @@ function incWhat(){const n=k=>incListed().filter(s=>incOf(s)[k]).length;
   const grp=h=>`<tr class="inch"><th colspan="4" style="text-align:left">${EL_INC_HOW[h][0]} ${({now:"Works now: the site does it by itself",mark:"Reaches the corrections: whoever corrects sees it on the marking sheet, with no name and no profile",tpl:"For the new activities: saved now, used by every activity built from the template"})[h]}</th></tr>`
     +EL_INC_ADAPT.filter(a=>a[4]===h).map(a=>`<tr><td class="inci">${a[1]}</td><td style="text-align:left"><b>${esc(a[2])}</b></td><td style="text-align:left">${esc(a[3])}</td><td class="n">${n(a[0])}</td></tr>`).join("");
   return `<div class="box inc"><h2>📏 What changes</h2><p class="muted">Each switch of a student's window, and what it does.</p><div class="wrap"><table class="inct"><thead><tr><th></th><th style="text-align:left">Adaptation</th><th style="text-align:left">What the site does</th><th>Students</th></tr></thead><tbody>${["now","mark","tpl"].map(grp).join("")}</tbody></table></div>`
-    +`<h3>🎯 Only the four skills, in detail</h3><ul><li><b>Term and year marks, 🧩 competences, 📄 term reports:</b> only CE2 Listening, CE3 Speaking, CE4 Reading and CE5 Writing, each worth the same. CE1 and CE6 to CE10 don't show for that student and never count as 0.</li><li><b>LS mark:</b> exam, final product and everyday work as for everyone, without the "Other competences" part; a final product marked by rows counts only its listening, speaking, reading and writing rows.</li><li><b>Their own pages</b> (My marks, My progress, the report) show the same numbers as yours. Nothing says why.</li><li><b>For the school report (butlletí):</b> 📄 Term reports › 📋 Copy the comment in Catalan adds the line that the student is assessed with their individual plan (PI).</li></ul>`
+    +`<h3>🎯 Only the four skills, in detail</h3><ul><li><b>Term and year marks, 🧩 competences, 📄 term reports:</b> only CE2 Listening, CE3 Speaking, CE4 Reading and CE5 Writing, each worth the same. CE1 and CE6 to CE10 still show on their 🧩 My competences, as for classmates, but they are left out of the term mark (never 0).</li><li><b>LS mark:</b> exactly as for everyone (exam, final product, everyday work).</li><li><b>Their own pages</b> (My marks, My progress, the report) show the same numbers as yours, and look like every classmate's: no label, no "three weeks" (only their dates move), Easy reading only if you switch it on. Nothing says why.</li><li><b>For the school report (butlletí):</b> 📄 Term reports › 📋 Copy the comment in Catalan adds the line that the student is assessed with their individual plan (PI).</li></ul>`
     +`<h3>🛟 Safety net</h3><p>A term mark under 5 becomes 5 when the student has done <b>every activity due in the term</b> (the same test as the ⭐ points bonus). It shows as 🛟 beside the mark. It is your choice, not a rule of the Departament: turn it off for a student in their window.</p></div>`}
 // 📖 a short guide: what the rules ask for and how the site answers
 function incGuide(){return `<div class="box inc"><h2>📖 Guide: working with every student</h2>
@@ -6536,7 +6650,7 @@ S.nosum=(()=>{try{return localStorage.getItem("el_t_nosum")==="1"}catch(e){retur
 // Points, Bonus, Class performance, Class games, 📝 Exam and Total come back with ⚙ Columns. Cells carry cx-<key>; the table hides a
 // column with the class h-<key> (colsApply), so ticking a box changes nothing else. The choice stays on this computer (el_t_cols).
 const TCOLS=[["lv","Level"],["done","✅ Done"],["late","⏰ Late"],["work","All work (every LS of the term)"],["pts","Points"],["bonus","Bonus"],["perf","Class performance"],["games","Class games"],["lvl","📐 Level of activities"],["exam","📝 Exam"],["tot","Total"]],
-  TCOLS_OFF=["work","pts","bonus","perf","games","exam","tot"];
+  TCOLS_OFF=["work","pts","bonus","perf","games","tot"];   // 📝 Exam shows by default (Roger, 28 Nov 2026: "here the exams are missing!")
 S.cols=(()=>{try{const o=JSON.parse(localStorage.getItem("el_t_cols")||"null");if(o&&typeof o==="object")return o}catch(e){}return {}})();
 const colOn=k=>S.cols[k]!=null?!!S.cols[k]:!TCOLS_OFF.includes(k);
 const cxTd=(h,k)=>String(h||"").replace(/^<td(?: class="([^"]*)")?/,(m,c)=>`<td class="${c?c+" ":""}cx-${k}"`);
@@ -7579,7 +7693,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     S.g=k.g;S.tutor="all";if(k.ls){S.ls=k.ls;S.lsHand=true}else if(S.place==="home")lsNow();VIEW.hold=keep?{a:keep,until:Date.now()+4000}:null;render();if(!keep)scrollTo(0,0)},ask:()=>{e.preventDefault();e.stopPropagation();S.g=k.g;S.tutor="all";S.year=S.reps=false;S.place="todo";render();
     const li=[...document.querySelectorAll("li")].find(l=>l.textContent.trim().startsWith("🎯"));
     if(li){li.scrollIntoView({block:"center"});li.classList.add("askhi");setTimeout(()=>li.classList.remove("askhi"),2500)}else scrollTo(0,0)},
-    gtab:()=>{e.preventDefault();const T=GTABS.find(x=>x[0]===k.t);if(!T)return;let q=S.gsub[k.t];if(!T[3].includes(q)||q==="games")q=T[3][0];
+    gtab:()=>{e.preventDefault();const T=GTABS.find(x=>x[0]===k.t);if(!T)return;let q=S.gsub[k.t];if(!T[3].includes(q))q=T[3][0];
       if(q==="year"){S.year=true;S.reps=false;render();scrollTo(0,0)}else{if(q==="cov")S.cov.auto=true;goPlace(q)}},
     place:()=>{e.preventDefault();if(k.p==="msgs"){S.msgTab=k.t||null;S.pbOpen=S.sgOpen=null}if(k.p==="cov"&&(t.classList.contains("tile")||t.closest(".gsubs")))S.cov.auto=true;t.classList.contains("back")?navBack(k.p):goPlace(k.p)},hls:()=>{const g=GR.find(x=>x.id===k.g);if(!g)return;const now=(ELWeek.now(g.id)||{}).ls;if(k.ls===now)delete S.hls[g.id];else S.hls[g.id]=k.ls;try{localStorage.setItem(HLS_K,JSON.stringify(S.hls))}catch(e){}render()},
     hwkfold:()=>{S.hwkShut=!S.hwkShut;try{localStorage.setItem("el_t_hwk",S.hwkShut?"0":"1")}catch(e){}render()},hwkgo:()=>{S.hwkOff=+k.v?S.hwkOff+ +k.v:0;render()},
@@ -7590,7 +7704,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
       goPlace(k.p);if(k.lp)requestAnimationFrame(()=>{const t=document.querySelector("#main .lpall"),h=[...document.querySelectorAll("#main th.lp[data-a]")].find(x=>x.dataset.a===k.lp);
         if(t)t.scrollIntoView({block:"start"});if(h)h.scrollIntoView({block:"nearest",inline:"center"})})},lsone:()=>{e.preventDefault();S.g="lss";S.ls=k.ls;goPlace("one")},hplace:()=>{e.preventDefault();S.g="plan";S.tutor="all";goPlace(k.p)},tp2go:()=>{e.preventDefault();if(k.g){S.g=k.g;S.tutor="all";S.ls=k.ls||null;S.year=S.reps=false}if(k.prog){S.tp2prog=true;S.tp2one=S.g}else S.tp2one=k.one?S.g:"";S.tp2back=k.one?k.back||"week":"";if(k.one){if(tp2Phone())S.tp2foc=true;else tp2Full(true)}goPlace("plan2")},tp2prog:()=>{S.tp2prog=!S.tp2prog;render()},nosum:()=>nosum(),allacts:()=>{S.allActs=!S.allActs;try{localStorage.setItem("el_t_allacts",S.allActs?"1":"0")}catch(e){}render()},shortnm:()=>shortnm(),showt:()=>{S.showT=!S.showT;try{localStorage.setItem("el_t_showtester",S.showT?"1":"0")}catch(e){}render()},tp2one:()=>{S.tp2one=k.g;render()},tp2pg:()=>{if(S.g!==k.g){S.g=k.g;S.tutor="all";render()}},tp2fs:()=>tp2Full(),tp2x:()=>{const bk=S.tp2back||"plan";S.tp2foc=false;S.tp2prog=false;S.tp2one="";S.tp2back="";tp2Full(false);if(bk==="week"){S.g="plan";S.tutor="all"}goPlace(bk)},cov:()=>{if(k.k==="gaps")S.cov.gaps=t.checked;else S.cov[k.k]=k.v;render()},
     covgo:()=>{Object.assign(S.cov,{t:k.t,v:"ls",gaps:false});render();const r=[...document.querySelectorAll("#main tr[data-cvk]")].find(x=>x.dataset.cvk===k.k);
-      if(r){r.scrollIntoView({behavior:"smooth",block:"center"});r.classList.remove("cvflash");void r.offsetWidth;r.classList.add("cvflash")}},route:()=>{S.route=k.r;render()},vysort:()=>{S.vySort=k.s;render()},prsk:()=>{S.prSk=k.s;render()},fdtre:()=>{Object.keys(FDT.d).forEach(u=>{if((S.P[u]||{}).group===k.g)delete FDT.d[u]});render()},spkyear:()=>{S.spkYear=!!k.v;render()},spkstu:()=>{e.preventDefault();S.spkU=k.u;render();scrollTo(0,0)},
+      if(r){r.scrollIntoView({behavior:"smooth",block:"center"});r.classList.remove("cvflash");void r.offsetWidth;r.classList.add("cvflash")}},route:()=>{S.route=k.r;render()},vysort:()=>{S.vySort=k.s;render()},prsk:()=>{S.prSk=k.s;render()},fdtre:()=>{Object.keys(FDT.d).forEach(u=>{if((S.P[u]||{}).group===k.g)delete FDT.d[u]});render()},spkyear:()=>{S.spkYear=!!k.v;render()},spkstu:()=>{e.preventDefault();S.spkU=k.u;render();scrollTo(0,0)},stuopen:()=>{e.preventDefault();S.place="one";S.stuU=k.u;S.stuT="ov";render();scrollTo(0,0)},stutab:()=>{e.preventDefault();S.stuT=k.t;render()},fdtall:()=>{Promise.all(Object.values(S.P).filter(s=>s.group===k.g&&s.uid&&!s.away&&!(s.uid in FDT.d)).map(fdtLoad)).then(render)},
     spkrun:()=>{S.spkDone=null;spkRun(SPK.todo||[],SPK.gid)},spkstop:()=>{if(SPK.run)SPK.run.stop=true;t.disabled=true},
     spkagain:async()=>{const a=byId(k.a),s=S.P[k.u],x=a&&k.s!=="fp"&&(((pstate(k.u,a)||{}).steps||{})[k.s]),r=k.s==="fp"?a&&s&&spkFpRec(s,a):x&&x.audio&&{u:k.u,s,a,k:k.s,ls:a.ls,fid:x.audio.id,secs:x.audio.s||null,at:x.date||null,title:x.title||""};
       if(!r)return;t.disabled=true;t.textContent="⏳ Roig is listening…";
@@ -7721,7 +7835,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
       if(S.D.ro[id]&&id!==old)return alert("This student is already on the list.");
       $("#dlg").close();act(api.saveRo(id,o,old,s&&!s.away?s.uid:null))},
     rodel:()=>{const s=S.P[u];if(!confirm("Remove "+fullName(s)+" from the student list? They will not be able to sign in. Their work is kept."))return;$("#dlg").close();act(api.delRo(s.rid))},
-    fold:()=>{S.unf.has(k.a)?S.unf.delete(k.a):S.unf.add(k.a);render()},unfold:()=>{EL_LS.forEach(l=>acts(l.id).forEach(x=>S.unf.add(x.id)));render()},gfs:()=>gfs(!S.gfs),vfs:()=>vfs(!(S.vfs&&!S.tfs)),tfs:()=>vfs(!(S.vfs&&S.tfs),true),hfs:()=>hfs(!S.hfs),gz:()=>gz(k.z),"fold-all":()=>{S.unf.clear();render()},
+    fold:()=>{S.unf.has(k.a)?S.unf.delete(k.a):S.unf.add(k.a);render()},unfold:()=>{EL_LS.forEach(l=>acts(l.id).forEach(x=>S.unf.add(x.id)));render()},gfs:()=>gfs(!S.gfs),vfs:()=>vfs(!(S.vfs&&!S.tfs)),tfs:()=>vfs(!(S.vfs&&S.tfs),true),hfs:()=>hfs(!S.hfs),gz:()=>gz(k.z),"fold-all":()=>{S.unf.clear();render()},pfull:()=>{S.pfull=!S.pfull;render()},
     sgopen:()=>{S.open.add("sugg");S.place="msgs";S.msgTab="sg";S.sgOpen=null;render();$("#sugg").scrollIntoView({behavior:"smooth"})},
     annnew:()=>annDialog(),msgnew:()=>msgDialog(u,k.id),loginmail:()=>loginDialog(u),loginsend:()=>lateAsk(()=>loginSend(u)),msgsend:()=>lateAsk(()=>msgSend(u,k.id)),msgseen:()=>{const inStu=$("#dlg").open;act(api.annSeen(k.id)).then(()=>{if(inStu&&S.P[u])stuPanel(u)})},mtdlg:()=>mtDialog(),mton:()=>mtSave(true),mtoff:()=>mtSave(false),annsend:()=>annAtMs()?annSendNow():lateAsk(annSendNow),annto:()=>{annToggle(k.v);annDialog(true)},
     anndel:()=>{if(confirm("Delete this announcement? Students will no longer see it on their board."))act(api.annDel(k.id))},
