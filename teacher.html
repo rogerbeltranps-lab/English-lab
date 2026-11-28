@@ -373,7 +373,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=1"></script>
+<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=2"></script>
 <script src="shared/js/el-term-report.js?v=20261128j"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -1255,10 +1255,9 @@ function otherCrit(u,c){const g=G(),A=segSt(g.auto[c]||[]),T=segSt(g.teacher[c]|
 // Transversal competences (Roger, 30 Oct 2026): the CC, CD, CPSAA and entrepreneurial criteria in EL_GRADING[ls].other are assessed and
 // shown apart, but they never count in the LS mark: the 20 % block is the English integrated competences only.
 const isTransC=c=>/^(CC|CD|CPSAA|CE)\s?\d/.test(String(c)),engOther=g=>(g.other||[]).filter(c=>!isTransC(c)),transOther=g=>(g.other||[]).filter(isTransC);
-const otherBlock=u=>incU(u).four?null:avg(engOther(G()).map(c=>otherCrit(u,c).mark));   // 🤝 only the four skills: the integrated competences are left out, never 0
+const otherBlock=u=>avg(engOther(G()).map(c=>otherCrit(u,c).mark));   // the LS mark has the same parts for everyone (🤝 Inclusion changes only the term and year marks)
 const fpBlock=u=>{const f=G().fp;if(f.mark){const x=res(u,f.a);return x.max?(x.score||0)/x.max*10:S.zero?0:null}
-  // 🤝 only the four skills: the rows of the communicative criteria alone (all the rows when the final product has none)
-  const cr=incU(u).four?f.rows.filter(r=>elIncComm(r.c)):[];return wavg((cr.length?cr:f.rows).map(r=>[lvMark(lvOf(u,f.a,r.step,r.c)),r.w]))};
+  return wavg(f.rows.map(r=>[lvMark(lvOf(u,f.a,r.step,r.c)),r.w]))};
 const secMax=(e,k)=>{const s=e.sections.find(x=>x[0]===k);return s&&s[2]||e.max};   // a section may have its own maximum ([key, name, max])
 // Exam per criterion (sections with criteria, [key, name, max, criteria]; elExamByCrit in el-grading.js): mark /10 and the points behind it
 const exCrits=e=>[...new Set(e.sections.flatMap(x=>x[3]||[]))],secPills=cs=>(cs||[]).map(pill).join(" ");
@@ -1274,7 +1273,7 @@ function examBlock(u){const e=G().exam,x=res(u,asId(S.ls)).sections||{},f=exF(u,
   return any?elBoosted(s/m*10,f):S.zero?0:null}
 const hasBlock=id=>G().blocks.some(b=>b.id===id),hasTeams=()=>(G().moments||[]).some(m=>m.group);   // LS1 has only the exam and the final product
 function grade(s){const B={exam:examBlock(s.uid),fp:fpBlock(s.uid),gv:hasBlock("gv")?gvBlock(s.uid,s.group):{},other:hasBlock("other")?otherBlock(s.uid):null};
-  return {B,total:wavg(G().blocks.filter(b=>!(b.id==="other"&&incOf(s).four)).map(b=>[b.id==="gv"?B.gv.mark:B[b.id],b.w]))}}
+  return {B,total:wavg(G().blocks.map(b=>[b.id==="gv"?B.gv.mark:B[b.id],b.w]))}}
 // Suggested degree of one criterion from its evidence (grading.md section 3): each later piece weighs `later` times the one before;
 // for levelOnly criteria (4.1, 2.2) an exam score never sets the degree without a teacher level.
 function suggest(u,c){const g=G(),ev=g.evidence[c];if(!ev)return null;let w=1,sw=0,sv=0,lv=false;
@@ -6469,7 +6468,7 @@ function incWhat(){const n=k=>incListed().filter(s=>incOf(s)[k]).length;
   const grp=h=>`<tr class="inch"><th colspan="4" style="text-align:left">${EL_INC_HOW[h][0]} ${({now:"Works now: the site does it by itself",mark:"Reaches the corrections: whoever corrects sees it on the marking sheet, with no name and no profile",tpl:"For the new activities: saved now, used by every activity built from the template"})[h]}</th></tr>`
     +EL_INC_ADAPT.filter(a=>a[4]===h).map(a=>`<tr><td class="inci">${a[1]}</td><td style="text-align:left"><b>${esc(a[2])}</b></td><td style="text-align:left">${esc(a[3])}</td><td class="n">${n(a[0])}</td></tr>`).join("");
   return `<div class="box inc"><h2>📏 What changes</h2><p class="muted">Each switch of a student's window, and what it does.</p><div class="wrap"><table class="inct"><thead><tr><th></th><th style="text-align:left">Adaptation</th><th style="text-align:left">What the site does</th><th>Students</th></tr></thead><tbody>${["now","mark","tpl"].map(grp).join("")}</tbody></table></div>`
-    +`<h3>🎯 Only the four skills, in detail</h3><ul><li><b>Term and year marks, 🧩 competences, 📄 term reports:</b> only CE2 Listening, CE3 Speaking, CE4 Reading and CE5 Writing, each worth the same. CE1 and CE6 to CE10 don't show for that student and never count as 0.</li><li><b>LS mark:</b> exam, final product and everyday work as for everyone, without the "Other competences" part; a final product marked by rows counts only its listening, speaking, reading and writing rows.</li><li><b>Their own pages</b> (My marks, My progress, the report) show the same numbers as yours. Nothing says why.</li><li><b>For the school report (butlletí):</b> 📄 Term reports › 📋 Copy the comment in Catalan adds the line that the student is assessed with their individual plan (PI).</li></ul>`
+    +`<h3>🎯 Only the four skills, in detail</h3><ul><li><b>Term and year marks, 🧩 competences, 📄 term reports:</b> only CE2 Listening, CE3 Speaking, CE4 Reading and CE5 Writing, each worth the same. CE1 and CE6 to CE10 still show on their 🧩 My competences, as for classmates, but they are left out of the term mark (never 0).</li><li><b>LS mark:</b> exactly as for everyone (exam, final product, everyday work).</li><li><b>Their own pages</b> (My marks, My progress, the report) show the same numbers as yours, and look like every classmate's: no label, no "three weeks" (only their dates move), Easy reading only if you switch it on. Nothing says why.</li><li><b>For the school report (butlletí):</b> 📄 Term reports › 📋 Copy the comment in Catalan adds the line that the student is assessed with their individual plan (PI).</li></ul>`
     +`<h3>🛟 Safety net</h3><p>A term mark under 5 becomes 5 when the student has done <b>every activity due in the term</b> (the same test as the ⭐ points bonus). It shows as 🛟 beside the mark. It is your choice, not a rule of the Departament: turn it off for a student in their window.</p></div>`}
 // 📖 a short guide: what the rules ask for and how the site answers
 function incGuide(){return `<div class="box inc"><h2>📖 Guide: working with every student</h2>

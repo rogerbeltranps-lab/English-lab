@@ -427,7 +427,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-term-report.js?v=20261128j"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=1"></script>
+<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=2"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -1635,7 +1635,7 @@ function lsMarks(ls){const g=(window.EL_GRADING||{})[ls.id];if(!g||!g.blocks)ret
     const total=exam!=null&&fp!=null?g.blocks.reduce((n,b)=>n+val[b.id]*b.w,0)/g.blocks.reduce((n,b)=>n+b.w,0):null;
     return {only:true,exam,fp,daily:null,total,w:{daily:0,exam:W("exam"),fp:W("fp")}}}
   const exam=em?elBoosted(got.reduce((n,[k])=>n+(+sc[k].score),0)/em*10,xf):p.exam??null;
-  const v={exam,fp:p.fp??(fpMissed(ls)?0:null),gv:p.gv??null,other:INC().four?null:p.other??null};   // 🤝 only the four skills: the other competences are left out
+  const v={exam,fp:p.fp??(fpMissed(ls)?0:null),gv:p.gv??null,other:p.other??null};   // the LS mark has the same parts for everyone (🤝 Inclusion changes only the term and year marks)
   const cw=g.blocks.filter(b=>b.id!=="exam"&&b.id!=="fp"),cs=cw.filter(b=>v[b.id]!=null),cont=cs.length?cs.reduce((n,b)=>n+v[b.id]*b.w,0)/cs.reduce((n,b)=>n+b.w,0):null;
   const has=g.blocks.filter(b=>v[b.id]!=null),total=has.length?has.reduce((n,b)=>n+v[b.id]*b.w,0)/has.reduce((n,b)=>n+b.w,0):null;
   return {exam,fp:v.fp,daily:cont,total,v,w:{daily:elFormativeShare(ls.id),exam:W("exam"),fp:W("fp")}}}
@@ -1692,7 +1692,7 @@ function zeroLine(ls,M,g,P){const zs=zeroSteps(ls,g);if(!zs.length)return "";
 function progressBox(ls){const g=(window.EL_GRADING||{})[ls.id];if(!g||g.only||!g.blocks)return "";
   const x=D.rs[ls.id+"/assessment"]||{},p=x.progress||{},e=g.exam,sc=x.sections||{};
   const M=lsMarks(ls),v=M.v,exam=M.exam,cont=M.daily,total=M.total,W=id=>(g.blocks.find(b=>b.id===id)||{}).w||0,share=M.w.daily;
-  const cw=g.blocks.filter(b=>b.id!=="exam"&&b.id!=="fp"&&!(b.id==="other"&&INC().four));   // 🤝 only the four skills: no "Other competences" row
+  const cw=g.blocks.filter(b=>b.id!=="exam"&&b.id!=="fp");
   const pr=(ELWeek.plans(D.me.group)||[]).find(y=>y.ls===ls.id),exDay=pr?ELWeek.exam(pr.p,pr.gi):null;
   // in tabs (activities), as everywhere on the board (Roger, 7 Nov 2026): due = tabs of the paths whose day has passed, done = those done
   const dw=D.me.group?elDueWork(D.me.group,elTerm(),l=>D.ls[l]).filter(([a])=>a.ls===ls.id):[],due={length:dw.reduce((n,[a,,o])=>n+elTabsTotal(a,o),0)},done=due.length-tabsMiss(dw);
@@ -1760,7 +1760,7 @@ const nmT=n=>EN?n:NMCA[n]||n;
 // a final-product row (rows marked by level, not LS1's rubric mark) on criterion c with no mark yet: the "other" half of c waits for it
 // 🤝 Inclusion: this student's adaptations (plain switches; el-inclusion.js), {} for everyone else
 const INC=()=>(D&&(D.inc||(D.me&&D.me.inc)))||{};
-const WK=()=>INC().time?["tres","three"]:["dues","two"];   // ⏳ More time: three weeks to hand in, not two
+const WK=()=>["dues","two"];   // the same words for everyone: ⏳ More time (🤝 Inclusion) only moves the student's own hand-in dates, never the text (Roger, 28 Nov 2026: "they dont feel discriminats")
 const fpWait=(g,P,c)=>{const f=g.fp;if(!f||f.mark||!f.rows)return false;const rs=f.rows.filter(r=>r.c===c);return rs.length>0&&rs.every(r=>(P.fp||{})[r.step+"|"+r.c]==null)};
 function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)return [];
   const x=D.rs[l.id+"/assessment"]||{},pr=x.progress||{},P=pr.parts||{},sc=x.sections||{},fin=x.final||{},SC=window.EL_STEP_CRITERIA||{};
@@ -1792,7 +1792,7 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
     else if(b.id==="other")pcs=spread(g.other||[],w,null,["📚 "+t("Feina diària als learning paths","Daily work in the learning paths"),""]).map(y=>Object.assign(y,{m:fpWait(g,P,y.c)?null:(P.other||{})[y.c]??null}))
       .flatMap(y=>seg.other&&seg.other[y.c]?seg.other[y.c].map(e=>Object.assign({},y,{w:y.w*e.f,m:y.m==null?null:e.m,tt:e.t})):[y]);
     pcs.forEach(y=>{if(!/^\d+\.\d/.test(String(y.c))||!(y.w>0))return;   // English criteria only ("5.1"); transversals and process/teamwork out
-      if(INC().four){if(!elIncComm(y.c))return;y.eq=true}   // 🤝 only the four communicative competences, 25 % each (termMark)
+      if(INC().four){if(elIncComm(y.c))y.eq=true;else y.out=true}   // 🤝 only the four communicative competences count, 25 % each (termMark); the other cards still show, as for everyone
       if(fin[y.c])y.m=EL_DEGREE_MARK[fin[y.c]]??y.m;y.term=y.tt||term;y.ls=l;out.push(y)})});
   // "by how much it is worked", as the dashboard (teacher.html lsWork/byWork): each competence's share of the LS is how many steps of the LS
   // activities work on its criteria (a step with two criteria counts half for each); the pieces keep their proportions inside their competence.
@@ -1806,7 +1806,7 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
 // the term mark (Roger, 9 Nov 2026, decision card "Yes, show the term mark"): as the dashboard's whole-year view (byComp(...).mark): the
 // competences' marks weighted by their share, i.e. every piece of the term with a mark, weighted
 // 🤝 "Only the four skills" (el-inclusion.js; pieces marked eq): each competence with a mark weighs the same (teacher.html byComp)
-const termMark=ps=>{const h=ps.filter(y=>y.m!=null&&y.w>0),w=h.reduce((n,y)=>n+y.w,0);if(!w)return null;
+const termMark=ps=>{const h=ps.filter(y=>y.m!=null&&y.w>0&&!y.out),w=h.reduce((n,y)=>n+y.w,0);if(!w)return null;
   if(h.some(y=>y.eq)){const by={};h.forEach(y=>{const k=String(y.c).split(".")[0],K=by[k]=by[k]||{w:0,m:0};K.w+=y.w;K.m+=y.m*y.w});const ks=Object.values(by);return ks.reduce((n,K)=>n+K.m/K.w,0)/ks.length}
   return h.reduce((n,y)=>n+y.m*y.w,0)/w};
 // competences of some pieces: {k: {m, crit: {c: {m, w, src}}}}; a mark is the weighted average of the pieces that have one
@@ -2344,7 +2344,7 @@ function howCard(tm,course){
     const T=hwTitle(x.a,x.tab),href=esc(tabHref(x.a,x.tab));
     body+=`<tr><td class="hw-day">${dd(x.day)}</td><td><a class="hw-act" href="${href}"><span aria-hidden="true">${T.ic}</span> ${T.k?`<b>${esc(T.k)}:</b> `:""}${esc(T.ti)}</a></td><td>${stOf(x)}</td>${lvOn?`<td>${lvOf(x)}</td>`:""}<td class="hw-go">${x.done?"":`<a class="hw-do" href="${href}">${t("Fes-la","Do it")} ›</a>`}</td></tr>`});
   if(!body)body=`<tr><td colspan="${nc}" class="hw-empty">${f==="late"?"🎉 "+t("No tens res tard.","Nothing late."):f==="todo"?"🎉 "+t("No tens res per fer ara mateix.","Nothing to do right now."):t("Encara res.","Nothing yet.")}</td></tr>`;
-  const rule=lvOn?t(`Cada activitat té un nivell. Tens <b>${INC().time?3:2} setmanes</b> des de la classe per fer-la; si no, és <b>No assoliment</b>. Fer-la durant la setmana després de la classe és el que t'ajuda més.`,`Every activity has a level. You have <b>${INC().time?3:2} weeks</b> from the class to hand it in; after that it is <b>Not satisfactory (No assoliment)</b>. Doing it within a week of the class is what helps you most.`)
+  const rule=lvOn?t(`Cada activitat té un nivell. Tens <b>2 setmanes</b> des de la classe per fer-la; si no, és <b>No assoliment</b>. Fer-la durant la setmana després de la classe és el que t'ajuda més.`,`Every activity has a level. You have <b>2 weeks</b> from the class to hand it in; after that it is <b>Not satisfactory (No assoliment)</b>. Doing it within a week of the class is what helps you most.`)
     :t("Fes cada activitat durant la setmana després de la classe: és el que t'ajuda més.","Do each activity within a week of the class: it is what helps you most.");
   return `<div class="box fv hw">${fvHead("📋",t("Com estic treballant","How I'm working"),`${esc(EL_TERMS[tm-1][EN?"en":"ca"])}${to>=today?t(", fins avui",", so far"):""}`)}${tiles}`
     +`<div class="hw-h3w"><h3 class="hw-h3">📅 ${t("El que hem fet a classe, i com t'ha anat","What we did in class, and how it went for you")}</h3>${fch}</div>`
