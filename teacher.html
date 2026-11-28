@@ -86,6 +86,8 @@ tfoot tr.avg td{background:#f1f5f9;border-top:2px solid #94a3b8}
 @media (max-width:640px){.crgc{flex:1 1 140px;min-width:0}.crq div{grid-template-columns:70px 44px 1fr}.crq small{display:none}.crt th:nth-child(5),.crt td:nth-child(5){display:none}}
 
 /* 🌱 Progress (prPage; charts: shared/js/el-charts.js) */
+.gamesfr{display:block;width:100%;min-height:500px;border:0;border-radius:14px;background:#fff}
+.elc-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 4px;font-size:14px;color:#1e293b}.elc-k{display:inline-flex;align-items:center;gap:6px;font-weight:600}.elc-k svg{flex:none}
 .fdt .prhd{margin-bottom:6px}.fdt .prhd>span{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fdt .prstats{grid-template-columns:repeat(3,minmax(0,1fr))}.fdt table{width:100%;border-collapse:collapse;font-size:14px}.fdt th,.fdt td{padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:left;white-space:nowrap}
 .fdt th{font-size:12.5px;color:#475569;font-weight:600}.fdt td.n{text-align:right}.fdt tr.no td{color:#94a3b8}.fdt .fdd{display:inline-flex;gap:3px}.fdt .fdd i{width:11px;height:11px;border-radius:3px;background:#e2e8f0}.fdt .fdd i.on{background:#7c3aed}
 @media (max-width:640px){.fdt .prstats{grid-template-columns:1fr}}
@@ -373,7 +375,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
 <script src="lab/game/decks/index.js"></script>
 <script src="shared/print/lp-list.js"></script>
-<script src="shared/js/el-step-titles.js" defer></script><script src="shared/js/el-voyage.js?v=20261125b" defer></script><script src="shared/js/el-charts.js?v=20261127" defer></script><!-- 🌱 Progress: the skill of each step (as the LS page) and the charts -->
+<script src="shared/js/el-step-titles.js" defer></script><script src="shared/js/el-voyage.js?v=20261125b" defer></script><script src="shared/js/el-charts.js?v=20261128k" defer></script><!-- 🌱 Progress: the skill of each step (as the LS page) and the charts -->
 <script type="module">
 import {replyText,replyColor,replyMsgs,otherLabel,MSG_MAX} from "./shared/js/el-reply.js";
 import {ANN_MAX,annMs,annLast,annHtml,annText,annTranslate,annCardHtml,annCardStyle,lateHold} from "./shared/js/el-announce.js";
@@ -1713,7 +1715,7 @@ const GSUB={home:["⭐","Overview","the alerts, the class briefing and the ⛵ c
   roster:["👥","Class list","one line per student: how they work, activities done, level, term mark, attendance, streak; Open › for their own page"],lv1:["🧭","Levels and student list","the levels from the LS1 exam (every student's route) and the student list (import, add, edit)"],att:["🙋","Attendance","who was absent or late in each class: the register"],
   students:["📋","Activities done in class","every LS and term: progress, answers, exam, points, levels (it was 👥 Students' progress)"],prog:["🌱","Skills over time","skill mastery over time, skills radar, criteria: the group or one student"],
   spk:["🗣","Speaking","words said well and wrong, vocabulary, grammar, how they build the talk: only for you"],fd:["🧠","Flashcards","who studies them, and their decks as they see them"],
-  games:["🎮","Class games and theory","the class games of this LS: % right, each student's answers and theory notes (opens in a new tab)"],
+  games:["🎮","Class games and theory","the class games of this LS: % right, each student's answers and theory notes"],
   todo:["✅","To do","comments, marking, possible copies, level requests"],fp:["🎬","Final product","mark the students' work: videos, Roig's drafts, your marks"],exams:["📝","Exams","every student's exam mark and their report, as they see it"],
   marks:["📊","Assessment details","LS grade, criteria, self-assessment"],year:["📆","Term and year marks","every term's mark and the year's, and how many students reach each degree"],
   reports:["📄","Term reports","each student's Term 1, 2 or 3 report or final report of the year"],msgs:["💬","Messages","announcements, problems, ideas"]};
@@ -1765,6 +1767,8 @@ function attCell(id,e){const r=(ATT.list||[]).find(x=>x.id===id);if(!r)return;co
 const gamesHref=(grp,ls)=>{const l=EL_LS.find(y=>y.id===ls),lsT=l?l.title.split(" · ").pop().toLowerCase():"",c=grp.course||(ls||"").split("-")[0];
   const gl=((window.EL_GAMES||[]).find(g=>g.course===c&&lsT&&String(g.ls||"").toLowerCase().endsWith(lsT))||{}).ls||"";
   return `lab/game/results.html?g=${encodeURIComponent(grp.id)}${gl?"&ls="+encodeURIComponent(gl):""}`};
+// the 🎮 Class games and theory frame takes the height of the page inside it, so the dashboard scrolls as one page
+window.gfFit=f=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.max(500,d.documentElement.scrollHeight)+"px"};fit();new ResizeObserver(fit).observe(d.body)}catch(e){f.style.height="80vh"}};
 const tAlert=(p,ic,txt,go,cls,t)=>`<a class="hal ${cls||"late"}" href="#" data-do="place" data-p="${p}"${t?` data-t="${t}"`:""}>${ic} ${txt}<span>${go} →</span></a>`;
 const placeHead=(back,p)=>`<div class="ph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="home">‹ ${back}</a></p><h1 class="pt">${PLACES[p]?PLACES[p].join(" "):""}</h1></div>`;
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
@@ -2072,7 +2076,10 @@ function render0(){
     prog:()=>prPage(grp,ls,inG.filter(s=>!s.away&&!s.tester)),
     fd:()=>fdtBox(grp,inG.filter(s=>!s.away&&!s.tester&&s.uid),EL_LS.filter(l=>l.course===grp.course)),
     spk:()=>spkPage(grp,ls,inG.filter(s=>!s.away&&!s.tester)),
-    reports:()=>repView(grp,inG.filter(s=>!s.away&&!s.tester),true)};
+    reports:()=>repView(grp,inG.filter(s=>!s.away&&!s.tester),true),
+    // 🎮 Class games and theory inside the dashboard (Roger, 28 Nov 2026: "Games shouldnt open a niew lil[nk]"): the game results page in a
+    // frame that grows with it (same site, same sign-in), for this group and LS; ↗ still opens it alone in a new tab
+    games:()=>{const h=gamesHref(grp,ls)+(DEMO?"&demo=1":"")+"&embed=1";return `<div class="bar"><a class="chip" href="${h.replace("&embed=1","")}" target="_blank" rel="noopener">↗ Open in a new tab</a></div><iframe id="gamesfr" class="gamesfr" title="Class games and theory" src="${h}" onload="gfFit(this)"></iframe>`}};
   // 🗂 the group page in 7 tabs (Roger, 28 Nov 2026: "It's too messy… I dont want you to delete any one at all, only organize it better like
   // other similar webs do"; part 3 of the proposal *Teacher dashboard: a tidier layout*, "go"): the 15 tiles became ⭐ Overview · 📅 Plan ·
   // 👥 Students · 📈 Progress · ✅ Marking · 🎓 Marks and reports · 💬 Messages, always at the top, each with a row of sub-tabs that are the
@@ -2085,11 +2092,10 @@ function render0(){
     tabB={plan:subB.plan,mark:[nTodo+fw,tLate],msg:subB.msgs},bdg=b=>b&&b[0]?`<span class="tb ${b[1]?"late":""}">${b[0]}</span>`:"";
   const tabs=`<nav class="gtabs" aria-label="${esc(grp.name)}">${GTABS.map(t=>`<a href="#" class="${t===gt?"on":""}" data-do="gtab" data-t="${t[0]}" title="${esc(t[3].filter(q=>q!=="home").map(q=>GSUB[q][1]).join(" · "))}">${t[1]} ${t[2]}${bdg(tabB[t[0]])}</a>`).join("")}</nav>`
     +(gt[3].length>1?`<div class="gsubs">${gt[3].map(q=>{const u=GSUB[q],on=q===gcur?' class="on" aria-current="true"':"";
-      return q==="games"?`<a href="${gamesHref(grp,ls)}" target="_blank" rel="noopener" title="${esc(u[2])}">${u[0]} ${u[1]} ↗</a>`
-        :`<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
+      return `<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
   if(S.year){$("#main").innerHTML=headOf(false)+tabs+`<div class="bar">${filters}</div>`+yearView(grp,shown);return}
   if(S.reps){$("#main").innerHTML=headOf(false)+tabs+repView(grp,shown);return}
-  if(S.place!=="home"){const wide=["students","roster","lv1","one","att","msgs","fd","reports"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
+  if(S.place!=="home"){const wide=["students","roster","lv1","one","att","msgs","fd","reports","games"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
   else{
     const al=lsWarn(ls,grp,mine(EL_LS.find(l=>l.id===ls)))
       +(nb?tAlert("plan","⏰",`${plural(nb,"earlier session")} not ticked`,"Tick them"):"")
@@ -2375,7 +2381,7 @@ function spkTrend(done,me){if(!window.ELCharts)return "";
   const table=`<details class="prtab"><summary>See it as a table</summary><div class="wrap"><table><thead><tr><th>Week of</th><th>Recordings</th>${ser.map(s=>`<th>${s.icon} ${esc(s.label)}</th>`).join("")}<th>🔗 Connectors</th><th>⏱ Words a minute</th></tr></thead><tbody>`
     +W.map((w,i)=>B[i].length?`<tr><td>${esc(lab(w))}</td><td>${B[i].length}</td>${ser.map(s=>`<td>${tv(s.v[i],i,s.label.includes("level"))}</td>`).join("")}<td>${avg(B[i],"conn")==null?"–":f1(avg(B[i],"conn"))}</td><td>${avg(B[i],"wpm")==null?"–":Math.round(avg(B[i],"wpm"))}</td></tr>`:"").join("")+`</tbody></table></div></details>`;
   return `<div class="box"><h2>📈 Over time</h2><p class="muted">${me?"Each week's recordings":"The group's recordings, averaged week by week"}: the % of words Roig heard said clearly, the % of correct sentences, and the pronunciation and structure levels (4 = 100 %). Hover a week for connectors and words a minute.</p>`
-    +chg+ELCharts.line({x:W.map(lab),tips,series:ser,h:280,noEnds:true,...(innerWidth<600?{w:420,h:320}:{}),aria:"Speaking over time, week by week"})+table+`</div>`}
+    +chg+(ELCharts.key?ELCharts.key(ser):"")+ELCharts.line({x:W.map(lab),tips,series:ser,h:280,noEnds:true,...(innerWidth<600?{w:420,h:320}:{}),aria:"Speaking over time, week by week"})+table+`</div>`}
 function spkPage(grp,ls,studs){studs=studs.filter(s=>s.uid);if(window.ELCharts)ELCharts.wire();const lss=EL_LS.filter(l=>l.course===grp.course),ids=S.spkYear?lss.map(l=>l.id):[ls];
   if(!spkEnsure(grp.id,ids,"spk"))return `<div class="box"><p class="muted">🗣 Loading the speaking analyses…</p></div>`;
   const me=studs.find(s=>s.uid===S.spkU)||null;if(!me)S.spkU="";
@@ -7531,7 +7537,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     S.g=k.g;S.tutor="all";if(k.ls){S.ls=k.ls;S.lsHand=true}else if(S.place==="home")lsNow();render();scrollTo(0,0)},ask:()=>{e.preventDefault();e.stopPropagation();S.g=k.g;S.tutor="all";S.year=S.reps=false;S.place="todo";render();
     const li=[...document.querySelectorAll("li")].find(l=>l.textContent.trim().startsWith("🎯"));
     if(li){li.scrollIntoView({block:"center"});li.classList.add("askhi");setTimeout(()=>li.classList.remove("askhi"),2500)}else scrollTo(0,0)},
-    gtab:()=>{e.preventDefault();const T=GTABS.find(x=>x[0]===k.t);if(!T)return;let q=S.gsub[k.t];if(!T[3].includes(q)||q==="games")q=T[3][0];
+    gtab:()=>{e.preventDefault();const T=GTABS.find(x=>x[0]===k.t);if(!T)return;let q=S.gsub[k.t];if(!T[3].includes(q))q=T[3][0];
       if(q==="year"){S.year=true;S.reps=false;render();scrollTo(0,0)}else{if(q==="cov")S.cov.auto=true;goPlace(q)}},
     place:()=>{e.preventDefault();if(k.p==="msgs"){S.msgTab=k.t||null;S.pbOpen=S.sgOpen=null}if(k.p==="cov"&&(t.classList.contains("tile")||t.closest(".gsubs")))S.cov.auto=true;t.classList.contains("back")?navBack(k.p):goPlace(k.p)},hls:()=>{const g=GR.find(x=>x.id===k.g);if(!g)return;const now=(ELWeek.now(g.id)||{}).ls;if(k.ls===now)delete S.hls[g.id];else S.hls[g.id]=k.ls;try{localStorage.setItem(HLS_K,JSON.stringify(S.hls))}catch(e){}render()},
     hwkfold:()=>{S.hwkShut=!S.hwkShut;try{localStorage.setItem("el_t_hwk",S.hwkShut?"0":"1")}catch(e){}render()},hwkgo:()=>{S.hwkOff=+k.v?S.hwkOff+ +k.v:0;render()},
