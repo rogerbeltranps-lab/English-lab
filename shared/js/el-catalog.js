@@ -847,26 +847,34 @@ window.elPhoneTabs=function(o){
 // waiting, new messages, 🛠 Maintenance ON) are the ones the dashboard showed last on this browser (el_tmenu, saved by teacher.html):
 // no Firestore reads. Items: [key, icon, label, what it opens, tooltip, extra class]; "lab:…" a heading, "sep" a line, "groups" the
 // groups, "tn" ✦ Towards Nativeness (only when the dashboard has it).
+// In five blocks (Roger, 28 Nov 2026: "It's too messy… I dont want you to delete any one at all, only organize it better like other
+// similar webs do"; he approved the proposal with "go"): every day (Announcement, Home, Time plan, Messages, Flashcards) · My groups ·
+// To check (Corrections, Possible problems) · Teaching (Learning situations, Questions, Class results) · Resources (Materials, Practise,
+// Games, Reference) · Tools (Timetable, Online, Maintenance, How it works). Nothing was removed, only moved.
 window.EL_TMENU=[
   ["ann","📣","Announcement",{do:"annnew"},"Send a message to one group, a whole course, every group or some students. Sent ones are in 💬 Messages","ann"],
-  ["mt","🛠","Maintenance",{do:"mtdlg"},"Close the site to students for a while: they see a maintenance message with worksheets to print"],
   ["plan","🏠","Home",{g:"plan"},"How each class is doing: work done in each learning path, first tries, games and marks"],
-  ["fd","🧠","Flashcards",{href:"lab/practice.html#deck"},"Every LS's flashcards at every level: study them yourself, with your own statistics"],
-  "lab:Groups","groups",
-  ["lss","🧭","Learning situations",{g:"lss"},"Every LS by course: its learning paths, groups, status and materials"],
-  "sep",
-  ["corr","✏️","Corrections",{g:"corr"},"What Beltran corrected and when, what is still waiting, and Correct everything waiting now"],
-  ["flg","🚩","Possible problems",{g:"flg"},"Possible copies waiting for you, work sent back to redo, and checkpoints or exam tries that look odd: everything to keep an eye on, in one place"],
   ["week","📅","Time plan",{p:"week"},"Every group's week and exam day"],
   ["msgs","💬","Messages",{p:"msgs"},"Announcements, problems and ideas"],
-  ["tt","🗓","Timetable",{p:"tt"},"Your classes with each group, days off"],
+  ["fd","🧠","Flashcards",{href:"lab/practice.html#deck"},"Every LS's flashcards at every level: study them yourself, with your own statistics"],
+  "lab:My groups","groups",
+  "lab:To check",
+  ["corr","✏️","Corrections",{g:"corr"},"What Beltran corrected and when, what is still waiting, and Correct everything waiting now"],
+  ["flg","🚩","Possible problems",{g:"flg"},"Possible copies waiting for you, work sent back to redo, and checkpoints or exam tries that look odd: everything to keep an eye on, in one place"],
+  "lab:Teaching",
+  ["lss","🧭","Learning situations",{g:"lss"},"Every LS by course: its learning paths, groups, status and materials"],
   ["qa","🔎","Questions",{g:"qa"},"Which questions students answer well or badly the first time, by route and group"],
-  ["online","🟢","Online",{g:"online"},"Who is on English Lab now, and the history of visits: when, for how long, which pages"],
   ["cres","📊","Class results",{g:"cres"},"Grammar and reading together, lesson by lesson: who did it and the % right on their first check"],
+  // 🤝 Inclusion goes here, after 📊 Class results, when it is built
+  "lab:Resources",
   ["mat","📚","Materials",{g:"mat"},"Class games, paper worksheets and study PDFs of every LS"],
   ["practise","🎯","Practise",{href:"lab/practice.html"},"The students' Practise, at every level"],
   ["games","🎲","Games",{href:"lab/"},"The vocabulary and grammar games"],
   ["ref","📖","Reference",{g:"ref"},"Competences, criteria (also cross-curricular), grammar and lexicon across 1r–4t ESO, and the LS where each is worked"],
+  "lab:Tools",
+  ["tt","🗓","Timetable",{p:"tt"},"Your classes with each group, days off"],
+  ["online","🟢","Online",{g:"online"},"Who is on English Lab now, and the history of visits: when, for how long, which pages"],
+  ["mt","🛠","Maintenance",{do:"mtdlg"},"Close the site to students for a while: they see a maintenance message with worksheets to print"],
   ["how","🎬","How it works",{g:"how"},"Guides for teachers and students"],
   "tn"
 ];
