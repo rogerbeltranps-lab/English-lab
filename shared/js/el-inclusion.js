@@ -8,7 +8,7 @@
                        a student page, the repo, a marking sheet or a tool that corrects.
      EL_INC_ADAPT      what the site does for them: the adaptations. A student's adaptations are saved in roster/{email}.inc (written by
                        the teacher only; the student's own pages read it at sign-in, no extra read) as plain switches with no name of a
-                       plan or a need: {four, net, time, easy, spell, few, listen, say, step, lang, exam, lvl}.
+                       plan or a need: {four, net, time, easy, spell, few, say, step, lang, exam, lvl}.
    how: "now" = the site does it today · "mark" = it reaches whoever corrects (the marking sheet) · "tpl" = a field every new activity
    must fill in (the activity template), saved now so the new activities find it.
 
@@ -16,23 +16,23 @@
 (function (root) {
   // [key, kind, name (Catalan, as the school's lists say it), name in English, adaptations it brings by default]
   root.EL_INC_PROFILES = [
-    ['cur', 'plan', 'PSI curricular', 'Curricular plan: assessed with the plan’s own criteria', ['four', 'net', 'time', 'easy', 'few', 'step', 'exam']],
-    ['met', 'plan', 'PSI metodològic', 'Methodological plan: same criteria, other ways', ['time', 'easy', 'step']],
-    ['nou', 'plan', 'Nouvingut/da (aula d’acollida)', 'Newcomer', ['four', 'net', 'time', 'easy', 'few', 'listen', 'lang', 'exam']],
+    ['cur', 'plan', 'PSI curricular', 'Curricular plan: assessed with the plan’s own criteria', ['four', 'net', 'time', 'few', 'step', 'exam']],
+    ['met', 'plan', 'PSI metodològic', 'Methodological plan: same criteria, other ways', ['time', 'step']],
+    ['nou', 'plan', 'Nouvingut/da (aula d’acollida)', 'Newcomer', ['four', 'net', 'time', 'few', 'lang', 'exam']],
     ['seg', 'plan', 'Seguiment (sense PI)', 'Follow-up, no plan', []],
-    ['dis', 'need', 'Dislèxia', 'Dyslexia', ['easy', 'spell', 'listen', 'time', 'say']],
+    ['dis', 'need', 'Dislèxia', 'Dyslexia', ['spell', 'time', 'say']],
     ['dsg', 'need', 'Disgrafia / disortografia', 'Dysgraphia / spelling', ['spell', 'say', 'time']],
     ['tdah', 'need', 'TDAH', 'ADHD', ['few', 'step', 'time']],
     ['tea', 'need', 'TEA', 'Autism spectrum', ['step']],
-    ['tel', 'need', 'TEL / TDL (llenguatge)', 'Language disorder', ['listen', 'step', 'spell', 'time']],
-    ['dil', 'need', 'DIL (discapacitat intel·lectual)', 'Intellectual disability', ['few', 'step', 'easy', 'time']],
+    ['tel', 'need', 'TEL / TDL (llenguatge)', 'Language disorder', ['step', 'spell', 'time']],
+    ['dil', 'need', 'DIL (discapacitat intel·lectual)', 'Intellectual disability', ['few', 'step', 'time']],
     ['dc', 'need', 'Discalcúlia', 'Dyscalculia', []],
-    ['ta', 'need', 'Trastorn d’aprenentatge', 'Learning disorder', ['easy', 'time', 'step']],
+    ['ta', 'need', 'Trastorn d’aprenentatge', 'Learning disorder', ['time', 'step']],
     ['tgc', 'need', 'TGC', 'Severe behaviour disorder', ['step']],
     ['con', 'need', 'Conducta', 'Behaviour', ['step']],
     ['sm', 'need', 'Salut mental', 'Mental health', ['time']],
     ['aud', 'need', 'Discapacitat auditiva', 'Hearing', ['say']],
-    ['vis', 'need', 'Discapacitat visual', 'Sight', ['easy', 'listen']],
+    ['vis', 'need', 'Discapacitat visual', 'Sight', []],
     ['mot', 'need', 'Discapacitat motriu', 'Motor', ['say', 'time']],
     ['mal', 'need', 'Malaltia / hospitalització', 'Illness', ['time']],
     ['abs', 'need', 'Absentisme', 'Absenteeism', ['time']],
@@ -45,13 +45,12 @@
     ['four', '🎯', 'Only the four skills', 'Marks, competences and reports count only listening, speaking, reading and writing (CE2 to CE5), 25 % each. The integrated competences (CE1, CE6 to CE10) are left out, never 0.', 'now'],
     ['net', '🛟', 'Safety net', 'A term with every due activity done as a real try is never under 5.', 'now'],
     ['time', '⏳', 'More time', 'Three weeks to hand in each activity, not two.', 'now'],
-    ['easy', 'Aa', 'Easy reading on', 'Reading texts open with Aa Easy reading on (bigger, more space, plain letters). The student can still turn it off.', 'now'],
+    ['easy', 'Aa', 'Easy reading on', 'Reading texts open with Aa Easy reading on (bigger, more space, plain letters). The student can still turn it off. No profile turns it on by itself: it shows on the screen, so switch it on by hand only when the student is fine with it.', 'now'],
     ['lvl', '📐', 'Criteria level', 'Which indicators say what Satisfactory looks like for this student: the course’s Starter ones, 2 ESO Starter or basic A1.', 'mark'],
     ['spell', '✍️', 'Spelling doesn’t count', 'Corrections still show the spelling, but it never lowers a level.', 'mark'],
     ['say', '🗣', 'Say it, don’t write it', 'A recording can replace a writing; a short text is enough.', 'mark'],
     ['exam', '📝', 'Adapted exam', 'The Starter paper when the exam has one, and time until the class ends.', 'mark'],
     ['few', '✂️', 'Fewer items', 'Only the essential questions of each activity.', 'tpl'],
-    ['listen', '🔊', 'Listen first', 'Texts and instructions can be heard before reading.', 'tpl'],
     ['step', '🪜', 'Step by step', 'One instruction at a time, with a worked example and a sentence start.', 'tpl'],
     ['lang', '🌍', 'Help in their language', 'Instructions and hints in Catalan (as Starter), English stays the target.', 'tpl']
   ];

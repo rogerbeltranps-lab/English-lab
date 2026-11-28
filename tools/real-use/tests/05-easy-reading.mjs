@@ -29,4 +29,18 @@ export default [{
     t.ok(/only see|només pots|can't change|consultar/i.test(await p.innerText('body')), 'a closed LS should say the student can only look at their work');
     await easy(t, p, 'closed LS (read-only)');
   },
+}, {
+  // Roger, 28 Nov 2026 (👁 student view, 4 ESO LP1 › Reading: Autumn in two places): "we said that all the readings would have the
+  // friendly reading option". The chat is not a .reading box, so it had neither Aa Easy reading nor 🖍 Underline.
+  name: 'Easy reading: the 4 ESO autumn chat (a reading drawn as a chat) has Aa Easy reading and 🖍 Underline too',
+  async run(t) {
+    const { alex } = await school(t);
+    const p = await (await t.device(alex, { now: NOW })).open('4eso/seasons-and-celebrations/getting-started.html');
+    await p.evaluate(() => document.querySelector('.tab[data-panel="read"]').click());
+    const btn = p.locator('#readText .el-er-btn:visible');
+    await btn.first().waitFor({ timeout: 15000 }).catch(() => {});
+    t.ok(await btn.count() === 1, 'the autumn chat has no "Aa Easy reading" button (or more than one)');
+    t.ok(await p.locator('#readText .el-ul-btn:visible').count() === 1, 'the autumn chat has no "🖍 Underline" button');
+    if (await btn.count()) { await btn.first().click(); t.ok(/\bel-er-on\b/.test(await cls(p)), '"Aa Easy reading" did not turn on on the autumn chat'); }
+  },
 }];
