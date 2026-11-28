@@ -196,6 +196,9 @@
   body.tph .wrap th.stu,body.tph .wrap td.stu{min-width:118px;width:118px;max-width:118px;white-space:normal;overflow-wrap:break-word;font-size:12.5px;line-height:1.25;padding:4px 5px}
   body.tph .wrap td.stu a.gnotes{display:inline-block;margin:2px 0 0;font-size:12px}
   body.tph .wrap td.gr .route{white-space:normal;display:inline-block;font-size:11px}
+  /* a group's 7 tabs and its sub-tabs (teacher.html GTABS, 28 Nov 2026): one row each that scrolls sideways */
+  body.tph .gtabs a{font-size:14px;padding:8px 10px 7px}
+  body.tph .gsubs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}body.tph .gsubs::-webkit-scrollbar{display:none}
   /* the account bar (bell, Sign out) goes to the end of the page, as on the students' pages */
   body.tph #el-cloud-bar{position:static!important;margin:16px 0 0;border-radius:14px!important;flex-wrap:wrap;justify-content:center}
 }
