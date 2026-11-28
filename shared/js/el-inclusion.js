@@ -1,0 +1,82 @@
+/* 🤝 Inclusion (Roger, 28 Nov 2026: "I imagined that I ticked criteria like: metodologic, curricular, TDAH, dislexia, discalculia… all
+   the possibilities, so that we can design groups of adaptation"; "make the PSIs options … when adapting the way we assess them, the
+   reports should work automatically"). docs/REQUIREMENTS.md § 8 "Inclusion"; AGENTS.md "Inclusion".
+
+   Two lists, and a table between them that Roger can change on the dashboard (🤝 Inclusion › Profiles and adaptations):
+     EL_INC_PROFILES   what a student has: the kind of plan (PSI curricular, PSI metodològic, newcomer, follow-up) and their needs.
+                       TEACHER ONLY: a student's profiles are saved in settings/inclusion (only the teacher reads it) and never reach
+                       a student page, the repo, a marking sheet or a tool that corrects.
+     EL_INC_ADAPT      what the site does for them: the adaptations. A student's adaptations are saved in roster/{email}.inc (written by
+                       the teacher only; the student's own pages read it at sign-in, no extra read) as plain switches with no name of a
+                       plan or a need: {four, net, time, easy, spell, few, listen, say, step, lang, exam, lvl}.
+   how: "now" = the site does it today · "mark" = it reaches whoever corrects (the marking sheet) · "tpl" = a field every new activity
+   must fill in (the activity template), saved now so the new activities find it.
+
+   Loaded by teacher.html and today.html. No personal data here. */
+(function (root) {
+  // [key, kind, name (Catalan, as the school's lists say it), name in English, adaptations it brings by default]
+  root.EL_INC_PROFILES = [
+    ['cur', 'plan', 'PSI curricular', 'Curricular plan: assessed with the plan’s own criteria', ['four', 'net', 'time', 'easy', 'few', 'step', 'exam']],
+    ['met', 'plan', 'PSI metodològic', 'Methodological plan: same criteria, other ways', ['time', 'easy', 'step']],
+    ['nou', 'plan', 'Nouvingut/da (aula d’acollida)', 'Newcomer', ['four', 'net', 'time', 'easy', 'few', 'listen', 'lang', 'exam']],
+    ['seg', 'plan', 'Seguiment (sense PI)', 'Follow-up, no plan', []],
+    ['dis', 'need', 'Dislèxia', 'Dyslexia', ['easy', 'spell', 'listen', 'time', 'say']],
+    ['dsg', 'need', 'Disgrafia / disortografia', 'Dysgraphia / spelling', ['spell', 'say', 'time']],
+    ['tdah', 'need', 'TDAH', 'ADHD', ['few', 'step', 'time']],
+    ['tea', 'need', 'TEA', 'Autism spectrum', ['step']],
+    ['tel', 'need', 'TEL / TDL (llenguatge)', 'Language disorder', ['listen', 'step', 'spell', 'time']],
+    ['dil', 'need', 'DIL (discapacitat intel·lectual)', 'Intellectual disability', ['few', 'step', 'easy', 'time']],
+    ['dc', 'need', 'Discalcúlia', 'Dyscalculia', []],
+    ['ta', 'need', 'Trastorn d’aprenentatge', 'Learning disorder', ['easy', 'time', 'step']],
+    ['tgc', 'need', 'TGC', 'Severe behaviour disorder', ['step']],
+    ['con', 'need', 'Conducta', 'Behaviour', ['step']],
+    ['sm', 'need', 'Salut mental', 'Mental health', ['time']],
+    ['aud', 'need', 'Discapacitat auditiva', 'Hearing', ['say']],
+    ['vis', 'need', 'Discapacitat visual', 'Sight', ['easy', 'listen']],
+    ['mot', 'need', 'Discapacitat motriu', 'Motor', ['say', 'time']],
+    ['mal', 'need', 'Malaltia / hospitalització', 'Illness', ['time']],
+    ['abs', 'need', 'Absentisme', 'Absenteeism', ['time']],
+    ['ac', 'need', 'Altes capacitats', 'High ability', []],
+    ['nb', 'need', 'NESE B (situació socioeconòmica)', 'Social or economic situation', []],
+    ['alt', 'need', 'Altres', 'Other', []]
+  ];
+  // [key, icon, name, what the site does, how]
+  root.EL_INC_ADAPT = [
+    ['four', '🎯', 'Only the four skills', 'Marks, competences and reports count only listening, speaking, reading and writing (CE2 to CE5), 25 % each. The integrated competences (CE1, CE6 to CE10) are left out, never 0.', 'now'],
+    ['net', '🛟', 'Safety net', 'A term with every due activity done as a real try is never under 5.', 'now'],
+    ['time', '⏳', 'More time', 'Three weeks to hand in each activity, not two.', 'now'],
+    ['easy', 'Aa', 'Easy reading on', 'Reading texts open with Aa Easy reading on (bigger, more space, plain letters). The student can still turn it off.', 'now'],
+    ['lvl', '📐', 'Criteria level', 'Which indicators say what Satisfactory looks like for this student: the course’s Starter ones, 2 ESO Starter or basic A1.', 'mark'],
+    ['spell', '✍️', 'Spelling doesn’t count', 'Corrections still show the spelling, but it never lowers a level.', 'mark'],
+    ['say', '🗣', 'Say it, don’t write it', 'A recording can replace a writing; a short text is enough.', 'mark'],
+    ['exam', '📝', 'Adapted exam', 'The Starter paper when the exam has one, and time until the class ends.', 'mark'],
+    ['few', '✂️', 'Fewer items', 'Only the essential questions of each activity.', 'tpl'],
+    ['listen', '🔊', 'Listen first', 'Texts and instructions can be heard before reading.', 'tpl'],
+    ['step', '🪜', 'Step by step', 'One instruction at a time, with a worked example and a sentence start.', 'tpl'],
+    ['lang', '🌍', 'Help in their language', 'Instructions and hints in Catalan (as Starter), English stays the target.', 'tpl']
+  ];
+  root.EL_INC_LVL = [['', 'Their route’s'], ['s', 'Course Starter'], ['2s', '2 ESO Starter'], ['a1', 'Basic A1']];
+  root.EL_INC_HOW = { now: ['✅', 'works now'], mark: ['📝', 'reaches the corrections'], tpl: ['🧱', 'for the new activities'] };
+  const KEYS = root.EL_INC_ADAPT.map(a => a[0]);
+  // the suggested table: {profile: [adaptations]}; map = Roger's own table (settings/inclusion.map), which wins profile by profile
+  root.elIncMap = map => Object.fromEntries(root.EL_INC_PROFILES.map(p => [p[0], (map && Array.isArray(map[p[0]]) ? map[p[0]] : p[4]).filter(k => KEYS.includes(k))]));
+  // the adaptations some profiles bring: {four: true, …, lvl: "s"} (a curricular plan starts at the course's Starter criteria)
+  root.elIncFrom = (profiles, map) => { const M = root.elIncMap(map), o = {}; (profiles || []).forEach(p => (M[p] || []).forEach(k => { o[k] = true; }));
+    if ((profiles || []).includes('cur')) o.lvl = 's'; return o; };
+  // tidy: only known switches that are on (what is saved in roster/{email}.inc); null when nothing is on
+  root.elIncClean = inc => { const o = {}; KEYS.forEach(k => { if (k === 'lvl') { if (inc && root.EL_INC_LVL.some(l => l[0] && l[0] === inc.lvl)) o.lvl = inc.lvl; } else if (inc && inc[k]) o[k] = true; });
+    return Object.keys(o).length ? o : null; };
+  // a criterion of the four communicative competences (CE2 listening, CE3 speaking, CE4 reading, CE5 writing)
+  root.elIncComm = c => /^[2-5]\.\d/.test(String(c));
+  // days to hand in an activity (elHandInBy): three weeks with "More time"
+  root.elIncDays = inc => (inc && inc.time ? 21 : undefined);
+  // the safety net: a term mark under 5 with nothing due missing becomes 5
+  root.elIncNet = (m, inc, missing) => (inc && inc.net && m != null && m < 5 && missing === 0 ? 5 : m);
+  // what whoever corrects needs to know, with no plan or need named (the marking sheets; tools/marking/marks.mjs)
+  root.elIncMarkNote = inc => { if (!inc) return ''; const L = [];
+    if (inc.lvl) L.push('judge the level with the ' + ({ s: 'Starter', '2s': '2 ESO Starter', a1: 'basic A1' })[inc.lvl] + ' indicators');
+    if (inc.spell) L.push('spelling never lowers the level (still show it in the corrections)');
+    if (inc.say) L.push('a short text or a recording in place of the writing is fine');
+    if (inc.few) L.push('fewer items done is fine when the essential ones are there');
+    return L.join('; '); };
+})(typeof window !== 'undefined' ? window : globalThis);

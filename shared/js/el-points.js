@@ -82,7 +82,8 @@ const elLvDay=x=>{if(!x||x===true)return null;if(typeof x==="string")return /^\d
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 window.elLvDayOf=elLvDay;
 // the last day to hand in a tab that started on `start` (n school days' worth of calendar days, holidays skipped); redoAt: ↺ Redo's day
-window.elHandInBy=function(start,redoAt){if(!start)return null;let d=start,n=0;while(n<EL_LV_DAYS){d=elLvAdd(d,1);if(!elLvOff(d))n++}
+window.elHandInBy=function(start,redoAt,days){if(!start)return null;let d=start,n=0;const N=+days>0?+days:EL_LV_DAYS;   // days: ⏳ More time (🤝 Inclusion, elIncDays)
+  while(n<N){d=elLvAdd(d,1);if(!elLvOff(d))n++}
   const r=elLvDay(redoAt);if(r){let e=r,m=0;while(m<7){e=elLvAdd(e,1);if(!elLvOff(e))m++}if(e>d)d=e}return d};
 // the day each tab of an LS was first done in class (Time plan tick or a past class day of the agenda) or set as homework, for one group:
 // a function (activity id, tab id) → "YYYY-MM-DD" or null. A 📖 book chapter starts on its own Book day (chapter n = the n-th day the book

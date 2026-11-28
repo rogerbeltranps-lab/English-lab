@@ -2179,6 +2179,10 @@ onAuthStateChanged(auth,async u=>{
   if(u&&learner(u)){const prev=localStorage.getItem("el_uid");if(prev!==u.uid){if(!tnMe(u))wipeLocal();origSet.call(localStorage,"el_uid",u.uid)}}
   myRoster=u&&isStudent(u)&&!isTester(u)?await onRoster(u):undefined;
   if(myRoster===null){await refuse(u);return}
+  // 🤝 Inclusion: the student's adaptations (roster/{email}.inc, plain switches set by the teacher; el-inclusion.js) come with the list
+  // entry read above, so no extra read. Kept in this browser (el_inc) for the pages that start before sign-in ends (Aa Easy reading).
+  if(myRoster!==undefined&&!AS)try{const inc=(myRoster&&myRoster.inc)||null,was=localStorage.getItem("el_inc")||"",now=inc?JSON.stringify(inc):"";
+    if(was!==now){if(now)origSet.call(localStorage,"el_inc",now);else localStorage.removeItem("el_inc");window.dispatchEvent(new CustomEvent("el-inc",{detail:inc}))}}catch(e){}
   if(u&&isStudent(u))try{myGroup=viewGroup(u)||await ensureGroup(u)}catch(e){console.warn("group",e)}
   if(u&&isStudent(u)&&!seesAll(u)&&!AS){if(await mtCheck(u))return}else mtHide();   // 🛠 maintenance: the message instead of the page
   // A route the teacher set on the student list before their first sign-in (roster/{email}.route = {level, ls}, teacher.html listRoute):
@@ -2272,4 +2276,4 @@ document.addEventListener("visibilitychange",newDayReload);window.addEventListen
 const micRef=()=>{if(!user||AS||!isStudent(user)||!myGroup)throw new Error("not a student");return doc(db,"live",myGroup,"micHelp",(user.email||"").toLowerCase())};
 const micHelp=m=>setDoc(micRef(),{name:String(user.displayName||user.email||"").slice(0,120),page:String(m.page||"").slice(0,300),step:String(m.step||"").slice(0,80),title:String(m.title||"").slice(0,200),at:serverTimestamp()});
 const micHelpDone=()=>{try{return deleteDoc(micRef())}catch(e){return Promise.resolve()}};
-window.ELCloud={submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};
+window.ELCloud={inc:()=>(myRoster&&myRoster.inc)||null,submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};
