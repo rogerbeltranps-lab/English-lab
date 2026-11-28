@@ -19,6 +19,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--surface);color:var(--ink);font:500 16px/1.4 var(--f)}
 main{max-width:1100px;margin:0 auto;padding:16px}
+html.embed body{background:transparent}html.embed main>h1,html.embed [data-do="group"]{display:none}html.embed main{max-width:none;padding:0 2px 8px}
 h1{margin:.2em 0 .1em;font-size:1.8em;color:var(--accent)}
 h2{margin:0 0 .3em;font-size:1.25em}
 .muted{color:var(--muted)}
@@ -95,6 +96,8 @@ import {CONFIG,TEACHERS} from "../../shared/js/el-firebase.js";
 const $=s=>document.querySelector(s),app$=$("#app"),tip$=$("#tip");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const P=new URLSearchParams(location.search),DEMO=P.has("demo");
+// inside the teacher dashboard (📈 Progress › 🎮 Class games and theory, 28 Nov 2026): no page margin of its own, the dashboard's background
+if(P.has("embed"))document.documentElement.classList.add("embed");
 const GROUPS=window.EL_GROUPS||[],KIND={vocab:"Vocabulary",grammar:"Grammar",mixed:"Mixed"};
 const R={user:null,teacher:false,g:P.get("g")||"",games:[],all:[],ls:P.get("ls")||"",names:{},sel:"",stu:"",sort:"name",err:"",loading:false};
 const pct=(a,b)=>b?Math.round(a/b*100):null,show=v=>v==null?"–":v+" %";

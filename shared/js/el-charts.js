@@ -132,5 +132,8 @@
     +".elc-tip{position:fixed;z-index:60;background:#0f172a;color:#fff;font-size:13px;line-height:1.45;border-radius:10px;padding:8px 11px;pointer-events:none;box-shadow:0 6px 18px #0f172a40;max-width:280px}.elc-tip small{color:#cbd5e1}";
     document.head.appendChild(st)}catch(e){}
 
-  window.ELCharts={line,radar,wire,SK,skillOf,work,weeks,monday,tms,lsEnd};
+  // 🎨 the colour key of a line chart (Roger, 28 Nov 2026, on 🗣 Speaking › Over time: "I don't know what these color are… change the
+  // website! So that I know what the color are"): one swatch per series, its line (dashed or not) with its marker, then its name in ink
+  function key(series){return `<div class="elc-key">${(series||[]).filter(s=>!s.thin).map(s=>`<span class="elc-k"><svg width="38" height="16" viewBox="0 0 38 16" aria-hidden="true"><line x1="2" x2="36" y1="8" y2="8" stroke="${s.color}" stroke-width="2.5"${s.dash?` stroke-dasharray="${s.dash}"`:""}/>${mark(s.shape,19,8,s.color,"",false)}</svg>${s.icon?esc(s.icon)+" ":""}${esc(s.label)}</span>`).join("")}</div>`}
+  window.ELCharts={line,radar,key,wire,SK,skillOf,work,weeks,monday,tms,lsEnd};
 })();
