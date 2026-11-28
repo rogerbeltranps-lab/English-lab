@@ -211,6 +211,14 @@ table.fpt td,table.fpt th{text-align:left;vertical-align:middle}table.fpt td.n{w
 .xrh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.xrh .xrn b{font-size:16px}.xrh .xrb{margin-left:auto;display:flex;gap:6px}.xrh .xrb .mini{min-width:32px}
 .xrwrap{grid-template-columns:minmax(0,max-content) minmax(420px,1fr)}.xrside{display:flex;flex-direction:column;top:44px;height:calc(100vh - 56px);max-height:none;padding:8px 10px}table.xrt td{white-space:nowrap}.xrside iframe{flex:1;width:100%;border:0;margin-top:6px;border-top:1px solid #e2e8f0}
 @media(max-width:1000px){.xrside{display:none}}table.xrt tbody tr[data-xrsel]{cursor:pointer}table.xrt tbody tr[data-xrsel]:hover td{background:#f8fafc}table.xrt tbody tr.on td{background:#eff6ff}table.xrt tbody tr.on td.n{box-shadow:inset 4px 0 0 #2563eb}
+/* 🗂 a group's 7 tabs and their sub-tabs (Roger, 28 Nov 2026: part 3 of the dashboard proposal) */
+.gtabs{display:flex;gap:2px;border-bottom:2px solid #e2e8f0;margin:4px 0 10px;overflow-x:auto;scrollbar-width:thin}
+.gtabs a{display:flex;align-items:center;gap:6px;padding:9px 13px 8px;white-space:nowrap;font-weight:700;font-size:15px;color:#334155;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:8px 8px 0 0}
+.gtabs a:hover{background:#eef2ff;color:#1e3a8a}.gtabs a.on{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.gtabs .tb,.gsubs .tb{font-size:12px;font-weight:700;color:#fff;background:#3157d5;border-radius:99px;padding:1px 7px;line-height:1.4}.gtabs .tb.late,.gsubs .tb.late{background:#dc2626}
+.gsubs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.gsubs a{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;background:#eef1f6;color:#334155;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.gsubs a:hover{background:#e0e7ff;color:#1e3a8a}.gsubs a.on{background:#dbeafe;color:#1d4ed8;box-shadow:inset 0 0 0 1px #93c5fd}
 a.tile.c2eso{border-left:6px solid #16a34a}a.tile.c4eso{border-left:6px solid #2563eb}a.tile.c2eso .ti b,a.tile.c4eso .ti b{font-size:20px}
 details.how{margin:4px 0 10px}details.how>summary{color:#3157d5;font-weight:700;font-size:14px;cursor:pointer}
 @media (max-width:980px){.tshell{grid-template-columns:1fr;gap:6px}.tside{position:sticky;top:0;z-index:20;flex-direction:row;overflow-x:auto;max-height:none;padding:8px 0;background:rgba(248,250,252,.96);backdrop-filter:blur(10px);border-bottom:1px solid #e5e7eb}
@@ -303,7 +311,7 @@ table.shortnm .stu{min-width:0;width:72px;max-width:72px;white-space:normal;text
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128e"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128f"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -388,7 +396,7 @@ const LV_NAME=Object.fromEntries(EL_LEVELS.map(l=>[l.id,l.name])),
   lvCourse=()=>{try{return ((EL_LS.find(x=>x.id===S.ls)||{}).course)||((EL_GROUPS.find(g=>g.id===S.g)||{}).course)||null}catch(e){return null}},
   LV=new Proxy(LV_NAME,{get:(t,k)=>{const n=t[k];if(n===undefined)return n;const c=lvCourse(),x=c&&window.elCefr?elCefr(c,k):"";return x?n+" "+x:n}}),
   resKey=a=>a.replace("/","__");
-const S={g:GR[0].id,route:"all",tutor:"all",ls:null,folded:new Set(),open:new Set(["lpopen"]),D:null,P:{},zero:true,term:elTerm(),wk:null,tips:(()=>{try{return localStorage.getItem("el_t_tips")!=="off"}catch(e){return true}})()};   // P: people on screen (see people()); zero: missing work counts 0 in the LS grade; term: of the team points
+const S={gsub:{},g:GR[0].id,route:"all",tutor:"all",ls:null,folded:new Set(),open:new Set(["lpopen"]),D:null,P:{},zero:true,term:elTerm(),wk:null,tips:(()=>{try{return localStorage.getItem("el_t_tips")!=="off"}catch(e){return true}})()};   // P: people on screen (see people()); zero: missing work counts 0 in the LS grade; term: of the team points
 // Back to where you were (Roger, 30 Oct 2026: "si vaig al dashboard, vull anar al curs del dashboard d'on vinc"): the last tab is remembered (el_t_last),
 // and a link from a course, LS or game page (?course=, ?ls=, ?g=; el-cloud.js and lab/game/host.js) opens a group of that course, the one used last.
 // The LS comes from ?ls= or from the last visit (within 3 hours); otherwise the group's current LS by the time plan, as before.
@@ -1441,7 +1449,7 @@ function render(){
   const inTop={};document.querySelectorAll("#main .tp2s .agl+.agr").forEach(n=>{inTop["r|"+aglKey(n.previousElementSibling)]=[n.scrollTop,0]});
   {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w)inTop.w=[w.scrollTop,w.scrollLeft]}
   autoTicks();render0();document.querySelectorAll("#main aside.agl").forEach(n=>{const v=aglTop[aglKey(n)];if(v)n.scrollTop=v;const r=n.nextElementSibling,q=inTop["r|"+aglKey(n)];if(q&&r&&r.classList.contains("agr"))r.scrollTop=q[0]});
-  {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));tp2Foc();navSync();keepLast();annDue();ptSync();progSync();doneLater();setTimeout(wxAuto,2500);loadBar();setTimeout(()=>autoDay().then(autoGroup),1500);fsWatch(fsGroup());fsDraw();if(CLS.ready)classCheck();if(CLS.ready&&liveOn()&&LIVE.gid!==S.g)setTimeout(()=>liveTick(),0);phoneBar()}
+  {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));tp2Foc();navSync();keepLast();annDue();ptSync();progSync();doneLater();setTimeout(wxAuto,2500);loadBar();setTimeout(()=>autoDay().then(autoGroup),1500);gtCenter();fsWatch(fsGroup());fsDraw();if(CLS.ready)classCheck();if(CLS.ready&&liveOn()&&LIVE.gid!==S.g)setTimeout(()=>liveTick(),0);phoneBar()}
 // ---- the dashboard on a phone (Roger, 8 Nov 2026: "la visió del mòbil necessita una gran remodelació"; mockup option A): a tab bar at the
 // bottom, Home · Groups · Corrections · Messages · More, instead of the row of menu buttons at the top; a 2A · 2B · 4A · 4B switch at the top
 // of a group's pages (the place stays: 2ESO A's Marks → 2ESO B's Marks). More opens a sheet with the rest of the menu (announcement, student
@@ -1673,7 +1681,23 @@ const PLACES={fd:["🧠","Flashcards"],att:["🙋","Attendance"],tt:["🗓","Tim
 // himself in the page heading (S.lsHand; Roger, 28 Nov 2026: "this must be a mistake", every group's voyage on LS1 at 2 %): an LS that a
 // correction, a 🚩 possible problem, 👥 Students' progress (Term 1) or another page set for its own use never stays on the tiles.
 const lsNow=()=>{if(GR.some(g=>g.id===S.g)&&!S.lsHand)S.ls=null};
-const goPlace=p=>{S.place=p||"home";if(S.place==="home"){S.year=S.reps=false;lsNow()}render();scrollTo(0,0)};
+const goPlace=p=>{S.place=p||"home";S.year=S.reps=false;if(S.place==="home")lsNow();render();scrollTo(0,0)};
+// on a phone the tabs and sub-tabs are rows that scroll sideways: the one you are on is brought into view
+const gtCenter=()=>document.querySelectorAll("#main .gtabs,#main .gsubs").forEach(n=>{const a=n.querySelector("a.on");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft+=a.getBoundingClientRect().left-n.getBoundingClientRect().left-(n.clientWidth-a.offsetWidth)/2});
+// 🗂 A group's 7 tabs and their sub-tabs (Roger, 28 Nov 2026, part 3 of the dashboard proposal): [id, icon, name, places]. Every sub-tab is
+// one of the old tiles' places, unchanged ("year" = 📆 Term and year marks, S.year; "games" = 🎮 Class games and theory, a new tab). A tab
+// opens the sub-tab last used in it (S.gsub), so another group in the menu keeps the same place, as before.
+const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att"]],
+  ["prog","📈","Progress",["students","prog","spk","fd","games"]],["mark","✅","Marking",["todo","fp","exams"]],["rep","🎓","Marks and reports",["marks","year","reports"]],["msg","💬","Messages",["msgs"]]];
+const GSUB={home:["⭐","Overview","the alerts, the class briefing and the ⛵ class map with 🧭 Class steps"],voyage:["⛵","Class voyage","every student by steps done and LS mark so far: who needs a push"],
+  plan:["📅","Time plan","your agenda: drag learning paths to class days"],paths:["📈","Learning paths","open and lock, assessment criteria"],cov:["🎯","Coverage","criteria, competences, grammar and lexicon worked, this LS and the year"],
+  roster:["👥","Class list","the levels from the LS1 exam (every student's route) and the student list"],att:["🙋","Attendance","who was absent or late in each class: the register"],
+  students:["📋","Activities done in class","every LS and term: progress, answers, exam, points, levels (it was 👥 Students' progress)"],prog:["🌱","Skills over time","skill mastery over time, skills radar, criteria: the group or one student"],
+  spk:["🗣","Speaking","words said well and wrong, vocabulary, grammar, how they build the talk: only for you"],fd:["🧠","Flashcards","who studies them, and their decks as they see them"],
+  games:["🎮","Class games and theory","the class games of this LS: % right, each student's answers and theory notes (opens in a new tab)"],
+  todo:["✅","To do","comments, marking, possible copies, level requests"],fp:["🎬","Final product","mark the students' work: videos, Roig's drafts, your marks"],exams:["📝","Exams","every student's exam mark and their report, as they see it"],
+  marks:["📊","Assessment details","LS grade, criteria, self-assessment"],year:["📆","Term and year marks","every term's mark and the year's, and how many students reach each degree"],
+  reports:["📄","Term reports","each student's Term 1, 2 or 3 report or final report of the year"],msgs:["💬","Messages","announcements, problems, ideas"]};
 // ---- the browser's Back button (Roger, 7 Nov 2026: "When I go back it brings me to other places; I wanted to go where this button takes
 // you"). The dashboard is one page, so Back used to leave it (e.g. to English Lab). Now each move to another screen (a place such as
 // 📈 Learning paths, a group, an LS, the whole year) adds a step to the browser's history: Back returns to the screen before it, e.g. from
@@ -1716,13 +1740,12 @@ function attCell(id,e){const r=(ATT.list||[]).find(x=>x.id===id);if(!r)return;co
   r.absent=Object.assign({},r.absent);r.late=Object.assign({},r.late);delete r.absent[e];delete r.late[e];
   const w={absent:{[e]:D},late:{[e]:D}};if(nx==="abs"){r.absent[e]=name;w.absent[e]=name}if(nx==="late"){r.late[e]=r.start;w.late[e]=r.start}
   render();F.setDoc(F.doc(db(),"attendance",id),w,{merge:true}).catch(x=>{console.warn("attendance",x);alert("Not saved: "+(x.code||x.message||x));attLoad(r.group,true)})}
-// 🎮 Games and theory (Roger, 8 Nov 2026: "in here, I need to see their games and theory statistics button"): one more tile on the group
-// page, opening the class games' results of this group and LS (lab/game/results.html: who played each game, % right, every answer and the
+// 🎮 Games and theory (Roger, 8 Nov 2026: "in here, I need to see their games and theory statistics button"): 📈 Progress › 🎮 Class games
+// and theory on the group page (a tile until 28 Nov 2026), opening the class games' results of this group and LS (lab/game/results.html: who played each game, % right, every answer and the
 // 📝 theory notes) in a new tab. The LS filter there is the games' own LS name (EL_GAMES .ls), found as in gamesOf below.
-const gamesTile=(grp,ls)=>{const l=EL_LS.find(y=>y.id===ls),lsT=l?l.title.split(" · ").pop().toLowerCase():"",c=grp.course||(ls||"").split("-")[0];
-  const gs=(window.EL_GAMES||[]).filter(g=>g.course===c&&lsT&&String(g.ls||"").toLowerCase().endsWith(lsT)),gl=(gs[0]||{}).ls||"";
-  return `<a class="tile" href="lab/game/results.html?g=${encodeURIComponent(grp.id)}${gl?"&ls="+encodeURIComponent(gl):""}" target="_blank" rel="noopener"><span class="ti">🎮${gs.length?`<span class="tb">${gs.length} games</span>`:""}</span><span><b>Games and theory</b><small>${gs.length?"class games of this LS: % right, each student's answers and theory notes":"no class games in this LS yet: results of every LS"}</small></span></a>`};
-const tTile=(p,ic,t,sub,badge,late,cls,g)=>`<a class="tile ${cls||""}" href="#" ${g?`data-do="tab" data-g="${g}"`:`data-do="place" data-p="${p}"`}><span class="ti">${g?`<b>${t}</b>`:ic}${badge?`<span class="tb ${late?"late":""}">${badge}</span>`:""}</span><span>${g?"":`<b>${t}</b>`}<small>${sub}</small></span></a>`;
+const gamesHref=(grp,ls)=>{const l=EL_LS.find(y=>y.id===ls),lsT=l?l.title.split(" · ").pop().toLowerCase():"",c=grp.course||(ls||"").split("-")[0];
+  const gl=((window.EL_GAMES||[]).find(g=>g.course===c&&lsT&&String(g.ls||"").toLowerCase().endsWith(lsT))||{}).ls||"";
+  return `lab/game/results.html?g=${encodeURIComponent(grp.id)}${gl?"&ls="+encodeURIComponent(gl):""}`};
 const tAlert=(p,ic,txt,go,cls,t)=>`<a class="hal ${cls||"late"}" href="#" data-do="place" data-p="${p}"${t?` data-t="${t}"`:""}>${ic} ${txt}<span>${go} →</span></a>`;
 const placeHead=(back,p)=>`<div class="ph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="home">‹ ${back}</a></p><h1 class="pt">${PLACES[p]?PLACES[p].join(" "):""}</h1></div>`;
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
@@ -1730,7 +1753,6 @@ const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 // of the group's course; a Hidden LS or one not assigned to the group says so on hover and shows lighter
 const lsChip=(l,on,mine)=>{const hid=((S.D.ls[l.id]||{}).status||"hidden")==="hidden",off=!mine(l);
   return `<button class="chip lsc ${on?"on":""} ${hid||off?"dim":""}" data-do="lspick" data-ls="${l.id}" title="${lsLabel(l)}${hid?" · Hidden":""}${off?" · not assigned to this group":""}">${lsLabel(l)}</button>`};
-const lsChips=(lss,ls,mine)=>`<div class="bar lsbar"><span class="muted">LS:</span> ${lss.map(l=>lsChip(l,l.id===ls,mine)).join("")}</div>`;
 // 👥 Students: the term (its points, and the LSs it offers) and the LS (its learning paths)
 // The LSs of a term in 👥 Students: its own LSs, and an earlier LS that still has work in it (Roger, 23 Nov 2026: the LS2 tabs still to
 // count and its final product "we'll see them here and in the 2n term"): an item of its grading plan in that term (EL_PLAN report, or the
@@ -1987,9 +2009,8 @@ function render0(){
   const lsSel=filters.slice(0,filters.indexOf("</select>")+9),stuF=`<span class="muted">Route:</span> `+["all","beginners","insecure","safe","daring","native","none"].map(r=>`<button class="chip ${S.route===r?"on":""}" data-do="route" data-r="${r}">${r==="all"?"All":r==="none"?"No route":LV[r]}</button>`).join("")
     +(tutors.length?` <span class="muted">· Tutor:</span> `+["all",...tutors].map(t=>`<button class="chip ${S.tutor===t?"on":""}" data-do="tutor" data-t="${esc(t)}">${t==="all"?"All":esc(t)}</button>`).join(""):"")+showTBtn(studs);
   const p=(window.EL_PLAN||{})[ls],gi=p?ELWeek.col(p,grp.id):-1,ex=gi>=0?ELWeek.exam(p,gi):null;
-  const head=`<div class="ph"><h1>${esc(grp.name)}</h1><div class="sub">${lsSel}${S.year?"":` <a class="lsgo" href="${lsHref(EL_LS.find(l=>l.id===ls))}" target="_blank" rel="noopener" title="Open this LS's page in a new tab">Open LS ↗</a>`} ${S.year?"":nextExamTag(grp.id)}${!S.year&&VOY_COURSES.includes(grp.course)?` <a class="g vygo" href="#" data-do="place" data-p="voyage" title="Every student by steps done and LS mark so far: who is on course and who needs a push">⛵ Class voyage: who needs a push</a>`:""}</div></div>`;
-  if(S.year){$("#main").innerHTML=placeHead(grp.name,"")+`<div class="bar">${filters}</div>`+yearView(grp,shown);return}
-  if(S.reps){$("#main").innerHTML=placeHead(grp.name,"")+repView(grp,shown);return}
+  // the group's heading: its name, the LS picker (not on the places for the whole group: 👥 Students, 🙋 Attendance, 💬 Messages…) and 📝 Next exam
+  const headOf=sel=>`<div class="ph"><h1>${esc(grp.name)}</h1><div class="sub">${sel&&!S.year?lsSel+` <a class="lsgo" href="${lsHref(EL_LS.find(l=>l.id===ls))}" target="_blank" rel="noopener" title="Open this LS's page in a new tab">Open LS ↗</a> `:""}${S.year?"":nextExamTag(grp.id)}</div></div>`;
   const back=grp.name+" · "+lsLabel(EL_LS.find(l=>l.id===ls));
   const todoH=todo(inG.filter(s=>!s.away),ls,list),nTodo=(todoH.split('<details class="cdone"')[0].match(/<li>/g)||[]).length;   // 🗨️ Claude's answers are not to do
   // 👥 Students is the group's place across LSs and terms (Roger, 9 Nov 2026: "I want to be able to choose the LS, the term (1, 2, or 3)
@@ -2015,7 +2036,9 @@ function render0(){
       +(G()?gradeBox(shown,fb)+(G().only?"":resultB):fb+resultB)+selfBox(ls,grp,shown)},
     // the route and tutor chips filter the students' grid right under them (Roger, 7 Nov 2026: "here, I should have this"); the boxes
     // below it (routes, points, student list) are for the whole group
-    students:()=>stuBar(grp,lss,mine)+`<div class="bar">${stuF}</div>`+lpAll+routesBox(grp,inG.filter(s=>!s.tester))+rosterBox(shown),
+    students:()=>stuBar(grp,lss,mine)+`<div class="bar">${stuF}</div>`+lpAll,
+    // 👥 Students › Class list: the levels from the LS1 exam (every student and their route) and the student list (part 3, 28 Nov 2026)
+    roster:()=>(t=>t?`<div class="bar stuf">${t}</div>`:"")(showTBtn(studs))+routesBox(grp,inG.filter(s=>!s.tester))+rosterBox(shown),
     msgs:()=>msgsBoxes(),
     cov:()=>covPage(grp,ls),
     att:()=>attPage(grp),
@@ -2027,11 +2050,24 @@ function render0(){
     fd:()=>fdtBox(grp,inG.filter(s=>!s.away&&!s.tester&&s.uid),EL_LS.filter(l=>l.course===grp.course)),
     spk:()=>spkPage(grp,ls,inG.filter(s=>!s.away&&!s.tester)),
     reports:()=>repView(grp,inG.filter(s=>!s.away&&!s.tester),true)};
-  // the LS can be changed inside every place (Roger, 9 Nov 2026: "when I enter in each button in there I need to be able to change the
-  // LS"): chips under the title; the group-wide places (Students, Attendance, Messages) have no LS in their link back
-  if(place[S.place]){const wide=["students","att","msgs","fd","reports"].includes(S.place);$("#main").innerHTML=placeHead(wide?grp.name:back,S.place)+(wide?"":lsChips(lss,ls,mine))+place[S.place]()}
-  else{S.place="home";
-    const np=pbNew().length,nw=sgNew().length,nr=msgNew(grp.id).length,x=p&&gi>=0?{ls,p,gi,gid:grp.id}:null,nb=x?behind(x).length:0;
+  // 🗂 the group page in 7 tabs (Roger, 28 Nov 2026: "It's too messy… I dont want you to delete any one at all, only organize it better like
+  // other similar webs do"; part 3 of the proposal *Teacher dashboard: a tidier layout*, "go"): the 15 tiles became ⭐ Overview · 📅 Plan ·
+  // 👥 Students · 📈 Progress · ✅ Marking · 🎓 Marks and reports · 💬 Messages, always at the top, each with a row of sub-tabs that are the
+  // old tiles' places, unchanged. The LS picker and 📝 Next exam stay in the heading; the red numbers of the tiles sit on the tabs.
+  const np=pbNew().length,nw=sgNew().length,nr=msgNew(grp.id).length,x=p&&gi>=0?{ls,p,gi,gid:grp.id}:null,nb=x?behind(x).length:0;
+  const fa=fpAct(ls,list),fw=fa?fpWaiting(fa,inG.filter(s=>!s.away&&!s.tester)):0,tLate=/❌|Possible copy/.test(todoH);
+  if(!place[S.place]&&!S.year&&!S.reps)S.place="home";
+  const gcur=S.year?"year":S.reps?"reports":S.place==="plan2"?"plan":S.place,gt=GTABS.find(t=>t[3].includes(gcur))||GTABS[0];S.gsub[gt[0]]=gcur;
+  const subB={plan:[nb,true],todo:[nTodo,tLate],fp:[fw,false],msgs:[np+nw+nr,!!np],cov:gt[0]==="plan"?[covGaps(grp,ls),true]:[0]},
+    tabB={plan:subB.plan,mark:[nTodo+fw,tLate],msg:subB.msgs},bdg=b=>b&&b[0]?`<span class="tb ${b[1]?"late":""}">${b[0]}</span>`:"";
+  const tabs=`<nav class="gtabs" aria-label="${esc(grp.name)}">${GTABS.map(t=>`<a href="#" class="${t===gt?"on":""}" data-do="gtab" data-t="${t[0]}" title="${esc(t[3].filter(q=>q!=="home").map(q=>GSUB[q][1]).join(" · "))}">${t[1]} ${t[2]}${bdg(tabB[t[0]])}</a>`).join("")}</nav>`
+    +(gt[3].length>1?`<div class="gsubs">${gt[3].map(q=>{const u=GSUB[q],on=q===gcur?' class="on" aria-current="true"':"";
+      return q==="games"?`<a href="${gamesHref(grp,ls)}" target="_blank" rel="noopener" title="${esc(u[2])}">${u[0]} ${u[1]} ↗</a>`
+        :`<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
+  if(S.year){$("#main").innerHTML=headOf(false)+tabs+`<div class="bar">${filters}</div>`+yearView(grp,shown);return}
+  if(S.reps){$("#main").innerHTML=headOf(false)+tabs+repView(grp,shown);return}
+  if(S.place!=="home"){const wide=["students","roster","att","msgs","fd","reports"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
+  else{
     const al=lsWarn(ls,grp,mine(EL_LS.find(l=>l.id===ls)))
       +(nb?tAlert("plan","⏰",`${plural(nb,"earlier session")} not ticked`,"Tick them"):"")
       +(/❌/.test(todoH)?tAlert("todo","❌","Beltran's marking is late","See"):"")
@@ -2040,25 +2076,9 @@ function render0(){
       +(nr?tAlert("msgs","✉️",`${plural(nr,"new answer")} to your messages`,"Read","news"):"");
     // no big class card here (Roger, 8 Nov 2026: "the blue box in here is useless, take it out and rearrange the buttons, and add a final
     // product access there to mark students work (in all LS)"): the alerts, then every tile in one wide grid; 🎓 Class mode stays in the top bar
-    const fa=fpAct(ls,list),fw=fa?fpWaiting(fa,inG.filter(s=>!s.away&&!s.tester)):0;
     // the class briefing of Home for this group and LS (Roger, 10 Nov 2026: "vull que aquesta info estigui aqui"), above the tiles
     loadGames(grp.id);
-    $("#main").innerHTML=head+`<div class="gal">${al}</div>${briefBox(grp,ls)}${vyHome(grp,ls,inG.filter(s=>!s.away&&!s.tester))}<div class="tiles wide">`
-      +tTile("plan","📅","Time plan","your agenda: drag learning paths to class days",nb?nb+" not ticked":"",true)
-      +tTile("todo","✅","To do","comments, marking, possible copies, level requests",nTodo||"",/❌|Possible copy/.test(todoH))
-      +tTile("paths","📈","Learning paths","open and lock, assessment criteria")
-      +tTile("fp","🎬","Final product",fa?"mark the students' work: videos, Roig's drafts, your marks":"this LS has no final product on the site",fw?fw+" to approve":"",false)
-      +examsTile(grp,ls,inG.filter(s=>!s.away&&!s.tester))
-      +tTile("marks","📊","Assessment details","LS grade, criteria, self-assessment")
-      +tTile("prog","🌱","Progress","skill mastery over time, skills radar, criteria: the group or one student")
-      +tTile("fd","🧠","Flashcards","who studies them, and their decks as they see them")
-      +tTile("spk","🗣","Speaking","words said well and wrong, vocabulary, grammar, how they build the talk: only for you")
-      +tTile("reports","📄","Term reports","each student's Term 1, 2 or 3 report or final report of the year: how they worked, your comment, the whole report")
-      +tTile("students","👥","Students' progress","every LS and term: progress, answers, exam, points, levels, student list")
-      +tTile("att","🙋","Attendance","who was absent or late in each class: the register")
-      +tTile("msgs","💬","Messages","announcements, problems, ideas",np+nw+nr||"",!!np)
-      +tTile("cov","🎯","Coverage","criteria, competences, grammar and lexicon worked, this LS and the year",(n=>n?n+" to check":"")(covGaps(grp,ls)),true)
-      +gamesTile(grp,ls)+`</div>`}
+    $("#main").innerHTML=headOf(true)+tabs+`<div class="gal">${al}</div>${briefBox(grp,ls)}${vyHome(grp,ls,inG.filter(s=>!s.away&&!s.tester))}`}
   document.body.classList.toggle("gfs",!!(S.gfs&&document.querySelector("#main .lpall .wrap")));
   if(S.vfs&&!document.querySelector("#main .vyrank .vyhd"))vfs(false);else{document.body.classList.toggle("vfs",!!S.vfs);document.body.classList.toggle("tfs",!!(S.vfs&&S.tfs))}
   if(S.hfs&&!document.querySelector("#main .vyrank .vymap"))hfs(false);else document.body.classList.toggle("hfs",!!S.hfs);
@@ -3774,8 +3794,6 @@ document.addEventListener("keydown",e=>{const o=$("#xrep");if(e.key==="Escape"&&
 const xrRep=x=>{const r=(x||{}).report||{};return r.full?`<span title="Every question of their exam, with the texts, and the writing corrected">📄 Full</span>`:(r.questions||[]).length?`<span title="Only the questions they got wrong, and the writing corrected">📄 Mistakes</span>`:r.writing?`<span title="A paper exam: their report has the marks of each part and the writing corrected (no question by question, their answers are on paper). Nothing to accept: it shows on their board on the release day.">📄 Writing</span>`:""};   // only a label of what the report has: there is nothing to accept (Roger, 20 Nov 2026, read "To review" as a step)
 function xrSt(u,ls){const e=exOf(ls),sc=res(u,asId(ls)).sections||{},n=e.sections.filter(([k])=>sc[k]&&(sc[k].score!=null||sc[k].excused)).length;
   return n===0?"none":n<e.sections.length?"part":"done"}
-function examsTile(grp,ls,studs){const e=exOf(ls),on=studs.filter(s=>s.uid),nd=e?on.filter(s=>xrSt(s.uid,ls)==="done").length:0;
-  return tTile("exams","📝","Exams",e?(nd?`every student's exam mark and their report, as they see it`:"the exam marks and every student's report, once it is marked"):"this LS has no exam on the site",e&&nd?nd+"/"+on.length+" marked":"",false)}
 // ---- 🖥 Web exams (Roger, 17 Nov 2026: shared/js/el-web-exam.js; EL_GRADING[ls].exam.web = {key, page}) ----
 // The students' exams are students/{uid}/exams/{key}: read here only when the 📝 Exams page of that LS is open (one read per exam taken;
 // 🔄 Refresh reads them again). The key is cpKeys/{key}.web {id: {a, q, s, p, extra}} (tools/web-exam). The exam opens and closes per
@@ -7375,7 +7393,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     S.g=k.g;S.tutor="all";if(k.ls){S.ls=k.ls;S.lsHand=true}else if(S.place==="home")lsNow();render();scrollTo(0,0)},ask:()=>{e.preventDefault();e.stopPropagation();S.g=k.g;S.tutor="all";S.year=S.reps=false;S.place="todo";render();
     const li=[...document.querySelectorAll("li")].find(l=>l.textContent.trim().startsWith("🎯"));
     if(li){li.scrollIntoView({block:"center"});li.classList.add("askhi");setTimeout(()=>li.classList.remove("askhi"),2500)}else scrollTo(0,0)},
-    place:()=>{e.preventDefault();if(k.p==="msgs"){S.msgTab=k.t||null;S.pbOpen=S.sgOpen=null}if(k.p==="cov"&&t.classList.contains("tile"))S.cov.auto=true;t.classList.contains("back")?navBack(k.p):goPlace(k.p)},hls:()=>{const g=GR.find(x=>x.id===k.g);if(!g)return;const now=(ELWeek.now(g.id)||{}).ls;if(k.ls===now)delete S.hls[g.id];else S.hls[g.id]=k.ls;try{localStorage.setItem(HLS_K,JSON.stringify(S.hls))}catch(e){}render()},
+    gtab:()=>{e.preventDefault();const T=GTABS.find(x=>x[0]===k.t);if(!T)return;let q=S.gsub[k.t];if(!T[3].includes(q)||q==="games")q=T[3][0];
+      if(q==="year"){S.year=true;S.reps=false;render();scrollTo(0,0)}else{if(q==="cov")S.cov.auto=true;goPlace(q)}},
+    place:()=>{e.preventDefault();if(k.p==="msgs"){S.msgTab=k.t||null;S.pbOpen=S.sgOpen=null}if(k.p==="cov"&&(t.classList.contains("tile")||t.closest(".gsubs")))S.cov.auto=true;t.classList.contains("back")?navBack(k.p):goPlace(k.p)},hls:()=>{const g=GR.find(x=>x.id===k.g);if(!g)return;const now=(ELWeek.now(g.id)||{}).ls;if(k.ls===now)delete S.hls[g.id];else S.hls[g.id]=k.ls;try{localStorage.setItem(HLS_K,JSON.stringify(S.hls))}catch(e){}render()},
     hwkfold:()=>{S.hwkShut=!S.hwkShut;try{localStorage.setItem("el_t_hwk",S.hwkShut?"0":"1")}catch(e){}render()},hwkgo:()=>{S.hwkOff=+k.v?S.hwkOff+ +k.v:0;render()},
     bgo:()=>{e.preventDefault();S.tutor="all";S.year=S.reps=false;S.stuBoth=false;
       if(k.p==="qa"){S.qa.ls=k.ls;S.qa.g=k.g;S.g="qa";S.place="home";render();scrollTo(0,0);return}

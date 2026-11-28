@@ -21,6 +21,7 @@ const base = (extra) => Object.assign({
 async function redo(t, roger) {
   const q = await (await t.device(roger, { now: NOW })).open('teacher.html');
   await q.click('#tabs button[data-g="4ESOA"]');
+  await q.locator('.gtabs [data-do="gtab"][data-t="mark"]').click({ timeout: 20000 });   // the group page in tabs: ✅ Marking › 📝 Exams
   await q.locator('[data-do="place"][data-p="exams"]').first().click({ timeout: 20000 });
   const row = q.locator('tr[data-wx="dlg"][data-u="u-alex"]');
   await row.waitFor({ timeout: 20000 });

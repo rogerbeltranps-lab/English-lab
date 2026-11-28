@@ -19,6 +19,7 @@ export default [{
     await t.seed({ [REP]: { t1: OLD_T1 } });
     const q = await (await t.device(roger, { now: NOW + H })).open('teacher.html');
     await q.click('#tabs button[data-g="4ESOA"]');
+    await q.locator('.gtabs [data-do="gtab"][data-t="rep"]').click({ timeout: 20000 });   // the group page in tabs: 🎓 Marks and reports › 📄 Term reports
     await q.locator('[data-do="place"][data-p="reports"]').first().click({ timeout: 20000 });
     await q.locator('[data-do="reprb"]').click({ timeout: 20000 });   // its "Rebuild … ?" question is answered OK (lib.mjs)
 

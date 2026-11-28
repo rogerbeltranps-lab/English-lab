@@ -38,6 +38,7 @@ export default [{
     // Roger: 4 ESO A › 📝 Exams › 📣 Publish the results (the page's questions are answered OK: lib.mjs)
     const q = await (await t.device(roger, { now: NOW + H })).open('teacher.html');
     await q.click('#tabs button[data-g="4ESOA"]');
+    await q.locator('.gtabs [data-do="gtab"][data-t="mark"]').click({ timeout: 20000 });   // the group page in tabs: ✅ Marking › 📝 Exams
     await q.locator('[data-do="place"][data-p="exams"]').first().click({ timeout: 20000 });
     await q.locator('[data-wx="pub"]').click({ timeout: 15000 });
     const r = await t.until(() => t.read(RES), (x) => x && x.showFrom && x.showFrom !== HOLD);

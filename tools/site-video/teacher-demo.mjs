@@ -219,7 +219,7 @@ if (process.env.EL_DEMO_WEEK) {
       const its = [...(k % 3 === 0 ? [SHD] : []), ...two.map(([b, s]) => b.id + '#' + s), ...(deck ? [a.id + '#game:' + deck.id] : [])];
       days[d] = its; if (d < today) its.forEach((it) => { ticks[ls + '|@' + d + '#' + it] = d; });
     });
-    D.ls[ls].planEdits = Object.assign({}, D.ls[ls].planEdits, { [g.id]: { agenda: JSON.stringify({ v: 1, days }) } });
+    D.ls[ls].planEdits = Object.assign({}, D.ls[ls].planEdits, { [g.id]: { agenda: JSON.stringify({ v: 1, days, lab: {} }) } });
     D.tk[g.id] = { ticks: Object.assign({}, (D.tk[g.id] || {}).ticks, ticks) };
   }
 }
