@@ -537,7 +537,7 @@ const lsHref=l=>`${l.course}/${l.id.slice(l.course.length+1)}/index.html`,lsName
 function nav(g,lss){
   const cs=all()?Object.keys(COURSES):g&&COURSES[g.course]?[g.course]:[];
   // the same menu as every other student page: elStudentMenu in shared/js/el-catalog.js (Roger, 7 Nov 2026: "this should always be the same")
-  const pl=placeNow(),here={examprep:"examprep",mistakes:"mistakes",home:"board",marks:"marks",progress:"progress",books:"books",lang:"lang",help:"help",phone:"phone"}[pl]||"";
+  const pl=placeNow(),here={examprep:"examprep",mistakes:"mistakes",home:"board",marks:"progress",progress:"progress",books:"books",lang:"lang",help:"help",phone:"phone"}[pl]||"";
   if(!all())try{localStorage.setItem("el_menu_ls",JSON.stringify(lss.map(l=>l.id)))}catch(e){}   // the other pages show the same LSs
   const html=elStudentMenu({root:"",courses:cs,lss,ca:lang()==="ca",board:location.search||"today.html",here,app:APP()});
   document.querySelectorAll(".nvs,.nvs-m").forEach(n=>n.innerHTML=html);
@@ -564,7 +564,7 @@ const helpGuide=()=>{
     part("☰",t("El menú","The menu"),t("Per anar a qualsevol lloc de la web","To go anywhere on the website"),img("menu",t("El menú de l'esquerra","The menu on the left"),"narrow"),[
       t("El menú de l'esquerra és igual a totes les pàgines. Al mòbil el trobes a baix.","The menu on the left is the same on every page. On a phone it is at the bottom."),
       t("<b>🏠 El meu tauler</b>: torna a l'inici. <b>🗂 El meu curs</b> i a sota cada <b>LS</b>: obre la pàgina d'una Learning Situation.","<b>🏠 My dashboard</b>: back to the start. <b>🗂 My course</b> and each <b>LS</b> below it: open the page of a Learning Situation."),
-      t("<b>🎓 El meu progrés</b>: com avances, i a sota <b>📊 Les meves notes</b>: les teves activitats, notes i exàmens.","<b>🎓 My progress</b>: how you are getting on, and under it <b>📊 My marks</b>: your activities, marks and exams."),
+      t("<b>🎓 El meu progrés</b>: com avances, amb les seves pestanyes; una d'elles és <b>📊 Les meves notes</b>: les teves activitats, notes i exàmens.","<b>🎓 My progress</b>: how you are getting on, in tabs; one of them is <b>📊 My marks</b>: your activities, marks and exams."),
       t("<b>📚 Estudia</b>: <b>🎯 Pràctica general</b>, <b>🧠 Targetes</b> i <b>📝 Exàmens de prova</b>.","<b>📚 Study</b>: <b>🎯 General practice</b>, <b>🧠 Flashcards</b> and <b>📝 Mock exams</b>."),
       t("<b>📖 Llibres</b>, <b>🔤 Imprimeix la gramàtica i el vocabulari</b> (els resums per estudiar), <b>🎲 Jocs</b> i <b>❓ Ajuda</b> (aquesta pàgina, on també trobes <b>📱 Estudia amb el mòbil</b>).","<b>📖 Books</b>, <b>🔤 Print your grammar and vocab</b> (summaries to study), <b>🎲 Games</b> and <b>❓ Help</b> (this page, where you also find <b>📱 Study on your phone</b>).")]),
     part("📚",t("La pàgina d'una LS","An LS page"),t("Els learning paths i el producte final","The learning paths and the final product"),img("ls",t("La pàgina de la LS","The LS page")),[
@@ -702,9 +702,8 @@ function meBox(lss,ls){
     bt=(w,i,l)=>`<button type="button" data-do="pbar" data-w="${w}"><i aria-hidden="true">${i}</i><span>${l}</span></button>`;
   return `<div class="pme"><div class="pmeh"><span class="pmea" aria-hidden="true">${esc(ini)}</span><div><b>${esc(nm)}</b><small>${esc(g?g.name:"")}${ls?" · "+lsName(ls):""}</small></div></div>`
     +levelBox(ls)
-    // the same order as the side menu (Roger, 26 Nov 2026): 🎓 My progress with 📊 My marks, then 📚 Study
-    +`<h2>${t("El meu progrés","My progress")}</h2><div class="pml">`+r("#progress","🎓",t("El meu progrés","My progress"),t("les notes de cada LS, per trimestres","your marks in each LS, by term"))
-    +r("#marks","📊",t("Les meves notes","My marks"),t("nota de la LS, el que tens endarrerit, exàmens","LS mark, what's late, exams"))+`</div>`
+    // the same order as the side menu (Roger, 26 Nov 2026): 🎓 My progress (📊 My marks is one of its tabs: 28 Nov 2026), then 📚 Study
+    +`<h2>${t("El meu progrés","My progress")}</h2><div class="pml">`+r("#progress","🎓",t("El meu progrés","My progress"),t("com treballes, les teves habilitats, notes i informes","how you're working, your skills, marks and reports"))+`</div>`
     +`<h2>${t("Estudia","Study")}</h2><div class="pml">`+r("#mistakes","🔁",t("Aprèn dels teus errors","Learn from your mistakes"),t("els errors dels jocs, els writings i les activitats","mistakes from games, writings and activities"))+r("lab/practice.html"+(AS?"?student="+encodeURIComponent(AS):""),"🎯",t("Pràctica general","General practice"),t("vocabulari, gramàtica i les quatre habilitats de cada LS","vocabulary, grammar and the four skills of each LS"))+r("lab/practice.html"+(AS?"?student="+encodeURIComponent(AS):"")+"#deck","🧠",t("Targetes","Flashcards"),t("el vocabulari i la gramàtica de cada LS","the vocabulary and grammar of each LS"))+r("#exam-practice","📝",t("Exàmens de prova","Mock exams"),t("els exàmens de pràctica de cada LS","the practice exams of each LS"))
     +(ls?(window.elLsNum&&elLsNum(ls)!=="LS1"?r(lsHref(ls)+"#notes","📓",t("La meva llibreta","My notebook"),t("índex, teoria, vocabulari i els teus apunts","index, theory, vocabulary and your notes")):r(lsHref(ls)+"#notes","🎯",t("Què entra a l'examen","What's in the exam"),t("el que hem fet, paraules clau, teoria i els teus apunts","what we've done, key terms, theory and your notes"))):"")+`</div>`
     +`<h2>${t("Més","More")}</h2><div class="pml">`+r("#units","🗂",t("Les meves Learning Situations","My Learning Situations"))
