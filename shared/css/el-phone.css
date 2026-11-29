@@ -512,3 +512,7 @@
 @media (max-width:640px){
   .rlsep{display:none}.rlk{width:auto;flex:1 1 100%}
 }
+/* 📷 Class photos (teacher.html, 29 Nov 2026): the photo on a student's page is smaller beside the name on a phone */
+@media (max-width:640px){
+  .sphr{align-items:flex-start;gap:12px}.spic.lg{width:64px;height:64px;font-size:22px;border-radius:14px}
+}

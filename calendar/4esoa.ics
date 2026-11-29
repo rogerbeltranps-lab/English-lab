@@ -37,4 +37,19 @@ DESCRIPTION:Seasons & Celebrations: https://rogerbeltranps-lab.github.io/En
 URL:https://rogerbeltranps-lab.github.io/English-lab/today.html
 TRANSP:TRANSPARENT
 END:VEVENT
+BEGIN:VEVENT
+UID:4esoa-4eso-seasons-and-celebrations-hw-2026-12-02-1aafoj3@english-lab
+DTSTAMP:20261031T000000Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261202
+SUMMARY:🏠 English homework for Wed 2 Dec: LP4 Plan the day: Listening
+DESCRIPTION:LP4 Plan the day: Listening\nFor the English class on Wed 2 Dec
+  · Per a la classe d'anglès del dc. 2 des..\nSeasons & Celebrations: htt
+ ps://rogerbeltranps-lab.github.io/English-lab/4eso/seasons-and-celebration
+ s/index.html\nMy board / El meu tauler: https://rogerbeltranps-lab.github.
+ io/English-lab/today.html
+URL:https://rogerbeltranps-lab.github.io/English-lab/4eso/seasons-and-celeb
+ rations/index.html
+TRANSP:TRANSPARENT
+END:VEVENT
 END:VCALENDAR
