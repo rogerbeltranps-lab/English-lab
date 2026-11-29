@@ -2032,7 +2032,7 @@ function brief(g,ls0){const n=ls0?planX(ls0,g.id):ELWeek.now(g.id),ls=ls0||n&&n.
     Object.entries(pstate(s.uid,a).tries||{}).forEach(([k,t])=>{
     if(!t||!+t.max)return;const pid=k.replace(LV,""),sk=ELCharts.skillOf(a,pid);if(!sk)return;seen.add(pid);const v=Math.max(0,Math.min(100,t.score/t.max*100));(FT[sk]=FT[sk]||[]).push(v);all.push(v)});
     Object.entries(X.levels||{}).forEach(([pid,cs])=>{if(seen.has(pid))return;const sk=ELCharts.skillOf(a,pid);if(!sk)return;
-      const wh=(H[pid]&&H[pid].date)||(X.marked||{})[pid]||null,ms=Object.values(cs||{}).map(d=>elLvMark(d,wh)).filter(n=>n!=null);   // by the day it was handed in, as el-charts.jsif(!ms.length)return;const v=ms.reduce((n,m)=>n+m,0)/ms.length*10;
+      const wh=(H[pid]&&H[pid].date)||(X.marked||{})[pid]||null,ms=Object.values(cs||{}).map(d=>elLvMark(d,wh)).filter(n=>n!=null);if(!ms.length)return;const v=ms.reduce((n,m)=>n+m,0)/ms.length*10;   // by the day it was handed in, as el-charts.js
       (FT[sk]=FT[sk]||[]).push(v);all.push(v);LVN[sk]=(LVN[sk]||0)+1})}));
   const mix=(a,g)=>a!=null&&g!=null?Math.round((a+g)/2):a!=null?a:g!=null?g:null,gm=[gs.grammar,gs.vocab].filter(v=>v!=null);
   const cw={all:mix(avgP(all),gm.length?avgP(gm):null),n:{all:all.length}};
