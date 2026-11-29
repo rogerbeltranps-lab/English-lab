@@ -1,4 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8fafc">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8fafc"><script>/* 🛟 every error on this page is kept (EL_ERRS) and, if the page stays blank, shown with a way out (Roger, 29 Nov 2026, iPhone: Home blank) */
+window.EL_ERRS=[];(function(){const keep=t=>{if(EL_ERRS.length<12)EL_ERRS.push(new Date().toLocaleTimeString("en-GB")+" · "+String(t).slice(0,300))};
+addEventListener("error",e=>{const x=e.target;if(x&&x!==window&&(x.src||x.href)){keep("File not loaded: "+String(x.src||x.href).split("/").pop());return}
+  if(String(e.message||"").startsWith("ResizeObserver"))return;keep((e.message||e.error||"Error")+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":""))},true);
+addEventListener("unhandledrejection",e=>{const r=e.reason;keep("Promise: "+(r&&(r.message||r.code)||r))});
+let n=0;const t=setInterval(()=>{n++;const a=document.getElementById("app"),m=document.getElementById("main");if(n>20)clearInterval(t);
+  if(!a||a.hidden||!m||m.textContent.trim()||m.querySelector("img,canvas,svg,iframe"))return;
+  const es=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  m.innerHTML='<div class="box" style="border-color:#fca5a5;background:#fef2f2;color:#7f1d1d"><h2 style="margin-top:0">⚠ This page stayed blank</h2><p>Please send me a screenshot of this box.</p>'
+    +(EL_ERRS.length?"<ol>"+EL_ERRS.map(x=>"<li><small>"+es(x)+"</small></li>").join("")+"</ol>":"<p><small>No error was reported.</small></p>")
+    +'<p><small>Page version 2026-11-29b · '+es(navigator.userAgent)+'</small></p><p><button onclick="location.reload()">↻ Try again</button> <button onclick="try{const r=indexedDB.deleteDatabase(\'el-teacher\');r.onsuccess=r.onerror=r.onblocked=()=>location.reload()}catch(x){location.reload()}">🧹 Clear this device\'s copy and reload</button></p></div>';clearInterval(t)},1500)})();</script>
 <title>Teacher dashboard · English Lab</title>
 <link rel="icon" type="image/png" href="/English-lab/favicon-192.png"><link rel="apple-touch-icon" href="/English-lab/apple-touch-icon.png"><link rel="manifest" href="/English-lab/site.webmanifest">
 <style>body{font:15px system-ui,sans-serif;max-width:none;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));background:#f8fafc;color:#0f172a}h1,h2{margin:.6em 0 .3em}h2{font-size:1.15rem}.box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin:12px 0}.muted{color:#64748b}small{font-weight:400}
@@ -1571,7 +1581,9 @@ function render(){
   const inTop={};document.querySelectorAll("#main .tp2s .agl+.agr").forEach(n=>{inTop["r|"+aglKey(n.previousElementSibling)]=[n.scrollTop,0]});
   {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w)inTop.w=[w.scrollTop,w.scrollLeft]}
   try{autoTicks();render0()}catch(e){renderFail(e)}document.querySelectorAll("#main aside.agl").forEach(n=>{const v=aglTop[aglKey(n)];if(v)n.scrollTop=v;const r=n.nextElementSibling,q=inTop["r|"+aglKey(n)];if(q&&r&&r.classList.contains("agr"))r.scrollTop=q[0]});
-  {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));tp2Foc();navSync();keepLast();annDue();ptSync();progSync();doneLater();setTimeout(wxAuto,2500);loadBar();setTimeout(()=>autoDay().then(autoGroup),1500);gtCenter();fsWatch(fsGroup());fsDraw();if(CLS.ready)classCheck();if(CLS.ready&&liveOn()&&LIVE.gid!==S.g)setTimeout(()=>liveTick(),0);phoneBar();
+  {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));[tp2Foc,navSync,keepLast,annDue,ptSync,progSync,doneLater,()=>setTimeout(wxAuto,2500),loadBar,()=>setTimeout(()=>autoDay().then(autoGroup),1500),gtCenter,()=>fsWatch(fsGroup()),fsDraw,
+    ()=>{if(CLS.ready)classCheck()},()=>{if(CLS.ready&&liveOn()&&LIVE.gid!==S.g)setTimeout(()=>liveTick(),0)},phoneBar].forEach(f=>{try{f()}catch(e){console.error("after render",e);(window.EL_ERRS||[]).push((f.name||"after render")+": "+(e&&e.message||e))}});   // 🛟 one that fails never stops the rest (the phone's tab bar last)
+
   if(VIEW.hold){if(Date.now()<VIEW.hold.until)viewPin(VIEW.hold.a);else VIEW.hold=null}}
 // ---- the dashboard on a phone (Roger, 8 Nov 2026: "la visió del mòbil necessita una gran remodelació"; mockup option A): a tab bar at the
 // bottom, Home · Groups · Corrections · Messages · More, instead of the row of menu buttons at the top; a 2A · 2B · 4A · 4B switch at the top
@@ -2020,7 +2032,7 @@ function brief(g,ls0){const n=ls0?planX(ls0,g.id):ELWeek.now(g.id),ls=ls0||n&&n.
     Object.entries(pstate(s.uid,a).tries||{}).forEach(([k,t])=>{
     if(!t||!+t.max)return;const pid=k.replace(LV,""),sk=ELCharts.skillOf(a,pid);if(!sk)return;seen.add(pid);const v=Math.max(0,Math.min(100,t.score/t.max*100));(FT[sk]=FT[sk]||[]).push(v);all.push(v)});
     Object.entries(X.levels||{}).forEach(([pid,cs])=>{if(seen.has(pid))return;const sk=ELCharts.skillOf(a,pid);if(!sk)return;
-      const wh=(H[pid]&&H[pid].date)||(X.marked||{})[pid]||null,ms=Object.values(cs||{}).map(d=>elLvMark(d,wh)).filter(n=>n!=null);   // by the day it was handed in, as el-charts.jsif(!ms.length)return;const v=ms.reduce((n,m)=>n+m,0)/ms.length*10;
+      const wh=(H[pid]&&H[pid].date)||(X.marked||{})[pid]||null,ms=Object.values(cs||{}).map(d=>elLvMark(d,wh)).filter(n=>n!=null);if(!ms.length)return;const v=ms.reduce((n,m)=>n+m,0)/ms.length*10;   // by the day it was handed in, as el-charts.js
       (FT[sk]=FT[sk]||[]).push(v);all.push(v);LVN[sk]=(LVN[sk]||0)+1})}));
   const mix=(a,g)=>a!=null&&g!=null?Math.round((a+g)/2):a!=null?a:g!=null?g:null,gm=[gs.grammar,gs.vocab].filter(v=>v!=null);
   const cw={all:mix(avgP(all),gm.length?avgP(gm):null),n:{all:all.length}};
