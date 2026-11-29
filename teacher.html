@@ -4680,7 +4680,13 @@ function termTools(grp){const n=+String(S.term).slice(1),nowN=termOf(ELWeek.toda
     +`<button class="chip ${m==="done"?"on":""}" data-do="tform" data-n="${n}" data-v="done" title="Only done or not: every step counts 10 when done (0 only once it is ticked in class and its day has passed) and a class game they took part in counts 10; scores do not count">only done or not</button>`
     +`<button class="chip ${m==="levels"?"on":""}" data-do="tform" data-n="${n}" data-v="levels" title="📐 Levels NA · AS · AN · AE (Roger, 24 Nov 2026): every tab done in class or set as homework from ${esc(ELWeek.date(lvFrom(grp.id)))} counts its level (the level of the correction, or of its latest score; recall its first try), and must be handed in within two weeks, school holidays not counted; after that it is NA (0). Earlier tabs count as scores count">📐 levels NA–AE</button>`;
   return `<div class="bar lsbar">${cl}${fm}<button class="chip" style="margin-left:10px" data-do="yearview" title="Each student's term and year marks, by competence">📆 Term and year marks</button><button class="chip" style="margin-left:6px" data-do="repview" title="Every student's Term 1 report (draft): how they worked, the comment, and a link to the whole report">📄 Term reports</button></div>`}
-async function tformSet(n,v){const ps=GR.map(g=>{const t=S.D.tm[g.id]=S.D.tm[g.id]||{},x=v==="done"||v==="levels"?v:null,fr=v==="levels"?lvFrom(g.id):null;
+// ⚠ asks first (Roger, 29 Nov 2026: "when I press that button nothing warn me and it was too easy to make this mistake"): it changes the
+// term mark of every student in every group, and an ended term's marks are already in the reports
+async function tformSet(n,v){const T=EL_TERMS[n-1]||{},want=v==="done"||v==="levels"?v:"score";if(GR.every(g=>formMode(g.id,n)===want))return;
+  const nm={score:"scores count",done:"only done or not",levels:"📐 levels NA–AE"},was=[...new Set(GR.map(g=>formMode(g.id,n)))].map(m=>nm[m]).join(" / "),ended=!!(T.end&&T.end<ELWeek.today());
+  if(!confirm(`⚠ Change how daily work counts in ${T.en||"Term "+n}?\n\nNow: ${was}\nNew: ${nm[want]}\n\nThis changes the ${T.en||"term"} mark of every student in ALL your groups (${GR.map(g=>g.name).join(", ")}).`
+    +(ended?`\n\n${T.en} has ended: its marks are already in the reports and the students see the change.`:"")))return;
+  const ps=GR.map(g=>{const t=S.D.tm[g.id]=S.D.tm[g.id]||{},x=v==="done"||v==="levels"?v:null,fr=v==="levels"?lvFrom(g.id):null;
     t.formative=Object.assign({},t.formative,{["t"+n]:x},fr?{from:fr}:{});
     return put(["teams",g.id],{formative:Object.assign({["t"+n]:x||(DEMO?null:F.deleteField())},fr?{from:fr}:{})})}).filter(Boolean);
   TDC={};LVS={};render();try{await Promise.all(ps);lsResync()}catch(e){alert("Could not save it: "+e.message)}}
