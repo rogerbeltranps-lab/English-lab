@@ -5,7 +5,7 @@
    pixel for pixel (checked with screenshots before each change). Loaded by el-app.css (@import), so every student page has it; the
    teacher dashboard links it itself.
    1. Students' tab bar (elPhoneTabs in el-catalog.js): Home · To do · LSn · Practise · Me, on every student page. */
-.elptabs{display:none}
+.elptabs{display:none}#tptop{display:none}
 @media (max-width:640px){
   body.elptab .elptabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;margin:0;background:rgba(255,255,255,.97);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #e2e8f0;box-shadow:0 -2px 12px rgba(15,23,42,.06);
@@ -202,8 +202,12 @@
   /* 📥 Inbox (teacher.html msgsBoxes, 29 Nov 2026): its tabs and its rows of chips are one line each that scrolls sideways */
   body.tph .msgtabs,body.tph .ibchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.tph .msgtabs::-webkit-scrollbar,body.tph .ibchips::-webkit-scrollbar{display:none}
   body.tph .msgtabs>*,body.tph .ibchips>*{flex:none;white-space:nowrap}body.tph .msgtabs button{padding:7px 13px;font-size:14px}
-  /* the account bar (bell, Sign out) goes to the end of the page, as on the students' pages */
-  body.tph #el-cloud-bar{position:static!important;margin:16px 0 0;border-radius:14px!important;flex-wrap:wrap;justify-content:center}
+  /* the account box (name, Dashboard, ⚠️ Problem, 🔔, Sign out) no longer sits at the end of the page: it is the last part of ••• More, and
+     ⚠️ Problem is a tab of the bar (Roger, 29 Nov 2026: "This should be here, it should be part of the more option"). Only the mascot
+     stays, at the top right (below); the rest of the bar is hidden, its buttons still there for More to press */
+  body.tph #el-cloud-bar{position:static!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;height:0;overflow:visible}
+  body.tph #el-cloud-bar>:not(.elcb-mz){display:none!important}
+  body.tph #tpmore .tpl b.tpn{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:999px;background:#dc2626;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center;box-sizing:border-box;vertical-align:1px}
 }
 
 /* 9. Students table on a phone (teacher.html pChip; Roger, 8 Nov 2026: "I need the names to be like an icon … from the left to the middle
@@ -436,13 +440,16 @@
      Late, Level and the term mark; a tap opens the student's sheet; ▦ Whole table shows the table, ☰ Summary goes back.
    • Every wide table scrolls sideways inside its own box with its first column (the name) staying in place, and its text is bigger.
    • The rows of chips above a table (Term, LS, Daily work…) are one line that scrolls sideways: a chip never wraps into a ball.
-   • The top of the screen is solid, never blurred (Roger, 29 Nov 2026: "No vull aquest tel de dalt com difuminat"): a fixed strip in the
-     page's own colour covers the status bar area (Safari takes its colour from a fixed element at the top edge), and the page starts
-     under it. teacher.html also sets theme-color. */
+   • The top of the screen is solid, never blurred (Roger, 29 Nov 2026: "No vull aquest tel de dalt com difuminat"; again at 23:04, the
+     page's text still showed blurred under the clock): a real fixed element (#tptop, made by phoneBar) in the page's own colour sits at
+     the top edge, at least 20px high, so iPhone Safari takes its colour for the status bar area instead of blurring the page under it
+     (a ::before strip of 8px was not enough); the page starts under it. teacher.html also sets theme-color.
+   • The bar has no line, shadow or blur on top (Roger, 29 Nov 2026: "that line and blurry white stuff I said I didn't want"): solid white. */
 @media (max-width:640px){
   body.tph{padding-top:calc(16px + env(safe-area-inset-top,0px))}
-  body.tph::before{content:"";position:fixed;top:0;left:0;right:0;height:max(8px,env(safe-area-inset-top,0px));background:#f8fafc;z-index:999;pointer-events:none}
-  body.elptab .elptabs[aria-label="Dashboard menu"]{background:#fff;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
+  html:has(body.tph){background:#f8fafc}
+  body.tph #tptop{display:block;position:fixed;top:0;left:0;right:0;height:max(20px,env(safe-area-inset-top,0px));background:#f8fafc;z-index:8999;pointer-events:none}
+  body.elptab .elptabs[aria-label="Dashboard menu"]{border-top:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
   body.tph #fsctl{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   body.tph #tpmore .tpsh{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   /* 🔓 Learning paths open: cards */
