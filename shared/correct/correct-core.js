@@ -155,6 +155,16 @@
       .filter(b => b.on.length).map(b => Object.assign(b, { all: b.on.length === routes.length }))
       .sort((a, b) => (a.all ? -1 : ri(a.on[0])) - (b.all ? -1 : ri(b.on[0])) || a.n - b.n);
   }
+  // 👥 The whole-class presentation (Roger, 29 Nov 2026: "in the presentations I dont want to add extra information [for any one level]
+  // (only for everybody and then the worksheets or the website will have the extra info)"): the How it works boxes every level has, plus
+  // the boxes the step marks cls: true (a level box the whole class sees together, e.g. 4 ESO LP4 'three') or cls: true + only: [] (a box
+  // only for the presentation, never on the website step). Level-only and Pro boxes stay on the website step and the paper sheet.
+  // Data order. [] when the step has no whole-class box (correct.js then keeps the older all-levels view).
+  function classBoxes(explain, routes) {
+    return (explain || []).map((e, n) => ({ n, e, on: routes.filter(r => forLevel([e], r).length) }))
+      .filter(x => x.e && ((typeof x.e === 'object' && x.e.cls) || x.on.length === routes.length))
+      .map(({ n, e }) => ({ n, en: typeof e === 'string' ? e : (e.en || e.ca || ''), ca: typeof e === 'string' ? '' : (e.ca || ''), on: routes.slice(), all: true }));
+  }
   const boxLabel = (b, routes) => b.all ? 'Everyone' : b.on.length === 1 ? NAME[b.on[0]] + (b.on[0] !== routes[routes.length - 1] ? ' only' : '') : NAME[b.on[0]] + '+';
   // the sentence of a gap-fill with the answer in its gap(s), as HTML: one gap (or a run of gaps "___ ___") takes the whole answer; gaps
   // apart ("___ you usually ___ (train)") take a word each when the answer has as many words. A word the sentence writes with a capital
@@ -201,7 +211,7 @@
         routes, on, all: on.length === routes.length, per: on.map(r => ({ r, num: list(r).indexOf(it) + 1 })) }));
   }
 
-  const api = { ROUTES, NAME, byLevel, forLevel, qid, esc, plain, units, evidence, slidesFor, togetherFor, snippet, textFor, answerOf, boxesFor, boxLabel, fill, norm };
+  const api = { ROUTES, NAME, byLevel, forLevel, qid, esc, plain, units, evidence, slidesFor, togetherFor, snippet, textFor, answerOf, boxesFor, classBoxes, boxLabel, fill, norm };
   root.ELCorrect = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
