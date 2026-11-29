@@ -25,10 +25,10 @@ export default [{
     const body = await p.innerText('body');
     t.ok((await p.locator('section').count()) >= 1, 'the PDF page has no student page');
     t.ok(/Sample, Alex|Alex/.test(body), 'the PDF page does not show the student\'s name');
-    t.ok(/Criteri \d\.\d/.test(body), 'the PDF page shows no criterion');
+    t.ok((await p.locator('section .cn').count()) >= 1 && /\b\d\.\d\b/.test(await p.locator('section .cn').first().innerText()), 'the PDF page shows no criterion');
     t.ok(/\b(NA|AS|AN|AE)\b/.test(body), 'the PDF page shows no level NA–AE');
     t.ok(/Nota del 1r trimestre/.test(body), 'the PDF page shows no Term 1 mark');
-    t.ok(/Indicador (NA|AS|AN|AE):/.test(body), 'the PDF page shows no indicator under a criterion');
+    t.ok(/Tendeix a [^\n]+ \((NA|AS|AN|AE)\):/.test(body) && (await p.locator('section .ind').count()) >= 1, 'the PDF page shows no indicator under a criterion, as the report does ("Tendeix a Notable (AN):")');
     t.ok(/COMENTARI|Comentari/.test(body) && !/\bCOMMENT\b|\bComment\b/.test(body), 'Català should show the Catalan comment only: ' + body.slice(-600));
     t.ok(/÷ 2\.5/.test(body) && /0–4\s*enter/.test(body), 'both 0–4 options were ticked, but the page does not show both columns');
     t.ok((await p.locator('section thead th.n').first().evaluate((th) => th.parentElement.querySelectorAll('th.n').length)) === 3, 'both 0–4 options: the table should have 0–10 and two 0–4 columns');

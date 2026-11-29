@@ -19,7 +19,7 @@ export default [{
     await q.locator('[data-do="rlabrb"]').click({ timeout: 10000 });
     const rep = await t.until(() => t.read('termReports/' + EMAIL), (x) => x && x.t1 && x.t1.comment, 40000);
     t.ok(rep && rep.t1 && rep.t1.comment && rep.t1.commentCa, 'Rebuild in the Report lab saved no report for 4 ESO A: ' + (await q.innerText('#main').catch(() => '')).slice(0, 300));
-    await q.waitForFunction(() => /reports rebuilt in 4ESO A|reports rebuilt in 4 ESO A/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+    await q.waitForFunction(() => /reports? rebuilt in 4 ?ESO A/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
     // 📣 Show them the draft, then 🔢 Only the level
     await q.locator('[data-do="rlabpub"][data-v="1"]').click({ timeout: 10000 });
     const a = await t.until(() => t.read('teams/4ESOA'), (x) => x && x.repPub && x.repPub.t1, 15000);
@@ -33,5 +33,12 @@ export default [{
     const s = await (await t.device(alex, { now: NOW + 2 * H })).open('today.html#report');
     await s.waitForSelector('table.cptab', { timeout: 30000 });
     t.ok((await s.locator('table.cptab .cpnum').count()) === 0, 'Only the level set in the Report lab: the student still sees marks out of 10');
+    t.ok((await s.locator('.rpsv').count()) === 0, 'the student sees the teacher-only 💾 Saved version / 👁 Live draft switch');
+    // 💾 Roger opens the saved version from the list (Roger, 29 Nov 2026: "I need to see what version of the report is done now, I only see what students see")
+    const v = await (await t.device(roger, { now: NOW + 2 * H })).open('today.html?student=u-alex&v=saved#report');
+    await v.waitForSelector('.rpsv', { timeout: 30000 });
+    t.ok(/built/.test(await v.locator('.rpsv [data-v="1"]').innerText()) && (await v.locator('.rpsv [data-v="1"]').getAttribute('aria-pressed')) === 'true', 'the teacher\'s 📄 Open does not open on the 💾 saved version with its build date');
+    await v.locator('.rpsv [data-v="0"]').click({ timeout: 10000 });
+    t.ok((await v.locator('.rpsv [data-v="0"]').getAttribute('aria-pressed')) === 'true', '👁 Live draft does not switch the teacher to what the student sees');
   },
 }];
