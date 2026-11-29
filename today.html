@@ -437,7 +437,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
-<script src="shared/js/el-voyage.js?v=20261125b"></script><script src="shared/js/el-charts.js?v=20261128k"></script>
+<script src="shared/js/el-voyage.js?v=20261125b"></script><script src="shared/js/el-charts.js?v=20261129l"></script>
 <script type="module">
 // Student board: the same grid the teacher sees, for this student only (one row).
 // Language (Roger, 25 Oct 2026): Catalan for Insecure, English for Safe and Daring, by the student's route in the LS on screen
@@ -1810,7 +1810,7 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
       .flatMap(y=>seg.other&&seg.other[y.c]?seg.other[y.c].map(e=>Object.assign({},y,{w:y.w*e.f,m:y.m==null?null:e.m,tt:e.t})):[y]);
     pcs.forEach(y=>{if(!/^\d+\.\d/.test(String(y.c))||!(y.w>0))return;   // English criteria only ("5.1"); transversals and process/teamwork out
       if(INC().four){if(elIncComm(y.c))y.eq=true;else y.out=true}   // 🤝 only the four communicative competences count, 25 % each (termMark); the other cards still show, as for everyone
-      if(fin[y.c])y.m=EL_DEGREE_MARK[fin[y.c]]??y.m;y.term=y.tt||term;y.ls=l;if(b.id==="fp")y.fp=true;out.push(y)})});
+      y.term=y.tt||term;if(fin[y.c])y.m=elLvMark(fin[y.c],y.term)??y.m;y.ls=l;if(b.id==="fp")y.fp=true;out.push(y)})});
   // "by how much it is worked", as the dashboard (teacher.html lsWork/byWork): each competence's share of the LS is how many steps of the LS
   // activities work on its criteria (a step with two criteria counts half for each); the pieces keep their proportions inside their competence.
   // It moves weight between competences and between LSs, exactly as on the dashboard, so the marks here match its whole-year view.
@@ -1836,7 +1836,7 @@ const degOf=m=>(m=m==null?null:Math.round(m*10)/10,m==null?null:m>=9?["ae",repCa
 const repCa=(s,i)=>S.inRep&&EN?s+" ("+REP_DEG[i][0]+")":s;
 // Degree + indicator under each criterion (Roger, 10 Nov 2026: "sota cada competència-criteri posar Assoliment + la frase de l'indicador"):
 // the official degree of the criterion's mark and the sentence of that level from the LS's indicators (EL_GRADING[ls].ind, in Catalan
-// for Starter and Base from .indCa). The mark out of 10 is the share of full achievement: NA 2.5 · AS 5 · AN 7.5 · AE 10.
+// for Starter and Base from .indCa). The mark out of 10 is the share of full achievement: NA 4 · AS 6 · AN 8 · AE 10 (NA 2.5 · AS 5 · AN 7.5 in Term 1 of 2026–27; elLvTable).
 const DGK=["na","as","an","ae"],dgIdx=m=>{const d=degOf(m);return d?DGK.indexOf(d[0]):-1};
 // Level names (Roger, 10 Nov 2026: "eren satisfactori, no satisfactori, notable, excel·lent"), in Catalan for Starter/Base, English for Core/Plus.
 const dgName=i=>repCa([t("No satisfactori","Not satisfactory"),t("Satisfactori","Satisfactory"),t("Notable","Very good"),t("Excel·lent","Excellent")][i],i);
@@ -2318,7 +2318,7 @@ function hwTitle(a,tab){const sk=hwSkill(a,tab),T=((window.EL_STEP_TITLES||{})[a
   return {ic:sk?sk[2]:"📌",k:k&&ti.toLowerCase()!==k.toLowerCase()?k:"",ti:ti||k}}
 // a tab's level: each step's level from the correction (results.levels[step], English criteria only, once the correction is shown) or the
 // level of its latest score; recall and checkpoints none (recall counts its first try, checkpoints wait for 📣 Release feedback)
-const HW_LV=["NA","AS","AN","AE"],HW_M={NA:2.5,AS:5,AN:7.5,AE:10},HW_SUF=/_(beginners|insecure|safe|daring|native)$/;
+const HW_LV=["NA","AS","AN","AE"],HW_M=window.EL_DEGREE_MARK,HW_SUF=/_(beginners|insecure|safe|daring|native)$/;
 function hwLevel(a,tab){if(/checkpoint/.test(a.id)||/^recall/.test(tab))return null;const r=(D.rs||{})[a.id]||{},go=r.fbGo||{},now=Date.now(),ms=[];
   const S=(a.keys||[]).map(k=>{for(const l of Object.values(D.pg||{})){const v=l&&l[k];if(v)try{return typeof v==="string"?JSON.parse(v):v}catch(e){}}return null}).filter(Boolean);
   (window.elSecSteps?elSecSteps(a,tab):[tab]).forEach(k=>{
@@ -2812,10 +2812,10 @@ function want(r){S.want=r;document.querySelectorAll("button.opt").forEach(b=>b.c
 async function sendAsk(){const id=S.askLs;if(!S.want||AS||!id)return;const reason=$("#why").value.replace(/\s+/g," ").trim().slice(0,300);
   if(!DEMO)try{await F.setDoc(F.doc(ELCloud.db,"students",U.uid,"levels",id),{request:S.want,reason,requestedAt:F.serverTimestamp()},{merge:true})}catch(e){return alert(t("No s'ha pogut enviar la petició: ","Could not send the request: ")+e.message)}
   D.lv[id]=Object.assign(D.lv[id]||{},{request:S.want,reason});delete D.lv[id].declined;$("#dlg").close();render()}
-// k.m / k.lss (from 🧩 My competences): the criterion's indicators as a rubric, the student's level shaded, each level with its share of 10
+// k.m / k.lss (from 🧩 My competences): the criterion's indicators as a rubric, the student's level shaded, each level with the marks that read as it
 function critRubric(c,k){if(!k||k.m==null||!k.lss)return "";const i=dgIdx(+k.m),L=indLss(c,k.lss.split(",").map(id=>EL_LS.find(l=>l.id===id)).filter(Boolean));if(!L.length)return "";
-  return `<label>${t("Rúbrica d'aquest criteri: el teu nivell està marcat","This criterion's rubric: your level is shaded")}</label>`+L.map(l=>`${L.length>1?`<p class="muted" style="margin:6px 0 2px"><b>${esc(elLsNum(l))}</b></p>`:""}<div class="cprub">${[3,2,1,0].map(j=>`<div class="cprl${j===i?" me dgb-"+DGK[j]:""}"><b>${dgName(j)} <small>· ${f1(EL_DEGREE_MARK[EL_DEGREES[j]])}/10</small>${j===i?` <span class="cpyou">◀ ${t("tu","you")}</span>`:""}</b><span>${esc(indOf(l,c)[j])}</span></div>`).join("")}</div>`).join("")
-    +`<p class="muted"><small>${t("La nota sobre 10 és un percentatge: el de les vegades que has demostrat el que descriuen aquests indicadors (un 7 = el 70 % de les vegades). Excel·lent = 10, Notable = 7,5, Satisfactori = 5, No satisfactori = 2,5.","The mark out of 10 is a percentage: how often you have shown what these indicators describe (a 7 = 70 % of the times). Excellent = 10, Very good = 7.5, Satisfactory = 5, Not satisfactory = 2.5.")}</small></p>`}
+  return `<label>${t("Rúbrica d'aquest criteri: el teu nivell està marcat","This criterion's rubric: your level is shaded")}</label>`+L.map(l=>`${L.length>1?`<p class="muted" style="margin:6px 0 2px"><b>${esc(elLsNum(l))}</b></p>`:""}<div class="cprub">${[3,2,1,0].map(j=>`<div class="cprl${j===i?" me dgb-"+DGK[j]:""}"><b>${dgName(j)} <small>· ${[t("menys de 5","under 5"),t("de 5 a 6,9","5 to 6.9"),t("de 7 a 8,9","7 to 8.9"),t("de 9 a 10","9 to 10")][j]}</small>${j===i?` <span class="cpyou">◀ ${t("tu","you")}</span>`:""}</b><span>${esc(indOf(l,c)[j])}</span></div>`).join("")}</div>`).join("")
+    +`<p class="muted"><small>${t("La nota sobre 10 és un percentatge: el de les vegades que has demostrat el que descriuen aquests indicadors (un 7 = el 70 % de les vegades). De 9 a 10 és Excel·lent, de 7 a 8,9 Notable, de 5 a 6,9 Satisfactori i menys de 5 No satisfactori.","The mark out of 10 is a percentage: how often you have shown what these indicators describe (a 7 = 70 % of the times). 9 to 10 is Excellent, 7 to 8.9 Very good, 5 to 6.9 Satisfactory and under 5 Not satisfactory.")}</small></p>`}
 function critPanel(c,k){
   const list=EL_CATALOG.filter(a=>a.ls===S.ls&&(TX||canDo(a,D.ls[a.ls]||{})||D.rs[a.id]||doneSet(a).size)),lp=list.filter(a=>a.criteria.includes(c)),st=list.flatMap(a=>visSteps(a,D.ls[a.ls]||{}).filter(k=>!(a.skip||[]).includes(k)&&stepCrit(a,k).includes('data-c="'+c+'"')).map(k=>a.title+" · "+k));
   $("#dlgc").innerHTML=`<h3>${pill(c)} ${esc(elCompetence(c))}</h3><p>${esc(elCriterionEasy(COURSE,c,EN)||elCriterion(COURSE,c)||t("Encara no hi ha el text d'aquest criteri.","This criterion has no text yet."))}</p>${critRubric(c,k)}${elCriterionEasy(COURSE,c,EN)&&elCriterion(COURSE,c)?`<label>${t("Text oficial (Decret 175/2022)","Official text (Decret 175/2022, in Catalan)")}</label><p class="muted"><small>${esc(elCriterion(COURSE,c))}</small></p>`:""}<label>${t("Learning paths que el treballen","Learning paths that work on it")}</label><p>${lp.map(a=>esc(a.title)).join(" · ")||"–"}</p><label>${t("Activitats que en donen evidència","Activities that give evidence of it")}</label><p>${st.map(esc).join(" · ")||"–"}</p><div class="row"><button class="g" data-do="close">${t("Tanca","Close")}</button></div>`;

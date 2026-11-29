@@ -178,6 +178,20 @@ for (const size of SIZES) {
         await report(label('Dashboard', size, `4ESO A › ${t}${q ? ' › ' + q : ''}`), size, c, extra);
       }
     }
+    // 🧭 "Tends to" trial (29 Nov 2026): on 📆 Term and year marks, the button under a term opens the comparison table (a line per student)
+    // and a cell opens the pieces behind it; nothing is wider than a phone
+    {
+      await tap('.gtabs a[data-t="rep"]'); await tap('.gsubs a[data-do="yearview"]');
+      const btn = await tap('#main button[data-do="trshow"]');
+      const n = await c.page.$$eval('#main .trbox table.trt tbody tr', (r) => r.length);
+      const extra = await look(c.page, size);
+      if (!btn) extra.push('no 🧭 Compare with “tends to” button under a term');
+      else if (!n) extra.push('the 🧭 trend table has no students');
+      const cell = await tap('#main .trbox td[data-do="trcell"]');
+      const d = await c.page.evaluate(() => { const e = document.getElementById('dlg'), o = { open: !!(e && e.open), n: (e?.innerText || '').trim().length }; if (e && e.open) e.close(); return o; });
+      if (n && cell && (!d.open || d.n < 40)) extra.push('a cell of the 🧭 trend table opens nothing');
+      await report(label('Dashboard', size, '4ESO A › Term and year marks › 🧭 trend trial'), size, c, extra);
+    }
     // 👥 Class list → one student's page (part 5, 28 Nov 2026): the list has a line per student, Open › opens their page, and each of its
     // eight tabs opens, lit, with something on it, on every screen
     {
