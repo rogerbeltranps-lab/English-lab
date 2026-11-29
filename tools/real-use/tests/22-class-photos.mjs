@@ -33,4 +33,32 @@ export default [{
     await p.waitForTimeout(1500);
     t.ok(!(await p.evaluate(() => [...document.images].some((i) => /^data:image\/jpeg/.test(i.src)))), 'the student\'s board shows a class photo');
   },
+},
+{
+  // 📷 Class photos page (Roger, 29 Nov 2026: "make the possibility to upload the images by hand using a template… the idea is that the web
+  // can work alone in the future"): a folder of pictures named after the students goes to their cards; a file that names nobody waits for
+  // Roger to choose who it is; nothing is saved until 💾 Save, which writes teacherPhotos/{group}.
+  name: '📷 Class photos page: Roger adds a folder of photos, each goes to the student its file names, and 💾 Save keeps them',
+  async run(t) {
+    const { roger } = await school(t);
+    const q = await (await t.device(roger, { now: NOW })).open('teacher.html');
+    await q.click('#tabs button[data-g="4ESOA"]');
+    await q.locator('[data-do="gtab"][data-t="stu"]').first().click({ timeout: 20000 });
+    await q.locator('[data-do="place"][data-p="pho"]').first().click({ timeout: 20000 });
+    await q.locator('#main .phg .phc').first().waitFor({ timeout: 20000 });
+    t.ok(await q.locator('#main .phc[data-phodrop="alex.sample@ietramuntana.cat"] .phf img').count() === 0, 'Alex already shows a photo before any was added');
+    const jpg = Buffer.from(PIC.split(',')[1], 'base64');
+    await q.locator('#main input[data-pho="many"]').setInputFiles([
+      { name: 'Sample, Alex.jpg', mimeType: 'image/jpeg', buffer: jpg },
+      { name: 'holidays 2025.jpg', mimeType: 'image/jpeg', buffer: jpg }]);
+    await q.locator('#main .phc[data-phodrop="alex.sample@ietramuntana.cat"] .phf img').waitFor({ timeout: 15000 }).catch(() => {});
+    t.ok(await q.locator('#main .phc[data-phodrop="alex.sample@ietramuntana.cat"] .phf img').count() === 1, '"Sample, Alex.jpg" did not go to Alex\'s card');
+    t.ok(/couldn't match/.test(await q.locator('#main').innerText()) && /holidays 2025/.test(await q.locator('#main').innerText()), 'a file that names nobody is not listed to choose who it is');
+    t.ok(!(await t.read('teacherPhotos/4ESOA')), 'the photos were saved before 💾 Save was pressed');
+    await q.locator('#main [data-pho="save"]').click();
+    const d = await t.until(() => t.read('teacherPhotos/4ESOA'), (x) => x && x.p && /^data:image\/jpeg;base64,/.test(x.p['alex.sample@ietramuntana.cat'] || ''));
+    t.ok(d && d.p && /^data:image\/jpeg/.test(d.p['alex.sample@ietramuntana.cat'] || ''), '💾 Save did not keep Alex\'s photo in teacherPhotos/4ESOA');
+    t.ok(d && d.p && Object.keys(d.p).length === 1, 'the photo that named nobody was saved for someone');
+    if (process.env.RU_SHOT) await q.screenshot({ path: process.env.RU_SHOT });
+  },
 }];
