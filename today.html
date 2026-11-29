@@ -427,7 +427,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-term-report.js?v=20261128j"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=2"></script>
+<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=3"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -1345,8 +1345,11 @@ const ptBestOf=id=>{const p=D.pt||{},tm=D.tm||{},ok=tm.bestOk||{};return Math.ma
 const myBonus=id=>{const could=elBonus(+(D.pt||{})[id]||0,ptBestOf(id)),miss=could>0?ptMissOf(id):[];return {b:miss.length?0:could,could,miss}};
 // a term mark with my bonus, capped at 10 (n = 1, 2, 3; only a term that has started)
 // 🛟 the safety net (🤝 Inclusion, el-inclusion.js "net"): under 5 with every activity due in the term done = 5 (teacher.html termFinal)
-const withBonus=(m,n)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIndex(x=>x.id===elTerm())+1<n)return {m,b:0};const x=myBonus(T.id);
+const withBonus=(m,n,ps)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIndex(x=>x.id===elTerm())+1<n)return {m,b:0};const x=myBonus(T.id);
   if(INC().net&&m<5&&D.me.group)try{m=elIncNet(m,INC(),ptMissOf(T.id).length)}catch(e){}
+  // 🤏 Almost there (el-inclusion.js elIncNearOk): 4.7 to 4.99, the term's final product handed in (ps = that term's pieces) and 3 in 4 done
+  if(INC().near&&m<5&&D.me.group&&!all())try{const f=(ps||[]).filter(y=>y.fp),due=elDueWork(D.me.group,T.id,ls=>D.ls[ls]).length;
+    if(elIncNearOk(m,INC(),due,ptMissOf(T.id).length,ps&&f.length?f.some(y=>y.m!=null&&y.m>0):null))m=5}catch(e){}
   return {m:Math.min(10,m+x.b),base:m,b:x.b,x}};
 function pointsLine(){
   const p=D.pt||{},bestOf=ptBestOf,missOf=ptMissOf;
@@ -1793,7 +1796,7 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
       .flatMap(y=>seg.other&&seg.other[y.c]?seg.other[y.c].map(e=>Object.assign({},y,{w:y.w*e.f,m:y.m==null?null:e.m,tt:e.t})):[y]);
     pcs.forEach(y=>{if(!/^\d+\.\d/.test(String(y.c))||!(y.w>0))return;   // English criteria only ("5.1"); transversals and process/teamwork out
       if(INC().four){if(elIncComm(y.c))y.eq=true;else y.out=true}   // 🤝 only the four communicative competences count, 25 % each (termMark); the other cards still show, as for everyone
-      if(fin[y.c])y.m=EL_DEGREE_MARK[fin[y.c]]??y.m;y.term=y.tt||term;y.ls=l;out.push(y)})});
+      if(fin[y.c])y.m=EL_DEGREE_MARK[fin[y.c]]??y.m;y.term=y.tt||term;y.ls=l;if(b.id==="fp")y.fp=true;out.push(y)})});
   // "by how much it is worked", as the dashboard (teacher.html lsWork/byWork): each competence's share of the LS is how many steps of the LS
   // activities work on its criteria (a step with two criteria counts half for each); the pieces keep their proportions inside their competence.
   // It moves weight between competences and between LSs, exactly as on the dashboard, so the marks here match its whole-year view.
@@ -2199,9 +2202,9 @@ function yearPcs(ps){const by={};ps.forEach(y=>{if(y.m==null||!(y.w>0))return;co
   return ps.map(y=>{const K=by[String(y.c).split(".")[0]];if(y.m==null||!(y.w>0)||!K||!K.t[y.term])return y;const tn=Object.keys(K.t).reduce((a,n)=>a+(+n||1),0);
     return Object.assign({},y,{w:y.w/K.t[y.term]*(+y.term||1)/tn*K.sw})})}
 // the year mark with each term's points bonus, weighted the same way (as teacher.html yMark)
-function yearMark(ps){const m=termMark(yearPcs(ps));if(m==null)return {m};const ts=EL_TERMS.map((_,i)=>[i+1,withBonus(termMark(ps.filter(y=>y.term===i+1)),i+1)]).filter(([,x])=>x.m!=null),
+function yearMark(ps){const m=termMark(yearPcs(ps));if(m==null)return {m};const ts=EL_TERMS.map((_,i)=>[i+1,(q=>withBonus(termMark(q),i+1,q))(ps.filter(y=>y.term===i+1))]).filter(([,x])=>x.m!=null),
   w=ts.reduce((a,[n])=>a+n,0),b=w?Math.round(ts.reduce((a,[n,x])=>a+n*(x.b||0),0)/w*100)/100:0,yy=Math.min(10,m+b);
-  return {m:INC().net&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy,base:m,b,ts}}   // 🛟 every term passed (with the safety net) = the year is not under 5
+  return {m:(INC().net||INC().near)&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy,base:m,b,ts}}   // 🛟🤏 every term passed (safety net or Almost there) = the year is not under 5
 // the reports this page can open (the teacher's student view: all four), as chips at the top when there is more than one
 function repSwitch(term){const ks=REP_TS.filter(k=>repOk(k));if(ks.length<2)return "";
   return `<div class="pgterms rpsw" style="margin:0 0 10px" role="group" aria-label="${t("Informe","Report")}">${ks.map(k=>`<a class="pgt${k===term?" on":""}" href="${repHash(k)}"${k===term?' aria-current="page"':""}><b>${k==="y"?"🎓 "+t("Final del curs","Final, whole year"):esc(tmName(+k.slice(1)))}</b><small>${repDr(k)?t("esborrany","draft"):t("versió final","final version")}</small></a>`).join("")}</div>`}
@@ -2228,7 +2231,7 @@ function reportPlace(lss,ls){
     +`<div class="rpl rphow"><h3>${t("Com hem treballat i avaluat","How we worked and how you were assessed")}</h3><ul>${(C.how[EN?"en":"ca"]||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`;
   // the marks: the term (as 🎓 My progress), each LS (LS1 whole; LS2 part by part while its final product counts in term 2)
   S.repNoFp=new Set(term==="t1"?C.lss.filter(x=>x.fpLater).map(x=>x.ls):[]);
-  const PS=mine.flatMap(compPieces),TB=tn?withBonus(termMark(PS.filter(y=>y.term===tn)),tn):yearMark(PS),TM=TB.m;
+  const PS=mine.flatMap(compPieces),TB=tn?(q=>withBonus(termMark(q),tn,q))(PS.filter(y=>y.term===tn)):yearMark(PS),TM=TB.m;
   const lsTile=l=>{const M=lsMarks(l);if(!M)return "";const P0=lsPts(l,M),Pt=P0&&S.repNoFp.has(l.id)?Object.assign({},P0,{all:false,parts:P0.parts.filter(p=>p.k!=="fp")}):P0,part=Pt&&!Pt.all;
     return `<div class="rpm"><h3>${esc(window.elLsNum?elLsNum(l):"")} · ${esc(String(l.title).replace(/^\S+ · /,""))}</h3>${part?ptLine(l,Pt):repDeg(M.total)}</div>`};
   // the final report: the year mark, then each term's mark (with its bonus) and each LS
@@ -2450,7 +2453,7 @@ function pgTermCard(rows,these,tm,now){
       +`<td class="pgdn"${H("✅","Tasques fetes","Tasks done")}>${dn==null?`<span class="pgna">${t("encara cap","none due yet")}</span>`:`<b style="color:${col(dn)}">${Math.round(dn)} %</b><span class="xbar"><span style="width:${Math.max(0,Math.min(100,dn))}%;background:${col(dn)}"></span></span>${dp?`<small>${dp.n} ${t("de","of")} ${dp.of} SLP</small>`:""}`}</td>`
       +`<td><button type="button" class="g pgo" data-do="pgo" data-ls="${r.l.id}" data-h="${M.only?"exam":"formative"}">${t("Detalls","Details")} →</button></td></tr>`};
   const nc=these.length-these.filter(r=>r.st!=="coming").length;
-  const TB=tm?withBonus(termMark(rows.filter(r=>r.l).flatMap(r=>compPieces(r.l)).filter(y=>y.term===tm)),tm):yearMark(rows.filter(r=>r.l).flatMap(r=>compPieces(r.l))),TM=TB.m;
+  const TB=tm?(q=>withBonus(termMark(q),tm,q))(rows.filter(r=>r.l).flatMap(r=>compPieces(r.l)).filter(y=>y.term===tm)):yearMark(rows.filter(r=>r.l).flatMap(r=>compPieces(r.l))),TM=TB.m;
   const tp=rows.filter(r=>r.l).map(r=>lsDone(r.l,tm)).filter(Boolean).flatMap(x=>x.parts),tw=tp.reduce((n,x)=>n+x.w,0),TP=tw?tp.reduce((n,x)=>n+x.w*x.f,0)/tw*100:null;
   return `<div class="box fv pgbox"><div class="lphead">${fvHead("🎓",(tm===0?t("La meva nota del curs","My year mark"):t("La meva nota del trimestre","My term mark"))+" · "+esc(tmName(tm)),these.map(r=>"LS"+r.n).join(" · "))}`
     +`<div class="pgtms"><div class="pgtm"><small>${t("Tasques fetes","Tasks done")}</small>${TP==null?`<span class="pgna">${t("encara cap","none due yet")}</span>`:`<b style="color:${col(TP)}">${Math.round(TP)} %</b>`}<span class="xbar"><span style="width:${TP==null?0:Math.max(0,Math.min(100,TP))}%;background:${TP==null?"#e2e8f0":col(TP)}"></span></span></div><div class="pgtm"><small>${tm===0?t("Nota del curs fins ara","Year mark so far"):tm>=now?t("Nota del trimestre fins ara","Term mark so far"):t("Nota del trimestre","Term mark")}</small>${TM==null?`<span class="pgna">${t("encara no","not yet")}</span>`:dgMark(TM)}${bonusNote(TB)}</div></div></div>`

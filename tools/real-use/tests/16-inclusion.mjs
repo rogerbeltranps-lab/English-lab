@@ -80,4 +80,28 @@ export default [{
     await q2.locator('#main [data-do="incdlg"]').first().click();
     t.ok(await q2.locator('#dlg .incr.on').count() >= 3, "the student's window shows the switches off, so a Save would wipe them");
   },
+}, {
+  // Roger, 29 Nov 2026: "students that have a PSI metodologic, if they have a 4,7-4,99, they should pass the term if they have presented the
+  // final product and if the[y] have done most of the activities. that must be a rule". Ticking PSI metodològic turns 🤏 Almost there on (a
+  // plain switch on the list entry, no plan named) and the rule's limits hold on the student's own page, where their term mark is worked out.
+  name: '🤏 Inclusion: PSI metodològic brings Almost there (4.7 to 4.99 passes with the final product and 3 in 4 activities done)',
+  async run(t) {
+    const { alex, roger } = await school(t);
+    const q = await (await t.device(roger, { now: NOW })).open('teacher.html');
+    await q.click('#tabs [data-g="inc"]');
+    await q.locator('#main select[data-do="incadd"]').selectOption(alex.uid, { timeout: 20000 });
+    await q.locator('#dlg [data-do="incp"][data-k="met"]').click({ timeout: 15000 });
+    t.ok(await q.locator('#dlg .incr.on [data-do="inca"][data-k="near"]').count() >= 1, 'ticking PSI metodològic did not turn 🤏 Almost there on in the window');
+    await q.locator('#dlg [data-do="incsave"]').click();
+    const ro = await t.until(() => t.read(RO), (x) => x && x.inc && x.inc.near, 15000);
+    const inc = (ro && ro.inc) || {};
+    t.ok(inc.near && inc.time && inc.step && !inc.four && !inc.net, 'a methodological plan did not save Almost there, more time and step by step (and nothing else): ' + JSON.stringify(inc));
+    // the student's page: the rule itself (the same helper the dashboard uses)
+    const p = await (await t.device(alex, { now: NOW + 3600e3 })).open('today.html');
+    const r = await p.evaluate(() => { const I = { near: true }, ok = (...a) => window.elIncNearOk(...a);
+      return { pass: ok(4.7, I, 8, 2, true), top: ok(4.99, I, 4, 1, null), low: ok(4.69, I, 8, 0, true), few: ok(4.8, I, 8, 3, true), noFp: ok(4.8, I, 8, 0, false), off: ok(4.8, {}, 8, 0, true), five: ok(5, I, 8, 0, true) }; });
+    t.ok(r.pass && r.top, '4.7 to 4.99 with the final product and 3 in 4 done did not pass: ' + JSON.stringify(r));
+    t.ok(!r.low && !r.few && !r.noFp && !r.off && !r.five, 'Almost there lifted a mark it should not (under 4.7, fewer than 3 in 4 done, no final product, switch off, or already 5): ' + JSON.stringify(r));
+    t.ok(!/Almost there|🤏|PSI/.test(await p.innerText('body')), "the student's board names the adaptation");
+  },
 }];
