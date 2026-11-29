@@ -489,3 +489,7 @@
   table.cptab tr.cpkc>td:nth-child(2){padding-left:52px}table.cptab tr.cpkx>td{flex:1 1 100%;border-left:0;padding-left:8px}
   table.cptab{font-size:13.5px}table.cptab .dg{white-space:normal}table.cptab .cpind,table.cptab .cpwhy{margin-left:0!important}table.cptab .cpcr{gap:6px}
 }
+/* 📄 Report lab (teacher.html rlabPage): the grey separators between the button groups only make sense on one line */
+@media (max-width:640px){
+  .rlsep{display:none}.rlk{width:auto;flex:1 1 100%}
+}

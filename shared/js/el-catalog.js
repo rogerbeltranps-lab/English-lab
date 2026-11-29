@@ -868,6 +868,7 @@ window.EL_TMENU=[
   ["qa","🔎","Questions",{g:"qa"},"Which questions students answer well or badly the first time, by route and group"],
   ["cres","📊","Class results",{g:"cres"},"Grammar and reading together, lesson by lesson: who did it and the % right on their first check"],
   ["inc","🤝","Inclusion",{g:"inc"},"PSI, newcomers and other needs: tick what each student has and the site adapts their marks, deadlines, readings and term report"],
+  ["rlab","📄","Report lab",{g:"rlab"},"Every group's term reports on one page: rebuild them, show the draft, publish the final version, only the level and the PDF for ESFERA, for all the groups at once"],
   "lab:Resources",
   ["mat","📚","Materials",{g:"mat"},"Class games, paper worksheets and study PDFs of every LS"],
   ["practise","🎯","Practise",{href:"lab/practice.html"},"The students' Practise, at every level"],
