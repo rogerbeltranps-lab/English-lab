@@ -223,6 +223,8 @@ table.fpt td,table.fpt th{text-align:left;vertical-align:middle}table.fpt td.n{w
 /* 🤝 Inclusion: profile chips (teacher only), adaptation icons by how they work, the switches of a student's window, the table of profiles */
 .incp{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 9px;margin:1px 3px 1px 0;white-space:nowrap}
 .incp.plan{background:#1e3a8a;color:#fff}.incp.need{background:#ede9fe;color:#4c1d95}
+.itip{position:fixed;z-index:10000;max-width:320px;padding:8px 10px;border-radius:9px;background:#0f172a;color:#fff;font-size:13px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}.itip b{color:#fff}.itip small{color:#cbd5e1}
+.inca[data-itip],.incp[data-itip]{cursor:help}
 .inca{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 4px;border-radius:7px;margin-right:3px;font-size:14px;font-weight:700;border:1px solid transparent}
 .inca.h-now{background:#dcfce7;border-color:#86efac;color:#14532d}.inca.h-mark{background:#fef3c7;border-color:#fcd34d;color:#78350f}.inca.h-tpl{background:#e2e8f0;border-color:#cbd5e1;color:#334155}
 .incn .inca{height:auto;min-width:0;font-size:11.5px;padding:0 6px;margin:0 0 0 4px;vertical-align:1px}
@@ -573,7 +575,13 @@ async function load(mode){
   if(!RAW&&mode!=="all"){const c=await CACHE.get();if(c&&c.v===1&&c.raw){RAW=revive(c.raw);AT=c.at||{all:0,g:{}}}}
   const L=loadLight().then(x=>{saveLight(x);return x});
   if(!RAW||mode==="all")await loadAll();else if(mode&&GR.some(g=>g.id===mode))await loadGroup(mode);
-  const D=build(await L);if(mode||!AT.saved){AT.saved=1;saveCache()}return D}
+  // 🤝 Inclusion ticks saved after this copy's student list was read (tools/inclusion/apply.mjs, or the dashboard on another computer):
+  // the list (roster: each student's switches) is read again, once (Roger, 28 Nov 2026: "I dont see the tick of the other students")
+  const LL=await L;if(!DEMO&&RAW&&mode!=="all"&&incStale(LL)){try{const q=await ALL("roster"),ro={};q.forEach(r=>ro[r.id]=r.data());RAW.ro=ro;AT.ro=Date.now();AT.saved=0}catch(e){console.warn("roster",e)}}
+  const D=build(LL);if(mode||!AT.saved){AT.saved=1;saveCache()}return D}
+// settings/inclusion.updated (a Firestore time) newer than the last read of every group's student list (AT.g, or AT.ro for the list alone)
+function incStale(L){const u=(L.inc||{}).updated,ms=!u?0:typeof u.toMillis==="function"?u.toMillis():typeof u.seconds==="number"?u.seconds*1e3:Date.parse(u)||0;
+  return ms>0&&ms>Math.max(AT.ro||0,Math.min(...GR.map(g=>AT.g[g.id]||0)))}
 const sub=o=>Object.assign(o,{updated:DEMO?Date.now():F.serverTimestamp()});
 const put=(path,o)=>DEMO?null:F.setDoc(F.doc(db(),...path),sub(o),{merge:true});
 const api={
@@ -628,7 +636,8 @@ const api={
   // put() merges maps, so every switch is written: the ones turned off are deleted one by one.
   incSave:(rid,profiles,inc,note)=>{const a=elIncClean(inc),I=S.D.inc=S.D.inc||{},P=I.p=Object.assign({},I.p),N=I.n=Object.assign({},I.n),ro=S.D.ro[rid];
     if(profiles.length)P[rid]=profiles;else delete P[rid];if(note)N[rid]=note;else delete N[rid];if(ro){if(a)ro.inc=a;else delete ro.inc}
-    if(DEMO)return;const w={};EL_INC_ADAPT.forEach(x=>{w[x[0]]=a&&a[x[0]]?a[x[0]]:F.deleteField()});
+    if(DEMO)return;AT.ro=Math.max(AT.ro||0,Date.now()+6e4);saveCache();   // this copy already has the new switches: no list read on the next open
+    const w={};EL_INC_ADAPT.forEach(x=>{w[x[0]]=a&&a[x[0]]?a[x[0]]:F.deleteField()});
     return Promise.all([put(["roster",rid],{inc:a?w:F.deleteField()}),put(["settings","inclusion"],{p:{[rid]:profiles.length?profiles:F.deleteField()},n:{[rid]:note||F.deleteField()}})])},
   // Roger's own table of which profile brings which adaptation (settings/inclusion.map); null = back to the suggested one
   incMap:(p,arr)=>{const I=S.D.inc=S.D.inc||{};if(p){I.map=Object.assign({},I.map,{[p]:arr})}else delete I.map;
@@ -6533,8 +6542,17 @@ const INCD={u:null,p:new Set(),a:{},n:"",dirty:false};
 const incMapNow=()=>elIncMap((S.D.inc||{}).map),incPN=k=>(EL_INC_PROFILES.find(p=>p[0]===k)||[k,"",k])[2];
 const incListed=gid=>Object.values(S.P).filter(s=>s.ro&&s.rid&&!s.tester&&s.group&&(gid?s.group===gid:GR.some(g=>g.id===s.group))).sort((a,b)=>GR.findIndex(g=>g.id===a.group)-GR.findIndex(g=>g.id===b.group)||byName(a,b));
 const incHas=s=>incProf(s).length>0||Object.keys(incOf(s)).length>0;
-const incChips=s=>{const ps=incProf(s);return ps.length?ps.map(k=>{const p=EL_INC_PROFILES.find(x=>x[0]===k);return p?`<span class="incp ${p[1]}" title="${esc(p[3])}">${esc(p[2])}</span>`:""}).join(""):'<span class="muted">–</span>'};
-const incIcons=s=>{const a=incOf(s),on=EL_INC_ADAPT.filter(x=>a[x[0]]);return on.length?on.map(x=>`<span class="inca h-${x[4]}" title="${esc(x[2]+(x[0]==="lvl"?": "+(EL_INC_LVL.find(l=>l[0]===a.lvl)||["",""])[1]:"")+" · "+x[3])}">${x[1]}</span>`).join(""):'<span class="muted">–</span>'};
+// each icon and profile says what it is the moment the mouse is on it (Roger, 28 Nov 2026: "when I hover over an icon I want to see the
+// explanation of it"): data-itip, drawn by incTipLayer (a plain title shows only after a wait, and not on every computer)
+const incChips=s=>{const ps=incProf(s);return ps.length?ps.map(k=>{const p=EL_INC_PROFILES.find(x=>x[0]===k);return p?`<span class="incp ${p[1]}" data-itip="${esc(`<b>${esc(p[2])}</b><br>${esc(p[3])}`)}">${esc(p[2])}</span>`:""}).join(""):'<span class="muted">–</span>'};
+const incIcons=s=>{const a=incOf(s),on=EL_INC_ADAPT.filter(x=>a[x[0]]);return on.length?on.map(x=>`<span class="inca h-${x[4]}" tabindex="0" data-itip="${esc(`<b>${x[1]} ${esc(x[2])}${x[0]==="lvl"?": "+esc((EL_INC_LVL.find(l=>l[0]===a.lvl)||["",""])[1]):""}</b> <small>${(EL_INC_HOW[x[4]]||[]).join(" ")}</small><br>${esc(x[3])}`)}" aria-label="${esc(x[2])}">${x[1]}</span>`).join(""):'<span class="muted">–</span>'};
+(function incTipLayer(){const tip=document.createElement("div");tip.className="itip";tip.hidden=true;
+  const show=el=>{const host=el.closest("dialog[open]")||document.body;if(tip.parentNode!==host)host.appendChild(tip);tip.innerHTML=el.getAttribute("data-itip");tip.hidden=false;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+    tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";tip.style.top=(r.top-h-8>8?r.top-h-8:r.bottom+8)+"px"};
+  const at=e=>e.target.closest&&e.target.closest("[data-itip]");
+  document.addEventListener("mouseover",e=>{const el=at(e);if(el)show(el);else tip.hidden=true});
+  document.addEventListener("focusin",e=>{const el=at(e);if(el)show(el)});document.addEventListener("focusout",()=>{tip.hidden=true});
+  document.addEventListener("scroll",()=>{tip.hidden=true},true)})();
 const incLvOf=s=>{const c=(GR.find(g=>g.id===s.group)||{}).course,l=c&&EL_LS.filter(x=>x.course===c).slice(-1)[0];return s.uid&&l&&!String(s.uid).startsWith("ro:")?level(s.uid,l.id):(s.ro&&s.ro.route&&s.ro.route.level)||null};
 // the students with a profile or an adaptation (one group, or every group), and a picker to add another one
 function incStudents(gid){const all=incListed(gid),rows=all.filter(incHas),rest=all.filter(s=>!incHas(s)),nP=k=>rows.filter(s=>incProf(s).includes(k)).length;
@@ -6550,7 +6568,7 @@ function incStudents(gid){const all=incListed(gid),rows=all.filter(incHas),rest=
 // one student's ticks: profiles on top (teacher only), the adaptations they bring under them, each one a switch Roger can change
 function incDlg(u,keep){const s=S.P[u];if(!s||!s.rid){alert("This student is not on the student list yet: add them to the list first (👥 Students › 🧭 Levels and student list).");return}
   if(!keep||INCD.u!==u)Object.assign(INCD,{u,p:new Set(incProf(s)),a:Object.assign({},incOf(s)),n:((S.D.inc||{}).n||{})[s.rid]||"",dirty:false});
-  const M=incMapNow(),chip=p=>`<button class="chip incpc ${INCD.p.has(p[0])?"on":""}" data-do="incp" data-k="${p[0]}" title="${esc(p[3]+(M[p[0]].length?" · brings: "+M[p[0]].map(k=>(EL_INC_ADAPT.find(a=>a[0]===k)||[])[2]).join(", "):" · brings no adaptation by itself"))}">${esc(p[2])}</button>`;
+  const M=incMapNow(),chip=p=>`<button class="chip incpc ${INCD.p.has(p[0])?"on":""}" data-do="incp" data-k="${p[0]}" data-itip="${esc(`<b>${esc(p[2])}</b><br>${esc(p[3])}<br><small>${M[p[0]].length?"Brings: "+M[p[0]].map(k=>{const a=EL_INC_ADAPT.find(x=>x[0]===k)||[];return esc((a[1]||"")+" "+(a[2]||""))}).join(" · "):"Brings no adaptation by itself"}</small>`)}">${esc(p[2])}</button>`;
   const from=new Set([...INCD.p].flatMap(k=>M[k]||[])),sw=a=>{const on=!!INCD.a[a[0]],h=EL_INC_HOW[a[4]];
     return `<div class="incr ${on?"on":""}"><button class="incsw" data-do="inca" data-k="${a[0]}" role="switch" aria-checked="${on}" title="${on?"On: click to turn it off":"Off: click to turn it on"}">${on?"✓":""}</button><span class="inci">${a[1]}</span><span class="incn"><b>${esc(a[2])}</b> <span class="inca h-${a[4]}" title="${esc(h[1])}">${h[0]} ${esc(h[1])}</span>${on&&!from.has(a[0])&&INCD.p.size?' <small class="muted">· added by hand</small>':""}<br><small>${esc(a[3])}</small>`
       +(a[0]==="lvl"&&on?`<span class="bar" style="margin:4px 0 0">${EL_INC_LVL.filter(l=>l[0]).map(l=>`<button class="chip ${INCD.a.lvl===l[0]?"on":""}" data-do="incl" data-k="${l[0]}">${esc(l[1])}</button>`).join("")}</span>`:"")+`</span></div>`};
