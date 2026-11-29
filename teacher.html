@@ -118,7 +118,7 @@ tfoot tr.avg td{background:#f1f5f9;border-top:2px solid #94a3b8}
    alerts, one big card for the class and tiles; every box of the old long page lives inside one place behind a tile */
 .tshell{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}.tpage{min-width:0}
 .tshell.on .dhead,.tshell.on #msg{display:none}
-.tside{position:sticky;top:0;max-height:100vh;overflow:auto;display:flex;flex-direction:column;gap:4px;padding:8px 0 16px;box-sizing:border-box}
+.tside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;padding:8px 0 16px;box-sizing:border-box}
 .tside .brand{font-weight:800;font-size:1.05rem;letter-spacing:-.02em;padding:8px 12px 12px}
 .tside .nv{text-decoration:none;display:flex;justify-content:space-between;align-items:center;gap:6px;background:none;color:#475569;border:0;border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;text-align:left;margin:0}
 .tside .nv:hover{background:#eaf0ff;color:#3157d5}.tside .nv.on{background:#0f172a;color:#fff}.tside .nv.c2eso.on{background:#16a34a}.tside .nv.c4eso.on{background:#2563eb}
@@ -135,7 +135,7 @@ tfoot tr.avg td{background:#f1f5f9;border-top:2px solid #94a3b8}
 .mtgrid th:first-child{font-weight:400}.mtgrid input{margin:0;cursor:pointer;width:16px;height:16px}.mtgrid tbody tr:hover{background:#f8fafc}
 .mtall{border:0;background:none;padding:2px 0;font:inherit;color:#0f172a;cursor:pointer;text-align:left}.mtall:hover{color:#1d4ed8;text-decoration:underline}th .mtall{font-weight:700;font-size:13px}
 .mtprev{border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;padding:18px 14px;margin:8px 0}.mtprev .mt-box{font-size:14px}.mtprev .mt-box h1{font-size:20px}.mtprev .mt-ic{font-size:32px}
-.ph h1{font-size:2.1rem;letter-spacing:-.02em;margin:.25em 0 .1em}.ph .sub{font-size:16px;color:#475569;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.ph .sub select{font-size:15px;padding:4px 6px;border-radius:8px}.ph .sub a.exam{text-decoration:none;color:#991b1b;cursor:pointer}.ph .sub a.exam:hover{outline:2px solid #fca5a5}.exf{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 10px}.exf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#334155;font-weight:600}.exf .w{flex-basis:100%}.exf .w input{width:100%;box-sizing:border-box}.exf input,.exf select{font:inherit;font-size:15px;font-weight:400;padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px}.exf label.exg{display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;font-weight:400;font-size:15px;margin:0 14px 0 6px;vertical-align:middle}.exf input[type=checkbox]{width:18px;height:18px;padding:0;margin:0}
+.ph h1{font-size:2.1rem;letter-spacing:-.02em;margin:.25em 0 .1em}.ph .sub{font-size:16px;color:#475569;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.ph .sub select{font-size:15px;padding:4px 6px;border-radius:8px}.ph .sub select:disabled{opacity:.5;cursor:not-allowed}.ph .sub{min-height:31px}.ph .sub a.exam{text-decoration:none;color:#991b1b;cursor:pointer}.ph .sub a.exam:hover{outline:2px solid #fca5a5}.exf{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 10px}.exf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#334155;font-weight:600}.exf .w{flex-basis:100%}.exf .w input{width:100%;box-sizing:border-box}.exf input,.exf select{font:inherit;font-size:15px;font-weight:400;padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px}.exf label.exg{display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;font-weight:400;font-size:15px;margin:0 14px 0 6px;vertical-align:middle}.exf input[type=checkbox]{width:18px;height:18px;padding:0;margin:0}
 .ph h1.hi{max-width:1100px;line-height:1.15;text-wrap:pretty}.ph h1.hi .cheer{vertical-align:middle;border:0;background:#eef2ff;color:#3157d5;border-radius:999px;width:34px;height:34px;font-size:18px;font-weight:700;cursor:pointer;padding:0;margin-left:4px}.ph h1.hi .cheer:hover{background:#dbe4ff}
 .ph h1.pt{font-size:1.6rem}.crumb{margin:4px 0 0}.crumb a.back{display:inline-flex;align-items:center;color:#3157d5;font-weight:700;text-decoration:none;padding:8px 12px 8px 4px;border-radius:10px;font-size:16px}.crumb a.back:hover{background:#eaf0ff}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}.hl{display:flex;flex-direction:column;gap:12px;min-width:0}.hl .box{margin:0}
@@ -336,8 +336,8 @@ body.tp2on .tp2bar .tp2ch{display:inline-flex;flex-wrap:wrap;gap:4px;align-items
 .tpsolo{border-top:5px solid #16a34a;border-radius:16px;padding:8px 0 0}.tpsolo.c4eso{border-top-color:#2563eb}.tpsolo>h3{margin:4px 0 10px}
 .wkbar button.fs1,.bar button.fs1{background:#1e293b;color:#fff;border-color:#1e293b;font-weight:700}
 .tp2bar~.tp2.one .agw{grid-template-columns:280px minmax(0,1fr);gap:14px}.tp2bar~.tp2.one .agl{position:sticky;top:calc(var(--tp2h,58px) + 6px);max-height:calc(100vh - var(--tp2h,58px) - 14px);overflow:auto}.tp2bar~.tp2.one .agdays{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-@media(max-width:760px){.tp2bar~.tp2.one .agw{grid-template-columns:1fr}.tp2bar~.tp2.one .agl{position:static;max-height:320px}}table.nosum .sumh{display:none}.lphid{position:sticky;left:0;margin:.2em 0 .4em;font-size:.9rem}.nms{display:none}table.shortnm .nmf,table.shortnm td.stu>:not(a[data-do=stu]){display:none}table.shortnm .nms{display:inline;white-space:nowrap}
-table.shortnm .stu{min-width:0;width:72px;max-width:72px;white-space:normal;text-align:center;font-size:12px;line-height:1.2;padding:4px 3px}table.shortnm td.stu a{display:block;overflow-wrap:anywhere}table.shortnm th.stu{font-size:11px}.nmb.on{background:#e0f2fe;border-color:#7dd3fc}.sumb.on{background:#e0f2fe;border-color:#7dd3fc}.tp2pb.on{background:#16a34a;color:#fff;border-color:#16a34a}
+@media(max-width:760px){.tp2bar~.tp2.one .agw{grid-template-columns:1fr}.tp2bar~.tp2.one .agl{position:static;max-height:320px}}table.nosum .sumh{display:none}.lphid{position:sticky;left:0;margin:.2em 0 .4em;font-size:.9rem}.nms{display:none}table.shortnm .nmf,table.shortnm td.stu>:not(a[data-do=stu]){display:none}table.shortnm .nms{display:inline;white-space:normal}
+table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-box;white-space:normal;text-align:center;font-size:12px;line-height:1.2;padding:4px 3px}table.shortnm td.stu a{display:block;overflow-wrap:break-word}table.shortnm th.stu{font-size:11px}.nmb.on{background:#e0f2fe;border-color:#7dd3fc}.sumb.on{background:#e0f2fe;border-color:#7dd3fc}.tp2pb.on{background:#16a34a;color:#fff;border-color:#16a34a}
 .tp2s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.tp2sl,.tp2sr{min-width:0}
 .tp2sb{margin:0 0 8px}.tp2ch{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .tp2sr{position:sticky;top:58px;max-height:calc(100vh - 66px);display:flex;flex-direction:column}.tp2sr .lpall{margin:0;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
@@ -2103,7 +2103,11 @@ function render0(){
     +(tutors.length?` <span class="muted">· Tutor:</span> `+["all",...tutors].map(t=>`<button class="chip ${S.tutor===t?"on":""}" data-do="tutor" data-t="${esc(t)}">${t==="all"?"All":esc(t)}</button>`).join(""):"")+showTBtn(studs);
   const p=(window.EL_PLAN||{})[ls],gi=p?ELWeek.col(p,grp.id):-1,ex=gi>=0?ELWeek.exam(p,gi):null;
   // the group's heading: its name, the LS picker (not on the places for the whole group: 👥 Students, 🙋 Attendance, 💬 Messages…) and 📝 Next exam
-  const headOf=sel=>`<div class="ph"><h1>${esc(grp.name)}</h1><div class="sub">${sel&&!S.year?lsSel+` <a class="lsgo" href="${lsHref(EL_LS.find(l=>l.id===ls))}" target="_blank" rel="noopener" title="Open this LS's page in a new tab">Open LS ↗</a> `:""}${S.year?"":nextExamTag(grp.id)}</div></div>`;
+  // the heading is the same on every tab and sub-tab, so the tabs under it never move (Roger, 29 Nov 2026: "the menu should keep always
+  // stable"): on a page that doesn't follow the LS picker (term reports, the class list…) the picker stays, greyed out; on 📆 Term and
+  // year marks it is the page's own LS / whole-year choice (it was in the bar below)
+  const headOf=sel=>{const on=sel||S.year,pick=on?lsSel:lsSel.replace("<select",`<select disabled title="This page covers more than one LS: it has its own choice below, or shows them all"`);
+    return `<div class="ph"><h1>${esc(grp.name)}</h1><div class="sub">${pick} <a class="lsgo" href="${lsHref(EL_LS.find(l=>l.id===ls))}" target="_blank" rel="noopener" title="Open this LS's page in a new tab">Open LS ↗</a> ${nextExamTag(grp.id)}</div></div>`};
   const back=grp.name+" · "+lsLabel(EL_LS.find(l=>l.id===ls));
   const todoH=todo(inG.filter(s=>!s.away),ls,list),nTodo=(todoH.split('<details class="cdone"')[0].match(/<li>/g)||[]).length;   // 🗨️ Claude's answers are not to do
   // 👥 Students is the group's place across LSs and terms (Roger, 9 Nov 2026: "I want to be able to choose the LS, the term (1, 2, or 3)
@@ -2162,9 +2166,9 @@ function render0(){
   const subB={plan:[nb,true],todo:[nTodo,tLate],fp:[fw,false],msgs:[np+nw+nr,!!np],cov:gt[0]==="plan"?[covGaps(grp,ls),true]:[0]},
     tabB={plan:subB.plan,mark:[nTodo+fw,tLate],msg:subB.msgs},bdg=b=>b&&b[0]?`<span class="tb ${b[1]?"late":""}">${b[0]}</span>`:"";
   const tabs=`<nav class="gtabs" aria-label="${esc(grp.name)}">${GTABS.map(t=>`<a href="#" class="${t===gt?"on":""}" data-do="gtab" data-t="${t[0]}" title="${esc(t[3].filter(q=>q!=="home").map(q=>GSUB[q][1]).join(" · "))}">${t[1]} ${t[2]}${bdg(tabB[t[0]])}</a>`).join("")}</nav>`
-    +(gt[3].length>1?`<div class="gsubs">${gt[3].map(q=>{const u=GSUB[q],on=q===gcur?' class="on" aria-current="true"':"";
+    +(gt[3].length?`<div class="gsubs">${gt[3].map(q=>{const u=GSUB[q],on=q===gcur?' class="on" aria-current="true"':"";
       return `<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
-  if(S.year){$("#main").innerHTML=headOf(false)+tabs+`<div class="bar">${filters}</div>`+yearView(grp,shown);return}
+  if(S.year){$("#main").innerHTML=headOf(false)+tabs+`<div class="bar">${filters.slice(lsSel.length).replace("· Route:","Route:")}</div>`+yearView(grp,shown);return}
   if(S.reps){$("#main").innerHTML=headOf(false)+tabs+repView(grp,shown);return}
   if(S.place!=="home"){const wide=["students","roster","lv1","one","att","inc","msgs","fd","reports","games"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
   else{
