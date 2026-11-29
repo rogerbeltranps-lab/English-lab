@@ -4997,11 +4997,16 @@ function repView(grp,studs,place){repLoad();(REPS.studs=REPS.studs||{})[grp.id]=
 // its criteria (official text), each with its level (elDegree of the mark as shown), its mark out of 10 and out of 4, then the term (or year)
 // mark the same way (as 📆 Term and year marks: points bonus, 🛟 / 🤏), and the saved report's comment. 0–4 = the mark ÷ 2.5 with one decimal
 // (Roger chose it), or, only if ESFERA takes whole numbers, NA 1 · AS 2 · AN 3 · AE 4 (Roger: "if sfera only wants 1 2 3 4, it'll be 1NA,
-// 2AS, 3AN 4AE"). No Firestore reads: the dashboard's own data and the reports already read. Names only on Roger's own printout.
-const ESF={lang:"both",n4:"dec"};try{Object.assign(ESF,JSON.parse(localStorage.getItem("el_esf")||"{}"))}catch(e){}
+// 2AS, 3AN 4AE"). Both can be on at once, each its own column (Roger, 29 Nov 2026: "I need to be able to choose both options here number or
+// enteres"): ESF.dec / ESF.whole, at least one stays on. No Firestore reads: the dashboard's own data and the reports already read. Names only
+// on Roger's own printout.
+const ESF={lang:"both",dec:true,whole:false};try{const o=JSON.parse(localStorage.getItem("el_esf")||"{}");Object.assign(ESF,o);
+  if(o.n4&&o.dec==null&&o.whole==null){ESF.dec=o.n4!=="whole";ESF.whole=o.n4==="whole"}delete ESF.n4}catch(e){}   // the old one-choice n4 ("dec" / "whole")
+if(!ESF.dec&&!ESF.whole)ESF.dec=true;
 const esfSave=()=>{try{localStorage.setItem("el_esf",JSON.stringify(ESF))}catch(e){}};
+const esfN4=v=>{const o=v==="whole"?"dec":"whole";if(ESF[v]&&!ESF[o])return;ESF[v]=!ESF[v];esfSave()};   // a tick each; the last one on stays on
 const ESF_N4={NA:1,AS:2,AN:3,AE:4};
-const esf4=m=>{if(m==null)return "–";const r=Math.round(m*10)/10;return ESF.n4==="whole"?String(ESF_N4[elDegree(r)]||"–"):(Math.round(r/2.5*10)/10).toFixed(1)};
+const esf4=(m,w)=>{if(m==null)return "–";const r=Math.round(m*10)/10;return w?String(ESF_N4[elDegree(r)]||"–"):(Math.round(r/2.5*10)/10).toFixed(1)};
 // The indicator of a level in Catalan (Roger, 29 Nov 2026: "m'agradaria que afegissis els indicadors utilitzats, en català"): elIndicator
 // (el-grading.js) = .indCa, else the English .ind with ca=false, else null (a gap: tools/indicators/check.mjs fails on it).
 function esfInd(ls,c,deg){const I=window.elIndicator?elIndicator(ls,c,deg,"ca"):null;return I?{t:I.t,ca:I.lang==="ca"}:null}   // el-grading.js, the one way in
@@ -5020,7 +5025,7 @@ function esfOpen(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTer
   dlg(`<h3>🖨 PDF for ESFERA · ${esc(g.name)} · ${esc(K==="y"?"Whole year":(REP_TS.find(([k])=>k===K)||[,""])[1])}</h3>`
     +`<p class="muted">One student per page, sorted by first surname: each competence worked and its criteria with the level (NA–AE), the mark out of 10 and out of 4, the ${K==="y"?"year":"term"} mark the same way, the PI and the adaptations made (never a need), and the comment.</p>`
     +`<div class="bar" style="gap:6px;align-items:center"><span>Language:</span>${ch("esflang","en",ESF.lang==="en","English")}${ch("esflang","ca",ESF.lang==="ca","Català")}${ch("esflang","both",ESF.lang==="both","Both")}</div>`
-    +`<div class="bar" style="gap:6px;align-items:center"><span>0–4:</span>${ch("esfn4","dec",ESF.n4!=="whole","with decimals (mark ÷ 2.5)")}${ch("esfn4","whole",ESF.n4==="whole","whole numbers (NA 1 · AS 2 · AN 3 · AE 4)")}</div>`
+    +`<div class="bar" style="gap:6px;align-items:center"><span>0–4:</span>${ch("esfn4","dec",!!ESF.dec,(ESF.dec?"✓ ":"")+"with decimals (mark ÷ 2.5)")}${ch("esfn4","whole",!!ESF.whole,(ESF.whole?"✓ ":"")+"whole numbers (NA 1 · AS 2 · AN 3 · AE 4)")}<span class="muted" style="font-size:12px">${ESF.dec&&ESF.whole?"Both on: two 0–4 columns.":"Tick both for two columns."}</span></div>`
     +`<div class="row"><button data-do="esfgo" data-g="${gid}" style="background:#166534;color:#fff">🖨 Make the PDF</button> <span class="muted">It opens in a new tab: choose <b>Save as PDF</b> in the print window.</span></div>`)}
 function esfMake(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTerm(),RD=repsOf(K),studs=((REPS.studs||{})[gid]||[]);
   const D=esfData(g,studs,K),GAPS=new Set(),key=s=>{const n=nameOf(s)||{};return [n.surname1||fullName(s),n.surname2||"",n.first||""].join(" ")};
@@ -5030,7 +5035,7 @@ function esfMake(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTer
   const DEGN={NA:["Not satisfactory","No assoliment"],AS:["Satisfactory","Assoliment satisfactori"],AN:["Very good","Assoliment notable"],AE:["Excellent","Assoliment excel·lent"]};
   const COL={NA:"#dc2626",AS:"#ea580c",AN:"#2563eb",AE:"#7c3aed"};
   const lv=m=>{const d=m==null?null:elDegree(Math.round(m*10)/10);return d?`<span class="lv" style="background:${COL[d]}" title="${esc(two(...DEGN[d]))}">${d}</span>`:"–"};
-  const cells=m=>`<td>${lv(m)}</td><td class="n">${f1(m)}</td><td class="n">${esf4(m)}</td>`;
+  const cells=m=>`<td>${lv(m)}</td><td class="n">${f1(m)}</td>${ESF.dec?`<td class="n">${esf4(m)}</td>`:""}${ESF.whole?`<td class="n">${esf4(m,1)}</td>`:""}`;
   const piCa=s=>incProf(s).some(k=>k==="cur"||k==="nou")?" L'alumne/a ha estat avaluat/da d'acord amb els criteris del seu pla de suport individualitzat (PI).":"";
   const cmt=(s,R)=>{if(!R)return `<p class="muted">${two("No report saved yet: press 🔄 Rebuild the reports first.","Encara no hi ha cap informe desat: prem 🔄 Rebuild the reports.")}</p>`;
     const cE=R.lang==="en"?tx(R.comment):"",cC=tx(R.commentCa||(R.lang==="ca"?R.comment:""));let h="";
@@ -5047,7 +5052,7 @@ function esfMake(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTer
     const pl=incProf(s).filter(k=>(window.EL_INC_PLAN_NAME||{})[k]).map(k=>EL_INC_PLAN_NAME[k]),ad=window.elIncShown?elIncShown(incOf(s)).map(k=>EL_INC_SHOW[k]):[];
     const inc=pl.length||ad.length?`<div class="inc">${pl.map(p=>`<b>${esc(two(p[1],p[0]))}</b>`).join(" · ")}${ad.length?`<div>${two("Adaptations made","Adaptacions dutes a terme")}:</div><ul>${ad.map(a=>`<li>${esc(two(a[1],a[0]))}</li>`).join("")}</ul>`:""}</div>`:"";
     return `<section><div class="hd"><b>${esc(g.name)} · English · ${esc(tName)}</b><span>ESFERA</span></div><h2>${esc(fullName(s))}</h2>${inc}`
-      +(x.comps.length?`<table><thead><tr><th>${two("Competences worked and criteria","Competències treballades i criteris")}</th><th>${two("Level","Nivell")}</th><th class="n">0–10</th><th class="n">0–4${ESF.n4==="whole"?"":"<br><small>÷ 2.5</small>"}</th></tr></thead><tbody>${rows}${mk(x)}</tbody></table>`
+      +(x.comps.length?`<table><thead><tr><th>${two("Competences worked and criteria","Competències treballades i criteris")}</th><th>${two("Level","Nivell")}</th><th class="n">0–10</th>${ESF.dec?`<th class="n">0–4<br><small>÷ 2.5</small></th>`:""}${ESF.whole?`<th class="n">0–4<br><small>${two("whole","enter")}</small></th>`:""}</tr></thead><tbody>${rows}${mk(x)}</tbody></table>`
         :`<p class="muted">${two("No marks yet.","Encara no hi ha notes.")}</p>`)
       +`<div class="cm">${cmt(s,R)}</div><div class="ft">© ${new Date().getFullYear()} Roger Beltran · English Lab · All rights reserved</div></section>`};
   const PAGES=D.length?D.map(page).join(""):`<section><p>${two("No students.","No hi ha alumnes.")}</p></section>`;   // first: it fills GAPS
@@ -5062,7 +5067,7 @@ td{padding:4px 7px;border-bottom:1px solid #e2e8f0;vertical-align:top}tr{page-br
 tr.avg td{background:#eff6ff;border-top:2px solid #1d4ed8;font-size:13px}.cm{margin-top:10px;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;page-break-inside:avoid;break-inside:avoid}
 .cm h4{margin:0 0 2px;font-size:10.5px;color:#475569;text-transform:uppercase;letter-spacing:.04em}.cm p{margin:0 0 7px}.muted{color:#64748b}.ft{color:#94a3b8;font-size:9.5px;margin-top:8px;text-align:right}
 @media print{.top{display:none}section{padding:0;max-width:none}body{font-size:10.5px}td{padding:2px 6px}th{padding:3px 6px}.ct,.ind{font-size:8px;line-height:1.2}.gaps{display:none}h2{font-size:15px;margin:0 0 5px}.hd{margin-bottom:6px}tr.avg td{font-size:12px}.cm{margin-top:6px;padding:5px 8px}.cm p{margin:0 0 4px}.lv{font-size:10px;padding:0 6px}}
-</style></head><body><div class="top"><button onclick="print()">🖨 Print / Save as PDF</button><span class="muted">${D.length} students · ${esc(g.name)} · ${esc(tName)} · 0–4 ${ESF.n4==="whole"?"whole numbers (NA 1 · AS 2 · AN 3 · AE 4)":"= mark ÷ 2.5"}</span></div>`
+</style></head><body><div class="top"><button onclick="print()">🖨 Print / Save as PDF</button><span class="muted">${D.length} students · ${esc(g.name)} · ${esc(tName)} · 0–4 ${[ESF.dec&&"= mark ÷ 2.5",ESF.whole&&"whole numbers (NA 1 · AS 2 · AN 3 · AE 4)"].filter(Boolean).join(" and ")}</span></div>`
     +(GAPS.size?`<div class="top gaps" style="background:#fef3c7;position:static"><b>⚠ No indicator yet for:</b> ${esc([...GAPS].join(" · "))}</div>`:"")+PAGES+`<script>addEventListener("load",()=>setTimeout(()=>print(),400))<\/script></body></html>`;
   const w=window.open(URL.createObjectURL(new Blob([html],{type:"text/html"})),"_blank");if(!w)alert("The browser blocked the new tab: allow pop-ups for this page and press 🖨 Make the PDF again.")}
 // The year mark of a student, as 📆 Term and year marks shows it (also the 🖨 PDF for ESFERA): each term's mark with its points bonus
@@ -8094,7 +8099,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     lspick:()=>{const l=EL_LS.find(x=>x.id===k.ls);if(!l)return;S.ls=l.id;S.year=S.reps=false;S.stuBoth=false;if(S.place==="students"&&!termLss([l],S.term,S.g).length)S.term="t"+lsTerm(l);render()},
     lsboth:()=>{S.stuBoth=true;render()},
     tclose:()=>tclosePanel(k.g,+k.n),tcsave:()=>tcloseSet(k.g,+k.n,k.d),tcopen:()=>{if(confirm("Reopen this term? Everything ticked goes back into its own term."))tcloseSet(k.g,+k.n,null)},
-    tform:()=>tformSet(+k.n,k.v),yearview:()=>{S.year=true;render();scrollTo(0,0)},repview:()=>{S.reps=true;render();scrollTo(0,0)},repclose:()=>{S.reps=false;render();scrollTo(0,0)},reprb:()=>repRebuild(k.g),esfopen:()=>esfOpen(k.g),replv:()=>repLvSet(k.g,k.v==="1"),esflang:()=>{ESF.lang=k.v;esfSave();esfOpen(k.g)},esfn4:()=>{ESF.n4=k.v;esfSave();esfOpen(k.g)},esfgo:()=>esfMake(k.g),reprb1:()=>repRebuild(k.g,k.v),repbak:()=>repBakLoad(k.g),repbakx:()=>{REPS.bak=null;render()},repback:()=>repRestore(k.g,k.v),repfin:()=>repFinal(k.g,k.v==="1"),repterm:()=>{repTermSet(k.v);render()},reppub:()=>repPublish(k.g,k.v==="1"),
+    tform:()=>tformSet(+k.n,k.v),yearview:()=>{S.year=true;render();scrollTo(0,0)},repview:()=>{S.reps=true;render();scrollTo(0,0)},repclose:()=>{S.reps=false;render();scrollTo(0,0)},reprb:()=>repRebuild(k.g),esfopen:()=>esfOpen(k.g),replv:()=>repLvSet(k.g,k.v==="1"),esflang:()=>{ESF.lang=k.v;esfSave();esfOpen(k.g)},esfn4:()=>{esfN4(k.v);esfOpen(k.g)},esfgo:()=>esfMake(k.g),reprb1:()=>repRebuild(k.g,k.v),repbak:()=>repBakLoad(k.g),repbakx:()=>{REPS.bak=null;render()},repback:()=>repRestore(k.g,k.v),repfin:()=>repFinal(k.g,k.v==="1"),repterm:()=>{repTermSet(k.v);render()},reppub:()=>repPublish(k.g,k.v==="1"),
     stuterm:()=>{S.term=k.t;const g=GR.find(x=>x.id===S.g),inT=g?termLss(EL_LS.filter(l=>l.course===g.course),k.t,g.id):[];
       if(inT.length&&!inT.some(l=>l.id===S.ls)){const mine=l=>elLsForGroup(l,S.D.ls[l.id],S.g);S.ls=(inT.filter(l=>mine(l)&&(S.D.ls[l.id]||{}).status==="open").pop()||inT.filter(mine).pop()||inT[inT.length-1]).id}
       render()},
