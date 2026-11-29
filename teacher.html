@@ -495,8 +495,9 @@ const STCOL={hidden:"#64748b",open:"#16a34a",closed:"#b45309"};
 // have done the last time, and only pulls up a group's data when I ask with a button").
 // The students' work (HEAVY: students, results, levels, progress, checkpoints, roster, points, teams) is kept in this browser (IndexedDB,
 // CACHE) with the time each group was fetched (AT). Opening the dashboard shows that copy and reads only the LIGHT documents (LS settings,
-// time plan ticks, problems, ideas, announcements, checkpoint keys: a few dozen). "🔄 Update <group>" fetches one group's students
-// (about a quarter of everything); "Update all" fetches everything, and so does the first open on a computer with no copy yet.
+// time plan ticks, problems, ideas, announcements, checkpoint keys: a few dozen). The copy updates by itself (the automatic update, autoGroup:
+// rules 1-4); "↻ Now" fetches one group's students (about a quarter of everything); "All groups" fetches everything, and so does the first
+// open on a computer with no copy yet.
 // After a save, act() reads back only the documents the dashboard wrote (reread). Team points (ptSync) are only rewritten for groups
 // fetched in this visit (FRESH), never from an old copy.
 const CACHE={k:"el_t_cache_v1",db:null,
@@ -1661,30 +1662,31 @@ async function liveTick(force){const c=liveOn();
   catch(e){console.warn("live",e);LIVE.err=true;LIVE.at=t0;loadBar()}   // tried again at the next round
   LIVE.busy=false;liveDraw()}
 setInterval(()=>liveTick(),15e3);
-// ---- automatic update (Roger, 10 Nov 2026: "I want to update my dashboard automatically but … in a sustainable way"). Two cheap rules, so
-// the marks students see (progSync) follow without 🔄 Update:
-// 1. The group on screen: when its copy was not fetched in this visit (FRESH) or is over 30 minutes old (AUTO.ms), the page asks Firestore
-//    only for that group's work that CHANGED since the copy (progress, results updated > copy time, checkpoints sent > copy time, as
-//    liveTick does): about 3 reads per student plus the changed documents (~100 for a group, against ~900 for 🔄 Update). Then the group
-//    counts as fetched, so its marks so far are worked out again and saved.
-// 2. Once a day, the first open of the dashboard on a day after the last full fetch (AT.all) does one full fetch (as "Update all", ~3,600
-//    reads) in the background: the student list, levels and points, which rule 1 does not read. The buttons stay for "now".
+// ---- automatic update (Roger, 10 Nov 2026: "I want to update my dashboard automatically but … in a sustainable way"; 29 Nov 2026: "is it
+// possible to make it automatic when I check marks or activities done? or before an important action like marking exams final product
+// activities or whatever. or before making reports"). The buttons (↻ Now, All groups) stay, but Roger never needs them:
+// 1. The group on screen (any of its tabs: marks, activities done, marking, reports…): when its copy was not fetched in this visit (FRESH)
+//    or is over 10 minutes old (AUTO.ms), the page asks Firestore only for that group's work that CHANGED since the copy (progress, results
+//    updated > copy time, checkpoints sent > copy time, as liveTick does): about 3 reads per student plus the changed documents (~90 for a
+//    group, against ~900 for ↻ Now). Then the group counts as fetched, so its marks so far are worked out again and saved (progSync).
+// 2. Once a day, the first open of the dashboard on a day after the last full fetch (AT.all) does one full fetch (as "All groups", ~3,600
+//    reads) in the background: the student list, levels and points, which rule 1 does not read.
 // 3. 🏠 Home shows every group's card (Roger, 20 Nov 2026: 2ESO B's card said "LS2 exam 6.9 (9)" when 26 exams were saved: its copy was from
 //    before the marks): on Home, a group whose copy is over an hour old (AUTO.home) is updated as in rule 1, the oldest first, one group a
-//    minute. About 3 reads per student, so ~90 per group and at most once an hour each while Home is open and on screen.
-const AUTO={ms:30*60e3,home:60*60e3,busy:false,day:false,wait:{}};
-async function autoGroup(){let gid=S.g,home=false;
-  if(DEMO||!RAW||!S.D||document.hidden||AUTO.busy||LIVE.busy||liveOn())return;
-  if(gid==="plan"&&(S.place||"home")==="home"){const t=Date.now(),o=GR.map(g=>({id:g.id,at:AT.g[g.id]||0})).filter(x=>t-x.at>=AUTO.home&&t>=(AUTO.wait[x.id]||0)).sort((a,b)=>a.at-b.at)[0];
-    if(!o)return;gid=o.id;home=true}
-  if(!gid||!GR.some(g=>g.id===gid))return;
-  const at=AT.g[gid]||0;if(!home&&(FRESH.has(gid)&&Date.now()-at<AUTO.ms||Date.now()<(AUTO.wait[gid]||0)))return;
-  AUTO.busy=true;const t0=Date.now();
-  // never fetched on this computer, or the copy has none of its students (Roger, 14 Nov 2026: 4ESO A showed "0/0" and an empty final
-  // product table "as of 17:40": this update only asks for changes of the students already in the copy, so it fetched nothing): the whole group
-  const known=Object.values(RAW.st).some(s=>s.group===gid&&s.uid);
-  try{if(!at||!known)await loadGroup(gid);
-    else{const base=at-180e3,ms=x=>x&&typeof x.toMillis==="function"?x.toMillis():0,
+//    minute, and its students' marks so far are saved again (grpSync), as if Roger had opened it.
+// 4. Before an important action, the group's latest work first (fresh, if its copy is over 2 minutes old; "⏳ Getting the latest work" in the
+//    bar meanwhile): 🔄 Rebuild the reports (all or one), 📣 Publish / 🔒 Hide exam results, the 📝 Exams box (it saves the exam marks by
+//    itself: every group of the course), 🔒 Close term. After a change in how a term counts (tformSet: all groups) or a Close term, every
+//    group concerned saves its students' marks so far again (grpSync), not only the group on screen (29 Nov 2026: the 2ESO groups had to
+//    be opened and updated by hand after a Term 1 setting changed).
+const AUTO={ms:10*60e3,home:60*60e3,act:2*60e3,busy:false,day:false,wait:{},now:null};
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+// one group's changes since its copy (the whole group when this computer has none of its students: Roger, 14 Nov 2026, 4ESO A showed
+// "0/0" because only the changes of students already in the copy were asked for). AUTO.busy is taken while it runs. false = it failed.
+async function grpFetch(gid){if(DEMO||!RAW||AUTO.busy)return false;AUTO.busy=true;AUTO.now=gid;loadBar();const t0=Date.now();let ok=true;
+  try{const at=AT.g[gid]||0,known=Object.values(RAW.st).some(s=>s.group===gid&&s.uid);
+    if(!at||!known)await loadGroup(gid);
+    else{const base=at-180e3,
         q=(u,n,f)=>F.getDocs(F.query(F.collection(db(),"students",u,n),F.where(f,">",F.Timestamp.fromMillis(base))));
       const uids=Object.values(RAW.st).filter(s=>s.group===gid&&s.uid).map(s=>s.uid);
       await Promise.all(uids.map(async u=>{const [p,r,k]=await Promise.all([q(u,"progress","updated"),q(u,"results","updated"),q(u,"checkpoints","sent").catch(e=>{console.warn("auto checkpoints",e);return null})]);
@@ -1692,9 +1694,30 @@ async function autoGroup(){let gid=S.g,home=false;
         r.forEach(d=>{const x=d.data();(RAW.rs[u]=RAW.rs[u]||{})[x.activity||d.id.replace("__","/")]=x});
         if(k)k.forEach(d=>{(RAW.cp[u]=RAW.cp[u]||{})[d.id]=d.data()})}));
       AT.g[gid]=t0;FRESH.add(gid)}
-    saveCache();if(S.g===gid||home&&S.g==="plan"){S.D=build(S.D);LIVE.pend=true}}
-  catch(e){console.warn("auto update",e);AUTO.wait[gid]=t0+5*60e3}   // failed: try again in 5 minutes
-  AUTO.busy=false;liveDraw()}
+    delete AUTO.wait[gid];saveCache();S.D=build(S.D);LIVE.pend=true}
+  catch(e){console.warn("auto update",e);AUTO.wait[gid]=t0+5*60e3;ok=false}   // failed: rule 1 tries again in 5 minutes
+  AUTO.busy=false;AUTO.now=null;loadBar();return ok}
+// the group's latest work before an action (rule 4): nothing when it was fetched in this visit less than `max` ago. Another update running
+// is waited for (30 s at most). true = the copy is fresh now; false = it could not be fetched, and the action goes on with the copy.
+async function fresh(gid,max=AUTO.act){if(DEMO||!RAW||!GR.some(g=>g.id===gid))return true;
+  for(let i=0;(AUTO.busy||LIVE.busy)&&i<120;i++)await nap(250);
+  if(FRESH.has(gid)&&Date.now()-(AT.g[gid]||0)<max)return true;
+  return grpFetch(gid)}
+// a group's students' marks so far, saved again for every LS of its course (progSync; it was only the group on screen before 29 Nov 2026), with
+// its work fetched first and its class games read (one read per game played, once a visit, as when the group is opened)
+async function grpSync(gid,max){const grp=GR.find(g=>g.id===gid);if(!grp||!S.D||S.year)return;
+  if(!DEMO&&!await fresh(gid,max))return;if(!S.D||S.D.copy||!(DEMO||FRESH.has(gid)))return;
+  loadGames(gid);for(let i=0;(!GAMES[gid]||GAMES[gid].busy)&&i<80;i++)await nap(250);
+  S.P=people();EL_LS.filter(l=>l.course===grp.course).forEach(l=>withLsG(l.id,gid,()=>{try{progSync()}catch(e){console.warn("resync",gid,l.id,e)}}))}
+async function grpSyncAll(ids){for(const id of ids||GR.map(g=>g.id))await grpSync(id);LIVE.pend=true;liveDraw()}
+async function autoGroup(){let gid=S.g,home=false;
+  if(DEMO||!RAW||!S.D||document.hidden||AUTO.busy||LIVE.busy||liveOn())return;
+  if(gid==="plan"&&(S.place||"home")==="home"){const t=Date.now(),o=GR.map(g=>({id:g.id,at:AT.g[g.id]||0})).filter(x=>t-x.at>=AUTO.home&&t>=(AUTO.wait[x.id]||0)).sort((a,b)=>a.at-b.at)[0];
+    if(!o)return;gid=o.id;home=true}
+  if(!gid||!GR.some(g=>g.id===gid))return;
+  const at=AT.g[gid]||0;if(!home&&(FRESH.has(gid)&&Date.now()-at<AUTO.ms||Date.now()<(AUTO.wait[gid]||0)))return;
+  if(home)await grpSync(gid,0);else await grpFetch(gid);
+  liveDraw()}
 async function autoDay(){if(DEMO||AUTO.day||AUTO.busy||LIVE.busy||!RAW||!S.D||document.hidden)return;
   if(AT.all&&new Date(AT.all).toDateString()===new Date().toDateString())return;
   AUTO.day=true;AUTO.busy=true;try{S.D=await load("all");LIVE.since={};LIVE.pend=true}catch(e){console.warn("daily update",e)}AUTO.busy=false;liveDraw()}
@@ -3169,7 +3192,7 @@ function corrPage(){
   // you correct this?": the page showed Friday night's copy, after Claude's Saturday runs had corrected it all). When a run started after
   // a group's work was fetched, say so and offer to fetch it again (DEMO: never).
   const ranAt=Math.max(tms((S.D.mk||{}).run&&S.D.mk.run.done),tms((S.D.mk||{}).run&&S.D.mk.run.started)),oldG=DEMO||chk?[]:GR.filter(g=>ranAt&&(AT.g[g.id]||0)<ranAt),
-    stale=oldG.length?`<div class="hal" style="margin:0 0 10px;padding:10px 12px;border:2px solid #f59e0b;border-radius:12px;background:#fffbeb">⚠️ <b>These numbers may be old.</b> The page could not fetch the latest work by itself. Beltran corrected work on ${esc(corrWhen(ranAt))}, after this page fetched ${oldG.length===GR.length?"the students' work":esc(oldG.map(g=>g.name).join(", "))} (${esc(whenAt(Math.min(...oldG.map(g=>AT.g[g.id]||0))))}). Fetch it again to see what is really waiting. <button class="mini" data-load="all">🔄 Update all</button></div>`:"";
+    stale=oldG.length?`<div class="hal" style="margin:0 0 10px;padding:10px 12px;border:2px solid #f59e0b;border-radius:12px;background:#fffbeb">⚠️ <b>These numbers may be old.</b> The page could not fetch the latest work by itself. Beltran corrected work on ${esc(corrWhen(ranAt))}, after this page fetched ${oldG.length===GR.length?"the students' work":esc(oldG.map(g=>g.name).join(", "))} (${esc(whenAt(Math.min(...oldG.map(g=>AT.g[g.id]||0))))}). Fetch it again to see what is really waiting. <button class="mini" data-load="all">🔄 All groups now</button></div>`:"";
   const gchips=`<div class="bar"><span class="muted">Group:</span> `+["all",...GR.map(g=>g.id)].map(g=>`<button class="chip ${S.corrG===g?"on":""}" data-do="corrg" data-g="${g}">${g==="all"?"All groups":esc(GR.find(x=>x.id===g).name)}</button>`).join("")
     +`<span class="csort"><span class="muted">Order:</span> ${[["date","📅 Newest first"],["stu","👤 By student"]].map(([v,l])=>`<button class="chip ${S.corrSort===v?"on":""}" data-do="corrsort" data-v="${v}">${l}</button>`).join("")}</span>`
     +`<input id="corrfind" class="cfind" type="search" placeholder="🔍 Find a student" value="${esc(S.corrQ||"")}" autocomplete="off"></div>`;
@@ -3986,6 +4009,8 @@ const wxOut=(x,d)=>{const a=Date.parse(x.at),b=x.back?Date.parse(x.back):d&&d.st
 const wxMin=(a,b)=>{const x=Date.parse(a),y=Date.parse(b);return isNaN(x)||isNaN(y)?null:Math.round((y-x)/6e3)/10};
 const hm=s=>String(s||"").slice(11,16);
 async function wxLoad(ls){const c=wxCfg(ls);if(!c||DEMO)return;WX.busy=true;WX.ls=ls;
+  // the exam marks save themselves from here (wxSync): every group of the course with its latest work first (rule 4 of the automatic update)
+  for(const g of GR.filter(g=>g.course===ls.split("-")[0]))await fresh(g.id,5*60e3);
   try{const q=await ALL("exams",1),o={},old={};q.forEach(x=>{const d=x.data(),u=up(x);if(d.key===c.key)o[u]=Object.assign(d,{uid:u});
       else if(d.of===c.key&&!d.restored&&(!old[u]||String(d.at)>String(old[u].at)))old[u]=Object.assign(d,{id:x.id})});   // ↺ the copy of a try set aside for a make-up (wxRedo)
     WX.docs=o;WX.old=old;WX.ls=ls;WX.at=Date.now()}catch(e){console.warn("web exams",e)}
@@ -4146,7 +4171,7 @@ function wxAuto(){if(DEMO||WX.busy||!S.D||!S.D.rs)return;const now=Date.now();
 function wxPubState(grp,ls,studs){const xs=studs.filter(s=>s.uid).map(s=>res(s.uid,asId(ls))).filter(x=>x&&(x.sections||x.report)),now=Date.now();
   const pub=xs.filter(x=>x.showFrom&&Date.parse(x.showFrom)<=now),sched=xs.filter(x=>x.showFrom&&Date.parse(x.showFrom)>now&&elHeldDay(x.showFrom)).map(x=>x.showFrom).sort();
   return {n:xs.length,pub:pub.length,at:pub.map(x=>x.showFrom).sort().pop()||null,sched:sched.pop()||null}}
-function wxPublish(grp,ls,studs,on){const xs=studs.filter(s=>s.uid&&(res(s.uid,asId(ls)).sections||res(s.uid,asId(ls)).report));if(!xs.length)return;
+async function wxPublish(grp,ls,studs,on){await fresh(grp.id);const xs=studs.filter(s=>s.uid&&(res(s.uid,asId(ls)).sections||res(s.uid,asId(ls)).report));if(!xs.length)return;
   if(!confirm(on?`Publish the ${xs.length} exam results of ${grp.name} now?\n\nEach student sees their marks, every question and their corrected writing on their board straight away. You can still accept answers and change a writing afterwards: they see the change at once.`
     :`Hide the exam results of ${grp.name} from the students again?\n\nThey stay on your dashboard; students see them again when you press 📣 Publish.`))return;
   const v=on?new Date().toISOString():WXHOLD;act(Promise.all(xs.map(s=>patch(s.uid,asId(ls),{ls,showFrom:v}))))}
@@ -4725,9 +4750,7 @@ async function tformSet(n,v){const T=EL_TERMS[n-1]||{},want=v==="done"||v==="lev
   const ps=GR.map(g=>{const t=S.D.tm[g.id]=S.D.tm[g.id]||{},x=v==="done"||v==="levels"?v:null,fr=v==="levels"?lvFrom(g.id):null;
     t.formative=Object.assign({},t.formative,{["t"+n]:x},fr?{from:fr}:{});
     return put(["teams",g.id],{formative:Object.assign({["t"+n]:x||(DEMO?null:F.deleteField())},fr?{from:fr}:{})})}).filter(Boolean);
-  TDC={};LVS={};render();try{await Promise.all(ps);lsResync()}catch(e){alert("Could not save it: "+e.message)}}
-// after a change in how terms count: the student board's stored marks of the group on screen, for every LS of its course
-function lsResync(){const g=GR.find(x=>x.id===S.g);if(!g)return;const o=S.ls;try{EL_LS.filter(l=>l.course===g.course).forEach(l=>{S.ls=l.id;try{progSync()}catch(e){console.warn("resync",l.id,e)}})}finally{S.ls=o}}
+  TDC={};LVS={};render();try{await Promise.all(ps)}catch(e){alert("Could not save it: "+e.message);return}grpSyncAll()}   // every group's marks so far (rule 4 of the automatic update)
 // the Close term dialog: the close day, what counts in the term and what moves on, and each student's term marks before and after
 function tclosePanel(gid,n,day){const grp=GR.find(g=>g.id===gid),T=EL_TERMS[n-1],N=EL_TERMS[n];if(!grp||!T||!N)return;const cur=((S.D.tm[gid]||{}).closed||{})["t"+n]||null,today=ELWeek.today();
   day=day||cur||(T.end&&today>T.end?T.end:today);
@@ -4757,7 +4780,7 @@ function tclosePanel(gid,n,day){const grp=GR.find(g=>g.id===gid),T=EL_TERMS[n-1]
     +`<div class="row"><button class="p" data-do="tcsave" data-g="${gid}" data-n="${n}" data-d="${esc(day)}">🔒 ${cur?"Save the close day":"Close "+esc(T.en)} (${esc(ELWeek.date(day))})</button>${cur?`<button class="g" data-do="tcopen" data-g="${gid}" data-n="${n}">🔓 Reopen ${esc(T.en)}</button>`:""}</div>`,true)}
 async function tcloseSet(gid,n,day){const t=S.D.tm[gid]=S.D.tm[gid]||{};t.closed=Object.assign({},t.closed,{["t"+n]:day||null});if(!day)delete t.closed["t"+n];
   const w=put(["teams",gid],{closed:{["t"+n]:day||(DEMO?null:F.deleteField())}});$("#dlg").close();TDC={};render();
-  try{if(w)await w;if(gid===S.g)lsResync()}catch(e){alert("Could not save it: "+e.message)}}
+  try{if(w)await w}catch(e){alert("Could not save it: "+e.message);return}grpSyncAll([gid])}
 // "By how much it is worked" (Roger, 30 Oct 2026: "is it true that we do so little listening?"): each competence's share of an LS is how many
 // steps of its activities work on its criteria (EL_STEP_CRITERIA; a step with two criteria counts half for each), so listening, practised
 // in every learning path, weighs what it is worked and not only its exam section. Only the competences the LS assesses share its 100; the
@@ -4930,6 +4953,7 @@ async function repRebuild(gid,one,k=repTerm(),quiet){const g=GR.find(x=>x.id===g
   const studs=((REPS.studs||{})[gid]||[]).filter(s=>s.uid&&s.email&&!s.tester&&!s.away&&(!one||String(s.email).toLowerCase()===one));if(!studs.length)return;
   if(!one&&!quiet&&!confirm(`Rebuild the ${repTNs(k)} of ${g.name} from their work now?\n\n${studs.length} students. It reads each student's class games once (${studs.length} reads) and saves their report again: what they see, if the drafts are published, changes at once.`))return;
   REPS.rb=gid;REPS.rb1=one||null;render();
+  await fresh(gid);   // the group's latest work first (rule 4 of the automatic update)
   try{const lps=await trepLps(course),LS1={"2eso":"2eso-my-real-routine","4eso":"4eso-my-real-routine"}[course],LS2={"2eso":"2eso-free-time-live","4eso":"4eso-seasons-and-celebrations"}[course];
     const [from,to]=elTermSpan("t1"),upTo=ELWeek.add(to,1),inf=id=>S.D.ls[id]||{},taught=elTrepTaught(gid,inf,upTo),at=new Date().toISOString();let n=0;
     for(const s of studs){const email=String(s.email).toLowerCase(),u=s.uid;
@@ -8376,7 +8400,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     ptterm:()=>{S.term=k.t;render()},
     lspick:()=>{const l=EL_LS.find(x=>x.id===k.ls);if(!l)return;S.ls=l.id;S.year=S.reps=false;S.stuBoth=false;if(S.place==="students"&&!termLss([l],S.term,S.g).length)S.term="t"+lsTerm(l);render()},
     lsboth:()=>{S.stuBoth=true;render()},
-    tclose:()=>tclosePanel(k.g,+k.n),tcsave:()=>tcloseSet(k.g,+k.n,k.d),tcopen:()=>{if(confirm("Reopen this term? Everything ticked goes back into its own term."))tcloseSet(k.g,+k.n,null)},
+    tclose:()=>fresh(k.g).then(()=>tclosePanel(k.g,+k.n)),tcsave:()=>tcloseSet(k.g,+k.n,k.d),tcopen:()=>{if(confirm("Reopen this term? Everything ticked goes back into its own term."))tcloseSet(k.g,+k.n,null)},
     tform:()=>tformSet(+k.n,k.v),yearview:()=>{S.year=true;render();scrollTo(0,0)},repview:()=>{S.reps=true;render();scrollTo(0,0)},repclose:()=>{S.reps=false;render();scrollTo(0,0)},reprb:()=>repRebuild(k.g),esfopen:()=>esfOpen(k.g),replv:()=>repLvSet(k.g,k.v==="1"),rlabgo:()=>{S.g=k.g;S.tutor="all";S.year=S.reps=false;S.lsHand=false;S.ls=null;S.place="reports";render();scrollTo(0,0)},rlabopen:()=>{S.g="rlab";S.reps=false;render();scrollTo(0,0)},rlabtick:()=>{if(k.g==="all")RLAB.off.clear();else if(k.g==="none")GR.forEach(g=>RLAB.off.add(g.id));else RLAB.off.has(k.g)?RLAB.off.delete(k.g):RLAB.off.add(k.g);render()},rlabrb:()=>rlabRebuild(),rlabpub:()=>rlabPub(k.v==="1"),rlabfin:()=>rlabFin(k.v==="1"),rlablv:()=>{rlabSel().forEach(g=>repLvSet(g.id,k.v==="1"))},rlabpf:()=>{RLAB.pf=k.v;render()},esflang:()=>{ESF.lang=k.v;esfSave();esfOpen(k.g)},esfn4:()=>{esfN4(k.v);esfOpen(k.g)},esfgo:()=>esfMake(k.g),reprb1:()=>repRebuild(k.g,k.v),repbak:()=>repBakLoad(k.g),repbakx:()=>{REPS.bak=null;render()},repback:()=>repRestore(k.g,k.v),repfin:()=>repFinal(k.g,k.v==="1"),repterm:()=>{repTermSet(k.v);render()},reppub:()=>repPublish(k.g,k.v==="1"),
     stuterm:()=>{S.term=k.t;const g=GR.find(x=>x.id===S.g),inT=g?termLss(EL_LS.filter(l=>l.course===g.course),k.t,g.id):[];
       if(inT.length&&!inT.some(l=>l.id===S.ls)){const mine=l=>elLsForGroup(l,S.D.ls[l.id],S.g);S.ls=(inT.filter(l=>mine(l)&&(S.D.ls[l.id]||{}).status==="open").pop()||inT.filter(mine).pop()||inT[inT.length-1]).id}
@@ -8457,15 +8481,21 @@ function tmTodo(){const w=CLS.todo;CLS.todo=null;if(w==="annnew")annDialog();els
 async function freshen(){let D;try{D=await load()}catch(e){console.warn("load",e);S.copyErr=true;loadBar();setTimeout(freshen,60e3);return}
   S.copyErr=false;if(!S.D||!S.D.copy){loadBar();return}
   S.D=D;ttApply(D);optHeal(D);LIVE.pend=true;liveDraw();corrFresh()}
-// "Students' work in 2ESO B: as of 10:42" and the buttons that fetch it (load: "Update <group>" one group, "Update all" everything)
+// "✓ Students' work in 2ESO B: 10:42 · it updates by itself" and the buttons that fetch it now (load: "↻ Now" one group, "All groups" everything)
 const whenAt=t=>{if(!t)return "never";const d=new Date(t),today=new Date().toDateString()===d.toDateString();
   return (today?"":d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+" ")+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})};
-function loadBar(){const e=$("#loadbar");if(!e||DEMO&&!window.EL_LIVE_DEMO)return;const g=GR.find(x=>x.id===S.g),lv=liveOn()||window.EL_LIVE_DEMO;
+// The bar says the work updates by itself (Roger, 29 Nov 2026: he should never have to press Update; the automatic update, rules 1-4):
+// while a group is fetched, "⏳ Getting the latest work of …"; the buttons stay, small, for "now".
+const AUTO_TIP="It updates by itself: when you open a group or one of its tabs (if it is over 10 minutes old), every hour on Home, once a day in full, and before you rebuild reports, publish exam results or close a term. You never need to press anything.";
+function loadBar(){const e=$("#loadbar");if(!e||DEMO&&!window.EL_LIVE_DEMO&&!window.EL_BAR_DEMO)return;const g=GR.find(x=>x.id===S.g),lv=liveOn()||window.EL_LIVE_DEMO;
   if(lv&&g){e.innerHTML=`<span class="live">🟢 <b>Live: ${esc(g.name)} is in class</b>. Its students' work updates by itself every 7 minutes (last: ${whenAt(AT.g[g.id])}${LIVE.err?", the last try failed, trying again":""}).</span> `
-    +`<button class="mini" data-load="${g.id}" title="Fetch this group's whole work now, with the student list and levels">🔄 Update ${esc(g.name)}</button>`;return}
-  e.innerHTML=`Students' work${g?` in <b>${esc(g.name)}</b>: as of ${whenAt(AT.g[g.id])}`:`: ${GR.map(x=>esc(x.name)+" "+whenAt(AT.g[x.id])).join(" · ")}`}. `
-    +(g?`<button class="mini" data-load="${g.id}" title="Fetch this group's latest work (about a quarter of everything)">🔄 Update ${esc(g.name)}</button> `:"")
-    +`<button class="g mini" data-load="all" title="Fetch every group's latest work (the most reads: use it rarely)">Update all</button>`
+    +`<button class="mini" data-load="${g.id}" title="Fetch this group's whole work now, with the student list and levels">↻ Now</button>`;return}
+  const nowG=GR.find(x=>x.id===AUTO.now),bad=g&&Date.now()<(AUTO.wait[g.id]||0);
+  e.innerHTML=(nowG?`<span class="autob">⏳ Getting the latest work of <b>${esc(nowG.name)}</b>…</span> `
+      :`<span class="autob" title="${esc(AUTO_TIP)}">✓ Students' work${g?` in <b>${esc(g.name)}</b>: ${whenAt(AT.g[g.id])}`:`: ${GR.map(x=>esc(x.name)+" "+whenAt(AT.g[x.id])).join(" · ")}`} · <b>it updates by itself</b></span>`
+        +(bad?` <span style="color:#b45309">⚠ The last try failed: trying again in a few minutes.</span>`:"")+" ")
+    +(g?`<button class="g mini" data-load="${g.id}" ${nowG?"disabled":""} title="Not needed: it updates by itself. Fetches this group's whole work now, with the student list and levels (about a quarter of everything).">↻ Now</button> `:"")
+    +`<button class="g mini" data-load="all" ${nowG?"disabled":""} title="Not needed: it updates by itself once a day. Fetches every group's whole work now (the most reads: use it rarely).">All groups</button>`
     +(S.D&&S.D.copy?(S.copyErr?` <span class="muted">⚠ Messages and settings could not be checked: trying again in a minute.</span>`:` <span class="muted">⏳ Checking new messages and settings…</span>`):"")}
 document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-load]");if(!b)return;const m=b.dataset.load;
   document.querySelectorAll("[data-load]").forEach(x=>x.disabled=true);b.textContent="⏳ Fetching…";
