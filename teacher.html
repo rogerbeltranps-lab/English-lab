@@ -165,6 +165,15 @@ tfoot tr.avg td{background:#f1f5f9;border-top:2px solid #94a3b8}
 .cont.done{background:#15803d;box-shadow:0 8px 24px #15803d33}.cont.done .cgo a,.cont.done .cgo button{color:#166534}.cont.done .cgo .s2{background:#166534;color:#fff}.cont.idle{background:#334155;box-shadow:none}
 .cbar2{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:14px}.cbar2 .cbtns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.cbar2 button{margin:0}
 .ctw{max-height:62vh}table.ctab{width:100%}table.ctab td,table.ctab th{text-align:left;vertical-align:top;font-size:13.5px}table.ctab td.ctn{min-width:150px}table.ctab td.ctg{white-space:nowrap;font-weight:600}table.ctab td.ctd{min-width:150px;width:1%}table.ctab td.ctd .cchip{display:block;margin:0 0 3px;white-space:nowrap}table.ctab tbody+tbody tr:first-child td{border-top:2px solid #cbd5e1}.cfind{flex:1 1 200px;max-width:280px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:999px;font:inherit;font-size:14px}
+/* 📄 Report lab (rlabPage) */
+.rlpill{border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px;white-space:nowrap}.rlpill small{font-weight:500}
+.rlbig{color:#fff;border:0;border-radius:999px;padding:7px 15px;font-weight:700;cursor:pointer}.rlbig:disabled{opacity:.55;cursor:default}
+.rlbulk{gap:8px;align-items:center;margin:10px 0 4px}.rlsep{width:1px;height:22px;background:#cbd5e1;margin:0 4px}.rlsm{font-size:12.5px}
+.rlwarn{color:#b91c1c;font-weight:700;font-size:13px}.rloff{opacity:.5}.rlrun{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;margin:8px 0 0}.rlok{color:#166534;font-weight:600;margin:8px 0 0}
+.rlcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:12px}
+.rlcard{border:1px solid #e2e8f0;border-radius:14px;padding:10px 14px;background:#fff}.rlch{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:6px}.rlch b{font-size:17px}
+.rlrow{display:flex;gap:10px;align-items:center;padding:4px 0;border-top:1px solid #f1f5f9;flex-wrap:wrap}.rlk{width:130px;flex:none;color:#475569;font-size:13px;font-weight:600}
+.rlpf{margin-right:10px;white-space:nowrap}.rlrow .chip{margin:0 4px 0 0}.rlbtns{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid #f1f5f9}
 /* 🚩 Possible problems (flgPage) */
 .flsums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 12px}a.flsum{min-width:0;white-space:normal;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#0f172a;text-decoration:none}
 .flsums.one{grid-template-columns:minmax(140px,280px)}.flinfo{margin:4px 0 6px;font-size:13px;color:#475569}.flinfoh{margin:22px 0 4px;padding-top:14px;border-top:2px dashed #cbd5e1;color:#334155}#flback,#flcp,#flex,#fldone{background:#f8fafc}
@@ -354,7 +363,7 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261128v"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261129r"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -455,7 +464,7 @@ const TAB_BACK=(()=>{try{const v=sessionStorage.getItem("el_t_tab");sessionStora
   // the teacher's menu on the other pages (elTeacherMenu, el-catalog.js) opens a place of the dashboard: ?g= a group or a menu item
   // (plan = 🏠 Home, corr, lss…), ?p= a Home place (week, msgs, tt), ?do= annnew (📣 Announcement) or mtdlg (🛠 Maintenance), ?more=1
   // (the phone's More sheet)
-  const TABS=["plan","corr","flg","inc","qa","cres","online","mat","how","ref","lss","none","tn"];
+  const TABS=["plan","corr","flg","rlab","inc","qa","cres","online","mat","how","ref","lss","none","tn"];
   if(gOf(q.get("g")))S.g=q.get("g");
   else if(TABS.includes(q.get("g"))){S.g=q.get("g");if(S.g==="plan"&&["week","msgs","tt"].includes(q.get("p")))CLS.place=q.get("p")}
   else if(q.has("do")||q.has("more"))S.g=TAB_BACK&&(gOf(LAST.g)||TABS.includes(LAST.g))?LAST.g:"plan";
@@ -1581,7 +1590,7 @@ function tphMore(){const m=document.getElementById("tpmore");if(!m)return;m.hidd
   m.innerHTML=`<div class="tpsh" role="dialog" aria-label="More"><div class="tph">More</div>`
     +`<h2>In class</h2><div class="tpl">${r('data-do="annnew"',"📣","New announcement","to a group, a course, everyone or some students")}${r('data-tph="sv"',"👁","See the site as a student","read-only · Back or ✕ Exit returns here")}${(cmb=>cmb?r('data-tph="cm"',"🎓",cmb.classList.contains("on")?"Stop class mode":"Class mode",esc(((GR.find(g=>g.id===cmb.dataset.gid)||{}).name||"")+" · every student follows the class page")):"")(document.querySelector("#fsctl .cmbtn"))}</div>`
     +`<h2>To check</h2><div class="tpl">${(n=>r('data-do="tab" data-g="flg"',"🚩","Possible problems",n?n+" possible cop"+(n===1?"y":"ies")+" waiting for you":"redo, possible copies, odd checkpoints and exams"))(flgN())}</div>`
-    +`<h2>Teaching</h2><div class="tpl">${r('data-tph="week"',"📅","Time plan · all groups","every group's week and exam day")}${r('data-do="tab" data-g="lss"',"🧭","Learning situations","every LS by course: learning paths, groups, materials")}${r('data-do="tab" data-g="qa"',"🔎","Questions","answered well or badly the first time")}${r('data-do="tab" data-g="cres"',"📊","Class results","grammar and reading together, lesson by lesson")}${r('data-do="tab" data-g="inc"',"🤝","Inclusion","PSI, newcomers and other needs: what the site does for each student")}</div>`
+    +`<h2>Teaching</h2><div class="tpl">${r('data-tph="week"',"📅","Time plan · all groups","every group's week and exam day")}${r('data-do="tab" data-g="lss"',"🧭","Learning situations","every LS by course: learning paths, groups, materials")}${r('data-do="tab" data-g="qa"',"🔎","Questions","answered well or badly the first time")}${r('data-do="tab" data-g="cres"',"📊","Class results","grammar and reading together, lesson by lesson")}${r('data-do="tab" data-g="rlab"',"📄","Report lab","every group's term reports at once")}${r('data-do="tab" data-g="inc"',"🤝","Inclusion","PSI, newcomers and other needs: what the site does for each student")}</div>`
     +`<h2>Resources</h2><div class="tpl">${r('data-do="tab" data-g="mat"',"📚","Materials","class games, worksheets, study PDFs")}<a href="lab/practice.html#deck"><i aria-hidden="true">🧠</i><span>Flashcards<small>every LS at every level, with your own statistics</small></span></a>${r('data-do="tab" data-g="ref"',"📖","Reference","competences, criteria, grammar and lexicon")}</div>`
     +`<h2>Tools</h2><div class="tpl">${r('data-tph="tt"',"🗓","Timetable","your classes with each group, days off")}${r('data-do="tab" data-g="online"',"🟢","Online","who is on the site now, visit history")}${r('data-do="tab" data-g="how"',"🎬","How it works","guides for teachers and students")}${r('data-do="mtdlg"',"🛠","Maintenance",mtOn()?"ON: students see the maintenance message":"off")}${none?r('data-do="tab" data-g="none"',"❔",listed()?"Not on the list":"No group",""):""}</div>`
     +((window.TN_LS||[]).length&&!DEMO?`<h2>Mine</h2><div class="tpl">${r('data-do="tab" data-g="tn"',"✦","Towards Nativeness","your own course: progress, Roig's corrections, your mistakes")}</div>`:"")
@@ -2073,6 +2082,7 @@ function render0(){
   if(S.g==="plan"){$("#main").innerHTML=homePage();return}
   if(S.g==="corr"){$("#main").innerHTML=corrPage();return}
   if(S.g==="flg"){$("#main").innerHTML=flgPage();return}
+  if(S.g==="rlab"){$("#main").innerHTML=rlabPage();return}
   if(S.g==="inc"){$("#main").innerHTML=incPage();return}
   if(S.g==="qa"){$("#main").innerHTML=qaTab();return}
   if(S.g==="cres"){$("#main").innerHTML=crPage();return}
@@ -4838,12 +4848,12 @@ const repsOf=k=>k==="t1"?(REPS.d||{}):((REPS.n||{})[k]||{});
 function repLoad(){if(REPS.busy||REPS.d)return;if(DEMO){const T=DEMO.trep||{};REPS.d=T.t1||{};REPS.n={t2:T.t2||{},t3:T.t3||{},y:T.y||{}};return}REPS.busy=true;
   Promise.all([F.getDocs(F.collection(db(),"termReports")).then(q=>{const o={};q.forEach(x=>o[x.id.toLowerCase()]=(x.data()||{}).t1||null);return o}),
     F.getDocs(F.collection(db(),"termReportsN")).then(q=>{const o={t2:{},t3:{},y:{}};q.forEach(x=>{const i=x.id.indexOf("_"),k=x.id.slice(0,i);if(o[k])o[k][x.id.slice(i+1).toLowerCase()]=x.data()||null});return o})])
-    .then(([d,n])=>{REPS.d=d;REPS.n=n},e=>{REPS.err=e.message||String(e)}).then(()=>{REPS.busy=false;if(S.reps||S.place==="reports")render()})}
+    .then(([d,n])=>{REPS.d=d;REPS.n=n},e=>{REPS.err=e.message||String(e)}).then(()=>{REPS.busy=false;if(S.reps||S.place==="reports"||S.g==="rlab")render()})}
 // 📣 Publish the draft reports of a group (Roger, 24 Nov 2026: "students see them tomorrow as a draft and then we'll prepare the new version.
 // Can you make a publish draft button?"): teams/{group}.repPub.t1 = when; the Firestore rules then let the group's students read their own
 // termReports/{email} at any time, and their board shows 📄 My Term 1 report (draft). 🔒 Hide sets it back to null.
-function repPublish(gid,on,k=repTerm()){const g=GR.find(x=>x.id===gid);if(!g)return;const nm=repTName(k);
-  if(!confirm(on?`Show the draft ${repTNs(k)} to ${g.name}?\n\nEach student can open their own report on their board (📄 ${nm} · draft), check it, finish what is missing and tell you about any mistake with ⚠️ Report a problem. They never see anyone else's.`
+function repPublish(gid,on,k=repTerm(),quiet){const g=GR.find(x=>x.id===gid);if(!g)return;const nm=repTName(k);
+  if(!quiet&&!confirm(on?`Show the draft ${repTNs(k)} to ${g.name}?\n\nEach student can open their own report on their board (📄 ${nm} · draft), check it, finish what is missing and tell you about any mistake with ⚠️ Report a problem. They never see anyone else's.`
     :`Hide the ${repTNs(k)} of ${g.name}?\n\nStudents can't open them any more, and they are a draft again.`))return;
   const v=on?new Date().toISOString():null,t=S.D.tm[gid]=S.D.tm[gid]||{};t.repPub=Object.assign({},t.repPub,{[k]:v});
   const o={repPub:{[k]:v}};if(!on){t.repFinal=Object.assign({},t.repFinal,{[k]:null});o.repFinal={[k]:null}}const p=put(["teams",gid],o);render();if(p)p.catch(e=>alert("Could not save it: "+e.message))}
@@ -4854,8 +4864,8 @@ function repPublish(gid,on,k=repTerm()){const g=GR.find(x=>x.id===gid);if(!g)ret
 // the student's report then shows each level (NA–AE in words) with no mark out of 10, no points and no % (today.html S.repLv)
 function repLvSet(gid,on,k=repTerm()){const t=S.D.tm[gid]=S.D.tm[gid]||{};t.repLv=Object.assign({},t.repLv,{[k]:on||null});
   const p=put(["teams",gid],{repLv:{[k]:on||null}});render();if(p)p.catch(e=>alert("Could not save it: "+e.message))}
-function repFinal(gid,on,k=repTerm()){const g=GR.find(x=>x.id===gid);if(!g)return;const nm=repTName(k);
-  if(!confirm(on?`Publish the final version of the ${repTNs(k)} of ${g.name}?\n\nEvery student sees their report as it is now, as the final version (no "draft"), on their board, and it no longer changes with their work. You can still 🔄 rebuild any report or go back to draft.`
+function repFinal(gid,on,k=repTerm(),quiet){const g=GR.find(x=>x.id===gid);if(!g)return;const nm=repTName(k);
+  if(!quiet&&!confirm(on?`Publish the final version of the ${repTNs(k)} of ${g.name}?\n\nEvery student sees their report as it is now, as the final version (no "draft"), on their board, and it no longer changes with their work. You can still 🔄 rebuild any report or go back to draft.`
     :`Take the ${repTNs(k)} of ${g.name} back to draft?\n\nStudents still see them, labelled draft again, and they change with their work.`))return;
   // the final version is published too; back to draft keeps the draft shown
   const v=on?new Date().toISOString():null,t=S.D.tm[gid]=S.D.tm[gid]||{},pv=((t.repPub||{})[k])||v;t.repFinal=Object.assign({},t.repFinal,{[k]:v});
@@ -4880,11 +4890,11 @@ function trepFirstLatest(pg,lps){const o={},st=key=>{for(const l of Object.value
   Object.values(o).forEach(y=>{y.first=Math.round(y.f/y.m*100);y.latest=Math.round(y.l/y.m*100)});return o}
 // Term 2, Term 3 and the year (k ≠ "t1"): each student's points come from their own class games (elTrepScope, as their page builds it), the
 // daily work counts every tab taught in the term, and the report goes to termReportsN/{k}_{email} with its points' words (wk).
-async function repRebuild(gid,one,k=repTerm()){const g=GR.find(x=>x.id===gid);if(!g||REPS.rb)return;
+async function repRebuild(gid,one,k=repTerm(),quiet){const g=GR.find(x=>x.id===gid);if(!g||REPS.rb)return;
   const course=g.course,C=k==="t1"?((window.EL_TREP||{}).t1||{})[course]:true;if(!window.elTrepBuild||!window.elTrepScope||!C){alert("The report builder did not load. Reload the page (Ctrl+Shift+R) and try again.");return}
   // one student or the whole group (Roger, 28 Nov 2026: "redo the report, individually or all the reports at once")
   const studs=((REPS.studs||{})[gid]||[]).filter(s=>s.uid&&s.email&&!s.tester&&!s.away&&(!one||String(s.email).toLowerCase()===one));if(!studs.length)return;
-  if(!one&&!confirm(`Rebuild the ${repTNs(k)} of ${g.name} from their work now?\n\n${studs.length} students. It reads each student's class games once (${studs.length} reads) and saves their report again: what they see, if the drafts are published, changes at once.`))return;
+  if(!one&&!quiet&&!confirm(`Rebuild the ${repTNs(k)} of ${g.name} from their work now?\n\n${studs.length} students. It reads each student's class games once (${studs.length} reads) and saves their report again: what they see, if the drafts are published, changes at once.`))return;
   REPS.rb=gid;REPS.rb1=one||null;render();
   try{const lps=await trepLps(course),LS1={"2eso":"2eso-my-real-routine","4eso":"4eso-my-real-routine"}[course],LS2={"2eso":"2eso-free-time-live","4eso":"4eso-seasons-and-celebrations"}[course];
     const [from,to]=elTermSpan("t1"),upTo=ELWeek.add(to,1),inf=id=>S.D.ls[id]||{},taught=elTrepTaught(gid,inf,upTo),at=new Date().toISOString();let n=0;
@@ -4907,7 +4917,7 @@ async function repRebuild(gid,one,k=repTerm()){const g=GR.find(x=>x.id===gid);if
       if(!DEMO){const old=await repOld(email);if(old)await repKeep(email,old,at);
         await Promise.all([F.setDoc(F.doc(db(),"termReports",email),{t1:pub}),F.setDoc(F.doc(db(),"termReportsT",email),{t1:{firstLatest:trepFirstLatest(pg,lps)}})])}
       if(REPS.d)REPS.d[email]=pub;n++}
-    REPS.done={g:gid,n,at,one:one||null,k}}
+    REPS.done={g:gid,n,at,one:one||null,k};if(!one)(REPS.doneG=REPS.doneG||{})[gid+"."+k]={n,at}}
   catch(e){console.warn("rebuild reports",e);alert("Could not rebuild the reports: "+(e.message||e))}
   REPS.rb=null;REPS.rb1=null;render()}
 // ↩ Earlier versions (Roger, 28 Nov 2026: "I want to have the old reports saved in case there's a problem with the new ones"): before a 🔄 Rebuild
@@ -4941,11 +4951,8 @@ function repBakBox(grp){const B=REPS.bak&&REPS.bak.g===grp.id&&(REPS.bak.k||"t1"
   const rows=Object.entries(by).sort((a,b)=>b[0]<a[0]?-1:1).map(([w,y])=>`<li style="margin:6px 0">The reports before the change of <b>${esc(repWhen(w))}</b> <span class="muted">(${y.n} report${y.n>1?"s":""}${y.made?", made "+esc(repWhen(y.made)):""})</span> <button class="chip" data-do="repback" data-g="${grp.id}" data-v="${esc(w)}" ${REPS.rb?"disabled":""}>↩ Put these back</button></li>`).join("");
   return `<div class="box" style="margin:0 0 10px"><b>↩ Earlier versions of the reports</b> <button class="chip" data-do="repbakx" style="float:right">✕ Close</button>`
     +(rows?`<ul style="margin:8px 0 0;padding-left:18px">${rows}</ul>`:`<p class="muted" style="margin:6px 0 0">None yet: the first 🔄 Rebuild keeps the reports it replaces here.</p>`)+`</div>`}
-function repView(grp,studs,place){repLoad();(REPS.studs=REPS.studs||{})[grp.id]=studs;
-  const back=place?"":`<div class="bar"><button class="chip" data-do="repclose">‹ Back to ${esc(grp.name)}</button></div>`;
-  if(REPS.err)return back+`<div class="box"><p class="muted">Couldn't read the reports: ${esc(REPS.err)}</p></div>`;
-  if(!REPS.d)return back+`<div class="box"><p class="muted">Loading the reports…</p></div>`;
-  const K=repTerm(),RD=repsOf(K);
+// one student's line of a group's 📄 Term reports list (also 📄 Report lab, with pre = the group cell before the name)
+function repRowFn(grp,K,pre){const RD=repsOf(K);
   const PF={steady:["🟢","Steady"],behind:["🟡","Behind"],last:["🟠","Last minute"],none:["🔴","Nothing done"]};
   // every English sentence has its Catalan, to copy into the butlletí de notes (Roger, 28 Nov 2026); older saved reports have only their own language
   const tx=h=>String(h||"").replace(/<[^>]+>/g,""),CP0=[];((((window.EL_TREP||{}).t1||{})[grp.course]||{}).lss||[]).forEach(l=>l.pts.forEach(p=>CP0.push(p.ca||p.en)));
@@ -4958,13 +4965,19 @@ function repView(grp,studs,place){repLoad();(REPS.studs=REPS.studs||{})[grp.id]=
   const piCa=s=>incProf(s).some(k=>k==="cur"||k==="nou")?"\n\nL'alumne/a ha estat avaluat/da d'acord amb els criteris del seu pla de suport individualitzat (PI).":"";
   const incTag=s=>incHas(s)?` <span title="${esc("🤝 Inclusion: "+(EL_INC_ADAPT.filter(a=>incOf(s)[a[0]]).map(a=>a[2]).join(" · ")||"a profile, no adaptation")+(piCa(s)?" · 📋 Copy the comment in Catalan adds the PI line":""))}">🤝</span>`:"";
   const rb1=s=>{const e=String(s.email||"").toLowerCase(),on=REPS.rb1===e;return `<button class="chip" data-do="reprb1" data-g="${grp.id}" data-v="${esc(e)}" ${REPS.rb?"disabled":""} title="Rebuild this report from their work now">${on?"⏳":"🔄"} Rebuild</button>`};
-  const rows=studs.filter(s=>!s.tester&&s.uid).map(s=>{const R=RD[String(s.email||"").toLowerCase()],T=(R&&R.time)||{},pf=PF[T.profile]||["",""];
-    return `<tr><td style="text-align:left"><a href="today.html?student=${encodeURIComponent(s.uid)}${hashK}" target="_blank" rel="noopener"><b>${name(s)}</b></a>${incTag(s)}</td>`
+  return s=>{const R=RD[String(s.email||"").toLowerCase()],T=(R&&R.time)||{},pf=PF[T.profile]||["",""];
+    return `<tr data-rq="${esc(String(name(s)).replace(/<[^>]+>/g,"").toLowerCase())}">${pre?pre(s):""}<td style="text-align:left"><a href="today.html?student=${encodeURIComponent(s.uid)}${hashK}" target="_blank" rel="noopener"><b>${name(s)}</b></a>${incTag(s)}</td>`
       +(R?`<td>${pf[0]} ${pf[1]}</td><td class="n">${T.done??"–"} / ${T.due??"–"}</td><td class="n" style="color:${elPctCol(T.inWeek||0)};font-weight:700">${T.inWeek??"–"}%</td><td class="n">${T.lastMin??"–"}%</td>`
         +`<td style="text-align:left;font-size:13px;max-width:460px"><details><summary style="font:400 13px system-ui,sans-serif;cursor:pointer;text-align:left">${esc(String(R.comment||"").replace(/<[^>]+>/g,"").slice(0,90))}…</summary><p style="margin:6px 0;font-size:13.5px;line-height:1.45">${esc(tx(R.comment))}</p>${R.lang==="en"&&R.commentCa?`<p style="margin:6px 0;font-size:13.5px;line-height:1.45;color:#475569"><b>Català:</b> ${esc(tx(R.commentCa))}</p>`:""}`
         +`<div class="bar" style="gap:6px"><button class="chip" data-do="hwcopy" data-msg="${esc(tx(R.commentCa||R.comment)+piCa(s))}">📋 Copy the comment in Catalan</button>${ptsCa(R)?`<button class="chip" data-do="hwcopy" data-msg="${esc(ptsCa(R))}">📋 Copy each point in Catalan</button>`:""}</div></details></td>`
         +`<td style="white-space:nowrap"><a class="chip" href="today.html?student=${encodeURIComponent(s.uid)}${hashK}" target="_blank" rel="noopener">📄 Open ↗</a> ${rb1(s)}</td>`
-      :`<td colspan="5" class="muted">No report yet</td><td style="white-space:nowrap">${rb1(s)}</td>`)+`</tr>`}).join("");
+      :`<td colspan="5" class="muted">No report yet</td><td style="white-space:nowrap">${rb1(s)}</td>`)+`</tr>`}}
+function repView(grp,studs,place){repLoad();(REPS.studs=REPS.studs||{})[grp.id]=studs;
+  const back=place?"":`<div class="bar"><button class="chip" data-do="repclose">‹ Back to ${esc(grp.name)}</button></div>`;
+  if(REPS.err)return back+`<div class="box"><p class="muted">Couldn't read the reports: ${esc(REPS.err)}</p></div>`;
+  if(!REPS.d)return back+`<div class="box"><p class="muted">Loading the reports…</p></div>`;
+  const K=repTerm(),RD=repsOf(K);
+  const rows=studs.filter(s=>!s.tester&&s.uid).map(repRowFn(grp,K)).join("");
   const n=k=>studs.filter(s=>{const R=RD[String(s.email||"").toLowerCase()];return R&&R.time&&R.time.profile===k}).length;
   const pub=((S.D.tm[grp.id]||{}).repPub||{})[K];
   const fin=((S.D.tm[grp.id]||{}).repFinal||{})[K],when=v=>esc(new Date(v).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+", "+new Date(v).toTimeString().slice(0,5));
@@ -4988,6 +5001,88 @@ function repView(grp,studs,place){repLoad();(REPS.studs=REPS.studs||{})[grp.id]=
     +`<button class="chip" data-do="repbak" data-g="${grp.id}" ${REPS.rb?"disabled":""} title="The reports as they were before each 🔄 Rebuild: put them back if something went wrong">↩ Earlier versions</button></div>`+(DEMO?"":repBakBox(grp));
   return back+`<div class="box"><h2>📄 ${esc(repTNs(K).replace(/^f/,"F"))} · ${esc(grp.name)}</h2>${tBar}${tNote}${pubBar}${lvBar}${rbBar}<p class="muted">🟢 ${n("steady")} steady · 🟡 ${n("behind")} behind · 🟠 ${n("last")} last minute · 🔴 ${n("none")} nothing done.</p>`
     +`<div style="overflow-x:auto"><table class="t"><thead><tr><th>Student</th><th>How they worked</th><th>Done</th><th>In the class week</th><th>Last minute</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+// ---- 📄 Report lab (Roger, 29 Nov 2026: "I want a report lab where I can manage all the groups at once"): every group's term reports on one
+// page, for the report chosen at the top (Term 1, 2, 3 or the year: the same el_rep_term as each group's 📄 Term reports). One line per
+// group: its students, the reports saved and when, how they worked, what students see (🔒 hidden · 📣 draft · ✅ final), 🔢 only the level,
+// how old the dashboard's copy of the work is (🔄 Update) and the group's own buttons. Above it, the ✓ group chips (all by default) choose
+// which groups one button acts on: 🔄 Rebuild the reports (group after group, one confirm), 📣 Show them the draft, ✅ Publish the final
+// version, ✏️ Back to draft, 🔒 Hide, 🔢 Only the level / The level and the mark, and 🖨 PDF for ESFERA (one PDF, group after group, each by
+// first surname). Below, every student of those groups in one list (each group's own lines, with the group first), filtered by how they
+// worked or No report yet, and 🔍 Find. No Firestore reads of its own: the reports are the ones each group page reads (repLoad).
+const RLAB={off:new Set(),pf:"all",q:"",run:null};
+const rlabSel=()=>GR.filter(g=>!RLAB.off.has(g.id));
+const rlabStuds=g=>Object.values(S.P||{}).filter(s=>s.group===g.id&&!s.away&&!s.tester).sort(byName);
+const rlabTx=h=>String(h||"").replace(/<[^>]+>/g,"");
+function rlabPage(){repLoad();GR.forEach(g=>{(REPS.studs=REPS.studs||{})[g.id]=rlabStuds(g)});
+  const head=`<div class="ph"><h1>📄 Report lab</h1><div class="sub">Every group's term reports on one page: rebuild, show, publish and print them for all the groups at once</div></div>`;
+  if(REPS.err)return head+`<div class="box"><p class="muted">Couldn't read the reports: ${esc(REPS.err)}</p></div>`;
+  if(!REPS.d)return head+`<div class="box"><p class="muted">Loading the reports…</p></div>`;
+  const K=repTerm(),RD=repsOf(K),tm=g=>S.D.tm[g.id]||{},busy=!!(RLAB.run||REPS.rb),sel=rlabSel(),dis=busy?" disabled":"";
+  const pill=(bg,fg,h)=>`<span class="rlpill" style="background:${bg};color:${fg}">${h}</span>`;
+  const big=(d,v,bg,h,t)=>`<button class="rlbig" data-do="${d}" data-v="${v}" style="background:${bg}" title="${esc(t)}"${dis||(!sel.length?" disabled":"")}>${h}</button>`;
+  const PF=[["steady","🟢","Steady"],["behind","🟡","Behind"],["last","🟠","Last minute"],["none","🔴","Nothing done"]];
+  const em=s=>String(s.email||"").toLowerCase();
+  // which report: a dot with how many groups' students can see it
+  const tBar=`<div class="bar" role="group" aria-label="Which report" style="margin:2px 0 10px;gap:6px">${REP_TS.map(([k,l])=>{const n=GR.filter(g=>((tm(g).repPub||{})[k])).length;
+    return `<button class="chip${k===K?" on":""}" data-do="repterm" data-v="${k}" aria-pressed="${k===K}"${dis}>${esc(l)}${n?` <small title="${n} of ${GR.length} groups can see it">· shown in ${n}/${GR.length}</small>`:""}</button>`}).join("")}</div>`;
+  const st=g=>{const ss=REPS.studs[g.id].filter(s=>s.uid),R=ss.map(s=>RD[em(s)]).filter(Boolean),c={};R.forEach(r=>{const p=r.time&&r.time.profile;if(p)c[p]=(c[p]||0)+1});
+    return {n:ss.length,has:R.length,c,last:R.map(r=>r.at).filter(Boolean).sort().pop()}};
+  const see=g=>{const pub=(tm(g).repPub||{})[K],fin=(tm(g).repFinal||{})[K];
+    return fin&&pub?pill("#dcfce7","#166534",`✅ Final version <small>since ${esc(repWhen(fin))}</small>`):pub?pill("#fef3c7","#92400e",`📣 Draft <small>since ${esc(repWhen(pub))}</small>`):pill("#f1f5f9","#334155","🔒 Hidden")};
+  const gBtn=g=>{const pub=(tm(g).repPub||{})[K],fin=(tm(g).repFinal||{})[K],b=(d,v,h)=>`<button class="chip" data-do="${d}" data-g="${g.id}" data-v="${v}"${dis}>${h}</button>`;
+    return (fin&&pub?b("repfin",0,"✏️ Back to draft")+b("reppub",0,"🔒 Hide"):pub?b("repfin",1,"✅ Final")+b("reppub",0,"🔒 Hide"):b("reppub",1,"📣 Draft")+b("repfin",1,"✅ Final"))};
+  const rb=g=>REPS.rb===g.id?"⏳ Rebuilding…":"🔄 Rebuild",dn=g=>(REPS.doneG||{})[g.id+"."+K];
+  // one card per group (a table of 8 columns was too cramped on a Chromebook)
+  const gCards=GR.map(g=>{const x=st(g),on=!RLAB.off.has(g.id),lv=!!((tm(g).repLv||{})[K]),miss=x.n-x.has;
+    return `<div class="rlcard${on?"":" rloff"}"><div class="rlch"><b>${esc(g.name)}</b><span class="muted">${x.n} students</span>${see(g)}</div>`
+      +`<div class="rlrow"><span class="rlk">Reports</span><span><b>${x.has} / ${x.n}</b>${miss?` <span class="rlwarn" title="Press 🔄 Rebuild to make them">❔ ${miss} without one</span>`:""} <span class="muted rlsm">${x.last?"· last built "+esc(repWhen(x.last)):"· none built yet"}${dn(g)?` · ✅ ${dn(g).n} rebuilt ${esc(new Date(dn(g).at).toTimeString().slice(0,5))}`:""}</span></span></div>`
+      +`<div class="rlrow"><span class="rlk">How they worked</span><span>${PF.map(([k,i,l])=>`<span class="rlpf" title="${esc(l)}">${i} ${x.c[k]||0}</span>`).join("")}</span></div>`
+      +`<div class="rlrow"><span class="rlk">🔢 Students see</span><span><button class="chip${lv?"":" on"}" data-do="replv" data-g="${g.id}" data-v="0" aria-pressed="${!lv}"${dis}>Level and mark</button><button class="chip${lv?" on":""}" data-do="replv" data-g="${g.id}" data-v="1" aria-pressed="${lv}"${dis}>Only the level</button></span></div>`
+      +`<div class="rlrow"><span class="rlk">Work as of</span><span>${esc(whenAt(AT.g[g.id]))} <button class="mini" data-load="${g.id}" title="Fetch this group's latest work before rebuilding (about a quarter of everything)"${dis}>🔄 Update</button></span></div>`
+      +`<div class="rlbtns"><button class="chip" data-do="reprb" data-g="${g.id}" title="Rebuild this group's reports from their work now"${dis}>${rb(g)}</button>${gBtn(g)}<button class="chip" data-do="esfopen" data-g="${g.id}" title="This group's PDF for ESFERA"${dis}>🖨 ESFERA</button><button class="chip" data-do="rlabgo" data-g="${g.id}" title="Open this group's 📄 Term reports">Open ›</button></div></div>`}).join("");
+  const chips=`<div class="bar" role="group" aria-label="Which groups" style="gap:6px;align-items:center"><span>Groups:</span>${GR.map(g=>{const on=!RLAB.off.has(g.id);return `<button class="chip${on?" on":""}" data-do="rlabtick" data-g="${g.id}" aria-pressed="${on}"${dis}>${on?"✓ ":""}${esc(g.name)}</button>`}).join("")}`
+    +`<button class="chip" data-do="rlabtick" data-g="${RLAB.off.size?"all":"none"}"${dis}>${RLAB.off.size?"Tick all":"Untick all"}</button></div>`;
+  const names=sel.map(g=>g.name).join(", ")||"no group";
+  const run=RLAB.run?`<p class="rlrun">⏳ Rebuilding <b>${esc(RLAB.run.g)}</b> (group ${RLAB.run.i} of ${RLAB.run.of})… Keep this page open.</p>`
+    :RLAB.doneAt&&RLAB.doneAt.k===K?`<p class="rlok">✅ ${esc(RLAB.doneAt.n)} reports rebuilt in ${esc(RLAB.doneAt.g)} at ${esc(new Date(RLAB.doneAt.at).toTimeString().slice(0,5))}.</p>`:"";
+  const bulk=`<div class="box"><h2>All the ticked groups at once</h2>${chips}<div class="bar rlbulk">`
+    +big("rlabrb","","#1d4ed8","🔄 Rebuild the reports",`Works out every report of ${names} again from the students' work, group after group. The reports it replaces are kept (↩ Earlier versions on each group's page).`)
+    +big("rlabpub",1,"#b45309","📣 Show them the draft",`Every student of ${names} can open their report (labelled draft) and tell you about mistakes.`)
+    +big("rlabfin",1,"#166534","✅ Publish the final version",`Every student of ${names} sees their saved report as the final version.`)
+    +`<button class="chip" data-do="rlabfin" data-v="0"${dis}>✏️ Back to draft</button><button class="chip" data-do="rlabpub" data-v="0"${dis}>🔒 Hide</button>`
+    +`<span class="rlsep"></span><span>🔢 Students see:</span><button class="chip" data-do="rlablv" data-v="0"${dis}>The level and the mark</button><button class="chip" data-do="rlablv" data-v="1"${dis}>Only the level</button>`
+    +`<span class="rlsep"></span><button class="chip" data-do="esfopen" data-g="all" title="One PDF with every ticked group, group after group, each sorted by first surname"${dis||(!sel.length?" disabled":"")}>🖨 PDF for ESFERA (ticked groups)</button></div>${run}`
+    +`<p class="muted rlsm" style="margin:6px 0 0">Each button acts on ${esc(names)} for the ${esc(repTNs(K))}. 🔄 Rebuild uses the students' work as of the time on each group's card: press 🔄 Update there first for the latest. It reads each student's class games once.</p></div>`;
+  const gBox=`<div class="box"><h2>📄 ${esc(repTNs(K).replace(/^f/,"F"))} · every group</h2><div class="rlcards">${gCards}</div></div>`;
+  // every student of the ticked groups, filtered
+  const q=RLAB.q.trim().toLowerCase(),all=sel.flatMap(g=>REPS.studs[g.id].filter(s=>s.uid).map(s=>({g,s,R:RD[em(s)]})));
+  const okPf=x=>RLAB.pf==="all"||(RLAB.pf==="no"?!x.R:!!(x.R&&x.R.time&&x.R.time.profile===RLAB.pf));
+  const cnt=k=>all.filter(x=>k==="no"?!x.R:x.R&&x.R.time&&x.R.time.profile===k).length;
+  const fbar=`<div class="bar" role="group" aria-label="Show" style="gap:6px;align-items:center"><span>Show:</span>`
+    +[["all","All",all.length],...PF.map(([k,i,l])=>[k,i+" "+l,cnt(k)]),["no","❔ No report yet",cnt("no")]].map(([k,l,n])=>`<button class="chip${RLAB.pf===k?" on":""}" data-do="rlabpf" data-v="${k}" aria-pressed="${RLAB.pf===k}">${esc(l)} <small>${n}</small></button>`).join("")
+    +`<input id="rlabq" type="search" placeholder="🔍 Find a student" value="${esc(RLAB.q)}" autocomplete="off" style="margin-left:auto;padding:5px 10px;border:1px solid #cbd5e1;border-radius:999px;font:inherit;min-width:180px"></div>`;
+  const rows=sel.map(g=>{const f=repRowFn(g,K,()=>`<td style="text-align:left;white-space:nowrap"><b>${esc(g.name)}</b></td>`);
+    return all.filter(x=>x.g===g&&okPf(x)).map(x=>f(x.s).replace("<tr ",`<tr${q&&!rlabTx(name(x.s)).toLowerCase().includes(q)?" hidden":""} `)).join("")}).join("");
+  const sBox=`<div class="box"><h2>👥 Every student <small class="muted">${all.length} in ${esc(names)}</small></h2>${fbar}`
+    +(rows?`<div style="overflow-x:auto"><table class="t" id="rlabt"><thead><tr><th>Group</th><th>Student</th><th>How they worked</th><th>Done</th><th>In the class week</th><th>Last minute</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="muted">No student here.</p>`)+`</div>`;
+  return head+tBar+bulk+gBox+sBox}
+// one confirm, then every ticked group
+async function rlabRebuild(){const K=repTerm(),gs=rlabSel();if(!gs.length||RLAB.run||REPS.rb)return;
+  const n=gs.reduce((a,g)=>a+rlabStuds(g).filter(s=>s.uid&&s.email).length,0),old=gs.map(g=>[g,AT.g[g.id]||0]).sort((a,b)=>a[1]-b[1])[0];
+  if(!confirm(`Rebuild the ${repTNs(K)} of ${gs.map(g=>g.name).join(", ")} from their work now?\n\n${n} students, one group after the other. It reads each student's class games once (${n} reads) and saves their report again: what they see, if the reports are shown, changes at once. The reports it replaces are kept (↩ Earlier versions).\n\nThe students' work is this page's copy (the oldest: ${old[0].name}, ${whenAt(old[1])}). For the latest, press 🔄 Update on its card first.`))return;
+  let tot=0;
+  for(const [i,g] of gs.entries()){RLAB.run={i:i+1,of:gs.length,g:g.name};render();await repRebuild(g.id,null,K,true);tot+=((REPS.doneG||{})[g.id+"."+K]||{}).n||0}
+  RLAB.run=null;RLAB.doneAt={k:K,n:tot,g:gs.map(g=>g.name).join(", "),at:new Date().toISOString()};render()}
+function rlabPub(on){const K=repTerm(),gs=rlabSel();if(!gs.length)return;const nm=gs.map(g=>g.name).join(", ");
+  if(!confirm(on?`Show the draft ${repTNs(K)} to ${nm}?\n\nEach student can open their own report on their board (📄 ${repTName(K)} · draft), check it, finish what is missing and tell you about any mistake with ⚠️ Report a problem. They never see anyone else's.`
+    :`Hide the ${repTNs(K)} of ${nm}?\n\nStudents can't open them any more, and they are a draft again.`))return;
+  gs.forEach(g=>{if(!on!==!((S.D.tm[g.id]||{}).repPub||{})[K])repPublish(g.id,on,K,true)})}   // a group already shown keeps its date
+function rlabFin(on){const K=repTerm(),gs=rlabSel();if(!gs.length)return;const nm=gs.map(g=>g.name).join(", ");
+  if(!confirm(on?`Publish the final version of the ${repTNs(K)} of ${nm}?\n\nEvery student sees their report as it is now, as the final version (no "draft"), on their board, and it no longer changes with their work. You can still 🔄 rebuild any report or go back to draft.`
+    :`Take the ${repTNs(K)} of ${nm} back to draft?\n\nStudents still see them, labelled draft again, and they change with their work. A group whose reports are hidden stays hidden.`))return;
+  gs.forEach(g=>{if(on||((S.D.tm[g.id]||{}).repFinal||{})[K])repFinal(g.id,on,K,true)})}
+const rlabFilter=()=>{const q=RLAB.q.trim().toLowerCase();document.querySelectorAll("#rlabt tbody tr").forEach(r=>{r.hidden=!!q&&!(r.dataset.rq||"").includes(q)})};
+document.addEventListener("input",e=>{if(e.target.id!=="rlabq")return;RLAB.q=e.target.value;rlabFilter()});
 // 🖨 PDF for ESFERA (Roger, 29 Nov 2026: "when I do the reports, a pdf document (if I choose the option, where I can choose English, Catalan
 // or both) is created with the comments organized by the first surname of the students… Each student should have Competences worked, criteria
 // nivell d'assoliment (with NA-AE) and number 0-10, and 0-4) and the average… This is the info I'll use to post their marks on ESFERA"): on a
@@ -5014,15 +5109,16 @@ function esfData(grp,studs,K){const lss=EL_LS.filter(l=>l.course===grp.course),i
         return {c,m:(agg(rc).c[k]||{}).m,by:[...new Set(rc.map(r=>r.it.l))].sort((a,b)=>EL_LS.indexOf(a)-EL_LS.indexOf(b)).map(l=>({l,m:(agg(rc.filter(r=>r.it.l===l)).c[k]||{}).m})).filter(x=>x.m!=null)}}).filter(x=>x.m!=null)}));
     const mark=n?termFinal(byComp(rw).mark,n<=now?termBonus(s,t,best):0,n<=now&&incNet(s,t,rw)):(y=>({m:y,base:yearOf(all).mark,b:0,net:false}))(Y.yMark(s,all));
     return {s,comps,mark}})}
-function esfOpen(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTerm(),ch=(d,v,on,l)=>`<button class="chip${on?" on":""}" data-do="${d}" data-g="${gid}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+function esfOpen(gid){const g=gid==="all"?{name:rlabSel().map(x=>x.name).join(", ")}:GR.find(x=>x.id===gid);if(!g||!g.name)return;const K=repTerm(),ch=(d,v,on,l)=>`<button class="chip${on?" on":""}" data-do="${d}" data-g="${gid}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
   dlg(`<h3>🖨 PDF for ESFERA · ${esc(g.name)} · ${esc(K==="y"?"Whole year":(REP_TS.find(([k])=>k===K)||[,""])[1])}</h3>`
     +`<p class="muted">One student per page, sorted by first surname: each competence worked and its criteria with the level (NA–AE), the mark out of 10 and out of 4, the ${K==="y"?"year":"term"} mark the same way, the PI and the adaptations made (never a need), and the comment.</p>`
     +`<div class="bar" style="gap:6px;align-items:center"><span>Language:</span>${ch("esflang","en",ESF.lang==="en","English")}${ch("esflang","ca",ESF.lang==="ca","Català")}${ch("esflang","both",ESF.lang==="both","Both")}</div>`
     +`<div class="bar" style="gap:6px;align-items:center"><span>0–4:</span>${ch("esfn4","dec",ESF.n4!=="whole","with decimals (mark ÷ 2.5)")}${ch("esfn4","whole",ESF.n4==="whole","whole numbers (NA 1 · AS 2 · AN 3 · AE 4)")}</div>`
     +`<div class="row"><button data-do="esfgo" data-g="${gid}" style="background:#166534;color:#fff">🖨 Make the PDF</button> <span class="muted">It opens in a new tab: choose <b>Save as PDF</b> in the print window.</span></div>`)}
-function esfMake(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTerm(),RD=repsOf(K),studs=((REPS.studs||{})[gid]||[]);
-  const D=esfData(g,studs,K),GAPS=new Set(),key=s=>{const n=nameOf(s)||{};return [n.surname1||fullName(s),n.surname2||"",n.first||""].join(" ")};
-  D.sort((a,b)=>key(a.s).localeCompare(key(b.s),"ca",{sensitivity:"base"}));
+// gid "all" = the groups ticked in 📄 Report lab, one after the other (each sorted by first surname), in one PDF
+function esfMake(gid){const gs=gid==="all"?rlabSel():GR.filter(x=>x.id===gid);if(!gs.length)return;const K=repTerm(),RD=repsOf(K),gN=gs.map(x=>x.name).join(", ");
+  const GAPS=new Set(),key=s=>{const n=nameOf(s)||{};return [n.surname1||fullName(s),n.surname2||"",n.first||""].join(" ")};
+  const D=gs.flatMap(g=>esfData(g,((REPS.studs||{})[g.id]||[]),K).sort((a,b)=>key(a.s).localeCompare(key(b.s),"ca",{sensitivity:"base"})).map(x=>Object.assign(x,{g})));
   const L=ESF.lang,en=L!=="ca",ca=L!=="en",two=(e,c)=>en&&ca?`${e} / ${c}`:en?e:c,tx=h=>String(h||"").replace(/<[^>]+>/g,"");
   const tName=K==="y"?two("Whole year","Curs sencer"):two((REP_TS.find(([k])=>k===K)||[,""])[1],{t1:"1r trimestre",t2:"2n trimestre",t3:"3r trimestre"}[K]);
   const DEGN={NA:["Not satisfactory","No assoliment"],AS:["Satisfactory","Assoliment satisfactori"],AN:["Very good","Assoliment notable"],AE:["Excellent","Assoliment excel·lent"]};
@@ -5037,7 +5133,7 @@ function esfMake(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTer
   // no 🛟 / 🤏 note (Roger, 29 Nov 2026: "no posis allò del 4,7 que arriba al 5, ja que això no és oficial sinó una decisió personal"): the mark as the website shows it
   const mk=x=>{const M=x.mark,why=M.b&&!M.net?f1(M.base)+" + "+elNum(M.b,"en")+" ⭐":"";
     return `<tr class="avg"><td><b>${K==="y"?two("Year mark","Nota del curs"):two("Term "+K.slice(1)+" mark","Nota del "+({t1:"1r",t2:"2n",t3:"3r"}[K]||"")+" trimestre")}</b>${why?`<div class="ct">${esc(why)}</div>`:""}</td>${cells(M.m)}</tr>`};
-  const page=x=>{const s=x.s,R=RD[String(s.email||"").toLowerCase()];
+  const page=x=>{const s=x.s,g=x.g,R=RD[String(s.email||"").toLowerCase()];
     const rows=x.comps.map(c=>`<tr class="comp"><td><b>${esc(compName(c.k))}</b></td>${cells(c.m)}</tr>`+c.crits.map(z=>`<tr class="crit"><td>${two("Criterion","Criteri")} ${esc(z.c)}<div class="ct">${esc(elCriterion(g.course,z.c)||"")}</div>${(z.by||[]).map(b=>{const d=elDegree(Math.round(b.m*10)/10),I=esfInd(b.l.id,z.c,d);
         if(!I)GAPS.add(`${window.elLsNum?elLsNum(b.l):b.l.id} ${z.c}`);
         return `<div class="ind"><b>${esc(window.elLsNum?elLsNum(b.l):b.l.id)} · ${two("Indicator","Indicador")} ${d}:</b> ${I?esc(I.t)+(I.ca?"":` <i>(${two("no Catalan version yet","encara sense versió en català")})</i>`):`<i>${two("no indicator yet","encara sense indicador")}</i>`}</div>`}).join("")}</td>${cells(z.m)}</tr>`).join("")).join("");
@@ -5049,7 +5145,7 @@ function esfMake(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTer
         :`<p class="muted">${two("No marks yet.","Encara no hi ha notes.")}</p>`)
       +`<div class="cm">${cmt(s,R)}</div><div class="ft">© ${new Date().getFullYear()} Roger Beltran · English Lab · All rights reserved</div></section>`};
   const PAGES=D.length?D.map(page).join(""):`<section><p>${two("No students.","No hi ha alumnes.")}</p></section>`;   // first: it fills GAPS
-  const html=`<!doctype html><html lang="${L==="ca"?"ca":"en"}"><head><meta charset="utf-8"><title>ESFERA · ${esc(g.name)} · ${esc(tName)}</title><style>
+  const html=`<!doctype html><html lang="${L==="ca"?"ca":"en"}"><head><meta charset="utf-8"><title>ESFERA · ${esc(gN)} · ${esc(tName)}</title><style>
 @page{size:A4;margin:14mm 14mm 12mm}*{box-sizing:border-box}body{font:12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a;margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .top{position:sticky;top:0;background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:10px 16px;display:flex;gap:10px;align-items:center}.top button{background:#166534;color:#fff;border:0;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer}
 section{max-width:800px;margin:0 auto;padding:18px 16px;page-break-after:always;break-after:page}section:last-child{page-break-after:auto;break-after:auto}
@@ -5060,7 +5156,7 @@ td{padding:4px 7px;border-bottom:1px solid #e2e8f0;vertical-align:top}tr{page-br
 tr.avg td{background:#eff6ff;border-top:2px solid #1d4ed8;font-size:13px}.cm{margin-top:10px;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;page-break-inside:avoid;break-inside:avoid}
 .cm h4{margin:0 0 2px;font-size:10.5px;color:#475569;text-transform:uppercase;letter-spacing:.04em}.cm p{margin:0 0 7px}.muted{color:#64748b}.ft{color:#94a3b8;font-size:9.5px;margin-top:8px;text-align:right}
 @media print{.top{display:none}section{padding:0;max-width:none}body{font-size:10.5px}td{padding:2px 6px}th{padding:3px 6px}.ct,.ind{font-size:8px;line-height:1.2}.gaps{display:none}h2{font-size:15px;margin:0 0 5px}.hd{margin-bottom:6px}tr.avg td{font-size:12px}.cm{margin-top:6px;padding:5px 8px}.cm p{margin:0 0 4px}.lv{font-size:10px;padding:0 6px}}
-</style></head><body><div class="top"><button onclick="print()">🖨 Print / Save as PDF</button><span class="muted">${D.length} students · ${esc(g.name)} · ${esc(tName)} · 0–4 ${ESF.n4==="whole"?"whole numbers (NA 1 · AS 2 · AN 3 · AE 4)":"= mark ÷ 2.5"}</span></div>`
+</style></head><body><div class="top"><button onclick="print()">🖨 Print / Save as PDF</button><span class="muted">${D.length} students · ${esc(gN)} · ${esc(tName)} · 0–4 ${ESF.n4==="whole"?"whole numbers (NA 1 · AS 2 · AN 3 · AE 4)":"= mark ÷ 2.5"}</span></div>`
     +(GAPS.size?`<div class="top gaps" style="background:#fef3c7;position:static"><b>⚠ No indicator yet for:</b> ${esc([...GAPS].join(" · "))}</div>`:"")+PAGES+`<script>addEventListener("load",()=>setTimeout(()=>print(),400))<\/script></body></html>`;
   const w=window.open(URL.createObjectURL(new Blob([html],{type:"text/html"})),"_blank");if(!w)alert("The browser blocked the new tab: allow pop-ups for this page and press 🖨 Make the PDF again.")}
 // The year mark of a student, as 📆 Term and year marks shows it (also the 🖨 PDF for ESFERA): each term's mark with its points bonus
@@ -8029,7 +8125,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     lspick:()=>{const l=EL_LS.find(x=>x.id===k.ls);if(!l)return;S.ls=l.id;S.year=S.reps=false;S.stuBoth=false;if(S.place==="students"&&!termLss([l],S.term,S.g).length)S.term="t"+lsTerm(l);render()},
     lsboth:()=>{S.stuBoth=true;render()},
     tclose:()=>tclosePanel(k.g,+k.n),tcsave:()=>tcloseSet(k.g,+k.n,k.d),tcopen:()=>{if(confirm("Reopen this term? Everything ticked goes back into its own term."))tcloseSet(k.g,+k.n,null)},
-    tform:()=>tformSet(+k.n,k.v),yearview:()=>{S.year=true;render();scrollTo(0,0)},repview:()=>{S.reps=true;render();scrollTo(0,0)},repclose:()=>{S.reps=false;render();scrollTo(0,0)},reprb:()=>repRebuild(k.g),esfopen:()=>esfOpen(k.g),replv:()=>repLvSet(k.g,k.v==="1"),esflang:()=>{ESF.lang=k.v;esfSave();esfOpen(k.g)},esfn4:()=>{ESF.n4=k.v;esfSave();esfOpen(k.g)},esfgo:()=>esfMake(k.g),reprb1:()=>repRebuild(k.g,k.v),repbak:()=>repBakLoad(k.g),repbakx:()=>{REPS.bak=null;render()},repback:()=>repRestore(k.g,k.v),repfin:()=>repFinal(k.g,k.v==="1"),repterm:()=>{repTermSet(k.v);render()},reppub:()=>repPublish(k.g,k.v==="1"),
+    tform:()=>tformSet(+k.n,k.v),yearview:()=>{S.year=true;render();scrollTo(0,0)},repview:()=>{S.reps=true;render();scrollTo(0,0)},repclose:()=>{S.reps=false;render();scrollTo(0,0)},reprb:()=>repRebuild(k.g),esfopen:()=>esfOpen(k.g),replv:()=>repLvSet(k.g,k.v==="1"),rlabgo:()=>{S.g=k.g;S.tutor="all";S.year=S.reps=false;S.lsHand=false;S.ls=null;S.place="reports";render();scrollTo(0,0)},rlabtick:()=>{if(k.g==="all")RLAB.off.clear();else if(k.g==="none")GR.forEach(g=>RLAB.off.add(g.id));else RLAB.off.has(k.g)?RLAB.off.delete(k.g):RLAB.off.add(k.g);render()},rlabrb:()=>rlabRebuild(),rlabpub:()=>rlabPub(k.v==="1"),rlabfin:()=>rlabFin(k.v==="1"),rlablv:()=>{rlabSel().forEach(g=>repLvSet(g.id,k.v==="1"))},rlabpf:()=>{RLAB.pf=k.v;render()},esflang:()=>{ESF.lang=k.v;esfSave();esfOpen(k.g)},esfn4:()=>{ESF.n4=k.v;esfSave();esfOpen(k.g)},esfgo:()=>esfMake(k.g),reprb1:()=>repRebuild(k.g,k.v),repbak:()=>repBakLoad(k.g),repbakx:()=>{REPS.bak=null;render()},repback:()=>repRestore(k.g,k.v),repfin:()=>repFinal(k.g,k.v==="1"),repterm:()=>{repTermSet(k.v);render()},reppub:()=>repPublish(k.g,k.v==="1"),
     stuterm:()=>{S.term=k.t;const g=GR.find(x=>x.id===S.g),inT=g?termLss(EL_LS.filter(l=>l.course===g.course),k.t,g.id):[];
       if(inT.length&&!inT.some(l=>l.id===S.ls)){const mine=l=>elLsForGroup(l,S.D.ls[l.id],S.g);S.ls=(inT.filter(l=>mine(l)&&(S.D.ls[l.id]||{}).status==="open").pop()||inT.filter(mine).pop()||inT[inT.length-1]).id}
       render()},
