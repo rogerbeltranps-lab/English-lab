@@ -46,7 +46,7 @@ export function writing(el,text,T,orig){const ls=String(text).split("\n"),rows=l
 // 📐 Term 2 (Roger, 24 Nov 2026: "feedback will have NA to AE"): a correction given on or after EL_LV_FROM (el-points.js) shows its degree
 // first, in a coloured box: the English criteria's levels of that step (results.levels[step]), averaged; transversal criteria left out.
 // English names carry the Catalan in brackets; Catalan only for Starter. Corrections before that day keep no level, as before.
-const LVM={NA:2.5,AS:5,AN:7.5,AE:10},LVN={NA:["No assoliment","Not satisfactory"],AS:["Assoliment satisfactori","Satisfactory"],AN:["Assoliment notable","Very good"],AE:["Assoliment excel·lent","Excellent"]},
+const LVM=window.EL_DEGREE_MARK||{NA:4,AS:6,AN:8,AE:10},LVN={NA:["No assoliment","Not satisfactory"],AS:["Assoliment satisfactori","Satisfactory"],AN:["Assoliment notable","Very good"],AE:["Assoliment excel·lent","Excellent"]},
   LVC={NA:"#fee2e2;color:#991b1b",AS:"#dcfce7;color:#166534",AN:"#dbeafe;color:#1e40af",AE:"#ede9fe;color:#5b21b6"};
 function lvOf(r,step){const from=window.EL_LV_FROM||"2026-11-30",at=String(((r.marked||{})[step])||((r.fbAt||{})[step])||"").slice(0,10);if(!at||at<from)return null;
   const ls=Object.entries((r.levels||{})[step]||{}).filter(([c,l])=>!/^(CC|CD|CPSAA|CE)\s?\d/.test(c)&&LVM[l]).map(([,l])=>LVM[l]);if(!ls.length)return null;

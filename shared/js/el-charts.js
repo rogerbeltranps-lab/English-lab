@@ -98,7 +98,9 @@
   // term, so they should see a term progress"). Only in ev (the line): the % per skill of an LS (act) stays the learning path steps.
   // A teacher level (results.levels) is dated by the day the student handed the piece in (steps[pid].date, doneAt), not the day it was
   // marked: levels given later (the 21 and 24 Nov 2026 back-fills) go back to the week the work was done.
-  function work(pg,rs,games){const ev=[],act={},M=window.EL_DEGREE_MARK||{NA:2.5,AS:5,AN:7.5,AE:10},cat=window.EL_CATALOG||[];
+  // The number behind a level is the one of that day (el-grading.js elLvTable: NA 4 · AS 6 · AN 8 · AE 10 from 30 Nov 2026, NA 2.5 · AS 5 · AN 7.5
+  // before), so the charts of Term 1 stay as they were.
+  function work(pg,rs,games){const ev=[],act={},M=(d,t)=>window.elLvMark?elLvMark(d,t||null):({NA:4,AS:6,AN:8,AE:10})[d],cat=window.EL_CATALOG||[];
     (games||[]).forEach(g=>{const sk=g&&{vocab:"Vocabulary",grammar:"Grammar"}[g.kind],t=g&&g.day?Date.parse(g.day+"T12:00:00"):0;
       if(sk&&t&&+g.of>0)ev.push({t,sk,v:Math.max(0,Math.min(1,(+g.r||0)/+g.of)),ls:g.ls||"",game:true})});
     (window.EL_LS||[]).forEach(l=>{const ls=l.id,P=pg[ls]||{},A={},put=(k,v)=>{const z=A[k]||(A[k]={s:0,n:0});z.s+=Math.max(0,Math.min(1,v));z.n++};
@@ -116,8 +118,8 @@
             if(v!=null&&!pr){put(sk,v);seen.add(pid)}
             if(ok(f)&&tms(f.date))ev.push({t:tms(f.date),sk,v:sc(f),ls});if(two&&tms(l.date))ev.push({t:tms(l.date),sk,v:sc(l),ls})})});
         const x=rs[a.id]||{};Object.entries(x.levels||{}).forEach(([pid,cs])=>{const sk=skillOf(a,pid);if(!sk)return;
-          const ms=Object.values(cs||{}).map(d=>M[d]).filter(n=>n!=null);if(!ms.length)return;const v=ms.reduce((n,m)=>n+m,0)/ms.length/10;
-          if(!seen.has(pid)&&!pr)put(sk,v);const t=hd[pid]||tms((x.marked||{})[pid]);if(t)ev.push({t,sk,v,ls})})});
+          const t=hd[pid]||tms((x.marked||{})[pid]),ms=Object.values(cs||{}).map(d=>M(d,t)).filter(n=>n!=null);if(!ms.length)return;const v=ms.reduce((n,m)=>n+m,0)/ms.length/10;
+          if(!seen.has(pid)&&!pr)put(sk,v);if(t)ev.push({t,sk,v,ls})})});
       if(Object.keys(A).length)act[ls]=A});
     return {ev,act}}
   // the last day of an LS that has no Time plan (LS1: its pages kept no dates): the Friday before the next LS of the course starts on its
