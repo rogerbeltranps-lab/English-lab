@@ -391,7 +391,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=2"></script>
+<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=3"></script>
 <script src="shared/js/el-term-report.js?v=20261128j"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -4387,7 +4387,7 @@ function progress(studs,list,stu,ids){
     openE=e=>!fpIds.has(e.a.id)&&S.unf.has(e.a.id)&&e.cols.length>0,any=row.some(e=>!e.mark&&openE(e))||multi,rs=any?' rowspan="2"':"",
     firstE=new Set(ids.map(id=>row.find(e=>!e.mark&&e.a.ls===id)).filter(Boolean)),lsbE=e=>multi&&firstE.has(e)?" lsb":"",
     tBest=TN&&EL_TERMS[TN-1]?withS("term",EL_TERMS[TN-1].id,()=>ptBestOk(S.g)):0,
-    tMark=s=>termFinal(byComp(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===TN)).mark,TN&&EL_TERMS[TN-1]?termBonus(s,EL_TERMS[TN-1],tBest):0,TN&&incNet(s,EL_TERMS[TN-1])),
+    tMark=s=>{const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===TN);return termFinal(byComp(rw).mark,TN&&EL_TERMS[TN-1]?termBonus(s,EL_TERMS[TN-1],tBest):0,TN&&incNet(s,EL_TERMS[TN-1],rw))},
     markTh=`<th class="first cx-lvl"${rs} title="📐 The level of the activities done in ${esc(tName(TN))} so far, from the levels NA · AS · AN · AE (from Mon 30 Nov 2026: a tab not handed in two weeks after its class counts NA). The average of every step with a level">📐 Level of<br>activities</th><th class="first lsb tmk"${rs} title="${esc(tName(TN))} mark so far: every assessed item of ${esc(tName(TN))} by competence (the same mark as 📆 Term and year marks). On its left what counts in ${esc(tName(TN))}; on its right what goes in a later term.">🗓 ${esc(tName(TN))}<br>mark<br><small class="muted">so far</small></th>`,
     markTd=s=>{const x=s.away?termFinal(null):tMark(s);return lvlTd(s)+`<td class="first lsb tmk">${x.m==null?"–":`${tfCell(x)}<br><small>${deg(elDegree(x.m))}</small>`}</td>`};
   // 🧩 📚 class game circles: in Students a column of their own after the points (Roger, 9 Nov 2026: "I want the circles of percentage of
@@ -4774,9 +4774,15 @@ const termBonus=(s,t,best)=>withS("term",t.id,()=>s.away||!pkey(s)?null:ptGets(s
 // activities that were due to before the Monday exam"): base = the mark by competence, b = termBonus (0 with any activity due in the term
 // still not done; Term 1 = everything due by Fri 20 Nov, before the LS2 exams). Capped at 10. Returns {m, base, b} (m null with no mark).
 // 🛟 net (🤝 Inclusion "Safety net", incNet below): a mark under 5 with every activity due in the term done counts 5 (before the bonus)
-const termFinal=(base,b,net)=>{const up=net&&base!=null&&base<5;return {base,b:b||0,net:up,m:base==null?null:Math.min(10,(up?5:base)+(b||0))}};
-const incNet=(s,t)=>!!(incOf(s).net&&s.uid&&!s.away&&t&&withS("term",t.id,()=>{const m=ptMiss(s);return !!m&&!m.length}));
-const tfCell=x=>x.m==null?"–":`<b>${f1(x.m)}</b>${x.net?` <small title="🛟 Safety net (🤝 Inclusion): ${esc(f1(x.base))} by competence, every activity due in the term done, so the term counts 5">🛟</small>`:""}${x.b?` <small class="muted" title="${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} points bonus (class games, every activity due in the term done)">${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} ⭐</small>`:""}`;
+// 🤏 near (🤝 Inclusion "Almost there", el-inclusion.js elIncNearOk): 4.7 to 4.99 with the term's final product handed in and 3 in 4 of the
+// activities due done counts 5 too. net = "net", "near" or false; the cell says which (🛟 or 🤏)
+const termFinal=(base,b,net)=>{const up=!!net&&base!=null&&base<5&&(net!=="near"||base>=EL_INC_NEAR.from);return {base,b:b||0,net:up?(net==="near"?"near":"net"):false,m:base==null?null:Math.min(10,(up?5:base)+(b||0))}};
+// rows = the student's pieces of that term (marksOf), for the final product of "Almost there": false = it has one with no mark (or 0), null = none
+const fpGiven=rows=>{const f=(rows||[]).filter(r=>r.it&&r.it.b&&r.it.b.id==="fp");return f.length?f.some(r=>r.m!=null&&r.m>0):null};
+const incNet=(s,t,rows)=>{const I=incOf(s);if(!(I.net||I.near)||!s.uid||s.away||!t)return false;
+  return withS("term",t.id,()=>{const m=ptMiss(s);if(!m)return false;if(I.net&&!m.length)return "net";if(!I.near)return false;
+    const due=elDueWork(s.group,S.term,ls=>S.D.ls[ls]).length,base=byComp(rows||[]).mark;return elIncNearOk(base,I,due,m.length,rows?fpGiven(rows):null)?"near":false})};
+const tfCell=x=>x.m==null?"–":`<b>${f1(x.m)}</b>${x.net==="near"?` <small title="🤏 Almost there (🤝 Inclusion): ${esc(f1(x.base))} by competence, the final product handed in and at least 3 in 4 of the activities due done, so the term counts 5">🤏</small>`:x.net?` <small title="🛟 Safety net (🤝 Inclusion): ${esc(f1(x.base))} by competence, every activity due in the term done, so the term counts 5">🛟</small>`:""}${x.b?` <small class="muted" title="${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} points bonus (class games, every activity due in the term done)">${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} ⭐</small>`:""}`;
 // Map of the integrated competences per LS (Roger, 31 Oct 2026: "we should also have this map in the year distribution"): one row per
 // competence (CE1, CE6–CE10), one column per LS of the course. ● = assessed, with its criteria: from the LS's grading plan once the LS is on
 // the site (its items' pieces), else from the programme (EL_COMP_MAP prog). ○ worked implicitly, ◇ planned, — not worked: EL_COMP_MAP work
@@ -4997,7 +5003,7 @@ function yearView(grp,studs){
           :`<p class="muted">No assessed items yet: they appear here when its grading plan is added.</p>`)+`</div>`};
     const cards=mine.map(card).join("")+free.map(k=>`<div class="ycard yfree"><b>LS${k}</b><p class="muted">Not created yet: it appears here when it is added.</p></div>`).join("")
       +(from.length?`<div class="ycard"><b>From earlier LSs</b><ul>${from.map(it=>`<li>${lsLabel(it.l).replace(/ · .*/,"")} · ${esc(it.b.name)} <b>${it.b.w} %</b> <small class="muted">${when(it)}</small></li>`).join("")}</ul></div>`:"");
-    const best=withS("term",t.id,()=>ptBestOk(grp.id)),pts=n<=now,TF=s=>termFinal(byComp(R[s.uid].filter(f)).mark,pts?termBonus(s,t,best):0,pts&&incNet(s,t)),ga=avg(live.map(s=>TF(s).m).filter(v=>v!=null));
+    const best=withS("term",t.id,()=>ptBestOk(grp.id)),pts=n<=now,TF=s=>{const rw=R[s.uid].filter(f);return termFinal(byComp(rw).mark,pts?termBonus(s,t,best):0,pts&&incNet(s,t,rw))},ga=avg(live.map(s=>TF(s).m).filter(v=>v!=null));
     const extra={n:pts?2:1,head:`<th class="first" title="By competence, plus the points bonus when every activity due in the term is done">${esc(t.en)} mark</th>${pts?`<th title="Points bonus of this term (Points box), already in the mark: only with every activity due in the term done">⭐ Bonus</th>`:""}`,
       row:s=>{const x=TF(s),b=pts?termBonus(s,t,best):null;return `<td class="first tot">${tfCell(x)} ${deg(elDegree(x.m))}</td>${pts?`<td>${b?"+"+elNum(b,"en"):b===0?"0":"–"}</td>`:""}`}};
     const cd=closeDay(grp.id,n),head=`${esc(t.en)} <small class="muted">· ${span}${n===now?" · now":n<now?" · ended":""}${cd?" · 🔒 closed on "+esc(ELWeek.date(cd)):""}${ga==null?"":" · group average "+f1(ga)}</small>`;
@@ -5008,10 +5014,10 @@ function yearView(grp,studs){
   const tn=EL_TERMS.map((t,i)=>i+1).filter(n=>items.some(it=>it.term===n));
   // each term with its points bonus; the year mark adds each term's bonus with the term's weight (×1, ×2, ×3), like the term marks
   const yBest=tn.map(n=>n<=now?withS("term",EL_TERMS[n-1].id,()=>ptBestOk(grp.id)):0),
-    yTerm=(s,n,j)=>termFinal(byComp(R[s.uid].filter(r=>r.it.term===n)).mark,n<=now?termBonus(s,EL_TERMS[n-1],yBest[j]):0,n<=now&&incNet(s,EL_TERMS[n-1])),
+    yTerm=(s,n,j)=>{const rw=R[s.uid].filter(r=>r.it.term===n);return termFinal(byComp(rw).mark,n<=now?termBonus(s,EL_TERMS[n-1],yBest[j]):0,n<=now&&incNet(s,EL_TERMS[n-1],rw))},
     yMark=s=>{const y=yearOf(R[s.uid]).mark;if(y==null)return null;const ts=tn.map((n,j)=>[n,yTerm(s,n,j)]).filter(([,x])=>x.m!=null),w=ts.reduce((a,[n])=>a+n,0);
       const yy=Math.min(10,y+(w?ts.reduce((a,[n,x])=>a+n*x.b,0)/w:0));
-      return incOf(s).net&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy};   // 🛟 every term passed (with the safety net) = the year is not under 5
+      return (incOf(s).net||incOf(s).near)&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy};   // 🛟🤏 every term passed (with the safety net or Almost there) = the year is not under 5
   const yextra={n:tn.length+1,head:tn.map((n,j)=>`<th class="${j?"":"first"}">${esc(EL_TERMS[n-1].en)}</th>`).join("")+`<th class="first" title="Each competence's term marks × 1, 2, 3, plus each term's points bonus with the same weights">Year mark</th>`,
     row:s=>tn.map((n,j)=>(x=>`<td class="${j?"":"first"} tot">${tfCell(x)}${x.m!=null?" "+deg(elDegree(x.m)):""}</td>`)(yTerm(s,n,j))).join("")+(y=>`<td class="first tot"><b>${f1(y)}</b> ${deg(elDegree(y))}</td>`)(yMark(s))};
   const summary=!items.length?"":`<div class="box"><h2>Whole year · ${esc(grp.name)}</h2>${compBar(shareOf(items),grpAvg(()=>true,"y"))}${degStats(live,yMark,"Year mark")}${table(()=>true,"y",yextra)}${trTable(()=>true,"y")}</div>`;
@@ -6471,7 +6477,7 @@ function stuData(s,grp){if(STUC.d!==S.D||Date.now()-STUC.t>5000)STUC={d:S.D,t:Da
       const x=k==="recall"||isCpStep(r.a.id,k)?firstV(s.uid,r.a.id,k,grp.id):lvV(s.uid,r.a.id,k,grp.id);if(x!=null)v.push(x)})});o.lvl=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
   if(T&&s.uid){try{const TI=EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id)),bk="best|"+grp.id+"|"+tm;
     if(!STUC.m.has(bk))STUC.m.set(bk,withS("term",T.id,()=>ptBestOk(grp.id)));
-    o.mark=termFinal(byComp(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm)).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)))}catch(e){console.warn("class list mark",e)}}
+    o.mark=(rw=>termFinal(byComp(rw).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)),incNet(s,T,rw)))(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm))}catch(e){console.warn("class list mark",e)}}
   STUC.m.set(key,o);return o}
 // 🙋 attendance of one student: classes saved for the group, absences and late arrivals (null while the register is not read)
 function stuAtt(s,gid){if(ATT.g!==gid||!ATT.list)return null;const e=String(s.email||"").toLowerCase(),L=ATT.list;if(!L.length||!e)return {n:L.length,abs:0,late:0,pct:null,list:[]};
@@ -6513,7 +6519,7 @@ function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"
     ov:()=>{const pr=prStu(u),sk=PR_K.map(k=>{const v=mineLs.map(l=>(pr.act[l.id]||{})[k]).filter(z=>z&&z.n),z=v.reduce((o,y)=>({s:o.s+y.s,n:o.n+y.n}),{s:0,n:0});return [k,z.n?Math.round(z.s/z.n*100):null]});
       let need=[];try{need=corrScan().wait.filter(i=>i.u===u&&i.k==="copy")}catch(e){}
       const marks=lss.filter(l=>mineLs.includes(l)).map(l=>{const r=lsPtsOf(s,l.id);return r&&r.m!=null?`${esc(lsLabel(l).split(" · ")[0])} <b>${f1(r.m)}</b> ${deg(elDegree(r.m))}`:r&&r.pt?`${esc(lsLabel(l).split(" · ")[0])} <span class="muted">${esc(f1(r.pt.sum??0))} points so far</span>`:""}).filter(Boolean);
-      const terms=EL_TERMS.slice(0,x.tm).map((T0,i)=>{const m=stuData(s,grp).tm===i+1?x.mark:withS("term",T0.id,()=>{try{const TI=lss.flatMap(l=>lsItems(l,grp.id));return termFinal(byComp(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1)).mark,termBonus(s,T0,ptBestOk(grp.id)))}catch(e){return null}});
+      const terms=EL_TERMS.slice(0,x.tm).map((T0,i)=>{const m=stuData(s,grp).tm===i+1?x.mark:withS("term",T0.id,()=>{try{const TI=lss.flatMap(l=>lsItems(l,grp.id));const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1);return termFinal(byComp(rw).mark,termBonus(s,T0,ptBestOk(grp.id)),incNet(s,T0,rw))}catch(e){return null}});
         return m&&m.m!=null?`${esc(T0.en)}${i+1===x.tm?" so far":""}: ${tfCell(m)} ${deg(elDegree(m.m))}`:""}).filter(Boolean);
       return `<div class="scards">${card(x.mark&&x.mark.m!=null?f1(x.mark.m):"–",`🗓 ${esc(x.tName)} so far${x.mark&&x.mark.m!=null?" ("+elDegree(x.mark.m)+")":""}`)}`
         +card(H&&H.due?`${H.done}/${H.due}`:"–",`activities done in class${H&&H.due?` · ${H.inWeek} % within a week`:""}`,H&&H.due?elPctCol(H.done/H.due*100):"")
@@ -6606,7 +6612,8 @@ function incWhat(){const n=k=>incListed().filter(s=>incOf(s)[k]).length;
     +EL_INC_ADAPT.filter(a=>a[4]===h).map(a=>`<tr><td class="inci">${a[1]}</td><td style="text-align:left"><b>${esc(a[2])}</b></td><td style="text-align:left">${esc(a[3])}</td><td class="n">${n(a[0])}</td></tr>`).join("");
   return `<div class="box inc"><h2>📏 What changes</h2><p class="muted">Each switch of a student's window, and what it does.</p><div class="wrap"><table class="inct"><thead><tr><th></th><th style="text-align:left">Adaptation</th><th style="text-align:left">What the site does</th><th>Students</th></tr></thead><tbody>${["now","mark","tpl"].map(grp).join("")}</tbody></table></div>`
     +`<h3>🎯 Only the four skills, in detail</h3><ul><li><b>Term and year marks, 🧩 competences, 📄 term reports:</b> only CE2 Listening, CE3 Speaking, CE4 Reading and CE5 Writing, each worth the same. CE1 and CE6 to CE10 still show on their 🧩 My competences, as for classmates, but they are left out of the term mark (never 0).</li><li><b>LS mark:</b> exactly as for everyone (exam, final product, everyday work).</li><li><b>Their own pages</b> (My marks, My progress, the report) show the same numbers as yours, and look like every classmate's: no label, no "three weeks" (only their dates move), Easy reading only if you switch it on. Nothing says why.</li><li><b>For the school report (butlletí):</b> 📄 Term reports › 📋 Copy the comment in Catalan adds the line that the student is assessed with their individual plan (PI).</li></ul>`
-    +`<h3>🛟 Safety net</h3><p>A term mark under 5 becomes 5 when the student has done <b>every activity due in the term</b> (the same test as the ⭐ points bonus). It shows as 🛟 beside the mark. It is your choice, not a rule of the Departament: turn it off for a student in their window.</p></div>`}
+    +`<h3>🛟 Safety net</h3><p>A term mark under 5 becomes 5 when the student has done <b>every activity due in the term</b> (the same test as the ⭐ points bonus). It shows as 🛟 beside the mark. It is your choice, not a rule of the Departament: turn it off for a student in their window.</p>`
+    +`<h3>🤏 Almost there</h3><p>A term mark from <b>4.7 to 4.99</b> becomes 5 when the student <b>handed in the term's final product</b> (it has a mark above 0; a term with no final product skips this part) and has done <b>at least 3 in 4 of the activities due in the term</b>. It shows as 🤏 beside the mark. A PSI metodològic brings it (Roger, 29 Nov 2026); turn it on or off for any student in their window.</p></div>`}
 // 📖 a short guide: what the rules ask for and how the site answers
 function incGuide(){return `<div class="box inc"><h2>📖 Guide: working with every student</h2>
   <p class="muted">A summary to work from. The article numbers are to be checked against the official text before you quote them outside.</p>
