@@ -429,7 +429,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-fp-rubrics.js?v=20261127b"></script>
 <script src="shared/js/el-plan.js"></script>
 <script src="shared/js/el-flashdeck.js?v=20261127w"></script><script src="shared/js/el-mascot.js?v=20261126b"></script>
-<script src="shared/js/el-term-report.js?v=20261129c"></script>
+<script src="shared/js/el-term-report.js?v=20261129d"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
 <script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=4"></script>
@@ -1623,7 +1623,10 @@ function examView(ls){const id=ls.id,g=(window.EL_GRADING||{})[id];if(!g||!g.exa
 const blockTerm=(l,bid,date)=>{const p=(window.EL_PLAN||{})[l.id],rep=(p&&p.report)||{},nT=EL_TERMS.length;
   return +rep[bid]||(date?EL_TERMS.findIndex(y=>y.id===elTerm(date))+1:0)||Math.min(nT,l.term||Math.ceil((EL_LS.filter(y=>y.course===l.course).indexOf(l)+1)/2))};
 // the final product not handed in at all after its day (or in a closed LS): it counts 0 (Roger, 9 Nov 2026), as a missing SLP does
-function fpMissed(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.fp||!hasFp(l))return false;const a=fpAct(l),x=D.rs[a.id]||{},d=fpDue(l),closed=(D.ls[l.id]||{}).status==="closed";
+// An LS with no due day for it on the Time plan (LS1 had no plan) uses the end of the term its final product counts in (Roger, 29 Nov 2026:
+// "if it's not done they have a 0 of that percentage"; a missing LS1 final product counted 0 on the dashboard and in the ESFERA PDF but
+// was left out of the student's own term mark)
+function fpMissed(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.fp||!hasFp(l))return false;const a=fpAct(l),x=D.rs[a.id]||{},d=fpDue(l)||(EL_TERMS[blockTerm(l,"fp")-1]||{}).end||null,closed=(D.ls[l.id]||{}).status==="closed";
   if(!(closed||(d&&d<ELWeek.today())))return false;let sp={};try{sp=JSON.parse((D.pg[a.ls]||{})[a.keys[0]]||"{}").steps||{}}catch(e){}
   return !Object.keys(sp).length&&x.score==null&&fpMark(l)==null}
 function lsDone(l,tm){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)return null;const today=ELWeek.today(),closed=(D.ls[l.id]||{}).status==="closed",W=id=>(g.blocks.find(b=>b.id===id)||{}).w||0,parts=[];
@@ -1780,6 +1783,10 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
   const lsT=Math.min(nT,l.term||Math.ceil((EL_LS.filter(y=>y.course===l.course).indexOf(l)+1)/2));
   const termOfDay=d=>EL_TERMS.findIndex(y=>y.id===elTerm(d))+1,last=ids=>gi<0?null:[...new Set(ids)].map(id=>ELWeek.due(p,id,gi)).filter(Boolean).sort().pop()||null;
   const gvS={};if(g.gv)g.gv.parts.forEach(q=>(q.first||q.time||[]).forEach(([id,k])=>(((SC[id]||{})[k])||[]).forEach(c=>gvS[c]=(gvS[c]||0)+1)));
+  // 🧩 the daily work speaks only for the criteria of the steps taught to the group by the end of its term (el-term-report.js elGvShares;
+  // Roger, 29 Nov 2026: Excellent in 4.2 in Term 1 from a path the group had not done yet); without a group or an agenda, every step
+  const gvT=n=>{const T=EL_TERMS[n-1],td=ELWeek.today(),upTo=T&&T.end&&T.end<td?ELWeek.add(T.end,1):undefined;
+    return window.elGvShares&&D.me.group?elGvShares(g,D.me.group,id=>(D.ls||{})[id]||{},upTo):gvS};
   const ids={fp:[g.fp&&g.fp.a],gv:g.gv?g.gv.parts.flatMap(q=>(q.first||q.time||[]).map(y=>y[0])):[],other:(g.other||[]).flatMap(c=>[...((g.auto||{})[c]||[]),...((g.teacher||{})[c]||[])].map(y=>y[0]))};
   const secMax=(e,k)=>{const y=e.sections.find(z=>z[0]===k);return y&&y[2]||e.max},spread=(cs,w,m,src)=>cs.map(c=>({c,w:w/cs.length,m,src}));
   const fz=fpMissed(l)?0:null,fpM=()=>{const f=D.rs[g.fp.a]||{};return pr.fp??(f.max?(f.score||0)/f.max*10:fz)},out=[];
@@ -1794,7 +1801,7 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
       if(fr)pcs=fr.map(r=>({c:r.c,w:w*r.w/fr.tw,m:r.m,src:["🎬 "+t("Producte final","Final product"),r.whole?"":nmT(r.name)]}));
       else if(f.mark)pcs=spread(((EL_CATALOG.find(a=>a.id===f.a)||{}).criteria)||[],w,fpM(),["🎬 "+t("Producte final","Final product"),""]);
       else{const tw=f.rows.reduce((n,r)=>n+r.w,0);pcs=f.rows.map(r=>({c:r.c,w:w*r.w/tw,m:(P.fp||{})[r.step+"|"+r.c]??fz,src:["🎬 "+t("Producte final","Final product"),nmT(r.name)]}))}}
-    else if(b.id==="gv"){const tw=Object.values(gvS).reduce((n,v)=>n+v,0);pcs=Object.entries(gvS).map(([c,n])=>({c,w:w*n/tw,m:pr.gv??null,src:["📚 "+t("Feina diària als learning paths","Daily work in the learning paths"),""]}))
+    else if(b.id==="gv"){const sh=gvT(term),tw=Object.values(sh).reduce((n,v)=>n+v,0);pcs=Object.entries(sh).map(([c,n])=>({c,w:w*n/tw,m:pr.gv??null,src:["📚 "+t("Feina diària als learning paths","Daily work in the learning paths"),""]}))
       .flatMap(y=>seg.gv?seg.gv.map(e=>Object.assign({},y,{w:y.w*e.f,m:e.m,tt:e.t})):[y])}
     // 1.1 / 1.2 wait for the final product (Roger, 28 Nov 2026, Term 2 showed 1.1 Excellent from one done step): a criterion whose real
     // evidence is a final-product row (4ESO LS2: the group video) shows "not yet" until that row has a mark; then the done steps count with it
