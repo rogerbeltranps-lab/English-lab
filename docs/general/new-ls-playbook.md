@@ -41,7 +41,7 @@ In every step, 🤖 Claude writes each decision down in the rules files (`AGENTS
 
 ## 4. What Roger has when an LS is finished
 
-- The LS on the site for the three routes, with learning paths, checkpoints, the final product, the sample exam and Reflect, plus the class presentations in English Lab.
+- The LS on the site for the three routes, with learning paths, checkpoints, the final product, the sample exam and Reflect, plus the class presentations, all on the dashboard's 📽 Presentations (by themselves once its pages are in `EL_CORRECT_GRAMMAR` and its sections are generated), each showing only the explanation for the whole class.
 - On the dashboard: the plan and dates, every student's work, the level buttons, the marking PDF for each round, the team points and the LS mark.
 - On the student board: the week plan, late reminders, team points and the study summary PDF.
 - In the project files (Word): the criteria and indicators, the final product rubric, the exam and its key, and the vocabulary and grammar summary.

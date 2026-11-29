@@ -26,7 +26,7 @@ const TM={len:600,left:600,on:false,iv:null};
    rule, and what the class wrote. GV: the boxes shown together, "all" (every level's, each with its level) or one level's. */
 // GP: the grammar step (tab=grammar, or one of the steps a Grammar tab was split into: tab=grammarRel…, 4 ESO LS2 LP3, 14 Nov 2026)
 const GRAM=window.elIsGrammar?elIsGrammar(TAB):TAB==="grammar",GP=GRAM?TAB:"grammar",XP=TAB==="vocabEx",GV_K="el_gx_view_"+course;let GV="all";try{const v=localStorage.getItem(GV_K);if(v==="all"||ROUTES.includes(v))GV=v}catch(e){}
-let PRO_ON=false;
+let PRO_ON=false,WC=[];   // WC: the whole-class boxes (X.classBoxes); when there are any, the presentation shows only them
 
 async function build(){
   if(!/^[24]eso\/[a-z0-9-]+$/.test(LS)||!/^[a-z0-9-]+$/.test(LPF))throw new Error("Which reading? The link has no learning path.");
@@ -54,14 +54,17 @@ async function buildGrammar(){
   CTX={LP,key:LS+"/"+LPF,routes:ROUTES,chat:null,notes:{},textPanel:g};
   // 🙌 4 questions from the extra practice together, then ⏱ Your turn, and that's the end (Roger, 16 Nov 2026: "students get instant feedback,
   // question by question, I only want the questions before the time"): no correction slides after it; the class results stay on ⏱ Your turn
+  WC=X.classBoxes(g.explain,ROUTES).map(b=>Object.assign(b,{lab:"Everyone"}));
   slides=[{kind:"explain",panel:GP}].concat(X.togetherFor(g,ROUTES,4).map(s=>Object.assign(s,{gram:true})),{kind:"turn",panel:GP});
   // Pro (4 ESO): its own grammar (data/native/<lp>.js), last; only when the group has a Pro student (or no group is given)
   if(course==="4eso"&&GP==="grammar"){try{await load(base+"data/native/"+LPF+".js")}catch(e){}
     const N=LP.native&&LP.native.grammar;
     if(N&&Array.isArray(N.items))slides.pro=[]}   // no Pro correction slides either; [] still turns on the Pro boxes in How it works (PRO_ON)
 }
-// the boxes on the projector for the view GV, Pro's last (only in "all", when the group has a Pro student)
+// the boxes on the projector: the whole-class ones (WC) when the step has any; otherwise (older steps) the view GV, Pro's last (only in
+// "all", when the group has a Pro student)
 function gBoxes(){
+  if(WC.length)return WC;
   const g=LP.panels.find(p=>p.id===GP),all=X.boxesFor(g.explain,ROUTES).map(b=>Object.assign(b,{lab:X.boxLabel(b,ROUTES)}));
   let out=GV==="all"?all:all.filter(b=>b.on.includes(GV));
   const N=GP==="grammar"&&LP.native&&LP.native.grammar;
@@ -71,15 +74,15 @@ function gBoxes(){
 const lvCls=b=>b.pro?"pro":b.all?"all":"on";
 function explainAll(){
   const B=gBoxes(),g=LP.panels.find(p=>p.id===GP);
-  return `<div class="chips"><span class="chip all">${XP?"💬 Expressions · together":"📘 How it works · together"}</span>`+
-    ["all"].concat(ROUTES).map(v=>`<button class="chip lvb ${v===GV?"on":""}" data-gv="${v}" title="${v==="all"?"Every level's boxes, each with its level":"Only the "+NAME[v]+" boxes"}">${v==="all"?"All levels":NAME[v]}</button>`).join("")+`</div>`+
+  return `<div class="chips"><span class="chip all">${XP?"💬 Expressions · together":"📘 How it works · together"}</span>`+(WC.length?`<span class="chip on">👥 For the whole class</span>`:
+    ["all"].concat(ROUTES).map(v=>`<button class="chip lvb ${v===GV?"on":""}" data-gv="${v}" title="${v==="all"?"Every level's boxes, each with its level":"Only the "+NAME[v]+" boxes"}">${v==="all"?"All levels":NAME[v]}</button>`).join(""))+`</div>`+
     // 📓 drawn like the student's notebook (Roger, 13 Nov 2026: "when I explain the theory, I want the slide look like this"): lined paper,
     // a 🧩 Grammar post-it, the title in pencil and each box a taped slip in the teacher's handwriting, the same boxes (panel.explain)
     // and the same el-notebook.css classes as the notebook, only bigger for the projector (.nbx in index.html).
     // A visual box's Catalan copy (cards, tables) stays on the Base / Starter Chromebooks only: on the projector it doubled the box
     `<div class="nb-postit k-grammar">${XP?"💬 Expressions":"🧩 Grammar"}</div><h1 class="gt nb-h3">${esc(tx(g.title))}</h1>`+
     `<div class="gxs ${RP>=0?"focus":""}">`+B.map((b,i)=>`<div class="gx nb-slip ${i===RP?"now":""}" data-rp="${i}"><span class="chip ${lvCls(b)}">${b.all?"👥 ":""}${esc(b.lab)}</span><div class="en">${b.en}</div>${b.ca&&X.norm(b.ca)!==X.norm(b.en)&&!/<(div|table)\b/i.test(b.ca)?`<div class="cax">${b.ca}</div>`:""}</div>`).join("")+`</div>`+
-    `<p class="hint">${GV==="all"?"Every level's explanation, each box with the levels that have it.":"The "+NAME[GV]+" explanation."}${G?" Every Chromebook shows these same boxes now (Base and Starter in Catalan where there is a translation) and follows the yellow one; their own level's boxes come back for ⏱ Your turn"+(GV==="all"?".":", with the ones not seen together in green.")+" Space, → or a click: next box.":""}</p>`;
+    `<p class="hint">${WC.length?"The explanation for everyone. Each level's extra boxes are on its own Grammar step on the website and on its paper sheet.":GV==="all"?"Every level's explanation, each box with the levels that have it.":"The "+NAME[GV]+" explanation."}${G?" Every Chromebook shows these same boxes now (Base and Starter in Catalan where there is a translation) and follows the yellow one; their own level's boxes come back for ⏱ Your turn"+(GV==="all"&&!WC.length?".":", with the ones not seen together in green.")+" Space, → or a click: next box.":""}</p>`;
 }
 // what the students' "How it works" box shows while explaining together (el-cloud.js rtFollow, rt.p): the same boxes, English (h) and
 // Catalan where the box has it (hc, for Base and Starter), each with its level
@@ -89,9 +92,9 @@ const textOf=h=>{const d=document.createElement("div");d.innerHTML=h||"";return 
 function gSend(){
   const s=slides[at],tg=!!(s&&s.together),on=s&&(s.kind==="explain"||tg),ei=slides.findIndex(x=>x.kind==="explain"),after=s&&ei>=0&&at>ei,u=LS+"/"+LPF+".html";
   let v=null,key="";
-  if(on){const B=gBoxes();v={u,p:GP,k:!tg&&RP<B.length?RP:-1,n:B.length,l:GV,h:gHtml(B,false),hc:gHtml(B,true),at:Date.now()};key=u+"|g|"+v.k+"|"+v.n+"|"+GV}
+  if(on){const B=gBoxes();v={u,p:GP,k:!tg&&RP<B.length?RP:-1,n:B.length,l:WC.length?"class":GV,h:gHtml(B,false),hc:gHtml(B,true),at:Date.now()};key=u+"|g|"+v.k+"|"+v.n+"|"+(WC.length?"class":GV)}
   else if(after){const B=gBoxes(),hs=[...new Set(B.flatMap(b=>[X.norm(textOf(b.en)),b.ca?X.norm(textOf(b.ca)):""]).filter(Boolean))];
-    v={u,p:GP,k:-1,x:1,l:GV,hs,at:Date.now()};key=u+"|gx|"+GV+"|"+hs.length}
+    v={u,p:GP,k:-1,x:1,l:WC.length?"class":GV,hs,at:Date.now()};key=u+"|gx|"+(WC.length?"class":GV)+"|"+hs.length}
   if(key===rtLast)return Promise.resolve();rtLast=key;
   return setDoc(doc(getFirestore(getApps()[0]),"live",G),{rt:v},{mergeFields:["rt"]}).catch(e=>console.warn("grammar together",e));
 }
@@ -311,7 +314,7 @@ function gTurn(){
   const who=resBox();
   return `<div class="chips"><span class="chip all">⏱ Your turn</span></div><h1>Do the grammar exercise of your level on your Chromebook</h1>`+
     `<p class="ca">Fes l'exercici de gramàtica del teu nivell al Chromebook. Pots tornar a mirar «Com funciona».</p>`+
-    (G&&GV!=="all"?`<p class="ca">🆕 First read the <b style="background:#bbf7d0;color:#14532d;padding:0 4px;border-radius:4px">green boxes</b>: what your level has that we didn't see together. · Primer llegeix els requadres en verd.</p>`:"")+
+    (G&&(WC.length||GV!=="all")?`<p class="ca">🆕 First read the <b style="background:#bbf7d0;color:#14532d;padding:0 4px;border-radius:4px">green boxes</b>: what your level has that we didn't see together. · Primer llegeix els requadres en verd.</p>`:"")+
     `<div class="timer ${TM.left<=0?"up":""} ${G?"tsm":""}" id="tbig">${TM.left<=0?"⏰ Time!":mmss(TM.left)}</div>`+
     `<div class="tbtn"><button data-k="tgo" class="pri2">${TM.on?"⏸ Pause":TM.left<TM.len&&TM.left>0?"▶ Go on":"▶ Start"}</button>${[5,10,15].map(m=>`<button data-tm="${m}" class="${TM.len===m*60?"on":""}">${m} min</button>`).join("")}<button data-tm="+1">+1 min</button></div>`+who;
 }

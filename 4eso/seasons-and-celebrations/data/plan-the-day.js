@@ -136,14 +136,25 @@ window.LP = {
                 card('green', '🎪 There will be + noun', ex('<b>There will be</b> music and food.') + ex('<b>There will be</b> four stalls.'))) +
               table([['', 'going to', 'will'], ['➕', 'We’re <b>going to</b> invite families.', 'I’<b>ll</b> help you.'], ['➖', 'We <b>aren’t going to</b> invite other schools.', 'I <b>won’t</b> be late.'], ['❓', '<b>Are</b> you <b>going to</b> come?', '<b>Will</b> you help me?']]) +
               mistakes('Watch out', bad('We going to decorate.', 'We<b>’re</b> going to decorate.', '(are is missing)'), bad('I will to bring the music.', 'I’ll <b>bring</b> the music.', '(no to)'), bad('There will have music.', 'There will <b>be</b> music.')) },
-          { p: 'three', r: 'safe', en: head('📅', 'Three more futures', 'For a real event you need more than <em>going to</em> and <em>will</em>.') +
+          // cls: the whole class sees it in 📘 Grammar together (Roger, 29 Nov 2026: the presentation is for everybody); on the website it stays Core+
+          { p: 'three', r: 'safe', cls: true, en: head('📅', 'Three more futures', 'For a real event you need more than <em>going to</em> and <em>will</em>.') +
               row(card('purple', '🤝 Present Continuous = ARRANGED with someone', ex('We’<b>re meeting</b> the head teacher on Monday at 9.') + ex('We’<b>re performing</b> a dance at 12.') + small('It’s in the diary: a day, a time, other people.')),
                 card('teal', '🕙 Present Simple = the TIMETABLE', ex('The event <b>starts</b> at 10.00.') + ex('The bus <b>leaves</b> at 8.15 tomorrow.') + small('Programmes, timetables, opening hours.')),
                 card('orange', '🔮 will = a PREDICTION (your opinion)', ex('I think everyone <b>will love</b> it.') + ex('It <b>will be</b> a great day.') + small('Often with <em>I think, I’m sure, probably</em>.'))) +
               mistakes('Watch out', bad('We will meet the head teacher on Monday at 9.', 'We’<b>re meeting</b> the head teacher on Monday at 9.', '(it’s arranged)'), bad('The event is starting at 10.00.', 'The event <b>starts</b> at 10.00.', '(timetable)')) },
           { p: 'five', r: 'daring', en: head('🧭', 'One plan, five futures', 'Choose the form by the <b>reason</b>, not by the time.') +
               table([['Why?', 'Form', 'Example'], ['🗓 decided before', 'going to', 'We’re <b>going to set up</b> four stalls.'], ['🤝 arranged with someone', 'Present Continuous', 'We’<b>re meeting</b> the head teacher on Monday.'], ['🕙 on the programme', 'Present Simple', 'The doors <b>open</b> at 9.30.'], ['⚡ decided now / offered', 'will', '“Nobody has a speaker.” “I’<b>ll bring</b> mine.”'], ['🔮 an opinion', 'will', 'I think it <b>will be</b> a success.'], ['👀 you can SEE it coming', 'going to', 'Look at those clouds! It’s <b>going to rain</b>.']]) +
-              mistakes('Watch out', bad('Look at those clouds! It will rain.', 'It’s <b>going to</b> rain.', '(you can see it)'), bad('We will use the hall on Friday. (she has said yes)', 'We’<b>re using</b> the hall on Friday.')) }
+              mistakes('Watch out', bad('Look at those clouds! It will rain.', 'It’s <b>going to</b> rain.', '(you can see it)'), bad('We will use the hall on Friday. (she has said yes)', 'We’<b>re using</b> the hall on Friday.')) },
+          // only in 📘 Grammar together, for the whole class (only: [] = no level sees it on the website step): going to when you can see it
+          // coming, the last part of the explanation everybody gets (the same as the class game 4eso-ls2-lp5-grammar)
+          { p: 'evid', cls: true, only: [], en: head('👀', '<em>going to</em>: you can SEE it coming', 'A prediction from what you can see now.') +
+              row(card('blue', '👀 going to = you can SEE it', ex('Look at those dark clouds! It’s <b>going to rain</b>.') + ex('Careful! You’re <b>going to drop</b> the lanterns.')),
+                card('orange', '🔮 will = your opinion', ex('I think it <b>will be</b> a great day.') + small('Often with <em>I think, I’m sure, probably</em>.'))) +
+              mistakes('Watch out', bad('Look at those clouds! It will rain.', 'It’s <b>going to</b> rain.', '(you can see it)')),
+            ca: head('👀', '<em>going to</em>: ho VEUS venir', 'Una predicció pel que veus ara.') +
+              row(card('blue', '👀 going to = ho VEUS', ex('Look at those dark clouds! It’s <b>going to rain</b>.') + ex('Careful! You’re <b>going to drop</b> the lanterns.')),
+                card('orange', '🔮 will = la teva opinió', ex('I think it <b>will be</b> a great day.') + small('Sovint amb <em>I think, I’m sure, probably</em>.'))) +
+              mistakes('Compte!', bad('Look at those clouds! It will rain.', 'It’s <b>going to</b> rain.', '(ho veus venir)')) }
         ];
       })(),
       // blocks, 4 compulsory each (3 + … or 4 questions), the rest ➕ extra practice (Roger, 13 Nov 2026: "not about volume but quality")

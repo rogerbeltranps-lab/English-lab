@@ -14,6 +14,23 @@ table.vyt td,table.vyt th{padding:6px 8px;text-align:left}table.vyt tr.vy-red{ba
 a.lsgo{background:#0f766e;color:#fff;border-radius:8px;padding:4px 12px;font-size:14px;font-weight:600;text-decoration:none}a.lsgo:hover{background:#115e59}
 .pill{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 6px;margin:1px}.ce1{background:#fce7f3;color:#9d174d}.ce2{background:#dcfce7;color:#166534}.ce3{background:#e0f2fe;color:#075985}.ce4{background:#ede9fe;color:#5b21b6}.ce5{background:#ffedd5;color:#9a3412}.ce6{background:#fef9c3;color:#854d0e}.ceC{background:#e2e8f0;color:#334155}
 table.plan td,table.plan th{text-align:left;vertical-align:top}table.plan tr.t td{background:#f1f5f9;font-weight:700}table.plan tr.now td{background:#ecfdf5}
+/* 📽 Presentations (presPage) */
+.prz-up{display:grid;gap:6px;margin:6px 0 0}.prz-up li{list-style:none}.prz-up{padding:0}.prz-day{font-weight:800;min-width:7.5em;display:inline-block}
+.prz-ls{border:1px solid #e2e8f0;border-radius:14px;margin:10px 0;background:#fff}.prz-ls>summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:1.05rem;list-style-position:inside}
+.prz-ls>summary small{font-weight:600;color:#64748b}.prz-ls[open]>summary{border-bottom:1px solid #e2e8f0}
+.prz-lp{display:grid;grid-template-columns:minmax(170px,240px) 1fr;gap:10px;padding:10px 14px;border-top:1px solid #f1f5f9}.prz-lp:first-of-type{border-top:0}
+.prz-lp>b{font-size:.95rem}.prz-lp>b small{display:block;font-weight:600;color:#64748b}
+.prz-its{display:flex;flex-wrap:wrap;gap:8px}
+.prz-it{display:flex;flex-direction:column;gap:3px;border:2px solid var(--zc,#cbd5e1);background:var(--zb,#f8fafc);border-radius:12px;padding:7px 10px;min-width:170px;max-width:100%}
+.prz-it .prz-go{display:flex;gap:8px;align-items:center}
+.prz-it button{font:700 .95rem system-ui,sans-serif;border:0;background:none;color:var(--zt,#0f172a);cursor:pointer;padding:0;text-align:left}
+.prz-it button:hover{text-decoration:underline}.prz-it a.nt{font-size:.8rem;color:#64748b;text-decoration:none;margin-left:auto}
+.prz-it small{color:#475569;font-size:.8rem}.prz-it>small:first-child{color:var(--zt);opacity:.8;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:.7rem}.prz-it .ok{color:#15803d;font-weight:700}.prz-it .nx{color:#1d4ed8;font-weight:700}.prz-it .lk{color:#94a3b8}
+.prz-it.k-grammar{--zc:#93c5fd;--zb:#eff6ff;--zt:#1d4ed8}.prz-it.k-expr{--zc:#c4b5fd;--zb:#f5f3ff;--zt:#6d28d9}.prz-it.k-read,.prz-it.k-log{--zc:#fdba74;--zb:#fff7ed;--zt:#9a3412}.prz-it.k-slides{--zc:#86efac;--zb:#f0fdf4;--zt:#166534}
+.prz-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:#475569;margin:6px 0 0}
+#prz-frame{position:fixed;inset:0;z-index:2147483000;background:#0f2a3a}#prz-frame iframe{width:100%;height:100%;border:0}
+#prz-frame button{position:absolute;top:8px;right:10px;font:700 15px system-ui,sans-serif;padding:7px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer}
+@media (max-width:640px){.prz-lp{grid-template-columns:1fr;gap:6px;padding:10px 12px}.prz-it{min-width:0;flex:1 1 100%}.prz-day{min-width:0;display:block}}
 table.mat{width:100%}table.mat td,table.mat th{text-align:left;vertical-align:top}a.chip{text-decoration:none;display:inline-block;margin:1px}.box h3{margin:14px 0 6px;font-size:1rem}
 table.qa td.ql,table.qa th.ql{text-align:left;max-width:440px;white-space:normal}table.qa td{vertical-align:top;white-space:nowrap}.qwrap{overflow:auto;border:1px solid #e2e8f0;border-radius:8px}.tp>*{min-width:0}tr.qa-area td{border-top:2px solid #94a3b8}.qp{border-radius:999px;padding:0 6px;font-weight:700;font-size:12px}.tpc ol,.tpc ul{padding-left:20px;margin:4px 0}.tpc li{margin:3px 0}
 .tab.cplan.on{background:#0f172a;border-color:#0f172a;color:#fff}.tp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px}.tpc{border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;background:#fff}.tpc.c2eso{border-top:4px solid #16a34a}.tpc.c4eso{border-top:4px solid #2563eb}.tpc h3{margin:0 0 4px}
@@ -490,7 +507,7 @@ const TAB_BACK=(()=>{try{const v=sessionStorage.getItem("el_t_tab");sessionStora
   // the teacher's menu on the other pages (elTeacherMenu, el-catalog.js) opens a place of the dashboard: ?g= a group or a menu item
   // (plan = 🏠 Home, corr, lss…), ?p= a Home place (week, msgs, tt), ?do= annnew (📣 Announcement) or mtdlg (🛠 Maintenance), ?more=1
   // (the phone's More sheet)
-  const TABS=["plan","corr","flg","rlab","inc","qa","cres","online","mat","how","ref","lss","none","tn"];
+  const TABS=["plan","corr","flg","rlab","inc","qa","cres","online","mat","pres","how","ref","lss","none","tn"];
   if(gOf(q.get("g")))S.g=q.get("g");
   else if(TABS.includes(q.get("g"))){S.g=q.get("g");if(S.g==="plan"&&["week","msgs","tt"].includes(q.get("p")))CLS.place=q.get("p")}
   else if(q.has("do")||q.has("more"))S.g=TAB_BACK&&(gOf(LAST.g)||TABS.includes(LAST.g))?LAST.g:"plan";
@@ -1619,7 +1636,7 @@ function tphMore(){const m=document.getElementById("tpmore");if(!m)return;m.hidd
     +`<h2>In class</h2><div class="tpl">${r('data-do="annnew"',"📣","New announcement","to a group, a course, everyone or some students")}${r('data-tph="sv"',"👁","See the site as a student","read-only · Back or ✕ Exit returns here")}${(cmb=>cmb?r('data-tph="cm"',"🎓",cmb.classList.contains("on")?"Stop class mode":"Class mode",esc(((GR.find(g=>g.id===cmb.dataset.gid)||{}).name||"")+" · every student follows the class page")):"")(document.querySelector("#fsctl .cmbtn"))}</div>`
     +`<h2>To check</h2><div class="tpl">${(n=>r('data-do="tab" data-g="flg"',"🚩","Possible problems",n?n+" possible cop"+(n===1?"y":"ies")+" waiting for you":"redo, possible copies, odd checkpoints and exams"))(flgN())}</div>`
     +`<h2>Teaching</h2><div class="tpl">${r('data-tph="week"',"📅","Time plan · all groups","every group's week and exam day")}${r('data-do="tab" data-g="lss"',"🧭","Learning situations","every LS by course: learning paths, groups, materials")}${r('data-do="tab" data-g="qa"',"🔎","Questions","answered well or badly the first time")}${r('data-do="tab" data-g="cres"',"📊","Class results","grammar and reading together, lesson by lesson")}${r('data-do="tab" data-g="rlab"',"📄","Report lab","every group's term reports at once")}${r('data-do="tab" data-g="inc"',"🤝","Inclusion","PSI, newcomers and other needs: what the site does for each student")}</div>`
-    +`<h2>Resources</h2><div class="tpl">${r('data-do="tab" data-g="mat"',"📚","Materials","class games, worksheets, study PDFs")}<a href="lab/practice.html#deck"><i aria-hidden="true">🧠</i><span>Flashcards<small>every LS at every level, with your own statistics</small></span></a>${r('data-do="tab" data-g="ref"',"📖","Reference","competences, criteria, grammar and lexicon")}</div>`
+    +`<h2>Resources</h2><div class="tpl">${r('data-do="tab" data-g="mat"',"📚","Materials","class games, worksheets, study PDFs")}${r('data-do="tab" data-g="pres"',"📽","Presentations","grammar, Expressions and reading together, without class mode")}<a href="lab/practice.html#deck"><i aria-hidden="true">🧠</i><span>Flashcards<small>every LS at every level, with your own statistics</small></span></a>${r('data-do="tab" data-g="ref"',"📖","Reference","competences, criteria, grammar and lexicon")}</div>`
     +`<h2>Tools</h2><div class="tpl">${r('data-tph="tt"',"🗓","Timetable","your classes with each group, days off")}${r('data-do="tab" data-g="online"',"🟢","Online","who is on the site now, visit history")}${r('data-do="tab" data-g="how"',"🎬","How it works","guides for teachers and students")}${r('data-do="mtdlg"',"🛠","Maintenance",mtOn()?"ON: students see the maintenance message":"off")}${none?r('data-do="tab" data-g="none"',"❔",listed()?"Not on the list":"No group",""):""}</div>`
     +((window.TN_LS||[]).length&&!DEMO?`<h2>Mine</h2><div class="tpl">${r('data-do="tab" data-g="tn"',"✦","Towards Nativeness","your own course: progress, Roig's corrections, your mistakes")}</div>`:"")
     +`</div>`}
@@ -2188,6 +2205,7 @@ function render0(){
   if(S.g==="online"){$("#main").innerHTML=onlinePage();return}
   if(S.g==="how"){$("#main").innerHTML=howTo(matA);return}
   if(S.g==="mat"){$("#main").innerHTML=matTab();return}
+  if(S.g==="pres"){$("#main").innerHTML=presPage();return}
   if(S.g==="lss"){$("#main").innerHTML=lssPage();return}
   if(S.g==="ref"){$("#main").innerHTML=window.ELRef?ELRef.view():`<div class="box"><p class="muted">Loading…</p></div>`;return}
   if(S.g==="none"){$("#main").innerHTML=`<div class="ph"><h1>${listed()?"Not on the list":"No group"}</h1></div>`+noGroup(studs.filter(s=>!s.group&&!s.tester).sort(byName))+pbBox()+sgBox()+rosterBox();return}
@@ -3460,6 +3478,47 @@ function matTab(){
       +lss.map(l=>lsMat(l)).join("")
       +`</div>`}).join("");
 }
+// ---- 📽 Presentations (Roger, 29 Nov 2026: "I want to be able to see the presentations, I need them on a page very well organised"): every
+// class presentation of every LS, to open without class mode (before, 📘 Grammar together only opened from class mode). elPresentations
+// (el-catalog.js) says what each learning path has; a course switch (kept in the browser), then 📅 Coming up (the presentations on the Time
+// plan in the next two weeks, every group) and each LS, newest first, with a line per learning path and a button per presentation, with
+// what each group has done: ✓ (opened or taught), the class day it is planned for, or not planned yet. A button opens it over the dashboard
+// (shared/correct/open.js, no group: nothing goes to students' Chromebooks and no class results); ↗ opens it in a new tab; ✕ Close comes
+// back here. No Firestore reads.
+const PRZ_K={grammar:["📘","Grammar together"],expr:["💬","Expressions together"],read:["📖","Read together"],log:["📝","Reading log together"],slides:["🖥","Grammar slides"]};
+// the button's words: the step's own title (Future forms, The autumn chat…), else the tab's name without "Grammar · "
+const przTop=it=>String(it.topic||"").replace(/^Expressions: (.)/,(m,c)=>c.toUpperCase())||String(it.name||"").replace(/^(💬 |Grammar · )/,"")||PRZ_K[it.kind][1];
+S.presC=(()=>{try{const v=localStorage.getItem("el_t_presc");return v==="2eso"||v==="4eso"?v:null}catch(e){return null}})();
+function presPage(){
+  const c=S.presC||((GR.find(g=>g.id===LAST.g)||GR.find(g=>g.id===S.g)||GR[0]).course),gs=GR.filter(g=>g.course===c),gl=g=>g.name.replace(/^\d\s*ESO\s*/i,"");
+  const today=ELWeek.today(),soon=(d=>{d.setDate(d.getDate()+14);return d.toISOString().slice(0,10)})(new Date(today+"T12:00:00"));
+  const lss=EL_LS.filter(l=>l.course===c&&!l.personal).slice().reverse(),up=[];
+  // what one group has done with a presentation's tab: ["ok","✓"] taught or open · ["nx","Mon 30 Nov"] planned · ["lk","not planned"] · null (LS or path not for this group)
+  const st=(l,a,it,g)=>{const info=S.D.ls[l.id]||{};if(!it.tab||!elLsForGroup(l,info,g.id))return null;if(!elLpOpen(a,info,g.id))return ["lk","not open yet"];
+    const x=tabState(a,info,g.id,it.tab);return x.s==="open"?["ok","✓ done"]:x.s==="lock"?["lk","🔒 locked"]:x.d?["nx",ELWeek.date(x.d)]:["lk","not planned"]};
+  const btn=(it,a,l,lp)=>{const k=PRZ_K[it.kind],ws=gs.map(g=>{const w=st(l,a,it,g);if(w&&w[0]==="nx"){const d=tabState(a,S.D.ls[l.id]||{},g.id,it.tab).d;if(d<=soon)up.push({d,g,it,a,lp})}return w?`<span class="${w[0]}">${esc(gl(g))} ${esc(w[1])}</span>`:""}).filter(Boolean);
+    const top=przTop(it);
+    return `<div class="prz-it k-${it.kind}"><small>${esc(k[1])}</small><div class="prz-go"><button type="button" data-do="przopen" data-url="${esc(it.url)}"${it.tab?` data-ls="${esc(it.ls)}" data-lp="${esc(it.lp)}" data-tab="${esc(it.tab)}"`:""} title="Open it here, over the dashboard (✕ Close comes back)">${k[0]} ${esc(top)}</button><a class="nt" href="${esc(it.url)}" target="_blank" rel="noopener" title="Open it in a new tab">↗</a></div>${ws.length?`<small>${ws.join(" · ")}</small>`:""}</div>`};
+  const lsBox=(l,i)=>{const rows=acts(l.id).map(a=>[a,elPresentations(a)]).filter(x=>x[1].length);
+    const body=rows.length?rows.map(([a,its])=>{const lp=elLpLabel(a),m=/^(LP\d+) (.*)$/.exec(lp);
+      return `<div class="prz-lp"><b>${m?`${esc(m[1])}<small>${esc(m[2])}</small>`:esc(lp)}</b><div class="prz-its">${its.map(it=>btn(it,a,l,lp)).join("")}</div></div>`}).join("")
+      :`<p class="muted" style="padding:0 14px">No class presentations in this LS.</p>`;
+    return `<details class="prz-ls" ${i===0?"open":""}><summary>${esc(elLsName(l))} <small>· Term ${lsTerm(l)} · ${(n=>n+" presentation"+(n===1?"":"s"))(rows.reduce((n,x)=>n+x[1].length,0))}</small></summary>${body}</details>`};
+  const boxes=lss.map(lsBox).join("");   // first, so 📅 Coming up has its list
+  up.sort((x,y)=>x.d.localeCompare(y.d)||x.g.name.localeCompare(y.g.name));
+  const upList=up.length?`<ul class="prz-up">${up.map(x=>{const k=PRZ_K[x.it.kind];return `<li><span class="prz-day">${esc(ELWeek.date(x.d))}</span> ${esc(x.g.name)} · ${esc(x.lp)} · <a href="#" data-do="przopen" data-url="${esc(x.it.url)}" data-ls="${esc(x.it.ls)}" data-lp="${esc(x.it.lp)}" data-tab="${esc(x.it.tab)}">${k[0]} ${esc(przTop(x.it))}</a> <small class="muted">${esc(k[1])}</small></li>`}).join("")}</ul>`
+    :`<p class="muted">No presentation on the Time plan in the next two weeks.</p>`;
+  return `<div class="ph"><h1 class="pt">📽 Presentations</h1><div class="sub">Every class presentation, to open without class mode. A presentation shows only the explanation for the whole class; each level's extra is on its own step and paper sheet.</div></div>`
+    +`<div class="bar">${LSC.map(([k,n])=>`<button type="button" class="chip ${k===c?"on":""}" data-do="przc" data-c="${k}">${n}</button>`).join("")}</div>`
+    +`<div class="box"><h2>📅 Coming up <small class="muted">· next two weeks, ${esc(LSC.find(x=>x[0]===c)[1])}</small></h2>${upList}</div>`
+    +`<div class="box"><h2>By LS and learning path</h2><div class="prz-key"><span>📘 Grammar together</span><span>💬 Expressions together</span><span>📖 Read together</span><span>📝 Reading log together</span><span>🖥 Grammar slides</span><span>Under each: what each group has done, ✓ done, the class day, or not planned yet</span></div>${boxes||`<p class="muted">No LS yet.</p>`}</div>`;
+}
+// open one over the dashboard: 📘 / 📖 together with shared/correct/open.js (its own ✕ Close), slides in a frame with ✕ Close
+document.addEventListener("click",e=>{const t=e.target.closest('[data-do="przopen"],[data-do="przc"]');if(!t)return;e.preventDefault();const k=t.dataset;
+  if(k.do==="przc"){S.presC=k.c;try{localStorage.setItem("el_t_presc",k.c)}catch(x){}render();return}
+  if(k.tab){import("./shared/correct/open.js").then(m=>m.openCorrect(new URL(".",location.href).href,{ls:k.ls,lp:k.lp,tab:k.tab})).catch(x=>{console.warn("presentation",x);open(k.url,"_blank","noopener")});return}
+  const f=document.createElement("div");f.id="prz-frame";f.innerHTML=`<iframe title="Presentation" src="${esc(k.url)}"></iframe><button type="button">✕ Close</button>`;
+  const close=()=>{f.remove();removeEventListener("keydown",esc1)},esc1=ev=>{if(ev.key==="Escape")close()};f.querySelector("button").onclick=close;addEventListener("keydown",esc1);document.body.append(f)});
 // ---- 🧭 Learning situations (Roger, 12 Nov 2026: "here I should have LSs sections; when i get in I should see the courses and choose one"):
 // a side-menu place for every LS, not tied to a group. S.g="lss" and S.place: "home" = the courses, "c:<course>" = that course's LSs
 // (one card each), "one" = the LS in S.ls: its groups (each opens that group's page on this LS), learning paths (open ↗, and which
