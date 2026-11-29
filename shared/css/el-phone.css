@@ -395,13 +395,32 @@
 }
 
 /* 8c. Home on a phone (Roger, 28 Nov 2026): each group box's heading (name, LS1 · LS2 · now chips, 🎓 Class mode) wraps, so the group's
-   name keeps the whole width; 📅 This week scrolls sideways inside its card, a day at a time. */
+   name keeps the whole width. 📅 This week (Roger, 29 Nov 2026: "Here I want to see the week the entire week and when I press a day I see
+   it like the picture"): the whole week as a strip, Mon to Fri side by side with each class as a small pill (teacher.html hwkStrip), and
+   under it only the day tapped, in full (.hwd.sel), as phone calendars do. */
 @media (max-width:640px){
   .brf .bhr{flex-wrap:wrap}
   .brf .bhr .bhd{flex:1 1 100%}
-  .hwkg{grid-template-columns:repeat(5,minmax(78vw,1fr));scroll-snap-type:x mandatory}
-  .hwd{scroll-snap-align:start}
   .hwkh .hwkall{margin-left:0}
+  .hwks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px}
+  .hws{font:inherit;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0;min-height:112px;
+    padding:6px 3px 8px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#0f172a;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .hws.past{background:#f8fafc}.hws.past .hwsc{opacity:.6}
+  .hws.sel{border:2px solid #0f172a;padding:5px 2px 7px;box-shadow:0 2px 8px #0f172a1f}
+  .hwsd{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64748b;text-align:center}
+  .hwsn{align-self:center;width:30px;height:30px;line-height:30px;border-radius:50%;font-size:17px;text-align:center}
+  .hws.today .hwsn{background:#2563eb;color:#fff}
+  .hws.sel .hwsd{color:#0f172a}
+  .hwsc{display:flex;flex-direction:column;align-items:center;border-left:3px solid #2563eb;background:#eff6ff;border-radius:6px;padding:2px 1px;line-height:1.2;min-width:0}
+  .hwsc.c2eso{border-left-color:#16a34a;background:#ecfdf3}
+  .hwsc.none{background:#fff;outline:1px dashed #cbd5e1;outline-offset:-1px}
+  .hwsc.ex{border-left-color:#dc2626;background:#fee2e2;color:#991b1b}
+  .hwsc b{font-size:12.5px;white-space:nowrap;position:relative}.hwsc small{font-size:11px;color:#475569;white-space:nowrap}
+  .hwsw{position:absolute;top:-1px;right:-8px;width:7px;height:7px;border-radius:50%;background:#ea580c}
+  .hwso{text-align:center;font-size:18px;margin-top:6px}
+  .hwkg{display:block;overflow:visible;margin-top:10px}
+  .hwd{display:none}.hwd.sel{display:flex}
+  .hwd .hwc{font-size:14px}.hwd .hwc>b{font-size:14.5px}.hwd h4{font-size:15px}
 }
 
 /* 8c. The teacher's dashboard on a big iPhone (Roger, 28 Nov 2026, iPhone Pro Max: "table are very difficult to see and the bar at the
