@@ -35,6 +35,13 @@ ok(W.elTrepPct(sh,{pg:pgS,due:k=>T2[k]||new Set()}).pct===50,"2ESOB shadowing: l
 ok(W.elTrepPct(sh,{pg:pgS,taught:(k,id)=>!!(T2[k]&&T2[k].has(id))}).pct===50,"2ESOB shadowing with elTrepTaught's form (want 50)");
 ok(W.elTrepPct(sh,{pg:pgS}).pct===17,"without the group's agenda every step counts (want 17)");
 ok(W.elTrepPct(sh,{pg:pgS,due:()=>new Set()}).pct===null,"nothing taught yet: no %");
+// 🧩 the daily work speaks only for the criteria of the steps taught (Roger, 29 Nov 2026: a 2ESOA student had Excellent in 4.2 in Term 1
+// from "Check the source", a path the group had not done yet). Only Celebrations' Reading tab is taught here.
+{const g=W.EL_GRADING[LS],all=W.elGvShares(g),cut=W.elGvShares(g,G,()=>info,"2026-11-21");
+  ok(all["4.2"]>0,"without a group every daily-work step gives its criteria (4.2 expected)");
+  ok(!cut["4.2"],"4.2 must not get a share of the daily work when none of its steps were taught ("+JSON.stringify(cut)+")");
+  ok(Object.values(cut).reduce((n,v)=>n+v,0)<Object.values(all).reduce((n,v)=>n+v,0),"steps not taught must leave the shares");
+  ok(JSON.stringify(W.elGvShares(g,G,()=>({status:"open"}),"2026-11-21"))===JSON.stringify(all),"a group with no agenda keeps every step")}
 // a term with no text: the points come from the class games played that term
 const auto=W.elTrepWorked("t2","4eso",[{title:"Grammar · Something new",ls:LS,of:10,r:7,day:"2026-12-03"},{title:"Vocabulary · Old",ls:LS,of:10,r:7,day:"2026-11-03"}]);
 ok(auto&&auto.auto&&auto.lss[0].pts.length===1&&/Something new/.test(auto.lss[0].pts[0].en),"term 2 points from that term's class games only");

@@ -55,6 +55,25 @@
     ['step', '🪜', 'Step by step', 'One instruction at a time, with a worked example and a sentence start.', 'tpl'],
     ['lang', '🌍', 'Help in their language', 'Instructions and hints in Catalan (as Starter), English stays the target.', 'tpl']
   ];
+  // What a student and the 🖨 PDF for ESFERA may say (Roger, 29 Nov 2026: "al pdf també fes que es pugui incloure PIS i les adaptacions que s'han
+  // dut a terme. L'alumne a sota tb veurà les adaptacions que s'han dut a terme (mai posant diagnostic sinó les adaptacions)"; he chose "Yes,
+  // in their report too"): the plan (PDF only) and the adaptations really made, [Catalan, English]. Never a need. Never 🛟 Safety net or
+  // 🤏 Almost there (Roger, 29 Nov 2026: "no posis allò del 4,7 que arriba al 5, ja que això no és oficial sinó una decisió personal"), and
+  // not the ones for new activities (tpl) until those activities exist.
+  root.EL_INC_PLAN_NAME = { cur: ['Pla de suport individualitzat (PI) curricular', 'Individual support plan (PI): curricular'],
+    met: ['Pla de suport individualitzat (PI) metodològic', 'Individual support plan (PI): methodological'], nou: ['Alumne/a nouvingut/da (aula d’acollida)', 'Newcomer (welcome class)'] };
+  root.EL_INC_SHOW = {
+    four: ['Avaluació centrada en les quatre habilitats comunicatives: comprensió oral, expressió oral, comprensió escrita i expressió escrita', 'Assessment focused on the four communicative skills: listening, speaking, reading and writing'],
+    lvl: ['Criteris d’avaluació adaptats al seu nivell', 'Assessment criteria adapted to their level'],
+    time: ['Més temps per lliurar les activitats (tres setmanes)', 'More time to hand in the activities (three weeks)'],
+    // Roger, 29 Nov 2026: "Lo únic que no he fet és donar més temps per fer l'examen, però tampoc ho van necessitar. Posaria que, en cas de
+    // necessitar-ho, s'ha donat però que l'alumne ha tingut temps de fer-lo"
+    exam: ['Examen: més temps disponible si el necessita (l’alumne/a ha tingut prou temps per acabar-lo)', 'Exam: more time available if needed (the student had enough time to finish it)'],
+    spell: ['L’ortografia no baixa el nivell de les produccions', 'Spelling does not lower the level of their work'],
+    say: ['Algunes tasques escrites es poden fer oralment', 'Some written tasks can be done orally'],
+    easy: ['Textos en format de lectura fàcil (lletra més gran i més espai)', 'Reading texts in an easy-reading format (bigger letters, more space)']
+  };
+  root.elIncShown = inc => (inc ? root.EL_INC_ADAPT.map(a => a[0]).filter(k => inc[k] && root.EL_INC_SHOW[k] && (root.EL_INC_ADAPT.find(a => a[0] === k) || [])[4] !== 'tpl') : []);
   root.EL_INC_LVL = [['', 'Their route’s'], ['s', 'Course Starter'], ['2s', '2 ESO Starter'], ['a1', 'Basic A1']];
   root.EL_INC_HOW = { now: ['✅', 'works now'], mark: ['📝', 'reaches the corrections'], tpl: ['🧱', 'for the new activities'] };
   const KEYS = root.EL_INC_ADAPT.map(a => a[0]);

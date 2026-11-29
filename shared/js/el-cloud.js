@@ -1741,7 +1741,7 @@ function lockToast(t){const ca=lockCa();let n=document.getElementById("el-lock-t
 // the 🎓 class mode bar is fixed on top of the page: the page moves down by its height (body padding, the sticky top bar with 🔍 Dictionary,
 // the left menu and the path's column), so nothing hides behind it (problem report, 2ESOA, 13 Nov 2026: "the top green line is covering
 // the dictionary"). The 🌟 line under it counts too; ⛶ one step full screen (slpPlace, !important) adds the bars' height itself.
-function lockPad(){const b=document.getElementById("el-lock")||document.getElementById("el-self"),c=document.getElementById("el-cmcheer"),h=(b&&b.offsetHeight||0)+(c&&c.offsetHeight||0),R=document.documentElement;
+function lockPad(){const b=document.getElementById("el-lock")||document.getElementById("el-self")||document.getElementById("el-study"),c=document.getElementById("el-cmcheer"),h=(b&&b.offsetHeight||0)+(c&&c.offsetHeight||0),R=document.documentElement;
   if(h&&!document.getElementById("el-lock-pad-css")){const st=document.createElement("style");st.id="el-lock-pad-css";
     st.textContent="body.el-lockpad{padding-top:var(--el-lock-h,0px)}body.el-lockpad .topbar{top:var(--el-lock-h,0px)!important}body.el-lockpad .elrail{top:var(--el-lock-h,0px)!important}body.el-lockpad .ellpside{top:calc(var(--el-lock-h,0px) + 70px);max-height:calc(100vh - var(--el-lock-h,0px) - 80px)}";document.head.append(st)}
   if(R.style.getPropertyValue("--el-lock-h")!==h+"px")R.style.setProperty("--el-lock-h",h+"px");
@@ -1892,6 +1892,7 @@ function goTo(g,first){
   const was=LOCK;LOCK=lockOn(g)?g:null;
   if(was&&!LOCK){lockBar();lockFree();return}
   if(cmReport(g))return;   // 📄 the teacher is showing the term report drafts: the student stays on their own
+  if(cmStudy(g)){if(LOCK){LOCK=null;lockBar()}return}   // 📚 study time: taken to the study page the Time plan set, and kept there
   if(cmSelf(g)){if(LOCK){LOCK=null;lockBar()}return}   // 🧑‍🎓 self study: free on the site, their own pending work first
   if(g&&g.until&&Date.now()>=g.until)return;   // the class it was made in is over
   if(g&&g.cm)return cmGo(g);
@@ -1921,7 +1922,10 @@ function goMove(url,name,back,secs,icon){const was=document.getElementById("el-g
   // the first time: a few seconds to save their work; sent back again while kept there: 2 seconds
   let n=secs;const c=o.querySelector(".c"),tick=()=>{c.textContent=back?(ca?"Hi tornes en "+n+" s.":"Going back in "+n+" s."):(ca?"Desant la teva feina… hi vas en "+n+" s.":"Saving your work… going there in "+n+" s.")};tick();
   const leave=async()=>{clearInterval(iv);c.textContent=ca?"Desant…":"Saving…";
-    try{if(timer){clearTimeout(timer);await send()}}catch(e){console.warn("go",e)}location.href=o.dataset.u};
+    try{if(timer){clearTimeout(timer);await send()}}catch(e){console.warn("go",e)}
+    // the same page (📚 study time on the board: only the place changes): no reload comes to take the notice away
+    const to=new URL(o.dataset.u);if(to.pathname===location.pathname&&to.search===location.search){o.remove();if(location.hash!==to.hash)location.hash=to.hash;return}
+    location.href=o.dataset.u};
   // the field being typed in saves on change/blur, then the 1.5-second cloud save runs during the countdown
   try{const f=document.activeElement;if(f&&f!==document.body&&f.blur)f.blur()}catch(e){}
   const iv=setInterval(()=>{n--;if(n<=0)leave();else tick()},1000);
@@ -2025,6 +2029,42 @@ function cmSelf(g){const on=selfOn(g)&&!onDash&&!!user&&(isStudent(user)||!!AS)&
   if(was!==String(g.self.at)&&!cmSelf.busy){cmSelf.busy=1;setTimeout(()=>selfTodo().then(ok=>{cmSelf.busy=0;if(ok)try{sessionStorage.setItem(k,String(g.self.at))}catch(e){}}),600)}   // once: their pending tasks (seen once it showed)
   return true}
 function selfTodo(){if(document.getElementById("el-rem"))return Promise.resolve(true);return import(new URL("shared/js/el-todo.js",ROOT).href).then(m=>m.remind({links:true})).catch(e=>{console.warn("self study",e);return false})}
+// 📚 Study time in class mode (Roger, 29 Nov 2026: "I want to be able to set study time any of the options of the pictures so that when we
+// are in classmode sudents are pulled up there"): the Time plan has 📚 Study time items (the four places of the students' 📚 Study menu) to
+// drop on a class day; in class mode, 📋 Today's 📚 Study time (el-cm-agenda.js studySet) writes live/{group}.go.study = {s, at, k} and every
+// student in that class mode is taken to that page (on the board only the place changes) and kept there while it lasts: a page outside it
+// sends them back, as class mode does. They move freely inside it (the whole 🎯 Practise page, a 📝 mock exam opened from the list). Full
+// screen stays on. A bar at the top says where they are. ✕ End study time, a step of 📋 Today or ⏹ Stop takes it off, and class mode takes
+// them back to the class. No extra reads.
+const STUDY_MS=90*60e3,STUDY={
+  mistakes:{u:"today.html#mistakes",h:"#mistakes",ic:"🔁",ca:"Aprèn dels teus errors",en:"Learn from your mistakes"},
+  practice:{u:"lab/practice.html",ic:"🎯",ca:"Pràctica general",en:"General practice"},
+  flash:{u:"lab/practice.html#deck",ic:"🧠",ca:"Targetes",en:"Flashcards"},
+  mock:{u:"today.html#exam-practice",h:"#exam-practice",ic:"📝",ca:"Exàmens de prova",en:"Mock exams"}};
+let STUDY_G=null;
+// inside the study place: the board on its place (any place under it), the whole 🎯 Practise page, or a sample exam for 📝 Mock exams
+function studyHere(k){const s=STUDY[k];if(!s)return true;
+  if(k==="mock"){const here=window.EL_CATALOG&&EL_CATALOG.find(y=>y.id===actId);if(here&&/sample-exam$/.test(here.id))return true}
+  if(!onPage(s.u.split("#")[0]))return false;
+  return !s.h||String(location.hash||"").indexOf(s.h)===0}
+function studyOff(){const b=document.getElementById("el-study");if(b){b.remove();lockPad()}}
+function cmStudy(g){const x=g&&g.cm&&g.study,s=x&&STUDY[x.k];
+  const on=!!(s&&x.s===g.s&&Date.now()-x.at<STUDY_MS&&elCmOn(g)&&!onDash&&user&&isStudent(user)&&!AS&&!window.EL_EXAM_LOCK);
+  STUDY_G=on?g:null;if(!on){studyOff();return false}
+  const ca=lockCa(),nm=s.ic+" "+(ca?s.ca:s.en),url=new URL(s.u,ROOT);let b=document.getElementById("el-study");
+  if(!b){b=document.createElement("div");b.id="el-study";b.setAttribute("role","status");
+    b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:2147482000;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;font:700 15px system-ui,sans-serif;background:#0f766e;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)";
+    document.body.prepend(b)}
+  const here=studyHere(x.k),html=`<span>📚 ${ca?"Temps d'estudi":"Study time"}: ${nm}</span>`+(here?"":`<a href="${url.href}" style="border:2px solid #fff;border-radius:999px;padding:5px 14px;font:800 14px system-ui,sans-serif;text-decoration:none;background:#fff;color:#0f766e">${ca?"Ves-hi":"Go there"} →</a>`);
+  if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}lockPad();
+  if(here)return true;
+  // the first time: 3 seconds to save their work; a page outside it later: back in 2 seconds, as class mode keeps them on a step
+  const k="el_study_"+x.at;let seen=false;try{seen=!!sessionStorage.getItem(k)}catch(e){}try{sessionStorage.setItem(k,"1")}catch(e){}
+  if(onBoard&&onPage(url.pathname)&&s.h&&!document.getElementById("el-go-move")){location.hash=s.h;return true}   // a move on its way: goMove takes the new place
+  goMove(url,nm,seen,seen?2:3,"📚");
+  return true}
+// on the board, another place (hash) while study time lasts: back to the study place
+addEventListener("hashchange",()=>{if(STUDY_G)cmStudy(STUDY_G)});
 // 📄 Term report drafts in class (Roger, 23 Nov 2026: "make sure they dont see them… I will show them the draft in class, I will need a button
 // saying show draft"; "not before"): while the teacher's class tab has 📄 Show draft reports on (el-cm-agenda.js repSet writes
 // live/{group}.go.report = {s, at}; ✕ Hide or ⏹ Stop clears it), every student in that class mode is taken to their own report
@@ -2056,7 +2096,7 @@ function cmCheer(g){const was=document.getElementById("el-cmcheer"),end=g&&g.cm&
       b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147481990;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 20px;background:linear-gradient(90deg,#4338ca,#7c3aed);color:#fff;font:800 clamp(18px,2.3vw,28px)/1.25 system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(67,56,202,.3)";
       document.body.append(b)}
     b.dataset.s=String(g.s);b.innerHTML='<span aria-hidden="true">🌟</span><span class="t"></span>';b.querySelector(".t").textContent=txt;
-    const place=()=>{if(Date.now()>=end)return cheerOff();const l=document.getElementById("el-lock")||document.getElementById("el-self"),top=l?l.offsetHeight:0;b.style.top=top+"px";cmTopSpace()};
+    const place=()=>{if(Date.now()>=end)return cheerOff();const l=document.getElementById("el-lock")||document.getElementById("el-self")||document.getElementById("el-study"),top=l?l.offsetHeight:0;b.style.top=top+"px";cmTopSpace()};
     clearInterval(cheerT);place();cheerT=setInterval(place,1000)})}
 // The teacher's class tab: opened by "🎓 Class mode" on the dashboard or the learning path page with ?elcm=<group>.<until ms>; this browser
 // tab keeps it (sessionStorage el_cm = {g, s, until}), so the dashboard in the other tab never moves the students. Every second it looks

@@ -30,6 +30,9 @@ const mailSet=v=>{try{localStorage.setItem("el_cm_mail",v?"1":"0")}catch(e){}};
 const K="el_cm_ag";
 const E=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const SHD="note:🎬 Shadowing with the whole class";
+// 📚 Study time (Roger, 29 Nov 2026): the Time plan's items "note:📚 Study time: 🧠 Flashcards" (teacher.html STUDY): k = the place
+const STUDY=[["mistakes","🔁 Learn from your mistakes"],["practice","🎯 General practice"],["flash","🧠 Flashcards"],["mock","📝 Mock exams"]];
+const STD="note:📚 Study time: ",stdIt=k=>{const z=STUDY.find(y=>y[0]===k);return z?STD+z[1]:""},stdK=it=>{const z=STUDY.find(y=>STD+y[1]===it);return z?z[0]:""};
 const today=()=>window.ELWeek&&ELWeek.today?ELWeek.today():window.EL_TODAY||new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"});
 const dLab=d=>{const x=new Date(d+"T12:00");return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()]+" "+x.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]};
 const isGame=p=>/^game:/.test(p||"");
@@ -87,7 +90,7 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 #el-cmag.dock .crt{font-size:12px;padding:2px 8px}
 #el-cmag .shmap{display:block;width:100%;margin:0 0 8px;padding:7px 10px;border:1.5px solid #d9b26a;border-radius:999px;background:#fdf2d6;color:#7c4a03;font:800 14px system-ui,sans-serif;cursor:pointer}#el-cmag .shmap:hover{border-color:#b45309}#el-cmag .shrep{border-color:#93c5fd;background:#eff6ff;color:#1e3a8a}#el-cmag .shrep.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}#el-cmag .shself{border-color:#a5b4fc;background:#eef2ff;color:#3730a3}#el-cmag .shself.on{background:#4338ca;color:#fff;border-color:#4338ca}
 #el-cmag .tbs{display:flex;gap:6px;margin:0 0 8px}#el-cmag .tbs button{flex:1;padding:6px 8px;border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:700 14px system-ui,sans-serif;cursor:pointer}#el-cmag .tbs button.on{background:#3730a3;color:#fff;border-color:#3730a3}#el-cmag .pt{margin:14px 2px 0;padding-bottom:2px;font:700 15px Georgia,serif;color:#4a2f0e;border-bottom:1px dashed #d9c294}
-#el-cmag .it.nt{background:#fef9c3;border-color:#fde047;cursor:default}#el-cmag .it.shd{background:#f3e8ff;border-color:#d8b4fe;color:#5b21b6;cursor:pointer}
+#el-cmag .it.nt{background:#fef9c3;border-color:#fde047;cursor:default}#el-cmag .it.std{background:#ccfbf1;border-color:#5eead4;color:#134e4a}#el-cmag .it.std.now{background:#0f766e;border-color:#0f766e;color:#fff}#el-cmag .chip.std{background:#ccfbf1;border-color:#5eead4;color:#134e4a}#el-cmag .chip.std:hover{border-color:#0f766e}#el-cmag .shstd.on{background:#0f766e;color:#fff;border-color:#0f766e}#el-cmag .it.shd{background:#f3e8ff;border-color:#d8b4fe;color:#5b21b6;cursor:pointer}
 #el-cmag .it.ex{background:#fee2e2;border-color:#fca5a5;cursor:default}#el-cmag button.it.ex{cursor:pointer}#el-cmag .it.now{background:#4338ca;border-color:#4338ca;color:#fff}#el-cmag .it.now .go{color:#fff}
 #el-cmag .m{flex:none;border:1.5px solid #60a5fa;border-radius:999px;padding:1px 9px;font-size:14px;color:#1d4ed8;background:#fff}
 #el-cmag .it.now .m{border-color:#fff}#el-cmag .msg{color:#64748b;font-weight:500;margin:6px 2px}#el-cmag .err{color:#b91c1c}
@@ -260,7 +263,7 @@ const VOYF={"4eso":[["🏴󠁧󠁢󠁥󠁮󠁧󠁿","England"],["🇺🇸","USA"
   "2eso":[["🏴󠁧󠁢󠁥󠁮󠁧󠁿","England"],["🏴󠁧󠁢󠁳󠁣󠁴󠁿","Scotland"],["🇺🇸","USA"],["🇨🇦","Canada"],["🇯🇲","Jamaica"],["🇦🇺","Australia"]]},VOY=Object.keys(VOYF);
 let TB="today";
 const crsC=()=>C?((window.EL_GROUPS||[]).find(x=>x.id===C.g)||{}).course||(String(C.g).match(/^\d+eso/i)||[""])[0].toLowerCase():"",voyC=()=>VOY.includes(crsC());
-const tbBar=()=>(voyC()?`<div class="tbs" role="tablist"><button data-tb="today" class="${TB==="today"?"on":""}" role="tab" aria-selected="${TB==="today"}">📋 Today</button><button data-tb="steps" class="${TB==="steps"?"on":""}" role="tab" aria-selected="${TB==="steps"}">🧭 Class steps</button></div>`+`<button class="shmap" data-map="1" title="The class map with the % of students who did each step, full screen on the projector; every student's screen says 👀 Look at the screen">⛵ Show the class map</button>`:"")+selfBtn()+repBtn();
+const tbBar=()=>(voyC()?`<div class="tbs" role="tablist"><button data-tb="today" class="${TB==="today"?"on":""}" role="tab" aria-selected="${TB==="today"}">📋 Today</button><button data-tb="steps" class="${TB==="steps"?"on":""}" role="tab" aria-selected="${TB==="steps"}">🧭 Class steps</button></div>`+`<button class="shmap" data-map="1" title="The class map with the % of students who did each step, full screen on the projector; every student's screen says 👀 Look at the screen">⛵ Show the class map</button>`:"")+selfBtn()+stdBtn();
 // the LS: the one with steps today, else the one of this page, else the latest with an agenda (C.lsInfo: the page's cached read of the LS)
 async function stepsLs(){const t=todayLs()[0];if(t)return t;
   const a=(window.EL_CATALOG||[]).find(z=>z.path&&new URL(z.path,C.root).pathname===location.pathname),y=a&&(L||[]).find(z=>z.ls.id===a.ls);if(y)return y;
@@ -288,7 +291,9 @@ async function draw(){if(!box)return;
     const xp=(((window.EL_GRADING||{})[x.ls.id]||{}).exam||{}).web;
     if(ag.exam===D)body+=live&&xp&&xp.page?`<button class="it ex" data-ex="${E(xp.page)}" title="Open the exam: every student of ${E(C.gname)} is taken to it and waits for ▶ Start"><span>📝 Exam</span><span class="go gt">Go →</span></button>`:`<div class="it ex">📝 Exam</div>`;
     runs(ag,D).forEach(g=>{
-      if(!g.a){g.its.forEach(it=>{const n=its.push({ls:x,it})-1,m=mn(it);tot+=m;const sh=it===SHD&&x.ls.shadowing;
+      if(!g.a){g.its.forEach(it=>{const n=its.push({ls:x,it})-1,m=mn(it);tot+=m;const sk=stdK(it);
+        if(sk){const now=studyIs()===sk;body+=`<button class="it std ${now?"now":""}" data-i="${n}" title="${now?"Students are there now · click to bring them back to the class":"Take every student of "+E(C.gname)+" there (they stay there until you end it)"}">${m?`<span class="m">${m} min</span>`:""}<span>${E(it.slice(5))}</span><span class="go ${now?"":"gt"}">${now?"● now · ✕ End":"Go →"}</span></button>`;return}
+        const sh=it===SHD&&x.ls.shadowing;
         body+=`<${sh?"button":"div"} class="it ${sh?"shd":"nt"}" ${sh?`data-i="${n}" title="Play the unit's shadowing video here (students stay where they are)"`:""}>${m?`<span class="m">${m} min</span>`:""}<span>${E(it.slice(5))}</span>${sh?'<span class="go">▶</span>':""}</${sh?"button":"div"}>`});return}
       const a=g.a,nos=g.its.length===1&&/#$/.test(g.its[0]),lt=g.its.reduce((s,it)=>s+mn(it),0);
       if(!nos)body+=`<div class="lp">${E(lpLab(x,a))}${lt?`<small>⏱ ${lt} min</small>`:""}</div>`;
@@ -316,6 +321,9 @@ function drawAdd(){const t=today(),on=new Set(todayItems().map(z=>z.it)),its=[];
     // during class mode"): goes on today's class like the Time plan's 🎬 Shadowing (the note SHD) and plays at once
     if(x.ls.shadowing){const tday=((x.ag.days||{})[t]||[]).includes(SHD),n=its.push({x,shd:true})-1;
       body+=`<div class="chips sh"><button class="chip shd" data-ad="${n}" title="${tday?"Already on today: play it now":"Add it to today's class and play the video now"}">🎬 Shadowing · whole class${tday?" ✓":""} <span>▶</span></button></div>`}
+    // 📚 Study time (Roger, 29 Nov 2026): goes on today's class like the Time plan's 📚 Study time and takes the students there at once
+    {const td=(x.ag.days||{})[t]||[];body+=`<div class="chips std">`+STUDY.map(([k,nm])=>{const n=its.push({x,std:k})-1,on=td.includes(stdIt(k));
+      return `<button class="chip std" data-ad="${n}" title="${on?"Already on today: take the students there now":"Add it to today's class and take the students there now"}">📚 ${E(nm)}${on?" ✓":""}</button>`}).join("")+`</div>`}
     as.forEach(a=>{const shut=window.elLpOpen&&!elLpOpen(a,x.info,C.g,true),here=hereIs(a,"");
       body+=`<details ${here?"open":""}><summary>${E(lpLab(x,a))}${shut?" <small>· not opened yet</small>":""}</summary><div class="chips">`
         +secs(a).map(([p,nm])=>{const it=a.id+"#"+p;if(on.has(it))return `<span class="chip done" title="Already on today">✓ ${E(nm)}</span>`;
@@ -323,7 +331,7 @@ function drawAdd(){const t=today(),on=new Set(todayItems().map(z=>z.it)),its=[];
   box.innerHTML=`<div class="hd"><b>➕ Add a step</b><button class="x" data-x="1" title="Hide">✕</button></div><button class="back" data-back="1">‹ Back to today</button>`+msg()
     +`<p class="msg" style="margin-top:0">It goes on today's class on the Time plan, opens for ${E(C.gname)} and students can do it (👥).</p>`+(body||`<p class="msg">No learning paths found.</p>`);
   box._add=its}
-function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
+function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.std)return studySet(null).then(draw);if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
   if(b.dataset.ex){location.href=new URL(b.dataset.ex,C.root).href;return}
   if(b.dataset.pr){let its=(box._its||[]).filter(x=>x.a).map(x=>x.it);if(!its.length)its=hereTab();   // 🖨 always there (Roger, 23 Nov 2026)
     if(!its.length)return say("Open a learning path tab first: 🖨 Print session prints the tab the class is on when today's plan has none.",true),draw();
@@ -341,6 +349,7 @@ function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dat
   if(b.dataset.nx)return toNext(z,b);
   const x=z;
   if(x.it===SHD)return play(new URL(x.ls.ls.shadowing,C.root).href);
+  if(stdK(x.it)){const k=stdK(x.it);return studySet(studyIs()===k?null:k).then(draw)}
   // the game opens in this class tab (Roger, 9 Nov 2026: "when we play a game I should be able to go to the class mode where I came
   // from"): the board's 🎓 Back to class mode brings the tab back to this page and tab, still in class mode (lab/game/host.js)
   // 🕵️ Code Breakers (Roger, 12 Nov 2026), "game:cb-<lp>": its own board, the same way back to the class
@@ -351,6 +360,9 @@ function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dat
 const busy=async(b,f)=>{b.disabled=true;try{await f()}catch(err){console.warn("class mode",err);say("✗ Not saved: "+(err.code||err.message||err),true)}b.disabled=false;draw()};
 // ➕ on today's agenda (taken off a later day where it was planned), open for the group, 👥 for the students
 function addStep(y,b){if(!y)return;const t=today();
+  if(y.std){const it=stdIt(y.std);return busy(b,async()=>{
+    await agWrite(y.x,ag=>{if((ag.days[t]||[]).includes(it))return false;addIt(ag,t,it)});
+    await studySet(y.std);ADD=false;say("📚 Study time: students are going to "+it.slice(STD.length))})}
   if(y.shd){const src=new URL(y.x.ls.shadowing,C.root).href;return busy(b,async()=>{
     await agWrite(y.x,ag=>{if((ag.days[t]||[]).includes(SHD))return false;addIt(ag,t,SHD)});
     ADD=false;say("🎬 Shadowing is on today's class");play(src)})}
@@ -370,6 +382,7 @@ function toNext(z,b){const x=z.ls,nd=nextDay(D);if(!nd)return;return busy(b,asyn
 // to a tab or a learning path: opened first if it is still locked for the group (as Start class mode on the dashboard does), then the class
 // tab goes there (same page: only the tab changes) and cmTeacher sends it to the students
 async function go(x,b){const a=x.a,p=x.p||"";b.disabled=true;
+  if(studyIs())await studySet(null);   // 📚 a step of the class ends study time: the students follow the class tab again
   try{await ensureOpen(x.ls,a,p)}
   catch(err){b.disabled=false;const m=document.createElement("p");m.className="msg err";m.textContent="✗ Could not open it for "+C.gname+": "+(err.code||err.message||err);b.after(m);return}
   // docked, it stays (the class tab has no menu to show in its place, el-catalog.js) and its "now" mark moves; floating, it closes
@@ -399,6 +412,8 @@ export function remind(){if(!C||!C.s)return Promise.resolve();return C.setDoc(C.
 // term reports (today.html#report) are hidden from students until the teacher presses this in class mode. On: live/{group}.go.report = {s, at},
 // and every student in this class mode is taken to their own report (el-cloud.js cmReport; the Firestore rules let them read it only then).
 // ✕ Hide the draft reports (or ⏹ Stop) takes it off and class mode brings them back. One write each way.
+// The button is gone from the class tab (Roger, 29 Nov 2026: "I dont need this"): 📣 Show them the draft on 📄 Term reports does the job.
+// repSet stays so ⏹ Stop still clears a go.report left from before.
 const REP_K="el_cm_rep",repIs=()=>{try{return !!C&&!!C.s&&sessionStorage.getItem(REP_K)===String(C.s)}catch(e){return false}};
 const repBtn=()=>`<button class="shmap shrep${repIs()?" on":""}" data-rep="1" title="${repIs()?"Students go back to the class":"Every student in class mode sees their own draft term report (nobody else's)"}">${repIs()?"✕ Hide the draft reports":"📄 Show draft reports"}</button>`;
 function repSet(on){if(!C||!C.s)return Promise.resolve();try{if(on)sessionStorage.setItem(REP_K,String(C.s));else sessionStorage.removeItem(REP_K)}catch(e){}
@@ -412,7 +427,18 @@ function repSet(on){if(!C||!C.s)return Promise.resolve();try{if(on)sessionStorag
 const SELF_K="el_cm_self",selfIs=()=>{try{return !!C&&!!C.s&&sessionStorage.getItem(SELF_K)===String(C.s)}catch(e){return false}};
 const selfBtn=()=>`<button class="shmap shself${selfIs()?" on":""}" data-self="1" title="${selfIs()?"Students come back to the class step":"Every student works on their own: pending tasks first, then the book and games"}">${selfIs()?"✕ End self study":"🧑‍🎓 Self study"}</button>`;
 function selfSet(on){if(!C||!C.s)return Promise.resolve();try{if(on)sessionStorage.setItem(SELF_K,String(C.s));else sessionStorage.removeItem(SELF_K)}catch(e){}
-  return C.setDoc(C.doc(C.db,"live",C.g),{go:{self:on?{s:C.s,at:Date.now()}:null}},{merge:true}).catch(e=>console.warn("self study",e))}
+  const w={self:on?{s:C.s,at:Date.now()}:null};if(on&&studyIs()){w.study=null;try{sessionStorage.removeItem(STUDY_K)}catch(e){}}
+  return C.setDoc(C.doc(C.db,"live",C.g),{go:w},{merge:true}).catch(e=>console.warn("self study",e))}
+// 📚 Study time (Roger, 29 Nov 2026: "I want to be able to set study time any of the options of the pictures so that when we are in classmode
+// sudents are pulled up there"): a 📚 Study time item of 📋 Today (from the Time plan, or ➕ Add a step) writes live/{group}.go.study =
+// {s, at, k} (k: mistakes, practice, flash or mock) and every student in this class mode is taken to that page and kept there (el-cloud.js
+// cmStudy). The same item again, ✕ End study time, a step of 📋 Today, 🧑‍🎓 Self study or ⏹ Stop takes it off, and class mode brings them
+// back to this tab's step. One write each way. Kept in this browser tab as "<class mode start>|<k>" (sessionStorage el_cm_study).
+const STUDY_K="el_cm_study",studyIs=()=>{try{const v=String(sessionStorage.getItem(STUDY_K)||""),i=v.indexOf("|");return !!C&&!!C.s&&i>0&&v.slice(0,i)===String(C.s)?v.slice(i+1):""}catch(e){return ""}};
+const stdBtn=()=>{const k=studyIs();return k?`<button class="shmap shstd on" data-std="1" title="Students come back to the class step">✕ End study time · ${E(stdIt(k).slice(STD.length))}</button>`:""};
+function studySet(k){if(!C||!C.s)return Promise.resolve();try{if(k)sessionStorage.setItem(STUDY_K,C.s+"|"+k);else sessionStorage.removeItem(STUDY_K)}catch(e){}
+  const w={study:k?{s:C.s,at:Date.now(),k}:null};if(k&&selfIs()){w.self=null;try{sessionStorage.removeItem(SELF_K)}catch(e){}}
+  return C.setDoc(C.doc(C.db,"live",C.g),{go:w},{merge:true}).catch(e=>console.warn("study time",e))}
 let mapBox=null;
 const mapCopy=()=>{try{const x=JSON.parse(localStorage.getItem("el_vymap_"+C.g)||"null");return x&&x.V&&x.V.beds?x:null}catch(e){return null}};
 const lookSet=on=>C&&C.s?C.setDoc(C.doc(C.db,"live",C.g),{go:{look:on?{s:C.s,at:Date.now()}:null}},{merge:true}).catch(e=>console.warn("look at the screen",e)):null;

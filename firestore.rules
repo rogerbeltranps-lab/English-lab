@@ -42,6 +42,10 @@ service cloud.firestore {
     match /settings/{id} {
       allow read, write: if isTeacher();
     }
+    // 📷 Class photos on the student cards (teacher.html stuPic, tools/photos/apply.mjs): photos of minors, only the teacher reads or writes them
+    match /teacherPhotos/{group} {
+      allow read, write: if isTeacher();
+    }
     // 🙋 Attendance (Roger, 9 Nov 2026): one document per class ({group}_{day}_{hhmm}), saved from the class panels; only the teacher
     match /attendance/{id} {
       allow read, write: if isTeacher();

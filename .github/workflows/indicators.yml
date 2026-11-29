@@ -1,0 +1,19 @@
+# 📏 Every criterion an LS assesses has its four-level indicators in English and Catalan (Roger, 29 Nov 2026: the 🖨 PDF for ESFERA shows the
+# indicators used, "per tant la web ha d'estar preparada per fer-los ja des del moment que incorpora una LS"). tools/indicators/check.mjs
+# reads the shared JS files only. Free, read-only, no secrets.
+name: Indicators
+on:
+  pull_request:
+    paths: ['shared/js/**', 'tools/indicators/**', '.github/workflows/indicators.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node tools/indicators/check.mjs

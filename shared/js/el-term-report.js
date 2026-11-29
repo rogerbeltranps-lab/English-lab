@@ -173,6 +173,16 @@
       const ps = db.tabs[a.id]; if (!ps || !ps.size) return false;
       const g = elTabsOf(a, new Set([...ps].map(x => elTabOf(a.id, x)))); return !!g && g.some(x => x.includes(step)); }; };
 
+  // 🧩 the criteria a daily-work block (EL_GRADING[ls].gv) speaks for: only those of its steps taught to the group by upTo (Roger, 29 Nov
+  // 2026, a 2ESOA student showed Excellent in 4.2 in Term 1 from steps of a path the group had not done yet: "no te cap mena de sentit").
+  // Each criterion counts its steps once ({criterion: n}), as the share of the block it gets; a step never taught gives no criterion.
+  // The dashboard (teacher.html pieces) and the student's 🧩 My competences and 📄 Term report (today.html compPieces) use it alike.
+  window.elGvShares = function (g, gid, infoOf, upTo) {
+    const n = {}, SC = window.EL_STEP_CRITERIA || {}, T = gid ? window.elTrepTaught(gid, infoOf, upTo) : null;
+    const taught = (id, k) => { if (!T) return true; const a = (window.EL_CATALOG || []).find(x => x.id === id), key = a && (a.keys || [])[0]; return key ? T(key, k) : true; };
+    if (g && g.gv) g.gv.parts.forEach(p => (p.first || p.time || []).forEach(([id, k]) => { if (!taught(id, k)) return; ((SC[id] || {})[k] || []).forEach(c => n[c] = (n[c] || 0) + 1); }));
+    return n; };
+
   // the class day of every tab: {"activity#tab": YYYY-MM-DD}, the earliest of the agenda, the tick "done in class" and the homework's day
   window.elTrepClassDays = function (info, gid, upTo) {
     const o = {}, put = (k, d) => { if (!d || d === true || (upTo && d > upTo)) return; k = String(k); const i = k.indexOf("#"); if (i < 0 || /^note:|#game:/.test(k)) return;
@@ -379,9 +389,12 @@
     C.lss.forEach((l, li) => l.pts.forEach(pt => { const i = pts.length, { pct } = elTrepPct(pt, ctx), was = prev[i], ev = evidence(ctx, pt);
       const e0 = ev.find(x => x.k !== "fpok" && x.k !== "fpgo" && strip(x.fix).trim()), ek = e0 ? e0.k : null, speak = !e0 && pct != null && pct < 60 && pt.src.some(s => s.d);
       // a line written by the drafts (they read the learning paths' answers, the page does not) stays while its % is the same
-      const keep = was && was.line && was.pct === pct && !ctx.lp, line = keep ? was.line : lineOf(pct, ev, L, pt);
+      // in the language asked for (the report opens in Catalan for everyone since 29 Nov 2026): the saved line only when it is in that language
+      const keep = was && was.line && was.pct === pct && !ctx.lp, pl = (ctx.prev && ctx.prev.lang) === "ca" ? "ca" : "en",
+        wasIn = k => !keep ? null : pl === k ? was.line : k === "ca" && was.ca ? was.ca : null,
+        line = wasIn(L) || lineOf(pct, ev, L, pt);
       // every English sentence has its Catalan, for the butlletí de notes (Roger, 28 Nov 2026: "per every sentence that we build in English we need the catalan version")
-      const lineCa = L === "ca" ? line : keep && was.ca ? was.ca : lineOf(pct, ev, "ca", pt);
+      const lineCa = L === "ca" ? line : wasIn("ca") || lineOf(pct, ev, "ca", pt);
       pts.push({ i, ls: li, t: pt[L] || pt.en, pct, line, ek, speak }); ptsCa.push({ i, ls: li, t: pt.ca || pt.en, pct, line: lineCa, ek, speak }); }));
     // progress (formative): first tries against the latest answers of every auto-checked step taught (the learning paths' stores)
     let f = 0, l = 0, m = 0; Object.values(ctx.pg || {}).forEach(ls => Object.entries(ls || {}).forEach(([key, v]) => { let s; try { s = typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return; }

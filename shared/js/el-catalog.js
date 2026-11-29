@@ -850,17 +850,17 @@ window.elPhoneTabs=function(o){
 // no Firestore reads. Items: [key, icon, label, what it opens, tooltip, extra class]; "lab:…" a heading, "sep" a line, "groups" the
 // groups, "tn" ✦ Towards Nativeness (only when the dashboard has it).
 // In five blocks (Roger, 28 Nov 2026: "It's too messy… I dont want you to delete any one at all, only organize it better like other
-// similar webs do"; he approved the proposal with "go"): every day (Announcement, Home, Time plan, Messages, Flashcards) · My groups ·
-// To check (Corrections, Possible problems) · Teaching (Learning situations, Questions, Class results) · Resources (Materials, Practise,
+// similar webs do"; he approved the proposal with "go"): every day (Announcement, Home, Time plan, Flashcards) · My groups ·
+// To check (📥 Inbox, Corrections, Possible problems; Roger, 29 Nov 2026: "I want messages in the to check section menu") · Teaching (Learning situations, Questions, Class results) · Resources (Materials, Practise,
 // Games, Reference) · Tools (Timetable, Online, Maintenance, How it works). Nothing was removed, only moved.
 window.EL_TMENU=[
-  ["ann","📣","Announcement",{do:"annnew"},"Send a message to one group, a whole course, every group or some students. Sent ones are in 💬 Messages","ann"],
+  ["ann","📣","Announcement",{do:"annnew"},"Send a message to one group, a whole course, every group or some students. Sent ones are in 📥 Inbox › 📣 Announcements","ann"],
   ["plan","🏠","Home",{g:"plan"},"How each class is doing: work done in each learning path, first tries, games and marks"],
   ["week","📅","Time plan",{p:"week"},"Every group's week and exam day"],
-  ["msgs","💬","Messages",{p:"msgs"},"Announcements, problems and ideas"],
   ["fd","🧠","Flashcards",{href:"lab/practice.html#deck"},"Every LS's flashcards at every level: study them yourself, with your own statistics"],
   "lab:My groups","groups",
   "lab:To check",
+  ["msgs","📥","Inbox",{p:"msgs"},"Everything students send you, from every group, in one list: problem reports, ideas, answers to your messages, comments on their work and level requests; and your announcements"],
   ["corr","✏️","Corrections",{g:"corr"},"What Beltran corrected and when, what is still waiting, and Correct everything waiting now"],
   ["flg","🚩","Possible problems",{g:"flg"},"Possible copies waiting for you, work sent back to redo, and checkpoints or exam tries that look odd: everything to keep an eye on, in one place"],
   "lab:Teaching",
@@ -868,6 +868,7 @@ window.EL_TMENU=[
   ["qa","🔎","Questions",{g:"qa"},"Which questions students answer well or badly the first time, by route and group"],
   ["cres","📊","Class results",{g:"cres"},"Grammar and reading together, lesson by lesson: who did it and the % right on their first check"],
   ["inc","🤝","Inclusion",{g:"inc"},"PSI, newcomers and other needs: tick what each student has and the site adapts their marks, deadlines, readings and term report"],
+  ["rlab","📄","Report lab",{g:"rlab"},"Every group's term reports on one page: rebuild them, show the draft, publish the final version, only the level and the PDF for ESFERA, for all the groups at once"],
   "lab:Resources",
   ["mat","📚","Materials",{g:"mat"},"Class games, paper worksheets and study PDFs of every LS"],
   ["practise","🎯","Practise",{href:"lab/practice.html"},"The students' Practise, at every level"],
@@ -912,15 +913,15 @@ window.elTeacherMenu=function(o){
       +(x.g?`<span class="ic gi" aria-hidden="true">${q(x.ic)}</span><span class="lb gn">${q(x.lb)}</span>`:`<span class="ic" aria-hidden="true">${x.ic}</span><span class="lb">${q(x.lb)}</span>`)
       +x.extra+(o.dash&&!x.link?`</button>`:`</a>`)).join("");
 };
-// the dashboard's tab bar on a phone (teacher.html phoneBar), on the teacher's other pages: Home · Groups · Corrections · Messages · More,
+// the dashboard's tab bar on a phone (teacher.html phoneBar), on the teacher's other pages: Home · Groups · Corrections · Inbox · More,
 // each opening that place of the dashboard (More: the dashboard with its More sheet open)
 window.EL_TPH_I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',groups:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
-  corr:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',msgs:'<path d="M4 5h16v11H9l-5 4z"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
+  corr:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',msgs:'<path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 window.elTeacherTabs=function(o){
   o=o||{};const R=o.root||"",D=R+"teacher.html",C=elTmCache(),GS=window.EL_GROUPS||[];
   let last=null;try{last=(JSON.parse(localStorage.getItem("el_t_last")||"{}")||{}).g}catch(e){}
   const G=GS.find(g=>g.id===last)||GS[0]||{id:""},sv=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-  const it=[["home",D+"?g=plan","Home"],["groups",D+"?g="+G.id,"Groups"],["corr",D+"?g=corr","Corrections",(C.corr||{}).n],["msgs",D+"?g=plan&p=msgs","Messages",(C.msgs||{}).n],["more",D+"?more=1","More"]];
+  const it=[["home",D+"?g=plan","Home"],["groups",D+"?g="+G.id,"Groups"],["corr",D+"?g=corr","Corrections",(C.corr||{}).n],["msgs",D+"?g=plan&p=msgs","Inbox",(C.msgs||{}).n],["more",D+"?more=1","More"]];
   let b=document.querySelector("nav.elptabs");
   if(!b){b=document.createElement("nav");b.className="elptabs";document.body.append(b)}
   b.setAttribute("aria-label","Dashboard menu");

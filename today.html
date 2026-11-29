@@ -1,7 +1,7 @@
 <!doctype html><html lang="ca" class="notranslate" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="shared/js/el-nocopy.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>El meu tauler · English Lab</title>
 <link rel="icon" type="image/png" href="/English-lab/favicon-192.png"><link rel="apple-touch-icon" href="/English-lab/apple-touch-icon.png"><link rel="manifest" href="/English-lab/site.webmanifest">
-<link rel="stylesheet" href="shared/css/el-app.css?v=20261128p">
+<link rel="stylesheet" href="shared/css/el-app.css?v=20261129r">
 <link rel="stylesheet" href="shared/css/el-notebook.css?v=20261113j">
 <style>body{font:15px system-ui,sans-serif;margin:0;background:#f8fafc;color:#0f172a}h1,h2{margin:.6em 0 .3em}h1{font-size:1.5rem}h2{font-size:1.15rem}.box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin:12px 0}.muted{color:#64748b}small{font-weight:400}
 button{background:#0f766e;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}button.g{background:#e2e8f0;color:#0f172a}button.sub{background:#15803d}a.go{background:#0f766e;color:#fff;text-decoration:none;border-radius:8px;padding:4px 10px;font-size:13px;white-space:nowrap;display:inline-block}a.go.off{background:#94a3b8;pointer-events:none}
@@ -394,17 +394,23 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <style>/* 📄 Term report (reportPlace): the course colour tints the band (2 ESO green, 4 ESO blue) */
 .cpwhy{display:block;margin:6px 0 0;padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13.5px;line-height:1.45;color:#334155}.cpcr{flex-wrap:wrap}.pgrep{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:#1d4ed8;color:#fff!important;text-decoration:none;font-size:1.05rem}.pgrep:hover{background:#1e40af}.pgrep>span:first-child{font-size:1.6rem}.pgrep>span:nth-child(2){flex:1;min-width:0}.pgrep b{display:block}.pgrep small{display:block;color:#dbeafe;font-size:13px}.pgrep>span:last-child{font-size:1.4rem;font-weight:900}
 .cpwhy{flex:1 1 100%;margin-left:44px!important}.cpwhy>b{display:block;margin-bottom:2px}.cpwhy .cpwr{display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;align-items:center;padding:3px 0;border-top:1px solid #e2e8f0}.cpwhy .cpwl{font-weight:600;min-width:0}.cpwhy .cpwl i{font-style:normal;font-weight:800;color:#64748b}.cpwhy .cpwn{font-weight:800;font-variant-numeric:tabular-nums}.cpwhy .dg small{font-weight:600;opacity:.85}.cpwhy .cpwd{grid-column:1/-1;color:#475569;font-size:12.5px}
+.cptw{overflow-x:auto}.cptab{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff}.cptab thead th{background:#f1f5f9;text-align:left;padding:8px 10px;font-size:13px;color:#334155;border-bottom:2px solid #cbd5e1}
+.cptab thead th+th,.cpkh td,.cpkc td+td{text-align:center;white-space:nowrap;width:1%;vertical-align:top}.cpk.none{opacity:.75}
+.cpkh>*{background:var(--ks);padding:9px 10px;border-top:3px solid #fff}.cpkh th{text-align:left;border-left:6px solid var(--k);font-weight:700}.cpkh th b{color:var(--k);font-size:16px}.cpkh .cpnum b{font-size:1.35rem}
+.cpkc td{border-top:1px solid #e2e8f0;padding:2px 10px;vertical-align:top}.cpkc td:first-child,.cpkx td{border-left:6px solid var(--ks);padding-left:12px}.cpkc td+td{padding-top:9px}.cpnum b{font-size:1.1rem}
+.cptab .cpcr{padding:6px 0}.cpkx td{padding:0 10px 10px 12px;text-align:left}.cpkc td:first-child,.cpkh th{text-align:left}.cptab .cpind{margin:0 0 0 44px}.cptab .cpwhy{margin:6px 0 0 44px!important}
 .trep{--rk:#2563eb}.trep[data-c="2eso"]{--rk:#15803d}
 .rph{background:var(--rk);color:#fff;border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin:12px 0 8px}
 .rph h2{color:#fff;margin:2px 0 0;font-size:1.35rem}.rph small{color:#fff;opacity:.92;font-size:13px}.rph .route{background:#fff;color:#0f172a}
 .rpdraft{background:#fffbeb;border:1px dashed #f59e0b;border-radius:10px;padding:8px 12px;margin:0 0 4px;color:#78350f;font-size:14px}
+.rpsv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#eef2ff;border:1px solid #6366f1;border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:14px;color:#1e1b4b}.rpsv>span{font-weight:700}.rpsv .pgt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;max-width:340px}.rpsv .pgt small{font-weight:400;white-space:normal}.rpsv>small{flex:1 1 100%}
 .rpdraft.fin{background:#f0fdf4;border:1px solid #16a34a;color:#14532d}
 .rpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.rpl{border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px}
 .rpl h3{margin:2px 0 6px;font-size:16px;color:#0f172a}.rpl ul{margin:0;padding-left:18px}.rpl li{margin:0 0 10px;color:#0f172a}.rphow{margin-top:12px;background:#f8fafc}.rphow li{margin-bottom:4px}
 .rpt{display:block}.rpf{display:block;font-size:13.5px;color:#475569;margin-top:3px}
 .rpp{display:inline-block;color:#fff;border-radius:6px;padding:0 7px;font-weight:700;font-size:12.5px;margin-right:2px;font-variant-numeric:tabular-nums}.rpp.none{background:#94a3b8}
 .rpms{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.rpm{border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
-.rpm.main{background:#eff6ff}.trep[data-c="2eso"] .rpm.main{background:#f0fdf4}.rpm h3{margin:0;font-size:15px;color:#0f172a}.rpm p{margin:0;font-size:13px}.rpm .dgbx small{color:inherit;opacity:.9}
+.rpad{margin:0;padding-left:20px;line-height:1.6}.rplang{display:flex;gap:6px;justify-content:flex-end;margin:0 0 8px}.rplang .pgt{cursor:pointer;font:inherit;min-width:0;padding:5px 14px;font-size:14px}.rpm.main{background:#eff6ff}.trep[data-c="2eso"] .rpm.main{background:#f0fdf4}.rpm h3{margin:0;font-size:15px;color:#0f172a}.rpm p{margin:0;font-size:13px}.rpm .dgbx small{color:inherit;opacity:.9}
 .rpgv{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.rpgv h3{margin:0 0 6px;font-size:15px;color:#0f172a}
 .rptags{display:flex;flex-wrap:wrap;gap:6px}.rptag{border:1.5px solid #e2e8f0;border-radius:999px;padding:3px 10px;font-size:13.5px;color:#0f172a;background:#fff}.rptag.good{border-color:#16a34a}.rptag.work{border-color:#ea580c}
 .rpw{overflow-x:auto}.rpw svg{min-width:460px;display:block}.rpw text{fill:#64748b;font:12px system-ui,sans-serif}.rpw text.lb{fill:#0f172a;font-weight:700}
@@ -424,10 +430,10 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-fp-rubrics.js?v=20261127b"></script>
 <script src="shared/js/el-plan.js"></script>
 <script src="shared/js/el-flashdeck.js?v=20261127w"></script><script src="shared/js/el-mascot.js?v=20261126b"></script>
-<script src="shared/js/el-term-report.js?v=20261128j"></script>
+<script src="shared/js/el-term-report.js?v=20261129d"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=3"></script>
+<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=4"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -1066,7 +1072,7 @@ function placeHtml(place,lss,ls,list,info,st,stTag,pend){
   if(place==="examprep")return examPrep(lss);
   if(place==="mistakes")return mistakesPlace(lss);
   if(place==="progress")return progressPlace(lss,ls);
-  if(place==="report"){S.inRep=true;const rs0=D.rs;if(D.rsRep)D.rs=D.rsRep;try{return reportPlace(lss,ls)}finally{S.inRep=false;D.rs=rs0}}
+  if(place==="report"){S.inRep=true;const rs0=D.rs,en0=EN;if(D.rsRep)D.rs=D.rsRep;EN=repEN(en0);S.repLv=!!(((D.tm||{}).repLv||{})[repTerm()]);try{return reportPlace(lss,ls)}finally{S.inRep=false;S.repLv=false;D.rs=rs0;EN=en0}}
   // the LS box on top, always in sight, and 📋 My activities just below it (Roger, 9 Nov 2026: "I need this at the top always visible and my activities just bellow")
   // only on 📈 My formative assessment (Roger, 14 Nov 2026: "in my final product and exams, students only need to see that, not my activities,
   // since it's shown in My formative assessment"): 🎯 checkpoints, 🎬 final product and 📝 exams show only their own content
@@ -1618,7 +1624,10 @@ function examView(ls){const id=ls.id,g=(window.EL_GRADING||{})[id];if(!g||!g.exa
 const blockTerm=(l,bid,date)=>{const p=(window.EL_PLAN||{})[l.id],rep=(p&&p.report)||{},nT=EL_TERMS.length;
   return +rep[bid]||(date?EL_TERMS.findIndex(y=>y.id===elTerm(date))+1:0)||Math.min(nT,l.term||Math.ceil((EL_LS.filter(y=>y.course===l.course).indexOf(l)+1)/2))};
 // the final product not handed in at all after its day (or in a closed LS): it counts 0 (Roger, 9 Nov 2026), as a missing SLP does
-function fpMissed(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.fp||!hasFp(l))return false;const a=fpAct(l),x=D.rs[a.id]||{},d=fpDue(l),closed=(D.ls[l.id]||{}).status==="closed";
+// An LS with no due day for it on the Time plan (LS1 had no plan) uses the end of the term its final product counts in (Roger, 29 Nov 2026:
+// "if it's not done they have a 0 of that percentage"; a missing LS1 final product counted 0 on the dashboard and in the ESFERA PDF but
+// was left out of the student's own term mark)
+function fpMissed(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.fp||!hasFp(l))return false;const a=fpAct(l),x=D.rs[a.id]||{},d=fpDue(l)||(EL_TERMS[blockTerm(l,"fp")-1]||{}).end||null,closed=(D.ls[l.id]||{}).status==="closed";
   if(!(closed||(d&&d<ELWeek.today())))return false;let sp={};try{sp=JSON.parse((D.pg[a.ls]||{})[a.keys[0]]||"{}").steps||{}}catch(e){}
   return !Object.keys(sp).length&&x.score==null&&fpMark(l)==null}
 function lsDone(l,tm){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)return null;const today=ELWeek.today(),closed=(D.ls[l.id]||{}).status==="closed",W=id=>(g.blocks.find(b=>b.id===id)||{}).w||0,parts=[];
@@ -1650,7 +1659,8 @@ const lsPts=(ls,M)=>M&&window.elLsPts?elLsPts(ls.id,{daily:M.daily,exam:M.exam,f
 const PT_NM={daily:["📚","Feina de cada dia","Everyday work"],exam:["📝","Examen","Exam"],fp:["🎬","Producte final","Final product"]};
 const ptHeld=ls=>{const X=D.rs[ls.id+"/assessment"]||{};return !!(X.held||(X.showFrom&&Date.now()<Date.parse(X.showFrom)))};
 // one part: "3,4 / 4" or "0 / 3,5 per fer"
-const ptOne=(ls,p)=>p.v!=null?`<span class="ptv"><b>${pt1(p.pts)}</b><small> / ${pt1(p.max)}</small></span>`
+// 📄 only the level (S.repLv, teams/{group}.repLv.{term}; Roger, 29 Nov 2026: "al term report posa la opció de posar només el nivell d'assoliment")
+const ptOne=(ls,p)=>S.repLv&&p.v!=null?wdg(p.v):p.v!=null?`<span class="ptv"><b>${pt1(p.pts)}</b><small> / ${pt1(p.max)}</small></span>`
   :`<span class="ptv no"><b>0</b><small> / ${pt1(p.max)}</small><em>${p.k==="exam"&&ptHeld(ls)?"🔒 "+t("aviat","soon"):t("per fer","to do")}</em></span>`;
 // the parts in one line (📚 3,4/4 · 📝 0/3,5 per fer · 🎬 0/2,5 per fer)
 const ptLine=(ls,P)=>`<span class="ptl">${P.parts.map(p=>`<span class="ptc${p.v==null?" no":""}" title="${esc(t(PT_NM[p.k][1],PT_NM[p.k][2]))}">${PT_NM[p.k][0]} ${ptOne(ls,p)}</span>`).join("")}</span>`;
@@ -1774,6 +1784,10 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
   const lsT=Math.min(nT,l.term||Math.ceil((EL_LS.filter(y=>y.course===l.course).indexOf(l)+1)/2));
   const termOfDay=d=>EL_TERMS.findIndex(y=>y.id===elTerm(d))+1,last=ids=>gi<0?null:[...new Set(ids)].map(id=>ELWeek.due(p,id,gi)).filter(Boolean).sort().pop()||null;
   const gvS={};if(g.gv)g.gv.parts.forEach(q=>(q.first||q.time||[]).forEach(([id,k])=>(((SC[id]||{})[k])||[]).forEach(c=>gvS[c]=(gvS[c]||0)+1)));
+  // 🧩 the daily work speaks only for the criteria of the steps taught to the group by the end of its term (el-term-report.js elGvShares;
+  // Roger, 29 Nov 2026: Excellent in 4.2 in Term 1 from a path the group had not done yet); without a group or an agenda, every step
+  const gvT=n=>{const T=EL_TERMS[n-1],td=ELWeek.today(),upTo=T&&T.end&&T.end<td?ELWeek.add(T.end,1):undefined;
+    return window.elGvShares&&D.me.group?elGvShares(g,D.me.group,id=>(D.ls||{})[id]||{},upTo):gvS};
   const ids={fp:[g.fp&&g.fp.a],gv:g.gv?g.gv.parts.flatMap(q=>(q.first||q.time||[]).map(y=>y[0])):[],other:(g.other||[]).flatMap(c=>[...((g.auto||{})[c]||[]),...((g.teacher||{})[c]||[])].map(y=>y[0]))};
   const secMax=(e,k)=>{const y=e.sections.find(z=>z[0]===k);return y&&y[2]||e.max},spread=(cs,w,m,src)=>cs.map(c=>({c,w:w/cs.length,m,src}));
   const fz=fpMissed(l)?0:null,fpM=()=>{const f=D.rs[g.fp.a]||{};return pr.fp??(f.max?(f.score||0)/f.max*10:fz)},out=[];
@@ -1788,7 +1802,7 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
       if(fr)pcs=fr.map(r=>({c:r.c,w:w*r.w/fr.tw,m:r.m,src:["🎬 "+t("Producte final","Final product"),r.whole?"":nmT(r.name)]}));
       else if(f.mark)pcs=spread(((EL_CATALOG.find(a=>a.id===f.a)||{}).criteria)||[],w,fpM(),["🎬 "+t("Producte final","Final product"),""]);
       else{const tw=f.rows.reduce((n,r)=>n+r.w,0);pcs=f.rows.map(r=>({c:r.c,w:w*r.w/tw,m:(P.fp||{})[r.step+"|"+r.c]??fz,src:["🎬 "+t("Producte final","Final product"),nmT(r.name)]}))}}
-    else if(b.id==="gv"){const tw=Object.values(gvS).reduce((n,v)=>n+v,0);pcs=Object.entries(gvS).map(([c,n])=>({c,w:w*n/tw,m:pr.gv??null,src:["📚 "+t("Feina diària als learning paths","Daily work in the learning paths"),""]}))
+    else if(b.id==="gv"){const sh=gvT(term),tw=Object.values(sh).reduce((n,v)=>n+v,0);pcs=Object.entries(sh).map(([c,n])=>({c,w:w*n/tw,m:pr.gv??null,src:["📚 "+t("Feina diària als learning paths","Daily work in the learning paths"),""]}))
       .flatMap(y=>seg.gv?seg.gv.map(e=>Object.assign({},y,{w:y.w*e.f,m:e.m,tt:e.t})):[y])}
     // 1.1 / 1.2 wait for the final product (Roger, 28 Nov 2026, Term 2 showed 1.1 Excellent from one done step): a criterion whose real
     // evidence is a final-product row (4ESO LS2: the group video) shows "not yet" until that row has a mark; then the done steps count with it
@@ -1832,7 +1846,9 @@ const indLss=(c,lss)=>[...lss].filter(l=>indOf(l,c));
 // número a la dreta sense ser el protagonista"). big: the heading-size version.
 const dgMark=(m,big)=>{const i=dgIdx(m);return i<0?"":`<span class="dgm${big?" big":""}"><span class="dgbx dg-${DGK[i]}">${dgName(i)}</span><span class="dgn">${f1(m)}<small>&nbsp;/&nbsp;10</small></span></span>`};
 function indLine(c,C){const i=dgIdx(C.m);if(i<0)return "";const L=indLss(c,C.ls||[]);
-  return `<span class="cpind dgb-${DGK[i]}"><b>${dgName(i)}</b>${L.map(l=>`<span>${L.length>1?`<i>${esc(elLsNum(l))}</i> `:""}${esc(indOf(l,c)[i])}</span>`).join("")}</span>`}
+  // 📄 in the term report the level is a tendency (Roger, 29 Nov 2026: "perquè tendim a… hi ha un número de mitjana que al final ens diu que
+  // tendeix a AN… al term report hem de dir tendeix a… més l'indicador"): "Tendeix a Notable:" / "Tends to Very good:", then the indicator
+  return `<span class="cpind dgb-${DGK[i]}"><b>${S.inRep?t("Tendeix a ","Tends to ")+dgName(i)+":":dgName(i)}</b>${L.map(l=>`<span>${L.length>1?`<i>${esc(elLsNum(l))}</i> `:""}${esc(indOf(l,c)[i])}</span>`).join("")}</span>`}
 // 📄 Why this level, under each criterion of the term report (Roger, 25 Nov 2026: "here there should be a and explanation of the assessment
 // indicator"): every piece of work the criterion's mark comes from, with its own mark; a final product marked with a rubric (LS1) gives the
 // student's level in that criterion's row and the row's descriptor, word for word (EL_FP_RUBRICS), so the student reads why. Since 27 Nov
@@ -1845,8 +1861,8 @@ function repWhy(c,C){const by=new Map();(C.pcs||[]).filter(y=>y.m!=null&&y.w>0).
     // the piece is the criterion's own row (compPieces, elFpRows), so the mark shown is the row's and the descriptor is that level's
     if(R){const r=R.rows.find(x=>x.c===c);
       if(r&&z.src[1]){const L=4-Math.max(0,Math.min(4,Math.round(m/2.5)));
-        return `<span class="cpwr"><span class="cpwl">${head}</span><span class="cpwn">${f1(m)}</span>${wdg(m)}${r.d[L]?`<span class="cpwd">${esc(R.levels[L])}: ${esc(r.d[L])}</span>`:""}</span>`}}
-    return `<span class="cpwr"><span class="cpwl">${head}</span><span class="cpwn">${f1(m)}</span>${wdg(m)}</span>`});
+        return `<span class="cpwr"><span class="cpwl">${head}</span><span class="cpwn">${S.repLv?"":f1(m)}</span>${wdg(m)}${r.d[L]?`<span class="cpwd">${esc(R.levels[L])}: ${esc(r.d[L])}</span>`:""}</span>`}}
+    return `<span class="cpwr"><span class="cpwl">${head}</span><span class="cpwn">${S.repLv?"":f1(m)}</span>${wdg(m)}</span>`});
   return `<span class="cpwhy"><b>${t("Per què aquest nivell","Why this level")}</b>${li.join("")}</span>`}
 // one short chip per line (Roger, 25 Nov 2026: "can you make this shorter or more compacted?"): the English name with the Catalan one-word
 // degree in brackets (students must see the translation), Catalan alone for Starter
@@ -1861,11 +1877,14 @@ const tmName=tm=>tm?EL_TERMS[tm-1][EN?"en":"ca"]:t("Tot el curs","Whole year"); 
 function compBox(ls2,tm){const p0=ls2.flatMap(compPieces),ps=tm?p0.filter(y=>y.term===tm):yearPcs(p0),o=compOfPieces(ps),ks=Object.keys(o).sort((a,b)=>a-b);if(!ks.length)return "";
   const any=ks.some(k=>o[k].m!=null),mk=m=>m==null?`<span class="pgna">${t("encara no","not yet")}</span>`:`<b style="color:${col(m*10)}">${f1(m)}</b>`,
     dg=m=>{const d=degOf(m);return d?`<span class="dg dg-${d[0]}">${d[1]}</span>`:""};
-  const card=k=>{const K=o[k],cs=Object.keys(K.crit).sort((a,b)=>String(a).localeCompare(String(b),"en",{numeric:true}));
-    const cc=CPC[k]||["#475569","#f1f5f9"];
-    return `<div class="cpc ${K.m==null?"none":""}" style="--k:${cc[0]};--ks:${cc[1]}"><div class="cph"><span class="fv-chip"><span aria-hidden="true">${CPI[k]||"🧩"}</span> CE${k}</span><b>${esc((CPN[k]||[])[EN?1:0]||String(EL_COMPETENCES[k]||"").replace(/^CE\d+ · /,""))}</b><span class="cpm">${mk(K.m)}${dg(K.m)}</span></div>`
-      +`<span class="fv-bar"><span style="width:${K.m==null?0:Math.max(0,Math.min(100,K.m*10))}%"></span></span>`
-      +`<ul class="cpl">${cs.map(c=>{const C=K.crit[c];return `<li><button type="button" class="cpcr" data-do="crit" data-c="${esc(c)}"${C.m!=null?` data-m="${C.m}" data-lss="${esc([...C.ls].map(l=>l.id).join(","))}"`:""}><span class="cpn">${esc(c)}</span><span class="cpt">${esc(easy(c))}<small>📍 ${[...C.src].map(([g,n])=>esc(g)+(n.size?" ("+[...n].map(esc).join(", ")+")":"")).join(" · ")}</small>${indLine(c,C)}</span><span class="cpm">${mk(C.m)}${dg(C.m)}</span>${S.inRep?repWhy(c,C):""}</button></li>`}).join("")}</ul></div>`};
+  // a table, as the 🖨 PDF for ESFERA (Roger, 29 Nov 2026: "the competence explanation could have this format… They should see the why though
+  // in the new format"; "obviusly they need to see the indicator"): one row per competence, then its criteria, each with its level and its
+  // mark out of 10; under each criterion, the level's indicator and (in the term report) Why this level. A criterion still opens its rubric on a tap.
+  const NUM=!(S.inRep&&S.repLv),row=k=>{const K=o[k],cs=Object.keys(K.crit).sort((a,b)=>String(a).localeCompare(String(b),"en",{numeric:true})),cc=CPC[k]||["#475569","#f1f5f9"];
+    return `<tbody class="cpk${K.m==null?" none":""}" style="--k:${cc[0]};--ks:${cc[1]}"><tr class="cpkh"><th scope="rowgroup"><span class="fv-chip"><span aria-hidden="true">${CPI[k]||"🧩"}</span> CE${k}</span> <b>${esc((CPN[k]||[])[EN?1:0]||String(EL_COMPETENCES[k]||"").replace(/^CE\d+ · /,""))}</b></th><td>${dg(K.m)||(!NUM&&K.m==null?mk(null):"")}</td>${NUM?`<td class="cpnum">${mk(K.m)}</td>`:""}</tr>`
+      +cs.map(c=>{const C=K.crit[c],x=indLine(c,C)+(S.inRep?repWhy(c,C):"");
+        return `<tr class="cpkc"><td><button type="button" class="cpcr" data-do="crit" data-c="${esc(c)}"${C.m!=null?` data-m="${C.m}" data-lss="${esc([...C.ls].map(l=>l.id).join(","))}"`:""}><span class="cpn">${esc(c)}</span><span class="cpt">${esc(easy(c))}<small>📍 ${[...C.src].map(([g,n])=>esc(g)+(n.size?" ("+[...n].map(esc).join(", ")+")":"")).join(" · ")}</small></span></button></td><td>${dg(C.m)||(!NUM&&C.m==null?mk(null):"")}</td>${NUM?`<td class="cpnum">${mk(C.m)}</td>`:""}</tr>`
+          +(x?`<tr class="cpkx"><td colspan="${NUM?3:2}">${x}</td></tr>`:"")}).join("")+`</tbody>`};
   // the 3 strongest criteria and the 2 weakest (every one under 5 too): what you have learnt and what to work on most
   const all=ks.flatMap(k=>Object.entries(o[k].crit).filter(([,C])=>C.m!=null).map(([c,C])=>({c,m:C.m}))).sort((a,b)=>b.m-a.m);
   const top=all.slice(0,3).filter(x=>x.m>=5).map(x=>x.c),low=[...new Set([...all.filter(x=>x.m<5),...all.slice(3).slice(-2)].map(x=>x.c))].filter(c=>!top.includes(c));
@@ -1874,7 +1893,7 @@ function compBox(ls2,tm){const p0=ls2.flatMap(compPieces),ps=tm?p0.filter(y=>y.t
     +(!S.inRep?"":`<p class="fvlead">${tm?t("La nota de cada criteri d'avaluació, amb la feina que hi has fet aquest trimestre: l'examen, el producte final i la feina diària. Així veus què has après i què has de treballar.","The mark of each assessment criterion, from the work you have done on it this term: the exam, the final product and your daily work. This is how you see what you have learnt and what you need to work on."):t("La nota de cada criteri d'avaluació, amb la feina que hi has fet durant tot el curs: l'examen, el producte final i la feina diària. Així veus què has après i què has de treballar.","The mark of each assessment criterion, from the work you have done on it during the whole year: the exam, the final product and your daily work. This is how you see what you have learnt and what you need to work on.")} <span class="fv-tip">${t("Toca un criteri per veure què vol dir.","Tap a criterion to see what it means.")}</span></p>`)
     +(any&&(top.length||low.length)?`<div class="cpsum">${top.length?`<span class="cps ok">💪 ${t("El teu punt fort","Your strongest")}: <b>${top.map(c=>esc(c)+" "+esc((CPN[c.split(".")[0]]||[])[EN?1:0]||"").toLowerCase()).join(", ")}</b></span>`:""}${low.length?`<span class="cps bad">🎯 ${t("Treballa més","Work more on")}: <b>${low.map(c=>esc(c)+" "+esc((CPN[c.split(".")[0]]||[])[EN?1:0]||"").toLowerCase()).join(", ")}</b></span>`:""}</div>`:"")
     +(any?"":`<p class="muted" style="margin:0 0 12px">${tm?t("Encara no hi ha notes d'aquest trimestre. Apareixeran quan facis la feina i el professor la corregeixi.","There are no marks for this term yet. They will appear when you do the work and your teacher marks it."):t("Encara no hi ha notes. Apareixeran quan facis la feina i el professor la corregeixi.","There are no marks yet. They will appear when you do the work and your teacher marks it.")}</p>`)
-    +`<div class="cpgrid">${ks.map(card).join("")}</div></div>`}
+    +`<div class="cptw"><table class="cptab"><thead><tr><th scope="col">${t("Competència i criteris","Competence and criteria")}</th><th scope="col">${t("Nivell","Level")}</th>${NUM?`<th scope="col">${t("Nota","Mark")} <small>0–10</small></th>`:""}</tr></thead>${ks.map(row).join("")}</table></div></div>`}
 // 📚 Grammar and vocabulary in 🎓 My progress (same message: "focusing on grammar and vocabulary"; Roger, 9 Nov 2026: "shouldnt we put the
 // kind of grammar and performace like present simple, and then a button to spot the mistakes and correct stuff?"): for each learning path
 // of the term's LSs, its grammar and its vocabulary class game (the class-game theory, lab/game/decks/theory.js, loaded here only) with the
@@ -2143,7 +2162,8 @@ function mxDo(d){const M=S.mx;
 // 📄 Term report (Roger, 23 Nov 2026: "create a personal report of the 1st term. It must include criteria, grammar and vocabulary, a progress
 // of their results over time and their daily work (if they did the activities at the end of the term or just before the exam, they need to
 // know)"; "make sure they dont see them… I will show them the draft in class, I will need a button saying show draft… not before"):
-// today.html#report. Students reach it only while the teacher's class tab shows the drafts (📄 Show draft reports: live/{group}.go.report,
+// today.html#report. Students reach it once the group's draft or final version is published (teams/{group}.repPub / repFinal). The old class-tab
+// switch (📄 Show draft reports, removed 29 Nov 2026) used live/{group}.go.report,
 // el-cloud.js cmReport sets window.EL_REP_ON and brings them here); the Firestore rules let them read their termReports/{email} only then.
 // The teacher sees any student's from the 👁 student view (today.html?student=uid#report). What we worked on comes from el-term-report.js
 // (Roger's own words), each point with the student's % and one line written by tools/term-report/draft.mjs; the marks, criteria and the
@@ -2171,11 +2191,11 @@ const repTxt=s=>esc(s).replace(/&lt;(\/?)i&gt;/g,"<$1i>");   // the draft's line
 // the level names: English with the official Catalan in brackets (Roger, 23 Nov 2026: "students must see the translation though")
 const REP_DEG=[["No assoliment","Not satisfactory"],["Assoliment satisfactori","Satisfactory"],["Assoliment notable","Very good"],["Assoliment excel·lent","Excellent"]];
 // under a term mark: the points bonus it includes, or why it has none (only when there was a bonus to win)
-const bonusNote=B=>{if(!B||B.base==null||!B.x||!(B.x.could>0))return "";const L=lang(),n=tabsMiss(B.x.miss);
+const bonusNote=B=>{if(!B||B.base==null||!B.x||!(B.x.could>0)||S.repLv)return "";const L=lang(),n=tabsMiss(B.x.miss);
   return B.b?`<small class="bnote">⭐ ${t(`Inclou +${elNum(B.b,L)} de bonus: punts dels jocs de classe i totes les activitats fetes (${f1(B.base)} + ${elNum(B.b,L)})`,`Includes a +${elNum(B.b,L)} bonus: class game points and every activity done (${f1(B.base)} + ${elNum(B.b,L)})`)}</small>`
     :`<small class="bnote off">🔒 ${t(`Sense bonus: et ${n===1?"falta 1 activitat que tocava":`falten ${n} activitats que tocaven`} (podries tenir +${elNum(B.x.could,L)})`,`No bonus: ${n===1?"1 activity that was due is":`${n} activities that were due are`} not done (you could have +${elNum(B.x.could,L)})`)}</small>`};
 const repDeg=(m,big)=>{const i=dgIdx(m);if(i<0)return `<span class="pgna">${t("encara no","not yet")}</span>`;const [ca,en]=REP_DEG[i];
-  return `<span class="dgm${big?" big":""}"><span class="dgbx dg-${DGK[i]}">${EN?`${en} <small>(${ca})</small>`:ca}</span><span class="dgn">${f1(m)}<small>&nbsp;/&nbsp;10</small></span></span>`};
+  return `<span class="dgm${big?" big":""}"><span class="dgbx dg-${DGK[i]}">${EN?`${en} <small>(${ca})</small>`:ca}</span>${S.repLv?"":`<span class="dgn">${f1(m)}<small>&nbsp;/&nbsp;10</small></span>`}</span>`};
 function repLoad(k){S.repK=k;
   if(DEMO){S.rep=(DEMO.trep||{})[k]||{};return}
   const mail=String((AS?D.me.email:U&&U.email)||"").toLowerCase();if(!mail){S.rep={};return}
@@ -2189,6 +2209,10 @@ function repWeeks(T){const w=(window.elTrepWeeks?elTrepWeeks(T):[]).map(x=>[x.d,
     +(v?`<text class="lb" x="${x+ww/2}" y="${ys(v)-4}" text-anchor="middle">${v}</text>`:"")
     +`<text x="${x+ww/2}" y="${H-10}" text-anchor="middle">${d===ex?"▲ ":""}${new Date(d+"T12:00:00").toLocaleDateString(EN?"en-GB":"ca",{day:"numeric",month:"short"})}</text>`});
   return `<div class="rpw"><svg viewBox="0 0 ${Wd} ${H}" width="100%" style="max-width:720px;display:block" role="img" aria-label="${t("Activitats acabades cada setmana","Activities finished each week")}">${g}</svg></div>`}
+// 📄 the report is in Catalan for every student, with an English button (Roger, 29 Nov 2026: "I'd do the reports in Catalan"; card: "Catalan,
+// with an English button"): el_rep_lang on that device ("en" after a tap on English); the teacher's report frame keeps its own Català / English switch
+const repEN=en0=>{if(DEMO&&DEMO.embed&&DEMO.embed.en!=null)return en0;try{return localStorage.getItem("el_rep_lang")==="en"}catch(e){return false}};
+const repLangSw=()=>DEMO&&DEMO.embed?"":`<div class="rplang" role="group" aria-label="Idioma / Language">${[["ca","Català"],["en","English"]].map(([k,n])=>`<button type="button" class="pgt${(k==="en")===EN?" on":""}" data-do="replang" data-v="${k}"${(k==="en")===EN?' aria-pressed="true"':' aria-pressed="false"'}><b>${n}</b></button>`).join("")}</div>`;
 const repName=()=>{const n=String(D.me.name||"").trim();return n.includes(",")?n.split(",")[1].trim()+" "+n.split(",")[0].trim():n};
 const repGames=()=>Object.values(D.mg||{}).filter(g=>g&&g.title&&g.of);
 function repLive(C,course,Z){if(!window.elTrepBuild||!D.me.group)return null;
@@ -2221,13 +2245,18 @@ function reportPlace(lss,ls){
   // count, so a step that was never unlocked never counts; the saved draft (S.rep) only lends its written lines while a % is the same
   // the LSs of the report: Term 1 its two LSs; a later term every LS the student can see with work in that term; the year every one
   const vis=lss.filter(l=>l.course===course),mine=term==="t1"?C.lss.map(x=>EL_LS.find(l=>l.id===x.ls)).filter(Boolean):(tn?vis.filter(l=>compPieces(l).some(y=>y.term===tn)):vis.slice()).sort((a,b)=>EL_LS.indexOf(a)-EL_LS.indexOf(b));
-  const R=(repFin(term)?null:repLive(C,course,Z))||S.rep,pts=R.pts||[],g=EL_GROUPS.find(x=>x.id===D.me.group);
+  // 💾 the saved version, for the teacher only (Roger, 29 Nov 2026: "I need to see what version of the report is done now, I only see what
+  // students see"): in the 👁 student view a draft can show the live build (what the student sees now) or the report saved by the last
+  // 🔄 Rebuild (what ✅ Publish the final version will show); the dashboard's 📄 Open ↗ opens the saved one (?v=saved). Marks are live in both.
+  if(S.repSv==null)S.repSv=new URLSearchParams(location.search).get("v")==="saved";
+  const svOn=!!AS&&!repFin(term),sv=svOn&&S.repSv&&!!S.rep.at;
+  const R=(repFin(term)||sv?null:repLive(C,course,Z))||S.rep,pts=R.pts||[],g=EL_GROUPS.find(x=>x.id===D.me.group);
   const lv=(elRouteOf(D.lv,(mine[mine.length-1]||{}).id)||{}).level;
   const P=[];C.lss.forEach(x=>x.pts.forEach(p=>P.push(p)));
-  const pill=v=>v==null?`<span class="rpp none">–</span>`:`<span class="rpp" style="background:${col(v)}">${v} %</span>`;
+  const pill=v=>v==null?`<span class="rpp none">–</span>`:S.repLv?wdg(v/10):`<span class="rpp" style="background:${col(v)}">${v} %</span>`;
   const short=h=>String(h).replace(/<[^>]+>/g,"").split(/[:(]/)[0].trim().replace(/\.$/,"");
   let k=0;const hasPts=C.lss.some(x=>x.pts.length),worked=`<div class="rpls">${C.lss.map(x=>`<div class="rpl"><h3>${esc(x.name)}</h3><ul>${x.pts.map(p=>{const r=pts[k++]||{};
-    return `<li><span class="rpt">${EN?p.en:p.ca}</span>${r.line||r.pct!=null?`<span class="rpf">${pill(r.pct)} ${repTxt(r.line||"")}</span>`:""}</li>`}).join("")}</ul></div>`).join("")}</div>`
+    return `<li><span class="rpt">${EN?p.en:p.ca}</span>${r.line||r.pct!=null?`<span class="rpf">${pill(r.pct)} ${repTxt((!EN&&r.ca)||r.line||"")}</span>`:""}</li>`}).join("")}</ul></div>`).join("")}</div>`
     +`<div class="rpl rphow"><h3>${t("Com hem treballat i avaluat","How we worked and how you were assessed")}</h3><ul>${(C.how[EN?"en":"ca"]||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`;
   // the marks: the term (as 🎓 My progress), each LS (LS1 whole; LS2 part by part while its final product counts in term 2)
   S.repNoFp=new Set(term==="t1"?C.lss.filter(x=>x.fpLater).map(x=>x.ls):[]);
@@ -2253,7 +2282,8 @@ function reportPlace(lss,ls){
   const next=term!=="t1"?"":`<div class="rpv next">📅 <b>${t("A partir del 2n trimestre, també comptarà <u>quan</u> fas les activitats.","From term 2, <u>when</u> you do your activities will count too.")}</b> ${t("Fes cada activitat la setmana que la fem a classe. Les activitats que no facis, o que facis totes al final del trimestre o just abans de l'examen, et baixaran la nota.","Do each activity in the week we do it in class. Activities left undone, or all done at the end of the term or just before the exam, will lower your mark.")}</div>`;
   const box=(i,h,sub,body)=>`<div class="box fv rpb">${fvHead(i,h,sub)}${body}</div>`;
   return `<div class="trep" data-c="${esc(course)}"><div class="rph"><div><small>${esc(g?g.name:"")} · English</small><h2>${esc(repName())}</h2></div>${lv?levelTag(course,lv):""}</div>`
-    +repSwitch(term)
+    +repLangSw()+repSwitch(term)
+    +(svOn?`<div class="rpsv" role="group" aria-label="Which version"><span>Teacher only:</span>${[[0,"👁 Live draft","what the student sees now; it changes with their work"],[1,"💾 Saved version",S.rep.at?"built "+new Date(S.rep.at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+"; ✅ Publish the final version shows this one":"none yet: press 🔄 Rebuild on the dashboard"]].map(([v,n,d])=>`<button type="button" class="pgt${(v===1)===sv?" on":""}" data-do="repsv" data-v="${v}" aria-pressed="${(v===1)===sv}"${v&&!S.rep.at?" disabled":""}><b>${n}</b><small>${esc(d)}</small></button>`).join("")}<small class="muted">The marks and competences are worked out live in both; the saved version keeps the points' lines, the daily work and the comment as they were built.</small></div>`:"")
     +(repFin(term)?`<p class="rpdraft fin">✅ ${t(`<b>Versió final</b> del teu ${repTN(term)}.`,`<b>Final version</b> of your ${repTN(term)}.`)}</p>`:`<p class="rpdraft">✏️ ${t("<b>Esborrany.</b> Revisa'l: encara pot canviar amb les activitats que acabis. Si hi veus cap error, digues-m'ho amb ⚠️ Avisa d'un problema.","<b>Draft.</b> Check it: it can still change with the activities you finish. If you see a mistake, tell me with ⚠️ Report a problem.")}</p>`)
     +box("🎓",t("Les teves notes","Your marks"),"",glance)   // first, right under the Draft line (Roger, 25 Nov 2026: "this should be at the top under draft")
     +(hasPts?box("🧭",{t1:t("Aquest primer trimestre hem treballat","What we worked on this term"),t2:t("Aquest segon trimestre hem treballat","What we worked on this term"),t3:t("Aquest tercer trimestre hem treballat","What we worked on this term"),y:t("Aquest curs hem treballat","What we worked on this year")}[term],t("i com t'ha anat cada punt","and how each point went for you"),worked):"")
@@ -2264,7 +2294,10 @@ function reportPlace(lss,ls){
     // the web to always show what was done in class in the reports"): its report (EL_TREP.t1, timing: false) leaves this box out, only the notice stays; Term 2, Term 3 and the year always show it
     +(term==="t1"&&C.timing===false?next
       :box("📅",t("La teva feina de cada dia i quan la vas fer","Your daily work and when you did it"),t("cada barra és una setmana","each bar is a week"),daily+next))
-    +(R.comment?box("💬",t("Comentari del professor","Your teacher's comment"),"",`<p class="rpc">${repTxt(R.comment)}</p>`):"")
+    +(R.comment?box("💬",t("Comentari del professor","Your teacher's comment"),"",`<p class="rpc">${repTxt((!EN&&R.lang!=="ca"&&R.commentCa)||R.comment)}</p>`):"")
+    // 🤝 the adaptations made, at the bottom (Roger, 29 Nov 2026: "L'alumne a sota tb veurà les adaptacions que s'han dut a terme (mai posant
+    // diagnostic sinó les adaptacions)"; card "Yes, in their report too"): never a plan or a need, never 🛟 / 🤏 (el-inclusion.js elIncShown)
+    +(a=>a.length?box("🤝",t("Adaptacions que s'han dut a terme","Adaptations made"),"",`<ul class="rpad">${a.map(k=>`<li>${esc(EL_INC_SHOW[k][EN?1:0])}</li>`).join("")}</ul>`):"")(window.elIncShown?elIncShown(INC()):[])
     +`<p class="muted rpfoot">© ${new Date().getFullYear()} Roger Beltran · English Lab · ${t("Tots els drets reservats","All rights reserved")}</p></div>`}
 // 📋 How I'm working, at the top of 🎓 My progress (Roger, 28 Nov 2026: "it's a good idea that the students see that during the term.
 // Maybe they could have a table with their progress easy to understand"; he approved the mockup with "GO ahead"): what the term report
@@ -2817,7 +2850,7 @@ const tabName=(id,k)=>{if(window.elTabOf)k=elTabOf(id,k);const xs=(window.EL_SEC
 const tabGroups=(a,ks)=>elTabGroups(a,ks);
 async function submitMany(list){if(AS)return;if(!confirm(t("Entregar: ","Submit: ")+list.map(a=>a.title).join(", ")+t("? Un cop entregades ja no es podran modificar.","? Once submitted, they can no longer be changed.")))return;if(DEMO)return alert(t("Vista prèvia: no s'entrega res.","Preview: nothing is submitted."));for(const a of list)await ELCloud.submitActivity(a);location.reload()}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-do]");if(!el)return;const k=el.dataset,a=EL_CATALOG.find(x=>x.id===k.a);
-  ({mxls:()=>mxDo(k),mxgo:()=>mxDo(k),mxone:()=>mxDo(k),mxmore:()=>mxDo(k),mxpick:()=>mxDo(k),mxnext:()=>mxDo(k),mxdone:()=>mxDo(k),gvfix:()=>fixPanel(k.k,k.p),gvstudy:()=>studyPanel(k.k),fxpick:()=>fxDo(k),fxnext:()=>fxDo(k),fxagain:()=>fxDo(k),fxclose:()=>fxDo(k),pterm:()=>{S.pterm=+k.t;render()},hwf:()=>{S.hwf=k.k;render()},pgsk:()=>{S.pgsk=k.k;render()},pgrls:()=>{S.pgrls=k.ls;render()},xls:()=>{S.xls=k.ls||null;render();scrollTo(0,0)},pgo:()=>{S.ls=k.ls;S.tab=null;location.hash=k.h},ls:()=>{S.ls=k.ls;S.tab=null;render()},view:()=>{S.view=k.v;render()},tab:()=>{S.tab=k.t;S.tabLs=S.ls;try{history.replaceState(null,"",location.pathname+location.search+"#"+({home:"marks",daily:"work",fp:"final",cp:"checkpoints"}[k.t]||k.t))}catch(e){}render();scrollTo(0,0)},    crit:()=>critPanel(k.c,k),cell:()=>detail(k.a),close:()=>$("#dlg").close(),ask:()=>AS||askPanel(S.ls),asklv:()=>AS||askPanel(k.ls),pbar:()=>{const w=k.w==='idea'?'💡':'⚠️',b=[...document.querySelectorAll('#el-cloud-bar button')].find(x=>x.textContent.startsWith(w));if(b)b.click()},want:()=>want(k.r),send:sendAsk,submit:()=>submitMany([a]),suball:()=>submitMany(S.pend)})[k.do]?.()});
+  ({mxls:()=>mxDo(k),mxgo:()=>mxDo(k),mxone:()=>mxDo(k),mxmore:()=>mxDo(k),mxpick:()=>mxDo(k),mxnext:()=>mxDo(k),mxdone:()=>mxDo(k),gvfix:()=>fixPanel(k.k,k.p),gvstudy:()=>studyPanel(k.k),fxpick:()=>fxDo(k),fxnext:()=>fxDo(k),fxagain:()=>fxDo(k),fxclose:()=>fxDo(k),pterm:()=>{S.pterm=+k.t;render()},hwf:()=>{S.hwf=k.k;render()},pgsk:()=>{S.pgsk=k.k;render()},pgrls:()=>{S.pgrls=k.ls;render()},xls:()=>{S.xls=k.ls||null;render();scrollTo(0,0)},pgo:()=>{S.ls=k.ls;S.tab=null;location.hash=k.h},ls:()=>{S.ls=k.ls;S.tab=null;render()},view:()=>{S.view=k.v;render()},tab:()=>{S.tab=k.t;S.tabLs=S.ls;try{history.replaceState(null,"",location.pathname+location.search+"#"+({home:"marks",daily:"work",fp:"final",cp:"checkpoints"}[k.t]||k.t))}catch(e){}render();scrollTo(0,0)},    crit:()=>{if(placeNow()!=="report")return critPanel(k.c,k);const en0=EN;EN=repEN(en0);try{critPanel(k.c,k)}finally{EN=en0}},replang:()=>{try{localStorage.setItem("el_rep_lang",k.v)}catch(e){}render()},repsv:()=>{S.repSv=k.v==="1";render()},cell:()=>detail(k.a),close:()=>$("#dlg").close(),ask:()=>AS||askPanel(S.ls),asklv:()=>AS||askPanel(k.ls),pbar:()=>{const w=k.w==='idea'?'💡':'⚠️',b=[...document.querySelectorAll('#el-cloud-bar button')].find(x=>x.textContent.startsWith(w));if(b)b.click()},want:()=>want(k.r),send:sendAsk,submit:()=>submitMany([a]),suball:()=>submitMany(S.pend)})[k.do]?.()});
 
 addEventListener("el-report",()=>{if(D){S.rep=undefined;render()}});   // 📄 the teacher showed or hid the draft reports (el-cloud.js cmReport)
 addEventListener("hashchange",()=>{if(!D)return;S.tab=null;S.hashUsed=false;render();scrollTo(0,0)});   // a place of the board (placeNow)
