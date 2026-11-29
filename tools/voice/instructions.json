@@ -1,0 +1,2936 @@
+[
+ {
+  "key": "bd294283",
+  "say": "Llegeix al teu ritme: el llibre s'obre on ho vas deixar. Toca'l per llegir a pantalla completa i gira les pàgines com en un llibre de veritat: arrossega-les amb el dit o el ratolí (o fes servir ▶). Cada capítol acaba amb dues preguntes: una sobre la història i una endevinalla sobre què passarà. Només les pots respondre una vegada, i llavors s'obre el capítol següent. Continua llegint tants capítols com vulguis!",
+  "lang": "ca",
+  "src": "2eso/free-time-live/book.html"
+ },
+ {
+  "key": "4b83964d",
+  "say": "Read at your own pace: the book opens where you stopped. Tap it to read full screen and turn the pages like a real book: drag them with your finger or the mouse (or use ▶). Each chapter ends with two questions: one about the story and one guess about what happens next. You can answer them only once, and then the next chapter opens. Go on reading as many chapters as you want!",
+  "lang": "en",
+  "src": "2eso/free-time-live/book.html"
+ },
+ {
+  "key": "9f2bb517",
+  "say": "Com estudiar el que aprens en aquest Learning Path, i pràctica que funciona com el checkpoint i s'assembla a l'examen. Cada activitat té les solucions al final.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "c54c964a",
+  "say": "Funciona com el checkpoint de veritat: 5 preguntes, una cada vegada, uns 45 segons per a cada una, sense tornar enrere i sense apunts. És només pràctica: no s'envia res, la pots repetir i al final veus les teves respostes i les solucions.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "ac94c227",
+  "say": "Llegeix el text i tria la resposta correcta.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "854512a6",
+  "say": "Tria la paraula correcta o escriu-la.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "14463ecb",
+  "say": "Tria la forma correcta o escriu-la.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "f2a3837a",
+  "say": "Abans de començar: pensa en el teu últim recall o checkpoint. Què vols millorar en aquest Learning Path?",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "1ba9baab",
+  "say": "Escriu les respostes sense mirar res.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "96fb772e",
+  "say": "Tria la resposta correcta entre les tres opcions. Si falles, aquella opció queda ratllada, llegeixes la pista i tornes a provar.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "e8d86950",
+  "say": "Explora, practica amb les targetes i completa les frases.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "8eb563ba",
+  "say": "Prem ▶, escolta la frase i escriu el que falta on sents el xiulet. Obre la frase només si ho necessites.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "ec2ca097",
+  "say": "Aquest text t'explica com saber si una pàgina web és fiable. Llegeix-lo i respon.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "cd7c3c1f",
+  "say": "Per a cada pàgina, tria l'opció correcta. Llegeix l'explicació després de comprovar: són les raons de la llista (autor, data, propòsit, tipus de web).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "8acabb31",
+  "say": "Ordre: \"Títol de la pàgina\", web, any. Per a una foto: Photo: nom o web. Exemple: \"Rules of skateboarding competitions\", Catalan Skateboarding Federation, 2026.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "868a7d29",
+  "say": "Escolta la ràdio de l'LP2 com un investigador: qui parla, quins fets dona i què és opinió.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "b73ac88c",
+  "say": "Llegeix el títol i les preguntes. Escriu 2 o 3 paraules o idees que creus que sentiràs.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "adf03065",
+  "say": "Escolta una vegada sense mirar les preguntes. De què parla? Escriu una frase.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "3b1a3be0",
+  "say": "Has sentit les paraules que havies predit?",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "298f6cb0",
+  "say": "Ara torna a escoltar per als detalls i respon les preguntes.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "748fdaf8",
+  "say": "Escolta cada fragment del listening (pots repetir-lo) i escriu-lo exactament.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "b70f1ce1",
+  "say": "Repeteix un tros de l'escolta just darrere de la veu, com una ombra.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "aea8a426",
+  "say": "Quan ja ho facis bé, prem Grava i escolta: el fragment sona i tu el repeteixes. Escolta't, i si t'agrada, prem Entrega al professor. El professor escoltarà la gravació i et donarà consells de pronunciació aquí mateix. Si et tornes a gravar millor, torna-la a entregar.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "41b46994",
+  "say": "El teu company de vlog et pregunta per la font de la teva fitxa.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "5483905c",
+  "say": "Respon amb frases curtes: el nom de la web, qui l'ha escrit i si és fiable.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "ef44fe72",
+  "say": "Prem Comença: es grava la conversa i l'ordinador et fa les preguntes una a una, amb temps per respondre. Respon en veu alta amb frases completes i afegeix-hi algun detall. Millor amb auriculars.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "1d5222fb",
+  "say": "Escolta la gravació i, quan t'agradi com ha quedat, entrega la conversa: el professor rebrà la gravació i et tornarà la correcció aquí mateix.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "9f8cc255",
+  "say": "Omple la fitxa sobre la teva afició o esdeveniment i entrega-la. Notes curtes amb paraules clau. A les rutes Starter i Base fas servir la font que et donem aquí sota (Starter: dues dades; Base: quatre); a Core i Plus busques dues pàgines.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "d04c03cb",
+  "say": "Puntua't amb sinceritat: 1 Encara no, 2 En part, 3 Gairebé del tot, 4 Del tot.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "9f0042df",
+  "say": "How to study what you learn in this Learning Path, and practice that works like the checkpoint and looks like the exam. The answer key is at the end of each activity.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "69624ba9",
+  "say": "It works like the real checkpoint: 8 questions, one at a time, about 45 seconds each, with no going back and no notes. This is only practice: nothing is sent, you can repeat it, and at the end you see your answers and the key.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "e3010e18",
+  "say": "Read the text and choose the right answer.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "27a3d66f",
+  "say": "Choose the right word, or type it.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "5389be61",
+  "say": "Choose the right form, or type it.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "1cbd135d",
+  "say": "Before you start: think about your last recall or checkpoint. What do you want to get better at in this Learning Path?",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "6a0b573e",
+  "say": "Type the answers without looking.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "7d0c738c",
+  "say": "Explore, practise with the cards and complete the sentences.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "cbee43e5",
+  "say": "Press ▶, listen to the sentence and type what is missing where you hear the beep. Open the sentence only if you need it.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "5fe5759d",
+  "say": "This text explains how to know if a web page is reliable. Read it and answer.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "e57784c4",
+  "say": "Choose for each page. Read the explanation after you check: the reasons come from the checklist (author, date, purpose, type of website).",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "6d5dfd78",
+  "say": "Order: \"Title of the page\", website, year. For a photo: Photo: name or website. Example: \"Rules of skateboarding competitions\", Catalan Skateboarding Federation, 2026.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "bfcf8b6f",
+  "say": "Listen to the LP2 radio like a researcher: who is speaking, what facts do they give and what is opinion?",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "649fdaa2",
+  "say": "Read the title and the questions. Write 2 or 3 words or ideas you think you will hear.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "9468c581",
+  "say": "Listen once without looking at the questions. What is it about? Write one sentence.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "c526f5e4",
+  "say": "Did you hear the words you predicted?",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "bd67384b",
+  "say": "Now listen again for the details and answer the questions.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "2f763ac2",
+  "say": "Listen to each bit from the listening (you can play it again) and write it exactly.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "3e7e74ca",
+  "say": "Repeat part of the listening just behind the speaker, like a shadow.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "ef2fc302",
+  "say": "When you are ready, press Record and play: the clip plays and you say it with the speaker. Listen to yourself, and when you are happy with it, press Hand it in to my teacher. Your teacher will listen to it and give you pronunciation tips right here. If you record a better version, hand it in again.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "0f944606",
+  "say": "Your vlog buddy asks you about the source for your fact file.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "b2860e9e",
+  "say": "Respon amb frases completes sobre la teva font: el nom, qui l'ha escrit, la data i si és fiable.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "775c128e",
+  "say": "Press Start: the recording starts and the computer asks you the questions one by one, with time to answer. Answer out loud in full sentences and add a detail. Headphones help.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "7d6fe0d7",
+  "say": "Listen to your recording and, when you are happy with it, hand in the conversation: your teacher gets the recording, and the correction will appear right here.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "2ee1557a",
+  "say": "Fill in the fact file about your hobby or event and hand it in. Short notes with key words. Core and Plus: find two web pages or posts, rate both and choose one.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "c4717842",
+  "say": "Be honest: 1 Not yet, 2 Partly, 3 Mostly, 4 Fully.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "3aaf9df7",
+  "say": "It works like the real checkpoint: 11 questions, one at a time, about 45 seconds each, with no going back and no notes. This is only practice: nothing is sent, you can repeat it, and at the end you see your answers and the key.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "502c9324",
+  "say": "Answer about your real source. Give reasons: who wrote it, when, and one fact you found.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "ebabfd89",
+  "say": "It works like the real checkpoint: 13 questions, one at a time, about 45 seconds each, with no going back and no notes. This is only practice: nothing is sent, you can repeat it, and at the end you see your answers and the key.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "e2ff9f12",
+  "say": "Answer about your real source, give reasons and say how you checked a fact in a second source.",
+  "lang": "en",
+  "src": "2eso/free-time-live/check-the-source.html"
+ },
+ {
+  "key": "175f53e5",
+  "say": "Mira què es valora i en quin nivell ets. El vlog és individual: tu fas el teu vídeo i el teu company de vlog t'ajuda i et dona feedback.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "20b646e0",
+  "say": "Aquí tens el que has desat a cada Learning Path en aquest dispositiu. Si en falta alguna, torna al Learning Path i fes-la. Després explica què vas canviar després del feedback.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "6f5b0da2",
+  "say": "La pàgina que faràs servir al vlog (de la teva fitxa de dades). Enganxa la referència, digues si és fiable amb dues raons i copia les dades que diràs.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "a5220410",
+  "say": "Planifica les set diapositives: per a cada una, quina foto hi va, el peu de foto (text curt) i quina part del guió hi dius. Així cada foto queda amb la seva part.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "a14e8165",
+  "say": "Assaja el guió amb el teu company de vlog i enganxa aquí la versió final: el professor el corregeix des d'aquí. Després fes-te les notes clau per gravar (a la gravació no llegeixis el guió).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "baea982b",
+  "say": "Després de mirar la teva primera gravació. Explica com has gravat (Slides + càmera), què has millorat i què has tallat. El professor ho llegeix amb el vídeo.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "b3030de5",
+  "say": "Mira la primera gravació del teu company de vlog i ajuda'l a millorar-la.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "55357815",
+  "say": "Puja el vídeo aquí mateix i enganxa el guió al pas 3 d'aquesta pàgina. El professor ho puntua.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "77ae55f6",
+  "say": "Tria el fitxer del vídeo (mp4, mov o webm). Va directament a la carpeta del professor: només ell el pot veure. Si és gros, pot trigar uns minuts: no tanquis la pàgina.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "136f63f0",
+  "say": "Després d'entregar. Dels consells del teu vlog, quin apliques tu? Explica com va.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "c10957a5",
+  "say": "This is what you saved in each Learning Path on this device. If one is missing, go back to its Learning Path and do it. Then explain what you changed after the feedback.",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "958e0cd3",
+  "say": "The page you will use in your vlog (from your fact file). Paste the credit line, say if it is reliable with two reasons, and copy the facts you will say.",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "fc7f9400",
+  "say": "Plan your seven slides: for each one, which photo goes on it, the caption (short text) and which part of the script you say on it. That way each photo sits with its part.",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "17e1a2b0",
+  "say": "Rehearse your script with your vlog buddy and paste the final version here: your teacher marks it from here. Then make key notes for the recording (do not read the script on camera).",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "b92f7edb",
+  "say": "After watching your first recording. Explain how you recorded (Slides + camera), what you improved and what you cut. Your teacher reads it with the video.",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "a8aa7406",
+  "say": "Watch your vlog buddy's first recording and help them improve it.",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "abcbacf3",
+  "say": "Upload your video right here and paste the script in step 3 on this page. Your teacher marks them.",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "16a40606",
+  "say": "Choose your video file (mp4, mov or webm). It goes straight to your teacher's folder: only your teacher can see it. A big video can take a few minutes: don't close the page.",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "85174b70",
+  "say": "After you submit. Of the tips in your vlog, which one are you applying? Say how it is going.",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "c6c301b4",
+  "say": "See what is assessed and which level you are at. The vlog is individual: you make your own video, and your vlog buddy helps you and gives you feedback.",
+  "lang": "en",
+  "src": "2eso/free-time-live/free-time-vlog.html"
+ },
+ {
+  "key": "2983da45",
+  "say": "Escolta l'àudio d'aquest Learning Path una vegada sense mirar les preguntes. Després llegeix-les i torna'l a escoltar.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "7d8b5de4",
+  "say": "Escriu les respostes sense mirar res. Si falles, llegeix el feedback: així s'aprèn.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "396e403f",
+  "say": "Explora les paraules, practica amb les targetes i completa les frases.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "ec299433",
+  "say": "Mira les expressions: són paraules que van juntes i s'aprenen en bloc. Hi ha 6 preguntes obligatòries (el comptador te les va contant): quan les tinguis, prem Comprova i l'activitat queda feta. Després ve pràctica extra, opcional. Si falles dues vegades, veuràs la resposta.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "2078538d",
+  "say": "Paraules que van juntes: aprèn-les en bloc.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "94ac4431",
+  "say": "Llegeix dos missatges d'un grup de classe. Fixa't en què fan normalment i en què fan avui.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "75d81d4a",
+  "say": "La Laia truca a l'Omar un dissabte. Escolta una vegada per saber on és. Després llegeix les preguntes i torna a escoltar.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "b2e96b28",
+  "say": "Grava't parlant del teu temps lliure. Mira les notes, no llegeixis.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "e796d36c",
+  "say": "Digues tres frases amb el model: dues activitats que fas en el teu temps lliure i una que no fas mai (15–25 segons). Canvia només les paraules que calgui.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "bd9bfcf2",
+  "say": "Escolta la teva gravació. Quan t'agradi com ha quedat, prem Entrega al professor: el professor rebrà la gravació i et tornarà la correcció aquí mateix. Si després et tornes a gravar millor, torna-la a entregar.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "e5567672",
+  "say": "Listen to the recording from this Learning Path once without the questions. Then read the questions and listen again.",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "21b2ec26",
+  "say": "Type the answers without looking. If you miss one, read the feedback: that is how you learn.",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "1b4f8100",
+  "say": "Explore the words, practise with the cards and complete the sentences.",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "8597cdfe",
+  "say": "Look at the expressions: words that go together, learnt as one block. There are 6 compulsory questions (the counter keeps track): when you have them all, press Check and the activity is done. Then comes extra practice, optional. After two wrong tries you will see the answer.",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "d0eb4668",
+  "say": "Words that go together: learn them as one block.",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "c24966d0",
+  "say": "Read two posts from a class group chat. Notice what people usually do and what they are doing today.",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "e3a14324",
+  "say": "Laia phones Omar on a Saturday. Listen once to find out where he is. Then read the questions and listen again.",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "e35ae3b9",
+  "say": "Record yourself talking about your free time. Use notes; don't read.",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "d7262dcf",
+  "say": "Digues quatre frases: dues activitats que fas en el teu temps lliure, quan les fas i una que no fas mai (20–30 segons).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "8b8e504a",
+  "say": "Listen to your recording. When you are happy with it, press Hand it in to my teacher: your teacher gets the recording, and the correction will appear right here. If you record a better version later, hand it in again.",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "944c158d",
+  "say": "Say what you do in your free time, how often and with whom, and one thing you never do (30–45 seconds).",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "71eb0aec",
+  "say": "Describe your free time: what you do, how often, what you are good at and why you like it, and one thing you never do (45–60 seconds).",
+  "lang": "en",
+  "src": "2eso/free-time-live/getting-started.html"
+ },
+ {
+  "key": "b1157e95",
+  "say": "Un programa de ràdio per a joves dona consells sobre les pantalles. Escolta una vegada per comptar quants consells dona. Després llegeix les preguntes i torna a escoltar.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "b26b61e7",
+  "say": "Mira el vlog del Noah de l'LP3. Ara fixa't en el que li agrada, el que fa normalment i com fa servir la càmera.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "730a643f",
+  "say": "Llegeix com funciona i completa. Si falles dues vegades, veuràs la resposta.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "7167a612",
+  "say": "Barreja de formes: -ing després de like, Present Continuous, Present Simple o imperatiu?",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "9327e127",
+  "say": "Llegeix la frase, prem i digues-la sencera en veu alta, amb el que falta. Si l'ordinador no t'entén dues vegades, la pots escriure.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "6d7d8276",
+  "say": "Escriu la part del teu vlog on dius què t'agrada de la teva afició i dones consells per fer servir bé les pantalles. És la quarta peça del teu vlog.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "79de096e",
+  "say": "Escriu 35–50 paraules amb la pauta: dues frases amb I love / I like / I don't like + -ing sobre la teva afició i dos consells de pantalla amb imperatius. Canvia només les paraules que calgui.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "5d8f7c1a",
+  "say": "Grava't donant els teus consells com en un vlog. Mira les notes, no llegeixis.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "7bd77be1",
+  "say": "Digues què t'agrada (una frase) i dos consells de pantalla amb el model (15–25 segons).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "7fc43f71",
+  "say": "Una periodista de la ràdio de l'escola et fa una entrevista sobre el temps lliure i les pantalles.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "44ce96c4",
+  "say": "Respon amb frases curtes: I love / like / don't like + -ing.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "d451eeb4",
+  "say": "A radio programme for teenagers gives screen tips. Listen once to count the tips. Then read the questions and listen again.",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "9b4b5d2c",
+  "say": "Watch Noah's vlog from LP3 again. Now notice what he likes, what he usually does and how he uses the camera.",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "e69c6e91",
+  "say": "Read how it works and complete. After two wrong tries you will see the answer.",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "26879e94",
+  "say": "Mixed forms: -ing after like, Present Continuous, Present Simple or imperative?",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "89695f6d",
+  "say": "Read the sentence, press and say the whole sentence aloud, with what is missing. If the computer doesn't understand you twice, you can type it.",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "6b4d15f3",
+  "say": "Write the part of your vlog where you say what you like about your hobby and give screen-use tips. This is the fourth piece of your vlog.",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "fc002d78",
+  "say": "Escriu 50–70 paraules: tres frases amb I love / I like / I don't like / I hate + -ing sobre la teva afició, i dos consells de pantalla amb imperatius (per exemple, Take a break…, Don't use your phone in bed.).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "6213cd87",
+  "say": "Record yourself giving your tips as in a vlog. Use notes; don't read.",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "0c2d30da",
+  "say": "Digues què t'agrada de la teva afició (dues frases) i dos consells de pantalla amb imperatius (20–30 segons).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "abbaeb43",
+  "say": "A School Radio reporter interviews you about free time and screens.",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "b90b8973",
+  "say": "Respon amb frases completes: love / like / don't mind / hate + -ing. Dona un consell amb You should…",
+  "lang": "ca",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "cbf3ecfb",
+  "say": "Write 70–90 words: what you love, like and don't like about your hobby (like / love / hate + -ing), and three screen-use tips with imperatives that prevent addictive habits (time limits, breaks, no phone before sleeping).",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "6a2c711a",
+  "say": "Say what you love and hate about your hobby and give three screen tips with imperatives (30–45 s).",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "a304f641",
+  "say": "Answer in two or three sentences each. Use love / enjoy / don't mind / can't stand + -ing and how often, and give a tip with should.",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "7697c6dd",
+  "say": "Write 90–120 words: what you love, like and hate about your hobby, and three screen-use tips with imperatives, each with a reason (because / so), that prevent addictive habits (time limits, breaks, no phone before sleeping). End with the tip you are going to apply yourself and why.",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "2582b102",
+  "say": "Say what you love and hate about your hobby, give three screen tips with a reason each, and say which one you are going to apply (45–60 s).",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "85d405bd",
+  "say": "Answer in detail: give your opinion with reasons, a useful tip, and compare your screen time with the school average (three and a half hours a day).",
+  "lang": "en",
+  "src": "2eso/free-time-live/likes-and-screen-tips.html"
+ },
+ {
+  "key": "4082c780",
+  "say": "Mira el vlog de la Mei una vegada per saber on és. Després llegeix les preguntes i torna'l a mirar. A la ruta Base pots triar la versió més lenta.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "f80bfe6b",
+  "say": "Mira els dos vlogs dues vegades (a la ruta Starter, només el vídeo 1). La primera, per saber on és cada persona. La segona, per omplir la graella: què està fent ara, què fa normalment i dos detalls (lloc, roba o temps). Fes servir les imatges, les paraules clau i el context.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "82685d20",
+  "say": "Barreja de formes de les LS1 i LS2: decideix primer quina necessites.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "ab980460",
+  "say": "Escriu un moment \"en directe\" del teu vlog: què fas normalment en el teu temps lliure i què està passant avui. És la segona peça del teu vlog.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "08137955",
+  "say": "Escriu 40–55 paraules amb la pauta: on ets, quin temps fa, què fas normalment (una frase amb usually) i què està passant avui (una frase amb today i is / are + -ing). Canvia només les paraules que calgui.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "f4209550",
+  "say": "Grava't com si fos un vlog en directe. Mira les notes, no llegeixis.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "1f926c26",
+  "say": "Digues on ets, quin temps fa, què fas normalment i què està passant avui (tres o quatre frases amb el model, 20–30 segons).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "79dd7a29",
+  "say": "Un company de classe et pregunta pel teu cap de setmana.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "75eb97eb",
+  "say": "Respon amb frases curtes: I usually… / This weekend I'm…",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "20e97ec5",
+  "say": "Watch Mei's vlog once to find out where she is. Then read the questions and watch again.",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "7b4981b1",
+  "say": "Watch both vlogs twice: first to find out where each vlogger is, then to fill in the chart: what they are doing now, what they usually do and two details (place, clothes or weather). Use the images, the key words and the context.",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "3892a043",
+  "say": "Mixed forms from LS1 and LS2: decide which one you need first.",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "4bec207e",
+  "say": "Write a \"live\" moment of your vlog: what you usually do in your free time and what is happening today. This is the second piece of your vlog.",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "aac4c786",
+  "say": "Escriu 50–70 paraules: on ets, quin temps fa, què fas normalment (dues frases amb Present Simple i usually) i què està passant avui (dues frases amb Present Continuous i today / right now). Afegeix una expressió de temps a cada frase.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "dac9d62c",
+  "say": "Record yourself as if it were a live vlog. Use notes; don't read.",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "8b751985",
+  "say": "Digues on ets, quin temps fa, què fas normalment i què està passant avui (quatre o cinc frases, 25–35 segons).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "12400895",
+  "say": "A classmate asks you about your weekend.",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "8c35a15c",
+  "say": "Respon amb frases completes: el Present Simple per al que fas normalment i el Present Continuous per al que fas aquest cap de setmana.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "dc1c991b",
+  "say": "Write 70–90 words as a live vlog moment: where you are and the weather, what you usually do there and when (Present Simple), what is different today (Present Continuous), what you are wearing or using, and one thing you want or need (state verb).",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "027b3f0a",
+  "say": "Report live: where you are, the weather, what you usually do there and what is happening right now; say one thing you want or need (40–60 s).",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "8bf37ef7",
+  "say": "Answer in two or three sentences. Contrast what you usually do with what you are doing this weekend: usually, every…, today, this weekend.",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "935062a9",
+  "say": "Write 90–120 words as a live vlog moment: where you are and the weather, your usual routine there, what is happening right now, and one temporary situation this month (This month I'm…). Include a state verb, time expressions and and, but, because, so.",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "4ee516bd",
+  "say": "Report live and add a temporary situation this month and why today is special; use at least one state verb (60–90 s).",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "f3d2ed75",
+  "say": "Answer in detail, contrast habits and now, and explain why this weekend is different.",
+  "lang": "en",
+  "src": "2eso/free-time-live/now-or-usually.html"
+ },
+ {
+  "key": "bae9ec3d",
+  "say": "Mira enrere tota la LS: el que has après als Learning Paths i al teu vlog.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/reflect.html"
+ },
+ {
+  "key": "e0b5718f",
+  "say": "Toca un número per a cada frase. 1 Encara no, 2 En part, 3 Gairebé del tot, 4 Del tot. Sigues sincer/a: no hi ha respostes bones o dolentes.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/reflect.html"
+ },
+ {
+  "key": "0a4d84e0",
+  "say": "Respon amb sinceritat: això no puntua.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/reflect.html"
+ },
+ {
+  "key": "9279a6df",
+  "say": "Look back at the whole LS: what you learnt in the Learning Paths and in your vlog.",
+  "lang": "en",
+  "src": "2eso/free-time-live/reflect.html"
+ },
+ {
+  "key": "5eda7dd6",
+  "say": "Tap a number for each sentence. 1 Not yet, 2 Partly, 3 Mostly, 4 Fully. Be honest: there are no right or wrong answers.",
+  "lang": "en",
+  "src": "2eso/free-time-live/reflect.html"
+ },
+ {
+  "key": "ebee714c",
+  "say": "Answer honestly: this is not marked.",
+  "lang": "en",
+  "src": "2eso/free-time-live/reflect.html"
+ },
+ {
+  "key": "4e60d2d0",
+  "say": "Encara no hi ha cap activitat de preguntes sorpresa. Quan el professor en posi una, la trobaràs aquí.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/surprise-questions.html"
+ },
+ {
+  "key": "c9e54b29",
+  "say": "There are no Surprise questions yet. When your teacher sets one, you'll find it here.",
+  "lang": "en",
+  "src": "2eso/free-time-live/surprise-questions.html"
+ },
+ {
+  "key": "bc099853",
+  "say": "Llegeix un post d'un club i una pàgina web d'un esdeveniment. Després respon.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "1880febf",
+  "say": "Torna a llegir els dos textos i omple el registre amb notes curtes en anglès (paraules clau, no frases copiades). Les preguntes estan en català per ajudar-te, però escriu les respostes en anglès. El professor el veu al seu tauler.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "8bc21bd5",
+  "say": "L'Emma i el Sam retransmeten en directe un partit de bàsquet de l'escola. Escolta una vegada per saber qui guanya. Després llegeix les preguntes i torna a escoltar.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "4d9a6fd6",
+  "say": "Ja vas escoltar aquesta trucada a l'LP1. Ara escolta què està fent cada persona ara mateix.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "19c22a90",
+  "say": "Prem Grava i escolta: el fragment sona i tu el repeteixes darrere la veu. Amb Chrome veuràs quantes paraules del text ha entès l'ordinador. No compta per a la nota: és per veure com millores.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "75f791d2",
+  "say": "Barreja de formes: decideix si la frase parla d'ara (Present Continuous) o d'un hàbit (Present Simple).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "aae9e83e",
+  "say": "Tria una foto d'una activitat de temps lliure (teva, de la família o d'un esdeveniment) i descriu-la. És la primera peça del teu vlog.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "56bebfbd",
+  "say": "Descriu la foto (35–50 paraules) amb la pauta. Canvia només les paraules que calgui: on sou, quin temps fa, què està fent una persona (una frase amb is + -ing) i què portes posat.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "439399ec",
+  "say": "Mira la teva foto i grava't descrivint-la. Mira les notes, no llegeixis.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "8fb36791",
+  "say": "Digues tres frases sobre la foto amb el model: on sou, quin temps fa i què està fent una persona (15–25 segons).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "8e249425",
+  "say": "Un amic et fa una videotrucada un dissabte. Respon les seves preguntes.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "83a87e42",
+  "say": "Respon amb frases curtes amb el Present Continuous (I'm … -ing). Fes servir el model i canvia les paraules.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "fb5cfea5",
+  "say": "Read a post from a club and an event web page. Then answer.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "7502740b",
+  "say": "Read the two texts again and fill in the log with short notes in English (key words, not copied sentences). Your teacher sees it on the dashboard.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "c115bf5f",
+  "say": "Emma and Sam are reporting live from a school basketball match. Listen once to find out who is winning. Then read the questions and listen again.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "0d3fceab",
+  "say": "You heard this phone call in LP1. Now listen for what each person is doing right now.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "a504919a",
+  "say": "Press Record and play: the clip plays and you shadow it. With Chrome you will see how many words of the script the computer caught. It is just for you, to see how you improve.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "1bd08796",
+  "say": "Mixed forms: decide if the sentence is about now (Present Continuous) or a habit (Present Simple).",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "0223410b",
+  "say": "Choose a photo of a free-time activity (yours, your family's or from an event) and describe it. This is the first piece of your vlog.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "64bb747b",
+  "say": "Descriu la foto (40–60 paraules): qui hi surt, on són, quin temps fa, què estan fent (dues o tres frases amb Present Continuous), què porten posat i què fan normalment (una frase amb Present Simple).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "c30ff66d",
+  "say": "Look at your photo and record yourself describing it. Use notes; don't read.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "b513fc03",
+  "say": "Digues quatre frases sobre la foto: on sou, quin temps fa, què està fent la gent i què porteu (20–30 segons).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "67963490",
+  "say": "A friend video-calls you on a Saturday. Answer the questions.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "a7ff6289",
+  "say": "Respon amb frases completes amb el Present Continuous i afegeix un detall: on ets, amb qui, quin temps fa.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "56712f41",
+  "say": "Describe the photo (60–80 words): who is in it, where and when it was taken, the weather, what people are doing (three or four Present Continuous sentences), what they are wearing or using, and what they usually do there (Present Simple).",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "6fd2c9c3",
+  "say": "Describe your photo live, as in a vlog: where you are, the weather, what people are doing and wearing, and what you usually do there (30–45 s).",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "44ed83af",
+  "say": "Answer in two or three sentences each. Use the Present Continuous for now and describe what is happening around you.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "7ab4bc6a",
+  "say": "Describe the photo (80–110 words) for someone who cannot see it: the place, the weather, what people are doing and wearing, one detail that makes the moment special, and what usually happens there. Link your sentences with and, but, because, so.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "d03851c9",
+  "say": "Describe your photo live, as in a vlog, and add why the moment is special and what you usually do there (45–60 s).",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "ae1f8adf",
+  "say": "Answer in detail. Describe what is happening around you, and compare it with what you usually do on Saturdays.",
+  "lang": "en",
+  "src": "2eso/free-time-live/what-are-they-doing.html"
+ },
+ {
+  "key": "8cc8202b",
+  "say": "Explora, practica amb les targetes (amb repàs de tota la LS) i completa les frases.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "52f11044",
+  "say": "Llegeix el guió del vlog de la Noa. Fixa't en les parts: salutació, ara, normalment, la foto, m'agrada, consells, crèdits i comiat.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "b2f13c17",
+  "say": "Un bon guió té parts clares. Per a cada frase, tria a quina part va.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "c00dd66e",
+  "say": "Mira el vlog de la Mei de l'LP3 i fixa't en les parts: salutació, on és, què passa, què fa normalment i comiat.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "e3950d39",
+  "say": "Tot el que necessites per al guió: Present Continuous (ara), Present Simple (normalment), like + -ing, imperatius i expressions de temps.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "0fc618b8",
+  "say": "Ajunta les peces 1, 2 i 4 i escriu el guió complet del teu vlog, diapositiva per diapositiva, seguint el model de la Noa. És el text que diràs al vídeo.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "e1277853",
+  "say": "Escriu el guió (60–80 paraules) amb la pauta, una part per diapositiva: 1 salutació, 2 ara (on ets, quin temps fa, què està fent una persona), 3 normalment, 4 una foto, 5 m'agrada, 6 dos consells, 7 crèdits i comiat. Canvia només les paraules que calgui.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "b2b4c515",
+  "say": "Grava el teu guió com si gravessis el vlog. Mira les notes, no llegeixis. Després escolta't: què canviaries?",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "c85b8d4a",
+  "say": "Digues les parts 1 i 2 del teu guió (salutació i ara) amb el model, en 20–30 segons.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "161de4ea",
+  "say": "Abans de gravar, un company et pregunta pel teu vlog. Respon per preparar-te.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "8910dfcd",
+  "say": "Respon amb frases curtes. Fes servir el model i canvia les paraules.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "5df16905",
+  "say": "Explore, practise with the cards (with review from the whole LS) and complete the sentences.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "5d579c36",
+  "say": "Read Noa's vlog script. Notice its parts: greeting, now, usually, the photo, likes, tips, credits and goodbye.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "aec2cc43",
+  "say": "A good script has clear parts. For each sentence, choose the part it belongs to.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "68d09e99",
+  "say": "Watch Mei's vlog from LP3 and notice its parts: greeting, where she is, what's happening, what she usually does and goodbye.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "fa933a1b",
+  "say": "Everything you need for the script: Present Continuous (now), Present Simple (usually), like + -ing, imperatives and time expressions.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "ac63f5ad",
+  "say": "Put pieces 1, 2 and 4 together and write the full script of your vlog, slide by slide, following Noa's model. This is the text you will say in the video.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "95ab223c",
+  "say": "Escriu el guió (90–120 paraules) amb aquestes parts, una per diapositiva: 1 salutació, 2 ara (on ets, quin temps fa, què està fent la gent, què portes), 3 normalment, 4 una foto (In this photo, they're… / They usually…), 5 m'agrada / no m'agrada, 6 dos consells de pantalla, 7 crèdits (fotos i font) i comiat. Fes servir expressions de temps (today, right now, usually, on Saturdays).",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "86591900",
+  "say": "Record your script as if you were recording the vlog. Use notes; don't read. Then listen: what would you change?",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "3be330fc",
+  "say": "Digues les parts 1, 2 i 3 del teu guió (salutació, ara, normalment) en 30–45 segons.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "ca0605b5",
+  "say": "Before you record, a classmate asks you about your vlog. Answer to get ready.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "3c77fd75",
+  "say": "Respon amb frases completes sobre el teu vlog: l'activitat, on ets, amb qui i per què t'agrada.",
+  "lang": "ca",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "063a95a8",
+  "say": "Write the script (130–170 words) with one part per slide: 1 greeting, 2 live now (where, weather, what people are doing, clothes or kit), 3 usually, 4 a photo, 5 likes and dislikes (love / like / hate + -ing), 6 three screen tips with imperatives, 7 credits (photos and sources) and goodbye. Use time expressions and link sentences with and, but, because, so.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "53b1a7dc",
+  "say": "Say your whole script in 60–90 seconds, with a clear voice and a pause between slides.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "19dd69fe",
+  "say": "Answer in two or three sentences each. Use the Present Simple for habits, the Present Continuous for the scene in your vlog and love / enjoy + -ing.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "d5f8ecf0",
+  "say": "Write the script (170–220 words) with one part per slide: 1 greeting, 2 live now, 3 usually, plus a temporary situation this month, 4 facts from your source (short research section), 5 likes and dislikes with an opinion (I think…, I prefer… to…), 6 three screen tips with a reason each, and the one you will apply, 7 credits (photos and two sources) and goodbye. Link your sentences with and, but, because, so.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "fe2a5c1f",
+  "say": "Say your whole script in 90–120 seconds, with a clear voice, a pause between slides and a link between parts (\"But today is different!\").",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "05b26020",
+  "say": "Answer in detail and make it interesting: say what makes your vlog special and give a tip for your viewers.",
+  "lang": "en",
+  "src": "2eso/free-time-live/write-your-vlog-script.html"
+ },
+ {
+  "key": "7a774613",
+  "say": "Mira què es valora i en quin nivell ets. Ets a la ruta Starter (A1): presentes una part curta del vídeo (30–45 segons) amb la pauta i escrius el correu amb la plantilla emplenada.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "dd7dcd8d",
+  "say": "Cada membre del grup busca una font sobre la celebració (el grup en necessita almenys dues). Enganxa aquí les teves notes i la referència, i digues si és fiable.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "ef4efdcd",
+  "say": "Explica què has fet tu per al pla del dia i enganxa el text de la teva diapositiva.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "e9e4d01c",
+  "say": "Escriu el guió de la teva part i assaja'l amb el grup. Després millora'l perquè l'entengui algú que no coneix la celebració, i fes-te les notes clau per gravar (a la gravació no llegeixis el guió). Durada: 40–60 segons.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "86c93efe",
+  "say": "Enganxa aquí la versió final del teu correu: el professor el corregeix des d'aquí. Abans d'entregar-lo, autoavalua'l.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "aaa824e4",
+  "say": "Mira l'esborrany del vídeo d'un altre grup i ajuda'ls a millorar-lo.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "fe0fe62b",
+  "say": "Una persona del grup puja el vídeo aquí mateix; cadascú enganxa el seu correu al pas 4 d'aquesta pàgina. El professor ho puntua.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "fb6b3b56",
+  "say": "Després d'entregar. Només el professor veu les teves respostes.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "7c5fd0e9",
+  "say": "Puntua cada company de grup. És anònim: només ho veu el professor.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "e26b706d",
+  "say": "Mira què es valora i en quin nivell ets. Treballes en un grup Base: cada membre presenta una part del vídeo (40–60 segons) i escriu el seu correu.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "bac97784",
+  "say": "Each member of the group finds one source about the celebration (your group needs three in total). Paste your notes and the credit line here, and say if it is reliable.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "0c97c3af",
+  "say": "Explain what you did for the plan of the day and paste the text of your slide(s).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "33429496",
+  "say": "Write the script for your part and rehearse it with your group. Then revise it so that someone who does not know the celebration can follow it, and make key notes for the recording (do not read the script on camera). Time: 35–45 seconds.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "30766059",
+  "say": "Paste the final version of your email here: your teacher marks it from here. Before you hand it in, assess it.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "3a736908",
+  "say": "Watch another group's draft video and help them improve it.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "fbefb963",
+  "say": "One person in the group uploads the video right here; each of you pastes your own email in step 4 on this page. Your teacher marks them.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "a7a7bdd9",
+  "say": "After you submit. Only your teacher sees your answers.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "4d798e90",
+  "say": "Rate each teammate. It is anonymous: only your teacher sees it.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "62cd16f7",
+  "say": "See what is assessed and which level you are at. You work in a Core group: each member presents one part of the video (35–45 seconds) and writes their own email.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "66b984e6",
+  "say": "See what is assessed and which level you are at. You work in a Plus group: each member presents one part of the video (35–45 seconds) and writes their own email.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "a20da300",
+  "say": "See what is assessed and which level you are at. You are on the Pro route (C2 Proficiency): the same final product as your group, judged against C2 Proficiency standards.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebration-day-proposal.html"
+ },
+ {
+  "key": "99958bc0",
+  "say": "Escriu les respostes sense mirar res. Intentar recordar és el que t'ajuda a aprendre.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "1d4e0488",
+  "say": "Explora cada expressió, practica amb les targetes i completa les frases.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "0d3a005c",
+  "say": "Llegeix una vegada per saber de quines festes parla. Després busca a cada paràgraf la frase que respon cada pregunta.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "9b3cc46b",
+  "say": "Torna a llegir el text i omple el registre de Diwali i de Lunar New Year. Escriu notes curtes en anglès, amb les teves paraules, no frases copiades. Les preguntes estan en català per ajudar-te, però escriu les respostes en anglès.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "3aa83d3f",
+  "say": "Vídeo real de la BBC (British Council). Mira'l una vegada per la idea general i una altra per als detalls. No cal entendre totes les paraules.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "19de8f53",
+  "say": "Llegeix com funciona i completa les frases. Si falles dues vegades, et mostrarem la resposta.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "ccd42c28",
+  "say": "Aquí es barregen coses noves i de la LS1: primer pensa quina forma necessites.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "37201888",
+  "say": "Aquest text és la primera peça del producte final.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "37664d33",
+  "say": "Descriu una celebració (35–50 paraules) amb la pauta: què és, quan és (It is celebrated on / in…), dos costums (People… / Children…), un menjar i com et sents. Banc de paraules: celebrate, decorate, dress up, give presents, sing, dance, eat together, fireworks, lights, special meal, happy, excited",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "011d6864",
+  "say": "Grava l'explicació de la mateixa celebració. Fes servir les notes, no llegeixis el text.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "d1c95baf",
+  "say": "Explica la teva celebració a un visitant (25–35 segons) amb la pauta: què és, quan, dos costums, un menjar i com et sents. Fes servir el model i canvia les paraules.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "682b67c8",
+  "say": "Type the answers without looking. Trying to remember is what helps you learn.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "3f0c51b1",
+  "say": "Explore each expression, practise with the cards and complete the sentences.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "41f25192",
+  "say": "Read once to see which celebrations it describes. Then find the sentence that answers each question.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "47efd182",
+  "say": "Read the text again and log two of the four celebrations (you choose). Write short notes in English, in your own words, not copied sentences.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "3cff6fed",
+  "say": "A real BBC video (British Council). Watch once for the general idea and again for the details. You don't need every word.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "e63c9e2c",
+  "say": "Read how it works and complete the sentences. After two wrong tries you will see the answer.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "4a9cb229",
+  "say": "New and LS1 language mixed: first decide which form you need.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "69467ffc",
+  "say": "This text is the first piece of your final product.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "ae46c98b",
+  "say": "Descriu una celebració (50–70 paraules) per a algú que no la coneix: què és, quan és (It is celebrated on / in…), tres costums (People… / Children… / Families…), un menjar o símbol i com et sents i per què.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "f8cd9bef",
+  "say": "Record your explanation of the same celebration. Use notes; don't read your text.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "88b6bafa",
+  "say": "Explica la teva celebració a un visitant (45–60 segons) amb la pauta: què és, quan, tres costums, un menjar i com et sents.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "e728aba6",
+  "say": "Describe a celebration for a visitor who doesn't know it (90–120 words): what, when, three customs, one food or symbol, at least two adjectives (traditional, family-friendly, meaningful…) and why it is important to people.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "c7acf1c1",
+  "say": "Explain your celebration to a visitor (60–90 s) and answer: Why is it important to you?",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "a900843c",
+  "say": "Describe a celebration for a visitor who doesn't know it (120–150 words): what, when, customs, food or symbols, what it means to people (heritage, belonging, commemorate…) and at least two Present Simple passives.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "594ffd8e",
+  "say": "Explain your celebration to a visitor (90–120 s), including its meaning, and answer: Why is it important to you?",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "32f50810",
+  "say": "It works like the real checkpoint: 10 questions, one at a time, about 45 seconds each, with no going back and no notes. This is only practice: nothing is sent, you can repeat it, and at the end you see your answers and the key.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "15beab9f",
+  "say": "Type the answers without looking. Some are collocations, some are word formation (the word in CAPITALS changes form).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "61a123d0",
+  "say": "Explore the words (hover for a definition and an example), go through the cards and complete the sentences. These are the words that make a C2 answer sound precise rather than general.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "7c4500a3",
+  "say": "A C2 Proficiency-style text (Reading and Use of English, Part 5). Read it all once for the writer's argument, then answer. The questions test attitude, implication and reference, not facts you can simply find.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "ce9d5755",
+  "say": "Part 1 of the C2 Proficiency Writing paper asks you to summarise and evaluate the key ideas of two texts. Practise the first half here: compress the writer's argument without copying it.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "16e17e71",
+  "say": "A short BBC video made for children. Understanding it will be easy, so listen like a C2 Proficiency examiner: the facts, but also who the video is for, what it is trying to do and how it says things. Watch it once, read the questions, then watch it again.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "627a4a48",
+  "say": "A real documentary-style video at native speed (World History Encyclopedia). Watch it once for the argument, then answer: some questions test detail, others how confidently the presenter presents her claims. Compare it with the text in the Reading tab (\"Why we light up the darkest days\").",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "46d48091",
+  "say": "Key word transformations (Reading and Use of English, Part 4): complete the second sentence so it means the same as the first, using 3–8 words including the word in CAPITALS. Small changes in spelling are not accepted, so be precise.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "ea0126e9",
+  "say": "Reading and Use of English, Part 2: one word in each gap, mostly grammar words (prepositions, linkers, pronouns, parts of fixed phrases). Read the whole paragraph first.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "c7459de7",
+  "say": "This text is the first piece of your final product. Write it as an exam answer: plan for five minutes, write, then check.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "686b17a1",
+  "say": "An international magazine for young people is running a series called \"A celebration that says more about us than we think\". Write an article (280–320 words) about a celebration you know well. Describe it vividly for readers who have never experienced it, and argue what it reveals about the people who celebrate it today. Give your article a title.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "6d45215f",
+  "say": "Write notes, not full sentences: this is the thinking you would do in the exam's preparation time.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/celebrations-around-the-world.html"
+ },
+ {
+  "key": "e4c4ff9a",
+  "say": "Escriu la resposta sense mirar apunts. No passa res si no te'n recordes: intentar recordar és el que t'ajuda a aprendre. Després llegeix el feedback.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "24970f2a",
+  "say": "Passa el ratolí (o toca) cada paraula per veure què vol dir. Després completa les frases: respon-les totes per completar el pas.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "787b3054",
+  "say": "Llegeix el xat entre la Núria (Catalunya) i en Josh (Manchester) una vegada per entendre de què parlen. Després llegeix les preguntes i busca al text la frase que respon cada una. Respon-les totes per completar el pas.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "81002c8d",
+  "say": "Mira el vídeo una vegada sense subtítols per entendre la idea general. Després llegeix les preguntes, activa els subtítols (CC) i mira'l una altra vegada per buscar els detalls. Pots triar la versió lenta.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "6d0187a9",
+  "say": "Prepara unes frases → grava-les → escolta't → entrega la gravació al professor. Canvia els detalls del model per parlar de tu.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "6a3f686f",
+  "say": "Parla de la tardor on vius (20–30 segons) amb el model: el temps, un menjar i què fas el 31 d'octubre. Canvia només les paraules que calgui.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "91f08139",
+  "say": "Tria'n tres. El teu grup en triarà una a la setmana 3.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "5e6daeaa",
+  "say": "Type the answers without looking at your notes. Trying to remember is what helps you learn. Then read the feedback.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "ec1458e6",
+  "say": "Hover over (or tap) each word to see its meaning. Then complete the sentences: answer them all to complete the step.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "c7e760d2",
+  "say": "Read the chat between Núria (Catalonia) and Josh (Manchester) once for the main idea. Then read the questions and find the sentence that answers each one. Answer them all to complete the step.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "26641d27",
+  "say": "Watch once without subtitles for the general idea. Then read the questions, turn on subtitles (CC) and watch again for the details.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "f0092a3d",
+  "say": "Prepare → Record → Listen → Hand it in",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "c92e5579",
+  "say": "Parla de la tardor on vius (30–45 segons): el temps, el menjar i com celebres el final d'octubre. Fes servir el model i canvia els detalls.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "45818e6f",
+  "say": "Choose three. Your group will choose one in week 3.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "db993557",
+  "say": "Talk about autumn where you live (45–60 s): the weather, the food and how you celebrate the end of October. Compare autumn with another season or another country.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "619fc218",
+  "say": "Talk about autumn where you live (60–90 s): the weather, the food and how you celebrate the end of October. Explain how the celebration has changed in your family.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "7c184e77",
+  "say": "Read the essay once for the writer's argument. Then answer: the questions test attitude, implication and meaning, not facts you can simply find. Answer them all to complete the step.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "57ef731f",
+  "say": "A real popular-science video at native speed (PBS Terra), with a presenter, two forest scientists and people in the street. Watch it once for the main idea, then answer. Several questions test what the speakers imply, not only what they say.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "ab0145a9",
+  "say": "Plan a C2 Proficiency long turn in writing: no recording.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/getting-started.html"
+ },
+ {
+  "key": "f92ac5ae",
+  "say": "Escolta la reunió una vegada per la idea general i una altra per als detalls.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "e07155fa",
+  "say": "Escolta la Mei de l'LP3: com es prepara la seva família i qui fa què. T'ajudarà a planificar el vostre dia.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "cd4ed2a6",
+  "say": "Pensa per què: decisió ara, pla, oferta…",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "0f3601c7",
+  "say": "Fes el pla amb el teu grup i escriu-ne la teva versió.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "3b0848a1",
+  "say": "Escriu el pla (30–40 paraules) amb la pauta: dues activitats amb l'hora, el lloc, qui fa què i una acció perquè tothom s'hi senti benvingut. Banc de paraules: music, food, games, dance, lanterns, posters, invite families, explain the customs, the school hall, the gym",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "a9899d00",
+  "say": "Grava't explicant el pla.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "45bc2f0a",
+  "say": "Digues tres frases del pla amb el model (20–30 segons).",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "521bd036",
+  "say": "Una companya del consell d'alumnes et fa preguntes sobre el pla del vostre dia de celebració.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "458eef13",
+  "say": "Respon amb frases curtes amb going to i will (We are going to… / I will…). Fes servir el model.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "e143cbc5",
+  "say": "Listen once for the general idea and again for the details.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "7c6f8a35",
+  "say": "Listen to Mei from LP3: how does her family get ready, and who does what? It will help you plan your day.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "cad45b5b",
+  "say": "Think why: decision now, plan, arrangement, timetable or prediction.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "25b6fdef",
+  "say": "Plan with your group and write your own version.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "0289e9bd",
+  "say": "Escriu el pla: tres activitats, l'hora, el lloc i qui fa què, una llista de materials i dues accions perquè tots els alumnes i les famílies s'hi sentin benvinguts (per exemple: explicar els costums a cada parada, convidar les famílies).",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "fee7c804",
+  "say": "Record yourself presenting the plan.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "b72925dc",
+  "say": "Explica quatre frases del pla (30–45 segons).",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "cce02428",
+  "say": "A student council member asks you about your celebration day plan.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "26ba25ad",
+  "say": "Respon amb frases completes: going to per als plans i will per a les decisions i les ofertes.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "46e7059b",
+  "say": "Write the plan (100–130 words + a timetable): timetable (Present Simple), roles (going to), materials, arrangements (Present Continuous), one prediction (will) and two concrete actions so every student and family feels welcome.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "f264d2e4",
+  "say": "Present the plan (60–90 s).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "fc95a6b7",
+  "say": "Answer with the right future form: going to for plans, the Present Continuous for arrangements, the Present Simple for the timetable and will for decisions and predictions.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "bd878d3d",
+  "say": "Write the plan (140–180 words + a timetable): the Core plan plus estimated cost and who pays (resources), two concrete welcome actions for students and families, with a reason for each (although, on the other hand), and one possible problem with a plan B.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "a9865ecb",
+  "say": "Present the plan and answer two \"What if…?\" questions: What if it rains?, What if some families don't celebrate this?, What if there's no money? (90–120 s)",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "679541b5",
+  "say": "Answer with all the future forms, and when there is a problem, offer a solution (If it rains, we'll…).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "1033868a",
+  "say": "Explore, go through the cards and complete the sentences. Precise planning language for your proposal.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "ae621f57",
+  "say": "The same meeting as your class, with C2 Proficiency Listening questions: implied meaning, how decisions are reached and what is left unresolved.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "71fcf4b6",
+  "say": "A real TEDx talk recorded at the Burning Man festival. It is spontaneous speech, with hesitations and asides, so listen for the speaker's argument and attitude rather than every word. Think about what it means for the day you are planning.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "19318d30",
+  "say": "Key word transformations (Reading and Use of English, Part 4): 3–8 words including the word in CAPITALS.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "27ce2b6a",
+  "say": "Reading and Use of English, Part 1: choose the word that fits each gap. All four options are similar in meaning, so the answer depends on collocation and grammar.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "039f7b07",
+  "say": "This text is the fourth piece of your final product. A proposal is written for a committee that has to decide: be clear, persuasive and realistic.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "aeb284fd",
+  "say": "Your school's management committee has invited students to submit proposals for a celebration day in December. Write a proposal (280–320 words) for your group's event. Describe what the day would involve, explain how it would make every student and family feel welcome, anticipate at least two practical problems with realistic solutions, and persuade the committee that the event is worth the time it takes away from lessons. Use headings.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "590d9eb4",
+  "say": "No recording on your route: for each question, write the ideas you would use and how you would develop them (notes, not full sentences).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "ba33b1d5",
+  "say": "When your notes are ready, hand them in. Your teacher's reply will appear right here.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/plan-the-day.html"
+ },
+ {
+  "key": "d5e20401",
+  "say": "Mira enrere tota la LS: el que has après als Learning Paths i a la proposta del grup.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/reflect.html"
+ },
+ {
+  "key": "61e0ec65",
+  "say": "Look back at the whole LS: what you learnt in the Learning Paths and in your group's proposal.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/reflect.html"
+ },
+ {
+  "key": "8e976f67",
+  "say": "Aquest text t'explica com saber si una font és fiable. Llegeix-lo i respon.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "87a740be",
+  "say": "Per a cada font, tria l'opció correcta. Llegeix l'explicació després de comprovar.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "4ae9cad1",
+  "say": "Tria la versió que explica la celebració com a informació i amb respecte.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "1823a0ff",
+  "say": "Tria les millors notes: paraules clau, no frases copiades.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "0d3cb40b",
+  "say": "Ordre: \"Títol de la pàgina\", web o autor, any. Exemple: \"The Castanyada\", Catalan culture website, 2025.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "995c8fa0",
+  "say": "Escolta el pòdcast de l'LP3 com un investigador: quins fets dona, quins comprovaries i com parla de les creences.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "5d69c72b",
+  "say": "Un company et pregunta per la font que has trobat per a la fitxa de recerca.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "89a93a0e",
+  "say": "Respon amb frases curtes: on l'has trobat, qui l'ha escrit i si és fiable.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "286734bd",
+  "say": "Omple-la amb el teu grup i entrega-la individualment. Notes curtes amb paraules clau. Necessites dues fonts (ruta Starter: una font).",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "e6bc5a25",
+  "say": "This text explains how to know if a source is reliable. Read it and answer.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "13cd9d20",
+  "say": "Choose for each source. Read the explanation after you check.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "82ee433b",
+  "say": "Choose the version that presents the celebration as information, respectfully.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "b794eb7b",
+  "say": "Choose the best notes: key words, not copied sentences.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "2b5bb33a",
+  "say": "Order: \"Title of the page\", website or author, year. Example: \"The Castanyada\", Catalan culture website, 2025.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "0a78e2af",
+  "say": "Listen to the LP3 podcast like a researcher: what facts does it give, which ones would you check, and how does it talk about beliefs?",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "dff0a4a4",
+  "say": "A teammate asks you about the source you found for your research card.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "d4af25b7",
+  "say": "Respon amb frases completes sobre la teva font: on és, qui l'ha escrit, de quan és i si és fiable.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "8c6d2d6a",
+  "say": "Fill it in with your group and hand it in individually. Short notes with key words. You need three sources.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "81878826",
+  "say": "Answer each question about your real source. Give reasons: who wrote it, when, and how you checked the facts.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "95589453",
+  "say": "Answer about your real source with reasons and evidence, and explain what you do when two sources disagree.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "a6b226a8",
+  "say": "A C2 Proficiency-style text (Reading and Use of English, Part 5). Read it all once, then answer. Pay attention to the writer's attitude and to what phrases refer to.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "87a94ffa",
+  "say": "A religious-studies scholar (ReligionForBreakfast) tests the \"pagan origins\" claim from the reading. Watch it as a researcher: how does he weigh the evidence, what does he concede, and how certain is his conclusion?",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "a3e857bc",
+  "say": "At this level the question is rarely \"reliable or not?\" but \"reliable for what?\". Choose the best judgement and read the explanation.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "7f8befc8",
+  "say": "C2 writing about cultures needs precision: who believes what, without exaggerating, generalising or making people sound strange. Choose the best version.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "037acc95",
+  "say": "\"Patchwriting\" means changing a few words of a source but keeping its structure. Examiners and teachers treat it like copying. Choose the genuine paraphrase.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/research-it-right.html"
+ },
+ {
+  "key": "2d1a1a26",
+  "say": "Llegeix com funciona i mira els exemples. Hi ha 7 preguntes obligatòries (el comptador te les va contant): quan les tinguis, prem Comprova i l'activitat queda feta. Després venen 7 preguntes de pràctica extra, opcional. Si falles dues vegades, veuràs la resposta.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "32597728",
+  "say": "Escolta el pòdcast una vegada per saber de quines dues festes parla. Després llegeix les preguntes i torna'l a escoltar.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "1e1e72f7",
+  "say": "Llegeix el text una vegada per saber de quines dues tradicions parla. Després busca a cada paràgraf la frase que respon cada pregunta.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "dd2182e8",
+  "say": "Mira cada vídeo dues vegades. La primera, per saber quina festa és. La segona, per descobrir què és important per a cada persona i com ho notes.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "db87b125",
+  "say": "Barreja de formes: decideix primer quina necessites.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "86dd0b29",
+  "say": "Escriu sobre la celebració que ha triat el teu grup. És la segona peça del producte final.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "5efc7bff",
+  "say": "Explica la celebració del teu grup (40–55 paraules) amb la pauta: què és, quan és, tres costums amb First / Then / Finally, un menjar i per què t'agrada (because). Banc de paraules: decorate, light candles, dress up, sing, dance, eat together, fireworks, presents, lights, colourful, fun",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "c627be80",
+  "say": "Grava't parlant de la celebració del teu grup. Mira les notes, no llegeixis.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "ee5d11f6",
+  "say": "Digues tres frases sobre la celebració del teu grup amb First / Then / Finally (20–30 segons). Fes servir el model.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "b0332530",
+  "say": "Un company del grup et fa preguntes sobre la celebració que investigueu.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "ab5456a3",
+  "say": "Respon amb frases curtes: el nom, quan és i dos costums. Fes servir el model.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "62eced7e",
+  "say": "Read how it works and look at the examples. There are 7 compulsory questions (the counter keeps track): when you have them all, press Check and the activity is done. After them come 7 extra practice questions, optional. After two wrong tries you will see the answer.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "773718ee",
+  "say": "Listen once to find the two celebrations. Then read the questions and listen again.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "6e4e946b",
+  "say": "Read once to find the two traditions. Then find the sentence that answers each question.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "ecbe7b28",
+  "say": "Watch each video twice: first to find the celebration, then to find what matters to each speaker and how you can tell.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "4926f39f",
+  "say": "Mixed forms: decide which one you need first.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "365ffb30",
+  "say": "Write about your group's celebration. This is the second piece of your final product.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "98d7186c",
+  "say": "Explica la celebració del teu grup (60–80 paraules): què és, quan és (data amb ordinal), tres costums, un menjar o símbol i per què t'agrada. Fes servir First / Then / Finally i because. Afegeix una cosa que t'interessa o que respectes d'aquesta celebració.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "961234ac",
+  "say": "Record yourself talking about your group's celebration. Use notes; don't read.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "8f6a336a",
+  "say": "Digues quatre frases sobre la celebració del teu grup amb connectors (30–45 segons).",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "16b296b2",
+  "say": "A teammate asks you about the celebration your group is researching.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "00074927",
+  "say": "Respon amb frases completes. Fes servir It comes from… / People used to… / Now people…",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "aee8b83d",
+  "say": "Compare your group's celebration with a local one (100–130 words): two similarities, two differences (both… and, whereas, similar to, different from) and one sentence about its origin (Past Simple / used to).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "b2d9d127",
+  "say": "Compare your group's celebration with a local celebration (60–90 s).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "a263fd27",
+  "say": "Answer in two or three sentences each. Use used to, a relative clause (who / which / where) and a comparison (older than, more… than).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "eb4d1bdd",
+  "say": "Write about your group's celebration (140–180 words): its origin, meaning and how it has changed over time (used to, keep a tradition alive, commercialised, evolve), a comparison with a local celebration, and one sentence on how to present it without stereotypes.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "b18a2b34",
+  "say": "Compare your group's celebration with a local one and explain how it has changed over time (90–120 s).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "8cf75569",
+  "say": "Answer in detail. Compare the past and the present, give your opinion and contrast ideas with although or while.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "20035fad",
+  "say": "Type the answers without looking. Collocations, word formation and emphasis from the last Learning Paths.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "74cb4d34",
+  "say": "Explore, go through the cards and complete the sentences. These words let you talk about how traditions begin, change and survive.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "16adeb4f",
+  "say": "The same podcast as your class, with C2 Proficiency Listening questions (Parts 1 and 3): purpose, attitude and what the speakers imply. Listen once, read the questions, then listen again.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "8ef68a87",
+  "say": "A C2 Proficiency-style text (Reading and Use of English, Part 5) on the two November traditions your class reads about. Read it all once for the writer's argument, then answer. The questions test attitude, implication and reference.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "b63cc156",
+  "say": "Watch both videos. At C2 you are expected to notice not just what speakers value, but how they show it: stories, contrasts, humour, a change of tone.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "4a1ec5b7",
+  "say": "A short National Geographic documentary at native speed, with a narrator and a historian. Listen for how they interpret the history, not only for the facts: several questions ask about attitude and word choice.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "817df131",
+  "say": "Key word transformations (Reading and Use of English, Part 4). Complete the second sentence with 3–8 words, including the word in CAPITALS.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "68de489c",
+  "say": "Reading and Use of English, Part 3: form a word from the word in CAPITALS to fit each gap. Check the part of speech, the prefix (often negative) and the plural.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "859dd135",
+  "say": "This text is the second piece of your final product. In Part 1 you summarise and evaluate two short texts in an essay.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "f85e3547",
+  "say": "Read the two extracts. Write an essay (240–280 words) summarising and evaluating the key points of both texts. Use your own words throughout, and include your own ideas in your answer. Use your group's celebration as an example in your evaluation. Text 1. Traditions that refuse to change die. The festivals that thrive today are those that have absorbed new music, new foods and new people, often to the dismay of purists. To demand that a celebration be preserved exactly as it was is, in effect, to ask for it to be put in a museum: admired, perhaps, but no longer lived.Text 2. Not all change is adaptation; much of it is simple erosion. When a festival is reshaped by marketing departments and tourist boards, it may gain visitors while losing the very thing that made it worth visiting. A community that no longer recognises its own celebration has not updated a tradition. It has sold one.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/where-traditions-come-from.html"
+ },
+ {
+  "key": "3f86c9f6",
+  "say": "Llegeix el correu i fixa't en com s'organitza: per què escriu, el pla, les peticions i el tancament.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "807d0155",
+  "say": "Tria la versió formal per al correu a la direcció.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "87d337ec",
+  "say": "Escolta la reunió de l'LP4 i comprova els fets que la directora necessita saber. Els faràs servir al correu.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "b06c1563",
+  "say": "Llegeix com funciona i completa.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "f46417c0",
+  "say": "Escriu l'esborrany, demana feedback amb IA, millora'l aquí i torna'l a desar: aquesta és la versió que entregaràs amb el producte final.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "246ff0ae",
+  "say": "Completa la plantilla del correu amb el banc de paraules: salutació, per què escrius, què voleu organitzar, què hi haurà, una acció perquè tothom s'hi senti benvingut, una petició i el comiat. Afegeix una frase teva. Banc de paraules: a celebration day, Diwali, Hanukkah, Lunar New Year, music, food, games, lanterns, invite families, explain the customs, the hall, the speakers",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "8be7ae63",
+  "say": "Grava la teva part del vídeo del grup i revisa-la amb la llista del producte final.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "31dd7600",
+  "say": "Grava la teva part del pitch (30–45 segons) amb el model.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "5cb931f8",
+  "say": "La directora ha llegit el vostre correu i et fa preguntes. Respon amb un to educat i formal.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "a9cfd582",
+  "say": "Respon amb frases curtes i educades. Fes servir el model.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "2b1cf086",
+  "say": "Read the email and notice how it is organised: purpose, plan, requests, closing.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "daf004d6",
+  "say": "Choose the formal version for the email to the head teacher.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "325df7d0",
+  "say": "Listen to the LP4 meeting and check the facts the head teacher needs. You will use them in your email.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "70bd3970",
+  "say": "Read how it works and complete.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "7416308d",
+  "say": "Write a draft, get AI feedback, improve it here and save it again: this is the version you will submit with the final product.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "83e45eb9",
+  "say": "Completa el correu amb la plantilla: salutació, per què escrius, què voleu organitzar, què hi haurà, dues accions perquè tots els alumnes i les famílies s'hi sentin benvinguts, una petició i el tancament.",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "9eb24add",
+  "say": "Record your part of the group video and check it against the final product checklist.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "77b9ba94",
+  "say": "Grava la teva part del pitch (40–60 segons).",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "a6b7288d",
+  "say": "The head teacher has read your email and asks you some questions. Answer politely and formally.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "06283f2e",
+  "say": "Respon amb frases completes i educades (We would like… / Could we…?).",
+  "lang": "ca",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "96a2b102",
+  "say": "Write a full formal email in paragraphs: purpose, plan (with two concrete actions so every student and family feels welcome), request, closing.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "dbb8c35b",
+  "say": "Record your part of the group pitch (35–45 s).",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "8b3be117",
+  "say": "Answer politely and formally. Use would like, could and will, and give a reason for each request.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "093b5a49",
+  "say": "Write a full formal email in paragraphs (purpose, plan with two concrete welcome actions for students and families, request, closing) and answer one concern the head teacher might have.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "58477cf5",
+  "say": "Answer politely and persuasively: give reasons, offer solutions and thank her at the end.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "d2a76eb3",
+  "say": "Explore, go through the cards and complete the sentences. The language of a letter that gets a \"yes\".",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "96b1b336",
+  "say": "Read your class's model email again, this time as an examiner. The questions are about how it works, not what it says. Then you will write something better.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "03254fb8",
+  "say": "A TED talk by an organisational behaviour researcher. Listen for his thesis, his evidence and the advice he draws from it, then use it in your letter to the head teacher.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "7cfc9f5d",
+  "say": "Formal does not mean long or stiff. Choose the version that is formal, precise and natural.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "d3712004",
+  "say": "This text is the fifth piece of your final product (your email to the head teacher). Write it as an exam letter.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "12a7d352",
+  "say": "Write a formal letter (280–320 words) to your head teacher proposing your group's celebration day. Explain what the event would involve and how it would make every student and family feel welcome, address at least two concerns the head teacher might have (for example, lost teaching time, supervision, families who do not celebrate), and request permission and a meeting. The letter should be persuasive without being pushy.",
+  "lang": "en",
+  "src": "4eso/seasons-and-celebrations/write-to-the-head-teacher.html"
+ },
+ {
+  "key": "c416e30d",
+  "say": "Your real messages, typing slips already fixed. One mistake each. Write the whole sentence correctly, then read why.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "371b4553",
+  "say": "Learn the collocations as blocks. The flashcards test them both ways.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "8bab6d2c",
+  "say": "An opinion column about how we give instructions to AI. Read for the writer's attitude.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "81e482f0",
+  "say": "A head of department and a teacher share out the jobs for the week. Listen for who does what.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "8b943a69",
+  "say": "Two real scenes about getting things done. Each line plays only its part (press ▶ again as many times as you like). Type the missing words.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "ab755289",
+  "say": "A father and his son on a basketball court. Listen for let somebody + verb, the structure you're practising.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "e9578acd",
+  "say": "The King and his speech therapist get a hard job done. British English, and very slow at times: that is part of the scene.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "97e7f887",
+  "say": "Translate as you would write it to a colleague. Contractions are fine.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "17bd82e7",
+  "say": "Your own sentences: clear, but built in Catalan. Rewrite each one the way a native speaker would say it: type it, or press Say it and say it aloud (spoken English counts too). Then compare with the natural version and hear it.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "d2ba2f68",
+  "say": "Your text goes to your teacher for correction: grammar and idiom only.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "089ef454",
+  "say": "Write the brief for a new English Lab or LumoUp feature (180–220 words) as you would send it to a developer. Start with one sentence on what you are attaching. Then give at least eight precise instructions, with a reason for each. Use want / ask / allow + someone + to, let + verb, make and do correctly, and give every verb a subject.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "ac5ca604",
+  "say": "Choose one of the Speaking questions and answer it three times in a row: 2 minutes, then 1½, then 1 (or the classic 4 / 3 / 2). The same ideas, less time each round: your chunks get automatic. Don't correct yourself, keep going. Then do Speaking.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "fdcb062d",
+  "say": "You get 4 random questions from a pool of 12. Answer fully, about 40 seconds each. Your recording goes to your teacher, who sends back the correction here.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "9e1c9fa3",
+  "say": "Answer naturally with examples. Use make / do, want + someone + to, let + verb, and at least two expressions like put off, chase up, get around to, deal with.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "1435189b",
+  "say": "Read the correction of your first try, then answer exactly the same questions again, using every corrected form on purpose.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "61f4e0de",
+  "say": "These are the questions you answered in Speaking. Open that tab and read the correction of your first try: every mistake, the better version and why. Then answer the same questions again, using the corrected forms on purpose.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "efd51ee4",
+  "say": "Same questions as your first try. Before you press Start, write down the three mistakes from your feedback you most want to avoid, and the right version of each.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/getting-things-done.html"
+ },
+ {
+  "key": "ac887843",
+  "say": "Your own sentences from 21–25 Nov 2026, prepositions. Each one has one mistake (grammar or idiom only). Write the whole sentence correctly, then read why.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "8cded027",
+  "say": "on = things you look at, like a surface: on the list, on the website, on the screen, on my phone, on GitHub. in = things you put something inside: in the table, in the document, in the email, in the notebook, in the inbox, in class mode, in LS2. at = a point: at the top, at the end, at Starter level. to = movement: add to, apply to, upload to. Type the missing word. The same slips are also flashcards in the next step, Preposition flashcards.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "bfc54f01",
+  "say": "Every preposition slip you've made, as a flashcard. Say the missing word aloud, turn the card, then tap how well you knew it: each card comes back when you need it. Up to 15 new cards a day.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "e3fb23a6",
+  "say": "Old and new mistakes, mixed: remembering a fix after a few days is what makes it stick. Do it once a week (Friday is a good day). If you get one wrong, it is still a habit: say the right sentence aloud three times.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "2e68fe5b",
+  "say": "The wrong part is gone. Type what a native speaker would write in the gap. After two wrong tries you'll see the answer.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "648cec26",
+  "say": "The same points in new sentences. Translate the way a native speaker would say it.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "1a55da65",
+  "say": "Your own sentences from 17–21 Nov 2026, list 2. Each one has one mistake (grammar or idiom only). Write the whole sentence correctly, then read why.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "b7a1a966",
+  "say": "These sentences are understandable, but a native speaker would never say them like that. Rewrite each one: type it, or press Say it and say it aloud. Then compare with the natural version.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "4539703e",
+  "say": "Your own sentences from 18–21 Nov 2026. Each one has one mistake (grammar or idiom only). Write the whole sentence correctly, then read why.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "b1a75455",
+  "say": "Short things you say all the time in chat and in class. Press Say it and say the natural version aloud, the way you would in a conversation.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "a6a8c8f3",
+  "say": "Mistakes from earlier lists come back here, mixed. If you still get one wrong, it is a habit to work on.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/my-latest-mistakes.html"
+ },
+ {
+  "key": "5b5aeb20",
+  "say": "Every sentence is one you really wrote to Claude. Each has one mistake (grammar or idiom only, typing slips are already fixed). Write the whole sentence correctly, then read why.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "76b365ff",
+  "say": "Explore each chunk, practise with the flashcards (English side first, then try Catalan → English), and complete the sentences.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "e39b9e0d",
+  "say": "A short magazine article. Read it once for the argument, then answer. Notice every preposition in bold: they are the ones you slip on.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "d22af64a",
+  "say": "A teacher calls a developer friend about a bug. Listen once for the problem, then again for the details. Then do the micro-dictation.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "cf4f719f",
+  "say": "A real scene at native speed. Each line plays only its part of the scene (press ▶ again as many times as you like). Type the missing words. Tip: questions and word order, exactly your LP topic.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "1f361daa",
+  "say": "Mark and Erica in a bar. He talks very fast and jumps between ideas: listen for the chunk, not every word.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "99fd60e9",
+  "say": "Translate each sentence the way a native speaker would write it to a colleague. Contractions are fine. After two wrong tries you'll see a model.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "f9934d75",
+  "say": "Your text goes to your teacher (you!) for correction: grammar and idiom only.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "882d0889",
+  "say": "Write a bug report (150–200 words) to a developer about a real problem in one of your apps (English Lab, LumoUp…). Say where it happens (devices, browsers, places on the screen), what you expected, what actually happens, what you've tried and what you haven't tried yet, and end with two questions.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "4bdd4609",
+  "say": "You get 4 random questions from a pool of 12. The computer asks them one by one while you record. Answer fully, like in a conversation (about 40 seconds each). Your recording goes to your teacher, who sends back the correction here.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "fae1e87a",
+  "say": "Answer naturally: give an example, a reason and a detail for each question. Try to use on / at / in correctly, still / yet, and at least two expressions from the vocabulary (figure out, it turns out, that did the trick…).",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "fbf1388d",
+  "say": "Read the correction of your first try, then answer exactly the same questions again. This time, use every corrected form on purpose. Your teacher compares both recordings.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/talking-to-your-tech.html"
+ },
+ {
+  "key": "c2e00bcb",
+  "say": "These are built from Catalan and then translated. A native speaker understands them, but can tell. Write each one the way a native speaker would, then read why.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "1668e33a",
+  "say": "These 30 expressions come from your own vocabulary sheet, grouped by the stage of the story. Learn them with the flashcards both ways.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "a8dc060e",
+  "say": "A teachers' newsletter tells the story of a classroom app. Notice the narrative tenses and the phrasal verbs.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "d7a892f1",
+  "say": "A short education podcast. The host interviews a teacher who built an app. Listen for how he tells the story.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "b199d2bb",
+  "say": "Two real scenes. Each line plays only its part (press ▶ again as many times as you like). Type the missing words.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "9af7f2ab",
+  "say": "A father and daughter. Emotional, quiet speech: listen for the weak forms.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "fcb9aa12",
+  "say": "A teacher tells his students a story, in front of old photographs. Notice how he slows down.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "e477b7ad",
+  "say": "Translate with the expression in brackets. Contractions are fine.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "48c75f77",
+  "say": "This is the final product of LS4 in your learning situations doc. Your text goes to your teacher for correction: grammar and idiom only.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "efb1c351",
+  "say": "You have been invited to tell English teachers from other schools how English Lab went from an idea to something your students use every day. Write a 250–300 word article for a teachers' newsletter in four parts: the idea, the start, the problems, where it is now. Use at least 12 expressions from the vocabulary, two past perfect verbs and two present perfect verbs, and no calque from the warm-up.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "55a74b01",
+  "say": "You get 4 random questions from a pool of 12. Answer like a storyteller, about 45 seconds each, without reading. Your recording goes to your teacher, who sends back the correction here.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "85a73c4b",
+  "say": "Tell real stories. Move between past simple, past continuous, past perfect and present perfect, and use at least four expressions from the vocabulary.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/telling-the-story.html"
+ },
+ {
+  "key": "aac53bce",
+  "say": "Your own sentences about school, typing slips already fixed. One mistake each. Write the whole sentence correctly, then read why.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "0ae1fd6c",
+  "say": "The words you need to write to colleagues, parents and heads of department. The flashcards test them both ways.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "b73157a7",
+  "say": "A department head writes to a new colleague about how to write to families. Read for the advice.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "ddb7bee9",
+  "say": "Part of a department meeting. Listen for the decisions and who will do what.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "c933f91f",
+  "say": "A formal speech at a university graduation: listen for the formal chunks you could use at school.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "ff87a943",
+  "say": "A man walks into a room full of people. Listen for the present perfect at the end.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "4bc0abed",
+  "say": "Translate as you would write it in an email to a colleague. Contractions are fine.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "9bfaec6e",
+  "say": "This is the final product of LS3 in your learning situations doc. Your text goes to your teacher for correction: grammar and idiom only.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "5dcfd92c",
+  "say": "Write an email (180–230 words) to the head of department, or to a colleague from another school, presenting one of your learning situations: its title, level, objectives, final product and how it is assessed. No Catalan school words, every this / these and a / an correct, no chains of \"of\".",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "ce483f8a",
+  "say": "You get 4 random questions from a pool of 12. Answer like you would at a teachers' conference, about 45 seconds each. Your recording goes to your teacher, who sends back the correction here.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ },
+ {
+  "key": "59545bff",
+  "say": "Use English school words (next school year, staff meeting, head of department, hand in, mark…), get every article and plural right, and give examples.",
+  "lang": "en",
+  "src": "4eso/towards-nativeness/writing-like-a-teacher.html"
+ }
+]
