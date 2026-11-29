@@ -454,8 +454,8 @@
   body.tph table.lpo .tog{min-height:36px;white-space:nowrap}
   /* 📋 Activities done in class: the summary list */
   body.tph .lpall.psm:not(.pfull) .wrap{max-height:none;overflow:visible;border:0;border-radius:0}
-  body.tph .lpall.psm:not(.pfull) .wrap>table,body.tph .lpall.psm:not(.pfull) .wrap>.lphid,body.tph .lpall.psm:not(.pfull)>.bar>:not(.pfullb),body.tph .lpall.psm.pfull .psum{display:none}
-  body.tph .lpall .pfullb{display:inline-flex;align-items:center;min-height:36px;font-weight:700}
+  body.tph .lpall.psm:not(.pfull) .wrap>table,body.tph .lpall.psm:not(.pfull) .wrap>.lphid,body.tph .lpall.psm:not(.pfull) .lptools>:not(.pfullb),body.tph .lpall.psm.pfull .psum{display:none}
+  body.tph .lpall .pfullb{display:inline-flex;align-items:center}body.tph .lpall .pfullb>button{min-height:36px;font-weight:700}
   body.tph .lpall.psm:not(.pfull) .psum{display:block;margin:4px -4px 0}
   body.tph .psum .psh,body.tph .psum .psr{display:grid;grid-template-columns:minmax(0,1fr) 54px 62px 52px 60px;align-items:center;gap:0 4px;text-align:center}
   body.tph .psum.psx .psh,body.tph .psum.psx .psr{grid-template-columns:minmax(0,1fr) 42px 46px 40px 44px 50px}
@@ -482,6 +482,7 @@
   body.tph #main .lsbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px -16px 10px;padding:2px 16px}
   body.tph #main .lsbar>*{flex:none;white-space:nowrap}
   body.tph #main .lsbar .chip{min-height:34px;padding:4px 13px}
+  body.tph #main .tbar{gap:6px 10px}body.tph #main .tbar .tseg>button{min-height:34px}body.tph #main .trule{font-size:13.5px}body.tph #main .tlinks{margin-left:0}body.tph #main .tddm{right:auto;left:0}
 }
 @media (max-width:640px){body.tph table.lpo td.lpsum:has(>small.muted:only-child){display:none}}
 /* 🗓 Timetable on a phone: the group's name above its classes (a class with its day, time and ✕ did not fit beside the name at 390 px) */
