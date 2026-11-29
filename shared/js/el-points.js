@@ -68,7 +68,7 @@ window.elDailyOf=function(ls,p){const g=(window.EL_GRADING||{})[ls];if(!g||!g.bl
 // to AE"; "feedback will have NA to AE and students will have 2 weeks to turn in, after that they will have a NA"; "Go apply and merge").
 // teams/{group}.formative = {t2: "levels", from: "2026-11-30"}: in that term, a tab done in class or set as homework on or after `from`
 // counts its LEVEL, never "done": a hand-in its level from Beltran or Roig (results/{activity}.levels[step]), an auto-checked step the
-// level of its latest score, recall its first try; NA 2.5 · AS 5 · AN 7.5 · AE 10 (EL_DEGREE_MARK). Students have 14 days from that class
+// level of its latest score, recall its first try; NA 4 · AS 6 · AN 8 · AE 10 (EL_DEGREE_MARK; Roger, 29 Nov 2026). Students have 14 days from that class
 // (or homework) day to hand it in, school holidays not counted (EL_TIMETABLE.off); ↺ Redo gives a week from the day it was sent back.
 // After the deadline a tab not handed in, or handed in late, is NA · not handed in (0). Tabs from before `from` keep the term 1 rule.
 window.EL_LV_FROM="2026-11-30";

@@ -413,7 +413,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
 <script src="lab/game/decks/index.js"></script>
 <script src="shared/print/lp-list.js"></script>
-<script src="shared/js/el-step-titles.js" defer></script><script src="shared/js/el-voyage.js?v=20261125b" defer></script><script src="shared/js/el-charts.js?v=20261128k" defer></script><!-- 🌱 Progress: the skill of each step (as the LS page) and the charts -->
+<script src="shared/js/el-step-titles.js" defer></script><script src="shared/js/el-voyage.js?v=20261125b" defer></script><script src="shared/js/el-charts.js?v=20261129l" defer></script><!-- 🌱 Progress: the skill of each step (as the LS page) and the charts -->
 <script type="module">
 import {replyText,replyColor,replyMsgs,otherLabel,MSG_MAX} from "./shared/js/el-reply.js";
 import {ANN_MAX,annMs,annLast,annHtml,annText,annTranslate,annCardHtml,annCardStyle,lateHold} from "./shared/js/el-announce.js";
@@ -1054,7 +1054,7 @@ function gradingFor(ls,gid){const g=(window.EL_GRADING||{})[ls],dr=dropsOf(ls,gi
   if(g.moments)f.moments=g.moments.filter(m=>!dr.includes(m.a));
   DROPG.set(key,f);return f}
 const G=()=>gradingFor(S.ls,S.g),asId=ls=>ls+"/assessment",byId=id=>cat.find(a=>a.id===id);
-const LVCOL={NA:"#94a3b8",AS:"#16a34a",AN:"#2563eb",AE:"#8b5cf6"},lvMark=l=>l?EL_DEGREE_MARK[l]:null,f1=m=>m==null?"–":(Math.round(m*10)/10).toString();
+const LVCOL={NA:"#94a3b8",AS:"#16a34a",AN:"#2563eb",AE:"#8b5cf6"},lvMark=(l,t)=>l?elLvMark(l,t!=null?t:S.lvT):null,f1=m=>m==null?"–":(Math.round(m*10)/10).toString();
 const res=(u,id)=>(S.D.rs[u]||{})[id]||{};
 const pstate=(u,a)=>{try{return JSON.parse(((S.D.pg[u]||{})[a.ls]||{})[a.keys[0]]||"{}")}catch(e){return {}}};
 const cpill=c=>(G()||{}).names&&G().names[c]?`<span class="tag">${esc(G().names[c])}</span>`:pill(c);
@@ -1921,14 +1921,14 @@ function brief(g,ls0){const n=ls0?planX(ls0,g.id):ELWeek.now(g.id),ls=ls0||n&&n.
   // students; Grammar and Vocabulary also take the class games of that LS (half and half when both exist); the whole: every first try, with the
   // games as one more half.
   // Writing and Speaking have no auto-corrected first tries: a step with no check counts the level Beltran gives each corrected piece
-  // (5.1 for a writing, 3.2 for a recording; NA 25 · AS 50 · AN 75 · AE 100 %, as 🌱 Progress and the radar), so the rings are not
+  // (5.1 for a writing, 3.2 for a recording; NA 40 · AS 60 · AN 80 · AE 100 %, NA 25 · AS 50 · AN 75 for work handed in before 30 Nov 2026, as 🌱 Progress and the radar), so the rings are not
   // "nothing yet" once writings are corrected (Roger, 24 Nov 2026: "But this isn't true. Students have a lot of writing activities").
-  const FT={},all=[],LV=/_(beginners|insecure|safe|daring|native)$/,LVN={},DM=window.EL_DEGREE_MARK||{NA:2.5,AS:5,AN:7.5,AE:10};
-  if(window.ELCharts)as.filter(a=>!a.checkpoint&&!a.optional&&!/sample exam|first exam/i.test(a.title)).forEach(a=>studs.forEach(s=>{const seen=new Set();
+  const FT={},all=[],LV=/_(beginners|insecure|safe|daring|native)$/,LVN={};
+  if(window.ELCharts)as.filter(a=>!a.checkpoint&&!a.optional&&!/sample exam|first exam/i.test(a.title)).forEach(a=>studs.forEach(s=>{const seen=new Set(),X=res(s.uid,a.id),H=handedIn(s.uid,a);
     Object.entries(pstate(s.uid,a).tries||{}).forEach(([k,t])=>{
     if(!t||!+t.max)return;const pid=k.replace(LV,""),sk=ELCharts.skillOf(a,pid);if(!sk)return;seen.add(pid);const v=Math.max(0,Math.min(100,t.score/t.max*100));(FT[sk]=FT[sk]||[]).push(v);all.push(v)});
-    Object.entries(res(s.uid,a.id).levels||{}).forEach(([pid,cs])=>{if(seen.has(pid))return;const sk=ELCharts.skillOf(a,pid);if(!sk)return;
-      const ms=Object.values(cs||{}).map(d=>DM[d]).filter(n=>n!=null);if(!ms.length)return;const v=ms.reduce((n,m)=>n+m,0)/ms.length*10;
+    Object.entries(X.levels||{}).forEach(([pid,cs])=>{if(seen.has(pid))return;const sk=ELCharts.skillOf(a,pid);if(!sk)return;
+      const wh=(H[pid]&&H[pid].date)||(X.marked||{})[pid]||null,ms=Object.values(cs||{}).map(d=>elLvMark(d,wh)).filter(n=>n!=null);   // by the day it was handed in, as el-charts.jsif(!ms.length)return;const v=ms.reduce((n,m)=>n+m,0)/ms.length*10;
       (FT[sk]=FT[sk]||[]).push(v);all.push(v);LVN[sk]=(LVN[sk]||0)+1})}));
   const mix=(a,g)=>a!=null&&g!=null?Math.round((a+g)/2):a!=null?a:g!=null?g:null,gm=[gs.grammar,gs.vocab].filter(v=>v!=null);
   const cw={all:mix(avgP(all),gm.length?avgP(gm):null),n:{all:all.length}};
@@ -2799,7 +2799,7 @@ function fpgZeroAll(a,us){const R=fpgRubric(a);if(!R)return;const ps=[];
 document.addEventListener("click",e=>{const b=e.target.closest('[data-fpg="zeroall"]');if(!b)return;const a=cat.find(x=>x.id===b.dataset.a);if(!a)return;
   b.disabled=true;fpgZeroAll(a,b.dataset.us.split(","))});
 function fpManSide(u,a,R,d){const g=d.draft;g.rows=R.rows.map((r,i)=>{const z=(g.rows||[])[i];return z&&z.level!=null?z:fpgNE(R)});const N=fpRub(a),x=res(u,a.id),mk=R.kind==="mark"?fpgMark(R,g):null,done=!!d.approved&&fpMarked(u,a);
-  const sel=N?N.rows.map((r,i)=>{const z=(g.rows||[])[i]||{};if(z.level==null)return {L:-1,tag:"you"};if(N.kind==="mark"){const m=fpgRow(z);return {L:m==null?-1:rbIdx(m),m,tag:"you"}}return {L:z.level===0?4:4-z.level,m:z.level?z.level*2.5:null,tag:"you"}}):[];
+  const sel=N?N.rows.map((r,i)=>{const z=(g.rows||[])[i]||{};if(z.level==null)return {L:-1,tag:"you"};if(N.kind==="mark"){const m=fpgRow(z);return {L:m==null?-1:rbIdx(m),m,tag:"you"}}return {L:z.level===0?4:4-z.level,m:z.level?lvMark(EL_DEGREES[z.level-1]):null,tag:"you"}}):[];
   return {bar:`<span><b>✍️ Your marks</b> <small class="muted">(${d.why==="not handed in"||d.why===FPG_NOVOICE?esc(d.why):"no video Roig could watch"+(d.why?": "+esc(d.why):"")})</small>${mk!=null?` · <b>Mark: ${mk}/10</b>`:""}</span>`
       +(done?`<b class="gx">💾 Your marks saved${x.max?": "+x.score+"/"+x.max:""}</b>`:`<button class="gx" data-fpg="okside" data-u="${u}" data-a="${esc(a.id)}" title="Saves your levels, the mark and the comment for the student, then shows the next student">💾 Save · next student</button>`)
       +(done?"":`<button class="g mini" data-fpg="mandel" data-u="${u}" data-a="${esc(a.id)}" title="Throw this away: nothing is saved for the student">✖ Discard</button>`)
@@ -2841,7 +2841,7 @@ function fpSideDraft(u,a){const d=(FPG.d[a.id]||{})[u],R=fpgRubric(a),busy=FPG.b
   const g=d.draft,rd=FPG_READ[(g.reading||{}).verdict]||FPG_READ.partly,N=fpRub(a),
     redo=!d.approved&&fpMarked(u,a),done=!redo&&!!d.approved;   // redo: saved before, but this draft is not (🔄 Watch again, a level changed here)
   // the rubric without the ✔ ➜ 👀 notes (they are in the box), clickable to change a level as in the box
-  const sel=N?N.rows.map((r,i)=>{const z=(g.rows||[])[i]||{},tg=z.byYou?"you":"";if(z.level==null)return {L:-1,tag:tg};if(N.kind==="mark"){const m=fpgRow(z);return {L:m==null?-1:rbIdx(m),m,tag:tg}}return {L:z.level===0?4:4-z.level,m:z.level?z.level*2.5:null,tag:tg}}):[];
+  const sel=N?N.rows.map((r,i)=>{const z=(g.rows||[])[i]||{},tg=z.byYou?"you":"";if(z.level==null)return {L:-1,tag:tg};if(N.kind==="mark"){const m=fpgRow(z);return {L:m==null?-1:rbIdx(m),m,tag:tg}}return {L:z.level===0?4:4-z.level,m:z.level?lvMark(EL_DEGREES[z.level-1]):null,tag:tg}}):[];
   // Roger, 14 Nov 2026: "we need the redo button for gemini": 🔄 Watch again here too; while Gemini watches, the clock of #598 runs and the
   // old levels stay greyed out below until the new draft replaces them
   if(busy)return {bar:`<span>⏳ <b>Roig is watching the video again</b> ${fpgClock(u+"|"+a.id)}<br><small style="color:#b45309">The levels below are the OLD ones; the new draft replaces them in about a minute.</small><br><small class="muted">💶 What this watch cost appears here when Roig finishes.</small></span>`,
@@ -4626,6 +4626,8 @@ function lsItems(l,gid){const g=gradingFor(l.id,gid);if(!g||!g.blocks)return [];
     other:(g.other||[]).flatMap(c=>[...((g.auto||{})[c]||[]),...((g.teacher||{})[c]||[])].map(y=>y[0]))};
   const its=g.blocks.map(b=>{const date=b.id==="exam"?(gi>=0?ELWeek.exam(p,gi):null):last((ids[b.id]||[]).filter(Boolean));
     const it={l,g,b,date,gid,term:+rep[b.id]||(date?termOf(date):lsTerm(l))};it.pcs=pieces(it);return it}).flatMap(it=>segSplit(it,gid));
+  // the number behind a level is the one of the item's term (elLvTable, el-grading.js: Term 1 of 2026–27 keeps NA 2.5 · AS 5 · AN 7.5)
+  its.forEach(it=>it.pcs.forEach(p=>{const m=p.m;if(m)p.m=s=>withS("lvT",it.term,()=>m(s))}));
   return S.yShare==="plan"?its:byWork(l,its)}
 // ---- 🔒 Close term (Roger, 17 Nov 2026: "There must be an option to say close term, so that it only counts what we've done, there'll always
 // be LPs or SLPs that I [won't] be able to do. All the criteria and work done will be calculated proportionally. And the rest of the SLP and
@@ -4798,7 +4800,7 @@ function marksOf(s,items){const today=ELWeek.today(),out=[],four=!!incOf(s).four
     const dw=S.zero&&(it.b.id==="gv"||it.b.id==="other");
     withLs(it.l.id,()=>withS("zero",dw?false:z,()=>withS("dueZero",dw?(s.group||S.g):S.dueZero,()=>withS("tickZ",dw?null:S.tickZ,()=>it.pcs.forEach(p=>{const k=compOf(p.c);if(!k)return;
       if(four&&!isTr(k)&&!elIncComm(p.c))return;   // 🤝 only the four skills: CE1 and CE6 to CE10 are not assessed for this student
-      out.push({it,c:p.c,k,tr:isTr(k),w:p.w,n:p.n,eq:four,m:s.away?null:fin[p.c]?lvMark(fin[p.c]):p.m(s)})})))))});
+      out.push({it,c:p.c,k,tr:isTr(k),w:p.w,n:p.n,eq:four,m:s.away?null:fin[p.c]?lvMark(fin[p.c],it.term):p.m(s)})})))))});
   return out}
 // competences of some pieces: {k: {w (share), m (mark or null)}}, and the overall mark (competences weighted by the share counted so far)
 function byComp(rows){const o={};rows.forEach(r=>{const x=o[r.k]=o[r.k]||{w:0,sw:0,sm:0};x.w+=r.w;if(r.m!=null){x.sw+=r.w;x.sm+=r.m*r.w}});
@@ -7476,7 +7478,7 @@ function fpStuRub(u,a){const N=fpRub(a),x=res(u,a.id);if(!N)return "";let sel,le
 function fpGemRub(a,x,u){const N=fpRub(a);if(!N||!x)return "";
   const sel=N.rows.map((r,i)=>{const g=(x.rows||[])[i]||{},nt={ok:g.good?[g.good]:[],todo:g.improve?[g.improve]:[],why:g.why||"",tag:g.byYou?"you":""};if(g.level==null)return Object.assign({L:-1},nt);
     if(N.kind==="mark"){const m=fpgRow(g);return Object.assign({L:m==null?-1:rbIdx(m),m},nt)}
-    return Object.assign({L:g.level===0?4:4-g.level,m:g.level?g.level*2.5:null},nt)});
+    return Object.assign({L:g.level===0?4:4-g.level,m:g.level?lvMark(EL_DEGREES[g.level-1]):null},nt)});
   // Roger, 9 Nov 2026: "I need to see the feedback like this" (the student's shaded rubric): it replaces the table, open, with the 👀 notes
   return `<div class="rbbox"><p class="muted" style="margin:4px 0">📋 Roig's draft on the rubric: the level it proposes in each row (blue), 👀 why (only for you), ✔ ➜ what the student will read. Click a square to change a level. Nothing is saved for the student until you ✅ Approve.</p>${rubH(N,sel,"Roig",u?{u,a:a.id}:null)}</div>`}
 // a level picked by hand = level × 2.5: Very good 10, Good 7.5, Fair 5, Developing 2.5, No evidence 0 (Roger, 14 Nov 2026: "4/4 is 10/10";
