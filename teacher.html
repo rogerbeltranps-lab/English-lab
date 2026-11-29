@@ -264,6 +264,11 @@ table.inct td .chip,table.inct td:nth-child(2){white-space:nowrap}
 .clf{align-items:center;gap:8px}.clf .cfind{max-width:260px}
 table.cltab td,table.cltab th{text-align:center;white-space:nowrap;padding-left:8px;padding-right:8px}table.cltab thead th{white-space:normal;font-size:13px;line-height:1.25;min-width:56px}table.cltab td.stu,table.cltab th.stu{text-align:left}
 table.cltab tbody tr:hover{background:#f8fafc}table.cltab .chip{padding:3px 10px}
+/* 📷 Class photos on the student cards (29 Nov 2026): teacher only */
+.spic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#e2e8f0;color:#475569;font-weight:700;font-size:11px;letter-spacing:.02em;vertical-align:middle;margin-right:8px}
+.spic img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.spic.md{width:56px;height:56px;font-size:19px;margin-right:0}.spic.lg{width:92px;height:92px;font-size:30px;border-radius:18px;margin-right:0;box-shadow:0 1px 3px rgba(15,23,42,.18)}
+.sphr{display:flex;align-items:center;gap:16px}.sphr>div{min-width:0}h3.sdh{display:flex;align-items:center;gap:12px}
 .sph{margin:0 0 10px}.sph h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px}.sph .crumb{margin:0}.sacts{margin-top:8px;gap:6px}
 .gsubs.stabs{border-bottom:2px solid #e2e8f0;gap:2px;margin:6px 0 14px}.gsubs.stabs a{background:none;border-radius:8px 8px 0 0;margin-bottom:-2px;border-bottom:2px solid transparent}
 .gsubs.stabs a.on{background:none;box-shadow:none;color:#1d4ed8;border-bottom-color:#1d4ed8}
@@ -365,7 +370,7 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261129s"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261129p"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -6754,6 +6759,25 @@ function pbClaude(id){
 // ---- student list (roster): import from Excel, add, edit, remove
 // (Roger, 9 Nov 2026: "here I have repeated info") no separate 🎮 Class games table in the Student list: the 🧩 📚 circles and 📝 notes are
 // next to every name in the Learning paths table above; hover a circle for every game the student played.
+// ---- 📷 Class photos on the student cards (Roger, 29 Nov 2026: "these are my students (not all of them though) cut the images and add the
+// photo in the students card"): each student's face, cut out of last year's class photos (the school's orles), only on Roger's screen:
+// 👥 Class list, the student's own page and the ⚙️ Details window. They are photos of minors: never in the repo, never on a student page, the
+// 👁 student view, the projector or a marking sheet. They live in teacherPhotos/{group} = {p:{email:"data:image/jpeg;base64,…"}, at}
+// (firestore.rules: teacher only), written by tools/photos/apply.mjs on Roger's "apply" from the private crops in project files. One read
+// per group, the first time a page with photos opens (kept for the visit, never in the browser's storage); no photo = the initials.
+const PHO={d:{},busy:{}};
+const phoOk=v=>typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:null;
+const phoKey=s=>String(s&&s.email||"").toLowerCase();
+function phoLoad(gid){if(!gid||gid in PHO.d||PHO.busy[gid])return;
+  if(DEMO){PHO.d[gid]=(window.EL_DEMO_PHOTOS||{})[gid]||{};return}
+  if(!F||!db)return;PHO.busy[gid]=true;
+  F.getDoc(F.doc(db(),"teacherPhotos",gid)).then(t=>{PHO.d[gid]=t.exists()&&t.data().p||{}},e=>{console.warn("photos",e);PHO.d[gid]={}})
+    .then(()=>{PHO.busy[gid]=false;phoFill(gid)})}
+function phoFill(gid){const m=PHO.d[gid]||{};document.querySelectorAll(".spic[data-g]").forEach(el=>{const v=el.dataset.g===gid&&phoOk(m[el.dataset.pic]);
+  if(v&&!el.querySelector("img"))el.innerHTML=`<img src="${v}" alt="">`})}
+const phoIni=s=>{const n=nameOf(s),w=n?[n.first,n.surname1]:String(fullName(s)).split(/[\s,]+/);return esc(w.map(x=>String(x||"").trim().charAt(0)).join("").toUpperCase()||"?")};
+function stuPic(s,cls){const g=s&&s.group||"";if(g)phoLoad(g);const v=g&&phoOk((PHO.d[g]||{})[phoKey(s)]);
+  return `<span class="spic${cls?" "+cls:""}" data-g="${esc(g)}" data-pic="${esc(phoKey(s))}" aria-hidden="true">${v?`<img src="${v}" alt="">`:phoIni(s)}</span>`}
 // ---- 👥 Class list and one page per student (Roger, 28 Nov 2026, part 5 of the dashboard proposal: the mockup's student list and student
 // page; "ok go"). The Class list is one line per student: Level · How they work · Activities done · within a week · 📐 Level of activities ·
 // 🗓 term mark so far · 🙋 Attendance · ⚡ Streak · Last activity · Open ›. Every number is worked out the way the student's own 🎓 My progress
@@ -6783,7 +6807,7 @@ const stuLvBadge=(u,ls)=>{const l=level(u,ls);return l?`<span class="route r-${l
 function classList(grp,studs){attLoad(grp.id);const q=norm(S.stuQ||""),lss=EL_LS.filter(l=>l.course===grp.course),noFd=studs.some(s=>s.uid&&!s.away&&!(s.uid in FDT.d));
   const rows=studs.map(s=>{const x=stuData(s,grp),H=x.H,a=stuAtt(s,grp.id),f=stuStreak(s,grp),pf=H&&STU_PF[H.profile],lv=x.lvl!=null?elDegree(x.lvl):null;
     const open=s.uid?`data-do="stuopen" data-u="${esc(s.uid)}"`:`data-do="stu" data-u="${esc(s.uid||"")}"`;
-    return `<tr class="cl-r" data-nm="${esc(norm(fullName(s)))}"${q&&!norm(fullName(s)).includes(q)?" hidden":""}><td class="stu"><a href="#" ${open}>${name(s)}</a>${s.tester?' <span class="tag">tester</span>':""}</td>`
+    return `<tr class="cl-r" data-nm="${esc(norm(fullName(s)))}"${q&&!norm(fullName(s)).includes(q)?" hidden":""}><td class="stu">${stuPic(s)}<a href="#" ${open}>${name(s)}</a>${s.tester?' <span class="tag">tester</span>':""}</td>`
       +`<td>${s.away?'<span class="muted">not signed in yet</span>':stuLvBadge(s.uid,S.ls)}</td>`
       +`<td style="text-align:left">${pf?`${pf[0]} ${pf[1]}`:'<span class="muted">–</span>'}</td>`
       +`<td>${H&&H.due?`<b style="color:${elPctCol(H.done/H.due*100)}">${H.done}/${H.due}</b>`:'<span class="muted">–</span>'}</td>`
@@ -6804,9 +6828,9 @@ const STU_TABS=[["ov","⭐","Overview"],["act","📋","Activities"],["ex","📝"
 function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"ov",x=stuData(s,grp),H=x.H,lss=EL_LS.filter(l=>l.course===grp.course),mineLs=lss.filter(l=>elLsForGroup(l,S.D.ls[l.id],grp.id));
   const nw=msgSent(u).filter(msgWait).length,rq=((S.D.lv[u]||{})[S.ls]||{}).request;
   const info=[s.ro&&s.ro.tutor?"tutor: "+esc(s.ro.tutor):"",s.email?`✉️ ${esc(s.email)}`:"<b>no email yet</b>"].filter(Boolean).join(" · ");
-  const head=`<div class="ph sph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="roster">‹ ${esc(grp.name)} · Students</a></p><h1>${name(s)} ${stuLvBadge(u,S.ls)}</h1>`
+  const head=`<div class="ph sph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="roster">‹ ${esc(grp.name)} · Students</a></p><div class="sphr">${stuPic(s,"lg")}<div><h1>${name(s)} ${stuLvBadge(u,S.ls)}</h1>`
     +`<div class="sub"><span class="muted">${info}</span></div><div class="bar sacts">${loginLine(u)?`<button class="chip" data-do="loginmail" data-u="${esc(u)}">🔑 Email their login</button>`:""}<button class="chip" data-do="msgnew" data-u="${esc(u)}">✉️ Send a message</button>`
-    +`<a class="chip" href="today.html?student=${encodeURIComponent(u)}" target="_blank" rel="noopener" title="Their board, as they see it (read-only)">👁 Student view ↗</a><button class="chip" data-do="stu" data-u="${esc(u)}" title="Group, level, the student list entry and the visit history">⚙️ Details</button></div></div>`;
+    +`<a class="chip" href="today.html?student=${encodeURIComponent(u)}" target="_blank" rel="noopener" title="Their board, as they see it (read-only)">👁 Student view ↗</a><button class="chip" data-do="stu" data-u="${esc(u)}" title="Group, level, the student list entry and the visit history">⚙️ Details</button></div></div></div></div>`;
   const tabs=`<nav class="gsubs stabs" aria-label="${esc(fullName(s))}">${STU_TABS.map(([k,ic,lb])=>`<a href="#" data-do="stutab" data-t="${k}"${k===t?' class="on" aria-current="true"':""}>${ic} ${lb}${k==="msg"&&nw?`<span class="tb late">${nw}</span>`:""}</a>`).join("")}</nav>`;
   const card=(big,lab,col)=>`<div class="sc1"><b${col?` style="color:${col}"`:""}>${big}</b><span>${lab}</span></div>`,lv=x.lvl!=null?elDegree(x.lvl):null,f=stuStreak(s,grp),a=stuAtt(s,grp.id);
   const T={
@@ -7130,8 +7154,8 @@ function stuPanel(u){redraw=null;
   const entry=s.tester?"":`<details data-k="roform" ${s.ro&&s.email?"":"open"}><summary style="font-size:1rem">${s.ro?"Edit the list entry":"Add to the student list"}</summary>${roForm(s)}</details>`;
   // 🕘 their visit history, day by day (Roger, 14 Nov 2026: "I want this kind of history student by student")
   const vh=s.away?"":`<p class="vhl"><button class="g" data-do="vhist" data-u="${u}" title="When ${esc(fullName(s))} was on English Lab, for how long and on which pages (📓 notebook included), day by day">🕘 Visit history</button></p>`;
-  if(s.away||!lsT||!s.group){dlg(`<h3>${name(s)}</h3><p class="muted">${info}</p>`+vh+loginLine(u)+incLine(u)+msgLine(u)+(s.group||!listed()?`<label>Group</label>${groupSel(u,s.group)}`:"")+entry);return}
-  dlg(`<h3>${name(s)}</h3><p class="muted">${info}</p>${vh}${loginLine(u)}${incLine(u)}${msgLine(u)}
+  if(s.away||!lsT||!s.group){dlg(`<h3 class="sdh">${stuPic(s,"md")}<span>${name(s)}</span></h3><p class="muted">${info}</p>`+vh+loginLine(u)+incLine(u)+msgLine(u)+(s.group||!listed()?`<label>Group</label>${groupSel(u,s.group)}`:"")+entry);return}
+  dlg(`<h3 class="sdh">${stuPic(s,"md")}<span>${name(s)}</span></h3><p class="muted">${info}</p>${vh}${loginLine(u)}${incLine(u)}${msgLine(u)}
     <label>Group</label>${groupSel(u,s.group)}
     <label>Route in ${lsT}</label><select data-do="setroute" data-u="${u}"><option value="">– none –</option>${EL_LEVELS.map(x=>`<option value="${x.id}" ${x.id===l?"selected":""}>${LV[x.id]}</option>`).join("")}</select>${toldLine(u,ls)}
     <label>Learning paths</label><table><tbody>${acts(ls).map(a=>{const c=cell(u,a),x=(S.D.rs[u]||{})[a.id]||{};return `<tr><td style="text-align:left">${a.title} ${a.criteria.map(pill).join("")}${x.feedback?`<br><small class="muted">💬 ${esc(x.feedback)}</small>`:""}</td><td class="sc ${c.c}" data-do="cell" data-u="${u}" data-a="${a.id}">${c.t}</td></tr>`}).join("")}</tbody></table>`+entry);
