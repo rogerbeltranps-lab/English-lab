@@ -1623,7 +1623,10 @@ function examView(ls){const id=ls.id,g=(window.EL_GRADING||{})[id];if(!g||!g.exa
 const blockTerm=(l,bid,date)=>{const p=(window.EL_PLAN||{})[l.id],rep=(p&&p.report)||{},nT=EL_TERMS.length;
   return +rep[bid]||(date?EL_TERMS.findIndex(y=>y.id===elTerm(date))+1:0)||Math.min(nT,l.term||Math.ceil((EL_LS.filter(y=>y.course===l.course).indexOf(l)+1)/2))};
 // the final product not handed in at all after its day (or in a closed LS): it counts 0 (Roger, 9 Nov 2026), as a missing SLP does
-function fpMissed(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.fp||!hasFp(l))return false;const a=fpAct(l),x=D.rs[a.id]||{},d=fpDue(l),closed=(D.ls[l.id]||{}).status==="closed";
+// An LS with no due day for it on the Time plan (LS1 had no plan) uses the end of the term its final product counts in (Roger, 29 Nov 2026:
+// "if it's not done they have a 0 of that percentage"; a missing LS1 final product counted 0 on the dashboard and in the ESFERA PDF but
+// was left out of the student's own term mark)
+function fpMissed(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.fp||!hasFp(l))return false;const a=fpAct(l),x=D.rs[a.id]||{},d=fpDue(l)||(EL_TERMS[blockTerm(l,"fp")-1]||{}).end||null,closed=(D.ls[l.id]||{}).status==="closed";
   if(!(closed||(d&&d<ELWeek.today())))return false;let sp={};try{sp=JSON.parse((D.pg[a.ls]||{})[a.keys[0]]||"{}").steps||{}}catch(e){}
   return !Object.keys(sp).length&&x.score==null&&fpMark(l)==null}
 function lsDone(l,tm){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)return null;const today=ELWeek.today(),closed=(D.ls[l.id]||{}).status==="closed",W=id=>(g.blocks.find(b=>b.id===id)||{}).w||0,parts=[];
