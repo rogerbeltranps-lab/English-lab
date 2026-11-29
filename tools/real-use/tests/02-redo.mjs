@@ -11,8 +11,13 @@ export async function rogerRedo(t, roger, now, step = 'chart', title = 'Listenin
   const q = await d.open('teacher.html');
   await q.click('#tabs button[data-g="corr"]');
   await q.waitForSelector('[data-do="corropen"]', { state: 'attached', timeout: 15000 });
-  await q.evaluate(() => document.querySelectorAll('#main details').forEach((x) => (x.open = true)));
-  await q.locator('[data-do="corropen"]', { hasText: title }).first().click();
+  // The list can be drawn again by the dashboard's background check, which folds its <details> again: open them until the row shows.
+  const row = q.locator('[data-do="corropen"]', { hasText: title }).first();
+  for (let i = 0; i < 20 && !(await row.isVisible().catch(() => false)); i++) {
+    await q.evaluate(() => document.querySelectorAll('#main details').forEach((x) => (x.open = true)));
+    await q.waitForTimeout(250);
+  }
+  await row.click();
   await q.click('#dlg [data-do="cell"]');
   await q.waitForSelector(`#dlg button[data-do="hbback"][data-s="${step}"]`, { state: 'attached', timeout: 10000 });
   await q.evaluate(() => document.querySelectorAll('#dlg details').forEach((x) => (x.open = true)));

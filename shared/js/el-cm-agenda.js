@@ -260,7 +260,7 @@ const VOYF={"4eso":[["🏴󠁧󠁢󠁥󠁮󠁧󠁿","England"],["🇺🇸","USA"
   "2eso":[["🏴󠁧󠁢󠁥󠁮󠁧󠁿","England"],["🏴󠁧󠁢󠁳󠁣󠁴󠁿","Scotland"],["🇺🇸","USA"],["🇨🇦","Canada"],["🇯🇲","Jamaica"],["🇦🇺","Australia"]]},VOY=Object.keys(VOYF);
 let TB="today";
 const crsC=()=>C?((window.EL_GROUPS||[]).find(x=>x.id===C.g)||{}).course||(String(C.g).match(/^\d+eso/i)||[""])[0].toLowerCase():"",voyC=()=>VOY.includes(crsC());
-const tbBar=()=>(voyC()?`<div class="tbs" role="tablist"><button data-tb="today" class="${TB==="today"?"on":""}" role="tab" aria-selected="${TB==="today"}">📋 Today</button><button data-tb="steps" class="${TB==="steps"?"on":""}" role="tab" aria-selected="${TB==="steps"}">🧭 Class steps</button></div>`+`<button class="shmap" data-map="1" title="The class map with the % of students who did each step, full screen on the projector; every student's screen says 👀 Look at the screen">⛵ Show the class map</button>`:"")+selfBtn()+repBtn();
+const tbBar=()=>(voyC()?`<div class="tbs" role="tablist"><button data-tb="today" class="${TB==="today"?"on":""}" role="tab" aria-selected="${TB==="today"}">📋 Today</button><button data-tb="steps" class="${TB==="steps"?"on":""}" role="tab" aria-selected="${TB==="steps"}">🧭 Class steps</button></div>`+`<button class="shmap" data-map="1" title="The class map with the % of students who did each step, full screen on the projector; every student's screen says 👀 Look at the screen">⛵ Show the class map</button>`:"")+selfBtn();
 // the LS: the one with steps today, else the one of this page, else the latest with an agenda (C.lsInfo: the page's cached read of the LS)
 async function stepsLs(){const t=todayLs()[0];if(t)return t;
   const a=(window.EL_CATALOG||[]).find(z=>z.path&&new URL(z.path,C.root).pathname===location.pathname),y=a&&(L||[]).find(z=>z.ls.id===a.ls);if(y)return y;
@@ -399,6 +399,8 @@ export function remind(){if(!C||!C.s)return Promise.resolve();return C.setDoc(C.
 // term reports (today.html#report) are hidden from students until the teacher presses this in class mode. On: live/{group}.go.report = {s, at},
 // and every student in this class mode is taken to their own report (el-cloud.js cmReport; the Firestore rules let them read it only then).
 // ✕ Hide the draft reports (or ⏹ Stop) takes it off and class mode brings them back. One write each way.
+// The button is gone from the class tab (Roger, 29 Nov 2026: "I dont need this"): 📣 Show them the draft on 📄 Term reports does the job.
+// repSet stays so ⏹ Stop still clears a go.report left from before.
 const REP_K="el_cm_rep",repIs=()=>{try{return !!C&&!!C.s&&sessionStorage.getItem(REP_K)===String(C.s)}catch(e){return false}};
 const repBtn=()=>`<button class="shmap shrep${repIs()?" on":""}" data-rep="1" title="${repIs()?"Students go back to the class":"Every student in class mode sees their own draft term report (nobody else's)"}">${repIs()?"✕ Hide the draft reports":"📄 Show draft reports"}</button>`;
 function repSet(on){if(!C||!C.s)return Promise.resolve();try{if(on)sessionStorage.setItem(REP_K,String(C.s));else sessionStorage.removeItem(REP_K)}catch(e){}
