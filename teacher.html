@@ -417,7 +417,7 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261129zc"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261129zd"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -1607,14 +1607,18 @@ function phoneBar(){
         // 👁 the student list is a sheet of its own on a phone (Roger, 20 Nov 2026, iPhone app: the row only closed More, no list showed)
         if(w==="sv"||w==="svg"){TPH.sv=b.dataset.g||(GR.find(g=>g.id===fsGroup())||GR.find(g=>g.id===TPH.g)||GR[0]||{}).id||null;TPH.more=true;TPH.chip=null;tphMore();return}
         TPH.more=false;TPH.chip=null;TPH.sv=null;
+        if(w==="prob"){tphMore();if(window.elReport)window.elReport();return}   // ⚠️ Report a problem (el-cloud.js), the tab that took Inbox's place
+        if(w==="out"){tphMore();const so=[...document.querySelectorAll("#el-cloud-bar button")].find(x=>x.textContent.trim()==="Sign out");if(so)so.click();return}
         if(w==="cm"){const v=document.querySelector('#fsctl .cmbtn');tphMore();if(v)v.click();return}
         S.g="plan";S.place=w;S.year=S.reps=false;render();scrollTo(0,0);return}
       if(TPH.more&&(!inM||e.target.closest("[data-do],a[href]")||e.target===inM)){TPH.more=false;TPH.chip=null;TPH.sv=null;tphMore()}});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&TPH.more){TPH.more=false;TPH.chip=null;TPH.sv=null;tphMore()}});
   }
   const np=S.D?msgsN():0,cn=corrN().n||0;
-  const isG=GR.some(g=>g.id===S.g),here=S.g==="plan"?(S.place==="msgs"?"msgs":"home"):isG?"groups":S.g==="corr"?"corr":"more";
-  const it=[["home","Home",'data-tph="home"'],["groups","Groups",`data-do="tab" data-g="${TPH.g}"`],["corr","Corrections",'data-do="tab" data-g="corr"',cn],["msgs","Inbox",'data-tph="msgs"',np],["more","More",'data-tph="more" aria-haspopup="true"']];
+  const isG=GR.some(g=>g.id===S.g),here=S.g==="plan"?(S.place==="msgs"?"more":"home"):isG?"groups":S.g==="corr"?"corr":"more";
+  // ⚠️ Problem took 📥 Inbox's place (Roger, 29 Nov 2026: "inbox is not necessary there so put there report a problem"): Inbox is the
+  // first line of More, and its number sits on More
+  const it=[["home","Home",'data-tph="home"'],["groups","Groups",`data-do="tab" data-g="${TPH.g}"`],["corr","Corrections",'data-do="tab" data-g="corr"',cn],["prob","Problem",'data-tph="prob" aria-label="Report a problem"'],["more","More",'data-tph="more" aria-haspopup="true"',np]];
   n.innerHTML=it.map(([k,l,a,c])=>{const on=TPH.more?k==="more":k===here;return `<a href="#" ${a}${k===here?' data-here="1"':""}${on?' class="on" aria-current="page"':""}><span class="pi">${tphIcon(TPH_I[k])}</span><span class="pl">${l}</span>${c?`<b>${c>99?"99+":c}</b>`:""}</a>`}).join("");
   // a group's pages: the switch between the four groups at the top
   const main=document.getElementById("main");
@@ -1648,11 +1652,13 @@ function tphMore(){const m=document.getElementById("tpmore");if(!m)return;m.hidd
   const r=(a,ic,t,sub)=>`<a href="#" ${a}><i aria-hidden="true">${ic}</i><span>${t}${sub?`<small>${sub}</small>`:""}</span></a>`,none=Object.values(S.P||{}).some(s=>!s.tester&&!s.group);
   m.innerHTML=`<div class="tpsh" role="dialog" aria-label="More"><div class="tph">More</div>`
     +`<h2>In class</h2><div class="tpl">${r('data-do="annnew"',"📣","New announcement","to a group, a course, everyone or some students")}${r('data-tph="sv"',"👁","See the site as a student","read-only · Back or ✕ Exit returns here")}${(cmb=>cmb?r('data-tph="cm"',"🎓",cmb.classList.contains("on")?"Stop class mode":"Class mode",esc(((GR.find(g=>g.id===cmb.dataset.gid)||{}).name||"")+" · every student follows the class page")):"")(document.querySelector("#fsctl .cmbtn"))}</div>`
-    +`<h2>To check</h2><div class="tpl">${(n=>r('data-do="tab" data-g="flg"',"🚩","Possible problems",n?n+" possible cop"+(n===1?"y":"ies")+" waiting for you":"redo, possible copies, odd checkpoints and exams"))(flgN())}</div>`
+    +`<h2>To check</h2><div class="tpl">${(n=>r('data-tph="msgs"',"📥","Inbox"+(n?` <b class="tpn">${n>99?"99+":n}</b>`:""),"messages, ⚠️ problem reports (the 🔔), ideas, comments, level requests"))(S.D?msgsN():0)}${(n=>r('data-do="tab" data-g="flg"',"🚩","Possible problems",n?n+" possible cop"+(n===1?"y":"ies")+" waiting for you":"redo, possible copies, odd checkpoints and exams"))(flgN())}</div>`
     +`<h2>Teaching</h2><div class="tpl">${r('data-tph="week"',"📅","Time plan · all groups","every group's week and exam day")}${r('data-do="tab" data-g="lss"',"🧭","Learning situations","every LS by course: learning paths, groups, materials")}${r('data-do="tab" data-g="qa"',"🔎","Questions","answered well or badly the first time")}${r('data-do="tab" data-g="cres"',"📊","Class results","grammar and reading together, lesson by lesson")}${r('data-do="tab" data-g="rlab"',"📄","Report lab","every group's term reports at once")}${r('data-do="tab" data-g="inc"',"🤝","Inclusion","PSI, newcomers and other needs: what the site does for each student")}</div>`
     +`<h2>Resources</h2><div class="tpl">${r('data-do="tab" data-g="mat"',"📚","Materials","class games, worksheets, study PDFs")}${r('data-do="tab" data-g="pres"',"📽","Presentations","grammar, Expressions and reading together, without class mode")}<a href="lab/practice.html#deck"><i aria-hidden="true">🧠</i><span>Flashcards<small>every LS at every level, with your own statistics</small></span></a>${r('data-do="tab" data-g="ref"',"📖","Reference","competences, criteria, grammar and lexicon")}</div>`
     +`<h2>Tools</h2><div class="tpl">${r('data-tph="tt"',"🗓","Timetable","your classes with each group, days off")}${r('data-do="tab" data-g="online"',"🟢","Online","who is on the site now, visit history")}${r('data-do="tab" data-g="how"',"🎬","How it works","guides for teachers and students")}${r('data-do="mtdlg"',"🛠","Maintenance",mtOn()?"ON: students see the maintenance message":"off")}${none?r('data-do="tab" data-g="none"',"❔",listed()?"Not on the list":"No group",""):""}</div>`
     +((window.TN_LS||[]).length&&!DEMO?`<h2>Mine</h2><div class="tpl">${r('data-do="tab" data-g="tn"',"✦","Towards Nativeness","your own course: progress, Roig's corrections, your mistakes")}</div>`:"")
+    // the box that floated above the tab bar (name, ⚠️ Problem, 🔔, Sign out) lives here now (Roger, 29 Nov 2026: "it should be part of the more option")
+    +`<h2>${esc(window.EL_WHO_NAME||"Account")}</h2><div class="tpl">${r('data-tph="prob"',"⚠️","Report a problem","something on this page doesn't work: Beltran looks at it straight away")}${r('data-tph="out"',"🚪","Sign out","")}</div>`
     +`</div>`}
 // ---- the group in class now (Roger, 2 Nov 2026: "when I open the dashboard, the group I have at that hour should be selected; if I'm
 // somewhere else, a message asks whether to go to the group or stay where I am"). The timetable is EL_TIMETABLE (el-plan.js), read by

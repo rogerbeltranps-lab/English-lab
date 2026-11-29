@@ -202,8 +202,12 @@
   /* 📥 Inbox (teacher.html msgsBoxes, 29 Nov 2026): its tabs and its rows of chips are one line each that scrolls sideways */
   body.tph .msgtabs,body.tph .ibchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.tph .msgtabs::-webkit-scrollbar,body.tph .ibchips::-webkit-scrollbar{display:none}
   body.tph .msgtabs>*,body.tph .ibchips>*{flex:none;white-space:nowrap}body.tph .msgtabs button{padding:7px 13px;font-size:14px}
-  /* the account bar (bell, Sign out) goes to the end of the page, as on the students' pages */
-  body.tph #el-cloud-bar{position:static!important;margin:16px 0 0;border-radius:14px!important;flex-wrap:wrap;justify-content:center}
+  /* the account box (name, Dashboard, ⚠️ Problem, 🔔, Sign out) no longer sits at the end of the page: it is the last part of ••• More, and
+     ⚠️ Problem is a tab of the bar (Roger, 29 Nov 2026: "This should be here, it should be part of the more option"). Only the mascot
+     stays, at the top right (below); the rest of the bar is hidden, its buttons still there for More to press */
+  body.tph #el-cloud-bar{position:static!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;height:0;overflow:visible}
+  body.tph #el-cloud-bar>:not(.elcb-mz){display:none!important}
+  body.tph #tpmore .tpl b.tpn{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:999px;background:#dc2626;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center;box-sizing:border-box;vertical-align:1px}
 }
 
 /* 9. Students table on a phone (teacher.html pChip; Roger, 8 Nov 2026: "I need the names to be like an icon … from the left to the middle
