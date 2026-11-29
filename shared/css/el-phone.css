@@ -406,8 +406,11 @@
 
 /* 8c. The teacher's dashboard on a big iPhone (Roger, 28 Nov 2026, iPhone Pro Max: "table are very difficult to see and the bar at the
    bottom is a bit cut at the edges … Now I cant navegate well the web with my cellphone"). Teacher pages only; students' pages unchanged.
-   • The tab bar floats: 10 px from the sides and the bottom, rounded, so the screen's round corners never cut Home or More. It is the
-     teacher's bar on the dashboard (#tptabs) and on his other pages (elTeacherTabs): both carry aria-label "Dashboard menu".
+   • The tab bar sits flush with the bottom of the screen, full width, like the tab bar of a phone's own apps (Roger, 29 Nov 2026: "I
+     don't want that gap between the bar and the bottom of the screen"; it replaces the floating bar of 28 Nov). teacher.html has
+     viewport-fit=cover, so the bar's white reaches the screen's bottom edge and its own padding (env(safe-area-inset-bottom)) keeps
+     Home … More above the iPhone's home line, away from the round corners. It is the teacher's bar on the dashboard (#tptabs) and
+     on his other pages (elTeacherTabs): both carry aria-label "Dashboard menu", and both use the students' bar style of section 1.
    • No page is wider than the screen (a page that was made Safari zoom the whole dashboard out, bar included): 🔓 Learning paths open is
      one card per learning path instead of a 6-column table.
    • 📋 Activities done in class opens on a list that fits the screen (.psum, teacher.html progress()): one line per student with Done,
@@ -415,9 +418,7 @@
    • Every wide table scrolls sideways inside its own box with its first column (the name) staying in place, and its text is bigger.
    • The rows of chips above a table (Term, LS, Daily work…) are one line that scrolls sideways: a chip never wraps into a ball. */
 @media (max-width:640px){
-  body.elptab .elptabs[aria-label="Dashboard menu"]{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
-    border:1px solid #e2e8f0;border-radius:26px;padding:5px 6px;box-shadow:0 8px 24px rgba(15,23,42,.16),0 1px 3px rgba(15,23,42,.08)}
-  body.elptab:has(>.elptabs[aria-label="Dashboard menu"]){padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+  body.elptab .elptabs[aria-label="Dashboard menu"]{background:#fff;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
   body.tph #fsctl{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   body.tph #tpmore .tpsh{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   /* 🔓 Learning paths open: cards */
