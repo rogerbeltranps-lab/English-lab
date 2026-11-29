@@ -2166,7 +2166,7 @@ function render0(){
   const subB={plan:[nb,true],todo:[nTodo,tLate],fp:[fw,false],msgs:[np+nw+nr,!!np],cov:gt[0]==="plan"?[covGaps(grp,ls),true]:[0]},
     tabB={plan:subB.plan,mark:[nTodo+fw,tLate],msg:subB.msgs},bdg=b=>b&&b[0]?`<span class="tb ${b[1]?"late":""}">${b[0]}</span>`:"";
   const tabs=`<nav class="gtabs" aria-label="${esc(grp.name)}">${GTABS.map(t=>`<a href="#" class="${t===gt?"on":""}" data-do="gtab" data-t="${t[0]}" title="${esc(t[3].filter(q=>q!=="home").map(q=>GSUB[q][1]).join(" · "))}">${t[1]} ${t[2]}${bdg(tabB[t[0]])}</a>`).join("")}</nav>`
-    +(gt[3].length>1?`<div class="gsubs">${gt[3].map(q=>{const u=GSUB[q],on=q===gcur?' class="on" aria-current="true"':"";
+    +(gt[3].length?`<div class="gsubs">${gt[3].map(q=>{const u=GSUB[q],on=q===gcur?' class="on" aria-current="true"':"";
       return `<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
   if(S.year){$("#main").innerHTML=headOf(false)+tabs+`<div class="bar">${filters.slice(lsSel.length).replace("· Route:","Route:")}</div>`+yearView(grp,shown);return}
   if(S.reps){$("#main").innerHTML=headOf(false)+tabs+repView(grp,shown);return}
