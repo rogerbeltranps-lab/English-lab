@@ -306,3 +306,23 @@ window.EL_GRADING={
     "5.2":["Encara no organitza el text ni les diapositives: no hi ha parts clares, 2 diapositives o menys, i el text no està revisat (majúscules, punts).","Organitza el text en parts amb ajuda; fa 3 o 4 de les 5 diapositives, o diapositives amb paràgrafs llargs o sense imatge (la meitat de frases amb majúscules i punts correctes).","Organitza el text en parts clares i fa les 5 diapositives, amb una encara massa llarga o sense imatge (7 de cada 10 frases amb majúscules i punts correctes).","Planifica i revisa el text: parts clares, connectors, majúscules i punts correctes (9 de cada 10 frases), i 5 diapositives clares amb frases curtes i una imatge cadascuna."],
     "9.2":["No es veu cap assaig ni revisió: llegeix, s'atura sovint o el vídeo té problemes que una revisió hauria detectat (so, càmera, diapositives).","Es veu que ha assajat (poques pauses, llegeix poc), però no diu què ha millorat.","Diu al final del vídeo què ha millorat, però el canvi gairebé no es nota o la frase no és clara.","Assaja, fa un vídeo de prova, el mira i el millora, i diu en una frase què ha millorat; el canvi es nota."]};
 })();
+// 📏 Indicators, one way in (29 Nov 2026; Roger: the 🖨 PDF for ESFERA shows the indicators used "en català", and "la web ha d'estar preparada
+// per fer-los ja des del moment que incorpora una LS"; the LS template importer will call the same code). Read indicators only through these:
+//   elIndicators(ls, c)        → {en: [NA, AS, AN, AE] | null, ca: [...] | null}  (EL_GRADING[ls].ind / .indCa)
+//   elIndicator(ls, c, deg, lang) → {t, lang} for one level ("NA"…"AE"), lang "ca" falling back to English, or null
+//   elLsCriteria(ls)           → the English criteria (x.y) the LS's marks come from (exam sections, evidence, final product rows or rubric,
+//                                 the final product activity's criteria, grammar and vocabulary steps, other / auto / teacher)
+//   elIndicatorGaps(ls)        → [{c, miss: ["ind", "indCa"]}] for every such criterion without four sentences (tools/indicators/check.mjs)
+(function(){const LV=["NA","AS","AN","AE"],ok4=a=>Array.isArray(a)&&a.length===4&&a.every(x=>typeof x==="string"&&x.trim()),EN=c=>/^\d+\.\d+$/.test(String(c));
+  window.elIndicators=function(ls,c){const g=(window.EL_GRADING||{})[ls]||{},en=(g.ind||{})[c],ca=(g.indCa||{})[c];return {en:ok4(en)?en:null,ca:ok4(ca)?ca:null}};
+  window.elIndicator=function(ls,c,deg,lang){const i=LV.indexOf(deg);if(i<0)return null;const I=window.elIndicators(ls,c);
+    return lang==="ca"&&I.ca?{t:I.ca[i],lang:"ca"}:I.en?{t:I.en[i],lang:"en"}:I.ca?{t:I.ca[i],lang:"ca"}:null};
+  window.elLsCriteria=function(ls){const g=(window.EL_GRADING||{})[ls];if(!g)return [];const s=new Set(),add=c=>{if(c&&EN(c))s.add(String(c))};
+    const SC=window.EL_STEP_CRITERIA||{},FPR=window.EL_FP_RUBRICS||{},CAT=window.EL_CATALOG||[];
+    ((g.exam||{}).sections||[]).forEach(x=>(x[3]||[]).forEach(add));Object.keys(g.evidence||{}).forEach(add);
+    const fp=g.fp||{};(fp.rows||[]).forEach(r=>add(r.c));((FPR[fp.a]||{}).rows||[]).forEach(r=>add(r.c));((CAT.find(a=>a.id===fp.a)||{}).criteria||[]).forEach(add);
+    if(g.gv)(g.gv.parts||[]).forEach(p=>(p.first||p.time||[]).forEach(([id,k])=>((SC[id]||{})[k]||[]).forEach(add)));
+    (g.other||[]).forEach(add);Object.keys(g.auto||{}).forEach(add);Object.keys(g.teacher||{}).forEach(add);
+    return [...s].sort((a,b)=>parseFloat(a)-parseFloat(b)||a.localeCompare(b,"en",{numeric:true}))};
+  window.elIndicatorGaps=function(ls){return window.elLsCriteria(ls).map(c=>{const I=window.elIndicators(ls,c),miss=[];if(!I.en)miss.push("ind");if(!I.ca)miss.push("indCa");return {c,miss}}).filter(x=>x.miss.length)};
+})();
