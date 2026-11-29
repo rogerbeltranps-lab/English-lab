@@ -1570,7 +1570,7 @@ function render(){
   // 📊 beside the plan, each group's weeks and the students' table scroll inside their own boxes: a redraw (every drop) keeps where they were
   const inTop={};document.querySelectorAll("#main .tp2s .agl+.agr").forEach(n=>{inTop["r|"+aglKey(n.previousElementSibling)]=[n.scrollTop,0]});
   {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w)inTop.w=[w.scrollTop,w.scrollLeft]}
-  autoTicks();render0();document.querySelectorAll("#main aside.agl").forEach(n=>{const v=aglTop[aglKey(n)];if(v)n.scrollTop=v;const r=n.nextElementSibling,q=inTop["r|"+aglKey(n)];if(q&&r&&r.classList.contains("agr"))r.scrollTop=q[0]});
+  try{autoTicks();render0()}catch(e){renderFail(e)}document.querySelectorAll("#main aside.agl").forEach(n=>{const v=aglTop[aglKey(n)];if(v)n.scrollTop=v;const r=n.nextElementSibling,q=inTop["r|"+aglKey(n)];if(q&&r&&r.classList.contains("agr"))r.scrollTop=q[0]});
   {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));tp2Foc();navSync();keepLast();annDue();ptSync();progSync();doneLater();setTimeout(wxAuto,2500);loadBar();setTimeout(()=>autoDay().then(autoGroup),1500);gtCenter();fsWatch(fsGroup());fsDraw();if(CLS.ready)classCheck();if(CLS.ready&&liveOn()&&LIVE.gid!==S.g)setTimeout(()=>liveTick(),0);phoneBar();
   if(VIEW.hold){if(Date.now()<VIEW.hold.until)viewPin(VIEW.hold.a);else VIEW.hold=null}}
 // ---- the dashboard on a phone (Roger, 8 Nov 2026: "la visió del mòbil necessita una gran remodelació"; mockup option A): a tab bar at the
@@ -2081,6 +2081,19 @@ function classRings(g,b){const c=b.cw||{n:{}},go=`href="#" data-do="bgo" data-g=
   const sk=ks.concat(c.n.Speaking&&!ks.includes("Speaking")?["Speaking"]:[]);
   return `<h3>Class work <small class="muted">· % right in the activities (first tries; grammar and vocabulary with the games; writing and speaking: the level of each corrected piece)</small></h3><div class="bxg">`
     +one("🙌","All class work","all")+sk.map(k=>one(XIC[k]||(k==="Speaking"?"🗣":"•"),k,k)).join("")+`</div>`}
+// 🛟 A part that fails never blanks the page (Roger, 29 Nov 2026, iPhone: the whole Home was empty under the menu, "BUG"): a part of Home
+// that throws shows a small red box with the error instead, and a page that fails as a whole (render0) shows what went wrong, ↻ Try again
+// and 🧹 Clear this device's copy (the dashboard's copy in this browser: IndexedDB el-teacher), and the phone's tab bar still comes.
+function safePart(label,fn){try{return fn()}catch(e){console.error(label,e);return `<div class="box" style="border-color:#fca5a5;background:#fef2f2;color:#7f1d1d"><b>⚠ ${esc(label)}: this part could not be drawn.</b> <small>${esc(String(e&&e.message||e))}</small></div>`}}
+function renderFail(e){console.error("render",e);const m=$("#main");if(!m)return;
+  const where=String(e&&e.stack||"").split("\n").slice(0,3).join(" · ");
+  m.innerHTML=`<div class="box" style="border-color:#fca5a5;background:#fef2f2;color:#7f1d1d"><h2 style="margin-top:0">⚠ This page could not be drawn</h2>`
+    +`<p>Please send me a screenshot of this box. <small>${esc(String(e&&e.message||e))}</small></p><p><small>${esc(where.slice(0,400))}</small></p>`
+    +`<p><button data-do="rfretry">↻ Try again</button> <button data-do="rfhome">🏠 Home</button> <button data-do="rfwipe" title="Forget the copy of the students' work kept in this browser and read it again">🧹 Clear this device's copy and reload</button></p></div>`
+  try{phoneBar()}catch(x){console.error("phoneBar",x)}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-do^=rf]");if(!b)return;const k=b.dataset.do;
+  if(k==="rfretry")render();else if(k==="rfhome"){S.g="plan";S.place="home";render()}
+  else if(k==="rfwipe"){try{const r=indexedDB.deleteDatabase("el-teacher");r.onsuccess=r.onerror=r.onblocked=()=>location.reload()}catch(x){location.reload()}}});
 // Home (the old 📅 Time plan tab): alerts, the next class of each group, a tile per group, the time plan of every group and the messages
 function homePage(){const t=ELWeek.today(),np=pbNew().length,nw=sgNew().length,nr=msgNew().length;
   if(S.place==="week")return placeHead("Home","week")+satBox(GR.map(g=>g.id))+overview();
@@ -2095,7 +2108,7 @@ function homePage(){const t=ELWeek.today(),np=pbNew().length,nw=sgNew().length,n
   GR.forEach(g=>loadGames(g.id));
   const d=new Date(t+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
   return `<div class="ph"><h1 class="hi">Hi, Roger${window.ELCheer?`! ${esc(ELCheer.teacher(t,S.cheer||0))} <button class="cheer" data-do="cheer" title="Another sentence">↻</button>`:""}</h1><p class="sub">${esc(d)}</p></div>`
-    +(al?`<div class="gal">${al}</div>`:"")+hwkCard()+`<div class="brfs">${GR.map(g=>briefBox(g,hlsOf(g),true)).join("")}</div>`}
+    +(al?`<div class="gal">${al}</div>`:"")+safePart("📅 The week",hwkCard)+`<div class="brfs">${GR.map(g=>safePart(g.name,()=>briefBox(g,hlsOf(g),true))).join("")}</div>`}
 // ---- 🔀 The LS of each group's box on Home (Roger, 28 Nov 2026: "I should be able to see the exam 1 or 2 or whichever LS also on the work
 // done"): chips LS1 · LS2 · now … in the box's heading; the whole box follows the LS picked (work done in each learning path, 🙌 Class work and
 // the 📝 exam rings). It opens on the LS the group is doing now (ELWeek.now); a pick stays on this computer (localStorage el_t_hls).
