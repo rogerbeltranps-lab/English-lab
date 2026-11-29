@@ -173,6 +173,16 @@
       const ps = db.tabs[a.id]; if (!ps || !ps.size) return false;
       const g = elTabsOf(a, new Set([...ps].map(x => elTabOf(a.id, x)))); return !!g && g.some(x => x.includes(step)); }; };
 
+  // 🧩 the criteria a daily-work block (EL_GRADING[ls].gv) speaks for: only those of its steps taught to the group by upTo (Roger, 29 Nov
+  // 2026, a 2ESOA student showed Excellent in 4.2 in Term 1 from steps of a path the group had not done yet: "no te cap mena de sentit").
+  // Each criterion counts its steps once ({criterion: n}), as the share of the block it gets; a step never taught gives no criterion.
+  // The dashboard (teacher.html pieces) and the student's 🧩 My competences and 📄 Term report (today.html compPieces) use it alike.
+  window.elGvShares = function (g, gid, infoOf, upTo) {
+    const n = {}, SC = window.EL_STEP_CRITERIA || {}, T = gid ? window.elTrepTaught(gid, infoOf, upTo) : null;
+    const taught = (id, k) => { if (!T) return true; const a = (window.EL_CATALOG || []).find(x => x.id === id), key = a && (a.keys || [])[0]; return key ? T(key, k) : true; };
+    if (g && g.gv) g.gv.parts.forEach(p => (p.first || p.time || []).forEach(([id, k]) => { if (!taught(id, k)) return; ((SC[id] || {})[k] || []).forEach(c => n[c] = (n[c] || 0) + 1); }));
+    return n; };
+
   // the class day of every tab: {"activity#tab": YYYY-MM-DD}, the earliest of the agenda, the tick "done in class" and the homework's day
   window.elTrepClassDays = function (info, gid, upTo) {
     const o = {}, put = (k, d) => { if (!d || d === true || (upTo && d > upTo)) return; k = String(k); const i = k.indexOf("#"); if (i < 0 || /^note:|#game:/.test(k)) return;

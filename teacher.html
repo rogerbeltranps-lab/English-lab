@@ -394,7 +394,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
 <script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=4"></script>
-<script src="shared/js/el-term-report.js?v=20261129c"></script>
+<script src="shared/js/el-term-report.js?v=20261129d"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
 <script src="lab/game/decks/index.js"></script>
@@ -4595,7 +4595,7 @@ function lsItems(l,gid){const g=gradingFor(l.id,gid);if(!g||!g.blocks)return [];
   const ids={fp:[g.fp&&g.fp.a],gv:g.gv?g.gv.parts.flatMap(x=>(x.first||x.time||[]).map(y=>y[0])):[],
     other:(g.other||[]).flatMap(c=>[...((g.auto||{})[c]||[]),...((g.teacher||{})[c]||[])].map(y=>y[0]))};
   const its=g.blocks.map(b=>{const date=b.id==="exam"?(gi>=0?ELWeek.exam(p,gi):null):last((ids[b.id]||[]).filter(Boolean));
-    const it={l,g,b,date,term:+rep[b.id]||(date?termOf(date):lsTerm(l))};it.pcs=pieces(it);return it}).flatMap(it=>segSplit(it,gid));
+    const it={l,g,b,date,gid,term:+rep[b.id]||(date?termOf(date):lsTerm(l))};it.pcs=pieces(it);return it}).flatMap(it=>segSplit(it,gid));
   return S.yShare==="plan"?its:byWork(l,its)}
 // ---- 🔒 Close term (Roger, 17 Nov 2026: "There must be an option to say close term, so that it only counts what we've done, there'll always
 // be LPs or SLPs that I [won't] be able to do. All the criteria and work done will be calculated proportionally. And the rest of the SLP and
@@ -4734,6 +4734,10 @@ function byWork(l,its){const wk=lsWork(l);if(!wk)return its;const pw={};its.forE
   const ks=Object.keys(pw).filter(k=>wk[k]),tw=ks.reduce((a,k)=>a+wk[k],0),tot=Object.values(pw).reduce((a,x)=>a+x,0);if(!tw)return its;
   its.forEach(it=>it.pcs.forEach(p=>{const k=compOf(p.c);if(k&&!isTr(k))p.w=wk[k]?p.w/pw[k]*wk[k]/tw*tot:0}));return its}
 // criteria shares of the grammar and vocabulary block: the criteria of its steps (EL_STEP_CRITERIA), each step counted once
+// …and only from the steps taught to the group by the end of the item's term (el-term-report.js elGvShares; Roger, 29 Nov 2026: a 2ESOA
+// student had Excellent in 4.2 in Term 1 from a path the group had not done yet). No group or no agenda: every step, as before.
+function gvTaught(it){const n=it.term,T=EL_TERMS[n-1],today=ELWeek.today(),upTo=T&&T.end&&T.end<today?ELWeek.add(T.end,1):undefined;
+  return window.elGvShares&&it.gid?elGvShares(it.g,it.gid,id=>(S.D&&S.D.ls||{})[id]||{},upTo):gvShares(it.g)}
 function gvShares(g){const n={};if(g.gv)g.gv.parts.forEach(p=>(p.first||p.time||[]).forEach(([id,k])=>((((window.EL_STEP_CRITERIA||{})[id]||{})[k])||[]).forEach(c=>n[c]=(n[c]||0)+1)));return n}
 const spread=(cs,w,m,n)=>cs.length?cs.map(c=>({c,w:w/cs.length,m,n})):[{c:null,w,m,n}];
 // pieces of one item: [{c, w, m(student)}], weights adding up to the block weight; m is worked out inside the item's LS
@@ -4749,7 +4753,7 @@ function pieces(it){const g=it.g,b=it.b,w=b.w,shares=o=>{const t=Object.values(o
       return R.rows.map((r,i)=>({c:r.c,w:w*r.w/tw,n:r.name,m:s=>{const v=fpBlock(s.uid),fr=elFpRows(f.a,res(s.uid,f.a).feedback,v);return fr?fr[i].m:v}}))}
     if(f.mark)return spread((byId(f.a)||{}).criteria||[],w,s=>fpBlock(s.uid));
     const tot=f.rows.reduce((a,r)=>a+r.w,0);return f.rows.map(r=>({c:r.c,w:w*r.w/tot,n:r.name,m:s=>{const v=lvMark(lvOf(s.uid,f.a,r.step,r.c));return v==null&&S.zero?0:v}}))}
-  if(b.id==="gv"){const sh=shares(gvShares(g));return (sh.length?sh:[{c:null,w}]).map(x=>Object.assign(x,{m:s=>gvBlock(s.uid,s.group).mark}))}
+  if(b.id==="gv"){const sh=shares(gvTaught(it));return (sh.length?sh:[{c:null,w}]).map(x=>Object.assign(x,{m:s=>gvBlock(s.uid,s.group).mark}))}
   // 1.1 / 1.2 wait for the final product (Roger, 28 Nov 2026), as today.html compPieces (fpWait): a criterion with a final-product row
   // (4ESO LS2: the group video) has no mark here until that row is marked; then the done steps count with it
   if(b.id==="other"){const f=g.fp,fr=c=>f&&!f.mark&&f.rows?f.rows.filter(r=>r.c===c):[];
@@ -4758,9 +4762,13 @@ function pieces(it){const g=it.g,b=it.b,w=b.w,shares=o=>{const t=Object.values(o
 // a student's marks: one row per piece {it, c, k (competence), w, m}; "Missing work counts 0" only once the item's day has passed
 function marksOf(s,items){const today=ELWeek.today(),out=[],four=!!incOf(s).four;
   items.forEach(it=>{const z=S.zero&&(it.date?it.date<today:((S.D.ls[it.l.id]||{}).status||"hidden")!=="hidden"),fin=res(s.uid,asId(it.l.id)).final||{};
-    withLs(it.l.id,()=>withS("zero",z,()=>it.pcs.forEach(p=>{const k=compOf(p.c);if(!k)return;
+    // daily work (gv, other) step by step, as the student's board (progSync): a missing step counts 0 once its tab was done in class (or set
+    // as homework) and its day has passed, whatever the block's last day (Roger, 29 Nov 2026: a 2ESOA student who did 3 of 16 activities
+    // had 10 in daily work in the term marks, because the block's last due day, a moved tab in December, had not come yet)
+    const dw=S.zero&&(it.b.id==="gv"||it.b.id==="other");
+    withLs(it.l.id,()=>withS("zero",dw?false:z,()=>withS("dueZero",dw?(s.group||S.g):S.dueZero,()=>withS("tickZ",dw?null:S.tickZ,()=>it.pcs.forEach(p=>{const k=compOf(p.c);if(!k)return;
       if(four&&!isTr(k)&&!elIncComm(p.c))return;   // 🤝 only the four skills: CE1 and CE6 to CE10 are not assessed for this student
-      out.push({it,c:p.c,k,tr:isTr(k),w:p.w,n:p.n,eq:four,m:s.away?null:fin[p.c]?lvMark(fin[p.c]):p.m(s)})})))});
+      out.push({it,c:p.c,k,tr:isTr(k),w:p.w,n:p.n,eq:four,m:s.away?null:fin[p.c]?lvMark(fin[p.c]):p.m(s)})})))))});
   return out}
 // competences of some pieces: {k: {w (share), m (mark or null)}}, and the overall mark (competences weighted by the share counted so far)
 function byComp(rows){const o={};rows.forEach(r=>{const x=o[r.k]=o[r.k]||{w:0,sw:0,sm:0};x.w+=r.w;if(r.m!=null){x.sw+=r.w;x.sm+=r.m*r.w}});
