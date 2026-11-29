@@ -479,3 +479,13 @@
   body.tph .sbar{grid-template-columns:minmax(0,1fr) 44px 80px}
   body.tph .sph h1{font-size:22px}
 }
+/* 🧩 Competences table (term report and 🎓 My progress) on a phone: no header row, each criterion's words take the whole width and its level
+   and mark go under them; the indicator and Why this level take the row's width (table.cptab beats today.html's own rules) */
+@media (max-width:640px){
+  table.cptab,table.cptab tbody{display:block}table.cptab thead{display:none}table.cptab tbody{border-left:5px solid var(--k);margin-top:10px}
+  table.cptab tr.cpkh,table.cptab tr.cpkc,table.cptab tr.cpkx{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}table.cptab tr.cpkh{background:var(--ks)}
+  table.cptab tr.cpkh>th{flex:1 1 100%;border-left:0;border-top:0;padding-bottom:2px}table.cptab tr.cpkh>td{flex:0 0 auto;width:auto;border-top:0;padding-top:0}table.cptab tr.cpkh>td:nth-child(2){padding-left:8px}
+  table.cptab tr.cpkc>td:first-child{flex:1 1 100%;border-left:0;padding-left:8px}table.cptab tr.cpkc>td+td{flex:0 0 auto;width:auto;border-top:0;padding:0 0 6px}
+  table.cptab tr.cpkc>td:nth-child(2){padding-left:52px}table.cptab tr.cpkx>td{flex:1 1 100%;border-left:0;padding-left:8px}
+  table.cptab{font-size:13.5px}table.cptab .dg{white-space:normal}table.cptab .cpind,table.cptab .cpwhy{margin-left:0!important}table.cptab .cpcr{gap:6px}
+}

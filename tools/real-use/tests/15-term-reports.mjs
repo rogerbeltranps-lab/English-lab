@@ -39,10 +39,16 @@ export default [{
 
     // after: the student, on another device, has the chip and reads the saved report
     const s2 = await (await t.device(alex, { now: NOW + 2 * H })).open('today.html#report-t2');
-    const want = String(r && r.comment || '').replace(/<[^>]+>/g, '').slice(0, 40);
+    // the report opens in Catalan for every student (Roger, 29 Nov 2026), so the saved Catalan comment shows; English is one tap away
+    const want = String(r && (r.commentCa || r.comment) || '').replace(/<[^>]+>/g, '').slice(0, 40);
     await s2.waitForFunction((w) => document.body.innerText.includes(w), want, { timeout: 20000 }).catch(() => {});
     const body = await s2.innerText('body');
-    t.ok(/Final version/.test(body) && /Term 2 report/.test(body), 'after ✅ Publish the student does not see the final version of the Term 2 report');
-    t.ok(!!want && body.includes(want), 'the student does not see the saved comment (could they read their termReportsN document?): ' + want);
+    t.ok(/Versió final/.test(body) && /informe del 2n trimestre/i.test(body), 'after ✅ Publish the student does not see the final version of the Term 2 report (in Catalan)');
+    t.ok(!!want && body.includes(want), 'the student does not see the saved Catalan comment (could they read their termReportsN document?): ' + want);
+    await s2.locator('[data-do="replang"][data-v="en"]').click({ timeout: 10000 });
+    const wantEn = String(r && r.comment || '').replace(/<[^>]+>/g, '').slice(0, 40);
+    await s2.waitForFunction((w) => document.body.innerText.includes(w), wantEn, { timeout: 15000 }).catch(() => {});
+    const bodyEn = await s2.innerText('body');
+    t.ok(/Final version/.test(bodyEn) && bodyEn.includes(wantEn), 'after English the student does not see the English final version and comment: ' + wantEn);
   },
 }];
