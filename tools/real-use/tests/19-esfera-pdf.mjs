@@ -1,5 +1,5 @@
 // 🖨 PDF for ESFERA (Roger, 29 Nov 2026; REQUIREMENTS § 3 "🖨 PDF for ESFERA"): on a group's 📄 Term reports page, Roger rebuilds the Term 1
-// reports, opens 🖨 PDF for ESFERA, chooses Català and whole numbers, and the print page opens in a new tab: one page per student with
+// reports, opens 🖨 PDF for ESFERA, chooses Català and ticks whole numbers too (both 0–4 columns: Roger, 29 Nov 2026), and the print page opens in a new tab: one page per student with
 // their name, competences and criteria with a level (NA–AE), the Term 1 mark, the indicator used in Catalan and the Catalan comment.
 import { school, NOW } from './world.mjs';
 const H = 3600e3;
@@ -30,6 +30,7 @@ export default [{
     t.ok(/Nota del 1r trimestre/.test(body), 'the PDF page shows no Term 1 mark');
     t.ok(/Indicador (NA|AS|AN|AE):/.test(body), 'the PDF page shows no indicator under a criterion');
     t.ok(/COMENTARI|Comentari/.test(body) && !/\bCOMMENT\b|\bComment\b/.test(body), 'Català should show the Catalan comment only: ' + body.slice(-600));
-    t.ok(!/÷ 2\.5/.test(body), 'whole numbers were chosen, but the page says ÷ 2.5');
+    t.ok(/÷ 2\.5/.test(body) && /0–4\s*enter/.test(body), 'both 0–4 options were ticked, but the page does not show both columns');
+    t.ok((await p.locator('section thead th.n').first().evaluate((th) => th.parentElement.querySelectorAll('th.n').length)) === 3, 'both 0–4 options: the table should have 0–10 and two 0–4 columns');
   },
 }];
