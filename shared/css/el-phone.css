@@ -435,8 +435,13 @@
    • 📋 Activities done in class opens on a list that fits the screen (.psum, teacher.html progress()): one line per student with Done,
      Late, Level and the term mark; a tap opens the student's sheet; ▦ Whole table shows the table, ☰ Summary goes back.
    • Every wide table scrolls sideways inside its own box with its first column (the name) staying in place, and its text is bigger.
-   • The rows of chips above a table (Term, LS, Daily work…) are one line that scrolls sideways: a chip never wraps into a ball. */
+   • The rows of chips above a table (Term, LS, Daily work…) are one line that scrolls sideways: a chip never wraps into a ball.
+   • The top of the screen is solid, never blurred (Roger, 29 Nov 2026: "No vull aquest tel de dalt com difuminat"): a fixed strip in the
+     page's own colour covers the status bar area (Safari takes its colour from a fixed element at the top edge), and the page starts
+     under it. teacher.html also sets theme-color. */
 @media (max-width:640px){
+  body.tph{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+  body.tph::before{content:"";position:fixed;top:0;left:0;right:0;height:max(8px,env(safe-area-inset-top,0px));background:#f8fafc;z-index:999;pointer-events:none}
   body.elptab .elptabs[aria-label="Dashboard menu"]{background:#fff;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
   body.tph #fsctl{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   body.tph #tpmore .tpsh{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
