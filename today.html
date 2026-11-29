@@ -2143,7 +2143,8 @@ function mxDo(d){const M=S.mx;
 // 📄 Term report (Roger, 23 Nov 2026: "create a personal report of the 1st term. It must include criteria, grammar and vocabulary, a progress
 // of their results over time and their daily work (if they did the activities at the end of the term or just before the exam, they need to
 // know)"; "make sure they dont see them… I will show them the draft in class, I will need a button saying show draft… not before"):
-// today.html#report. Students reach it only while the teacher's class tab shows the drafts (📄 Show draft reports: live/{group}.go.report,
+// today.html#report. Students reach it once the group's draft or final version is published (teams/{group}.repPub / repFinal). The old class-tab
+// switch (📄 Show draft reports, removed 29 Nov 2026) used live/{group}.go.report,
 // el-cloud.js cmReport sets window.EL_REP_ON and brings them here); the Firestore rules let them read their termReports/{email} only then.
 // The teacher sees any student's from the 👁 student view (today.html?student=uid#report). What we worked on comes from el-term-report.js
 // (Roger's own words), each point with the student's % and one line written by tools/term-report/draft.mjs; the marks, criteria and the

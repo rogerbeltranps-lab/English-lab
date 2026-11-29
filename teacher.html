@@ -1392,7 +1392,7 @@ function cmStart(gid,href,ls,aid,p){const now=Date.now(),until=elClassEnd(gid,no
 // ↩ Back to class keeps class mode on; nothing planned today stops at once.
 let cmStopping=false;
 async function cmWrap(gid){const g=GR.find(x=>x.id===gid)||{},c=cmOf(gid)||{};
-  const m=await import("./shared/js/el-cm-agenda.js?v=20261128h");
+  const m=await import("./shared/js/el-cm-agenda.js?v=20261129a");
   const no=async()=>{},Z=DEMO?{doc:(...a)=>a,setDoc:no,getDoc:async()=>({exists:()=>false,data:()=>({})}),getDocs:async()=>({docs:[],size:0,forEach(){}}),collection:(...a)=>a,
     query:(...a)=>a,where:(...a)=>a,deleteField:()=>null,serverTimestamp:()=>Date.now()}:F;   // the demo saves nothing
   m.setup({db:DEMO?null:db(),doc:Z.doc,setDoc:Z.setDoc,getDoc:Z.getDoc,getDocs:Z.getDocs,collection:Z.collection,query:Z.query,where:Z.where,deleteField:Z.deleteField,
@@ -1444,7 +1444,7 @@ function svPop(){if(!SV.open)return "";const g=GR.find(x=>x.id===SV.g)||GR.find(
   return `<div class="svpop"><div class="svh"><b>👁 See the site as a student</b><button type="button" class="svx" data-do="sview" title="Close">✕</button></div>
     <div class="svg">${GR.map(x=>`<button type="button" class="${x.id===g.id?"on":""}" data-do="svgroup" data-g="${x.id}">${esc(x.name)}</button>`).join("")}</div>
     <p class="svnote">Tap a name: their board opens ${svSame()?"here (Back or ✕ Exit brings you to the dashboard)":"in a new tab"} and every page shows what they see, with their answers. Read-only: nothing is changed.</p>
-    <div class="svg"><button type="button" class="${SV.rep?"on":""}" data-do="svrep" title="Open each student's 📄 Term 1 report (draft) instead of their board. Students see theirs only when you press 📄 Show draft reports in class mode.">📄 Term report</button></div>
+    <div class="svg"><button type="button" class="${SV.rep?"on":""}" data-do="svrep" title="Open each student's 📄 Term 1 report (draft) instead of their board. Students see theirs only once you press 📣 Show them the draft (or ✅ Publish the final version) on the group’s 📄 Term reports.">📄 Term report</button></div>
     <div class="svlist">${studs.map(s=>`<a href="today.html?student=${encodeURIComponent(s.uid)}${q}${SV.rep?(repTerm()==="t1"?"#report":"#report-"+repTerm()):""}" target="_blank" rel="noopener" data-sv="1"><span>${name(s)}</span>${route(level(s.uid,l?l.id:S.ls))}</a>`).join("")||'<p class="muted">Nobody in this group has signed in yet.</p>'}</div>
     ${out>0?`<p class="svnote">${out} not signed in yet (no student view for them).</p>`:""}</div>`}
 // the same list as a sheet on a phone (More → See the site as a student): a name opens the board in this tab (svSame)
@@ -4844,7 +4844,7 @@ function repLoad(){if(REPS.busy||REPS.d)return;if(DEMO){const T=DEMO.trep||{};RE
 // termReports/{email} at any time, and their board shows 📄 My Term 1 report (draft). 🔒 Hide sets it back to null.
 function repPublish(gid,on,k=repTerm()){const g=GR.find(x=>x.id===gid);if(!g)return;const nm=repTName(k);
   if(!confirm(on?`Show the draft ${repTNs(k)} to ${g.name}?\n\nEach student can open their own report on their board (📄 ${nm} · draft), check it, finish what is missing and tell you about any mistake with ⚠️ Report a problem. They never see anyone else's.`
-    :`Hide the ${repTNs(k)} of ${g.name}?\n\nStudents can't open them any more (only while you press 📄 Show draft reports in class mode), and they are a draft again.`))return;
+    :`Hide the ${repTNs(k)} of ${g.name}?\n\nStudents can't open them any more, and they are a draft again.`))return;
   const v=on?new Date().toISOString():null,t=S.D.tm[gid]=S.D.tm[gid]||{};t.repPub=Object.assign({},t.repPub,{[k]:v});
   const o={repPub:{[k]:v}};if(!on){t.repFinal=Object.assign({},t.repFinal,{[k]:null});o.repFinal={[k]:null}}const p=put(["teams",gid],o);render();if(p)p.catch(e=>alert("Could not save it: "+e.message))}
 // ✅ Final version (Roger, 28 Nov 2026: "the button to say that the current reports are the last version (even though I must be able to do any
