@@ -318,8 +318,9 @@ body.agdrag .agday:not(.off),body.agdrag .agl{outline:1px dashed #a5b4fc;outline
 .aglate{background:#fffbeb;border:1px solid #fcd34d;border-radius:16px;padding:10px 12px;margin:8px 0}.aglate h3{margin:0;color:#b45309;font-size:15px}.aglate p{margin:2px 0 8px;font-size:13px}
 details.agpast>summary{cursor:pointer;color:#3157d5;font-weight:700;margin:12px 0 4px}
 .tpc .agdays{grid-template-columns:1fr}
-/* 📋 Plan both groups side by side (Roger, 7 Nov 2026): the board fills the screen, side menu hidden */
-body.tp2on{max-width:none}body.tp2on .tshell{grid-template-columns:minmax(0,1fr)}body.tp2on #tabs,body.tp2on #mtbar,body.tp2on #classnow,body.tp2on #loadbar{display:none!important}
+/* the left menu stays beside the 📋 board (Roger, 29 Nov 2026: "here I should see the menu on the left unless I press full screen"):
+   it hides only in ⛶ Full screen (browser full screen: body.tp2fs; the iPad / phone focus view: body.tpfoc) and on a phone */
+body.tp2on{max-width:none}body.tp2on.tp2fs .tshell,body.tp2on.tpfoc .tshell{grid-template-columns:minmax(0,1fr)}body.tp2on.tp2fs #tabs,body.tp2on.tpfoc #tabs,body.tp2on.tp2fs #mtbar,body.tp2on.tpfoc #mtbar,body.tp2on.tp2fs #classnow,body.tp2on.tpfoc #classnow,body.tp2on.tp2fs #loadbar,body.tp2on.tpfoc #loadbar{display:none!important}@media(max-width:640px){body.tp2on .tshell{grid-template-columns:minmax(0,1fr)}body.tp2on #tabs,body.tp2on #mtbar,body.tp2on #classnow,body.tp2on #loadbar{display:none!important}}
 .tp2bar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(248,250,252,.96);backdrop-filter:blur(8px);padding:6px 0 8px;border-bottom:1px solid #e2e8f0;margin-bottom:10px}.tp2bar b{font-size:1.05rem}@media(min-width:641px){.tp2bar{padding-right:calc(var(--fsw,0px) + 14px)}}@media(hover:hover) and (min-width:641px){body.tp2on #fsctl:not(.on):not(.peek):not(:focus-within){opacity:0;pointer-events:none;transform:translateY(-8px)}body.tp2on #fsctl{transition:opacity .15s,transform .15s}body.tp2on #fsctl:not(.on):not(.peek):not(:focus-within)+#fspeek{display:block}}
 #fspeek{display:none;position:fixed;top:8px;right:0;z-index:999;background:#eef2ff;border:1px solid #c7d2fe;border-right:0;border-radius:10px 0 0 10px;padding:2px 6px 2px 8px;font-size:12px;line-height:18px;color:#4338ca;cursor:default;box-shadow:0 1px 4px #0001}.tp2bar .sp{flex:1}
 /* ⛶ Full screen on an iPad (Roger, 17 Nov 2026: Safari left full screen on every downward swipe): body.tpfoc, the focus view, gives the
@@ -6925,6 +6926,8 @@ function vfs(on,tab){
   if(!on)S.vfsB=false;
   // the map is drawn for its width: draw it again for the new one
   setTimeout(()=>{const r=document.querySelector(".vyrank .vymap");if(r&&VYV)elVoyage.wire(r,VYV)},60)}
+// ⛶ Full screen of the 📋 board: the left menu hides only while the browser is in full screen (body.tp2fs)
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>document.body.classList.toggle("tp2fs",!!(document.fullscreenElement||document.webkitFullscreenElement))));
 ["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&S.vfs&&S.vfsB){S.vfsB=false;vfs(false)}}));
 // ⛵ the class map on a group's page, full screen: the map and its 🧭 Class steps column fill the window (as on the projector in class mode)
 function hfs(on){S.hfs=on;if(on&&S.tfs){S.tfs=false;document.body.classList.remove("tfs")}const m=document.querySelector("#main .vyrank .vymap"),box=m&&m.closest(".vyrank");document.body.classList.toggle("hfs",!!(on&&box));
