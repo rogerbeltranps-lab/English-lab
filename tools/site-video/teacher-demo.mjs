@@ -284,6 +284,29 @@ if (LIST && fs.existsSync(LIST)) {
   if (clash.length) { console.error('Names that may be real:', clash.map((r) => r.first + ' ' + r.surname1).join(', ')); process.exit(1); }
 }
 
+// 📥 Inbox (Roger, 29 Nov 2026: "why don't I have a general message inbox??"): a problem report, an idea, an answer to a private message,
+// comments on hand-ins (one Beltran left to the teacher, one he answers himself, one he answered) and a level request. No rnd() calls.
+{ const at = (d, h, m = 0) => new Date(Date.UTC(2026, 10, d, h, m)).toISOString(), d2 = CAT.find((a) => a.id === '2eso/ls2-what-are-they-doing'), c4 = CAT.find((a) => a.id === '4eso/ls2-celebrations-around-the-world');
+  const A2 = Object.values(D.st).filter((s) => s.group === '2ESOA'), B2 = Object.values(D.st).filter((s) => s.group === '2ESOB'), A4 = Object.values(D.st).filter((s) => s.group === '4ESOA');
+  const step = (s, a, k, h) => { const pg = (D.pg[s.uid] = D.pg[s.uid] || {}), L = (pg[a.ls] = pg[a.ls] || {}), st = JSON.parse(L[a.keys[0]] || '{}'); st.steps = st.steps || {}; st.steps[k] = Object.assign({}, st.steps[k], h); L[a.keys[0]] = JSON.stringify(st); };
+  const rs = (s, a, o) => { const r = (D.rs[s.uid][a.id] = D.rs[s.uid][a.id] || { ls: a.ls, activity: a.id }); Object.assign(r, o); };
+  const nm = (s) => s.name || '';
+  if (A2[2]) { step(A2[2], d2, 'talk', { title: 'Talk', date: at(28, 18, 20), comment: "I couldn't record the second part, the microphone stopped." });
+    rs(A2[2], d2, { ask: { talk: { why: 'a problem with the recording: only you can let them record it again', q: "I couldn't record the second part, the microphone stopped.", at: at(28, 18, 30) } } }); }
+  if (B2[3]) step(B2[3], CAT.find((a) => a.id === '2eso/ls2-what-are-they-doing'), 'log', { title: 'Reading log', date: at(29, 8, 5), comment: 'Is "on the weekend" right or is it "at the weekend"?' });
+  if (A4[4]) { step(A4[4], c4, 'log', { title: 'Reading log', date: at(26, 19, 0), comment: 'I did not understand the word "lanterns".' });
+    rs(A4[4], c4, { answers: { log: { t: 'Lanterns are lamps with a cover, often made of paper.', q: 'I did not understand the word "lanterns".', at: at(27, 16, 43) } } }); }
+  if (A4[6]) { const l = (D.lv[A4[6].uid] = D.lv[A4[6].uid] || {}), cur = (l[LS2['4eso']] || l[LS1['4eso']] || {}).level, up = cur !== 'daring';
+    l[LS2['4eso']] = Object.assign({}, l[LS2['4eso']], { request: up ? 'daring' : 'safe', reason: up ? 'The texts are easy for me and I want more challenge.' : 'The texts are very hard for me this LS.', requestedAt: at(28, 20, 15) }); }
+  D.pb = (D.pb || []).concat([
+    { id: 'demo-pb1', uid: A4[1]?.uid, name: A4[1] && nm(A4[1]), email: A4[1]?.email, group: '4ESOA', route: 'safe', kind: 'marking', page: '4eso/seasons-and-celebrations/', title: 'Celebrations around the world', section: 'Grammar',
+      text: 'I wrote "has been celebrated" and it says it is wrong.', created: at(29, 7, 40), auto: { status: 'you', note: 'The key accepts only the active form.' } },
+    { id: 'demo-pb2', uid: B2[5]?.uid, name: B2[5] && nm(B2[5]), email: B2[5]?.email, group: '2ESOB', route: 'insecure', kind: 'media', page: 'today.html', text: "L'àudio del listening no sona.", created: at(25, 10, 5), fixed: true, msgs: [{ text: 'Fixed!', at: at(25, 17, 0) }], seen: true }]);
+  D.sg = (D.sg || []).concat([{ id: 'demo-sg1', uid: A2[4]?.uid, name: A2[4] && nm(A2[4]), group: '2ESOA', text: 'Could we have a game with the irregular verbs?', created: at(28, 17, 12), page: 'lab/' }]);
+  if (A4[2]) D.ann = (D.ann || []).concat([{ id: 'demo-msg1', to: 'one', uids: [A4[2].uid], label: nm(A4[2]), text: 'Remember to hand in your Reading log before Friday.', created: at(27, 9, 0),
+    read: { [A4[2].uid]: at(27, 9, 30) }, thread: [{ by: 's', uid: A4[2].uid, text: 'Sorry, I was ill on Thursday. Can I hand it in on Monday?', at: Date.UTC(2026, 10, 28, 21, 3) }] }]);
+}
+
 // 🤝 Inclusion: a few invented students with a profile and the adaptations it brings (no rnd() calls, so the rest of the demo stays the same)
 D.inc = { p: {}, n: {} };
 Object.keys(D.ro).forEach((e, i) => { if (i % 7 !== 3) return; const k = [['cur'], ['met', 'dis'], ['nou'], ['met', 'tdah'], ['cur', 'dil']][Math.floor(i / 7) % 5];

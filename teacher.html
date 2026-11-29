@@ -192,6 +192,8 @@ button.cfix{background:#3157d5;color:#fff;border:0;border-radius:10px;padding:5p
 li.askhi{background:#fef3c7;border-radius:8px;transition:background .4s}p.hal{display:block;padding:10px 14px;border-radius:12px}p.hal.late{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}.tside .nv .gn{white-space:nowrap;margin-right:auto}.tside .nv small.ask{cursor:pointer;white-space:nowrap;margin-left:-2px;opacity:1;background:#fef3c7;color:#92400e;border-radius:999px;padding:0 6px;font-weight:800}.nv small.late{opacity:1;color:#b91c1c;font-weight:800}
 a.hal{display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:16px;text-decoration:none;font-size:16px}a.hal span{margin-left:auto;font-weight:800;white-space:nowrap}a.hal.late{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}a.hal.news{background:#fff7ed;border:1px solid #fdba74;color:#9a3412}a.hal:hover{filter:brightness(.97)}
 .msgtabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.msgtabs button{border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700}.msgtabs button b{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:#0284c7;color:#fff;font-size:12px;line-height:20px;text-align:center}.msgtabs button b.late{background:#dc2626}.msgtabs .seenall{margin-left:auto}.tag.new{background:#fee2e2;color:#991b1b}
+.ibchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.ibchips .chip b{margin-left:4px;color:#b91c1c}.ibchips .chip small{margin-left:4px;color:#5f6368}.ibchips .chip.on{background:#0f766e;color:#fff;border-color:#0f766e}.ibchips .chip.on b,.ibchips .chip.on small{color:#fff}
+.ibrow .ibk{margin-right:4px}
 ul.ibl{list-style:none;padding:0;margin:8px 0;border-top:1px solid #e5e7eb}ul.ibl li{border-bottom:1px solid #e5e7eb}
 .ibrow{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(140px,230px) 1fr auto;gap:16px;align-items:center;padding:13px 16px;cursor:pointer;color:#202124;font-size:15px;background:#f2f6fc}
 .ibrow:hover,.ibrow:focus-visible{box-shadow:inset 1px 0 0 #dadce0,inset -1px 0 0 #dadce0,0 1px 2px 0 rgba(60,64,67,.3);position:relative;z-index:1}.ibrow:focus-visible{outline:2px solid #0f766e;outline-offset:-2px}
@@ -363,7 +365,7 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261129r"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261129s"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -774,8 +776,8 @@ function mailNote(p,what,fail){p.then(n=>{if(!n)return;const d=document.createEl
 // once an answer to a report or an idea is sent (📨 Send, ✏️ Edit first / ↩ Answer › Send, 📨 Send it), the page goes back to the list
 // (‹ All reports / ‹ All ideas) so the next one is one click away (Roger, 28 Nov 2026: "when I send a message it should go back to
 // problems"). Only once the save worked: if it fails, the report stays open with its alert.
-const sentBack=(p,k)=>Promise.resolve(p).then(()=>{S[k]=null;if(/^#pb-/.test(location.hash))history.replaceState(null,"","#probs");scrollTo(0,0)});
-async function act(p){try{await p}catch(e){console.warn(e);alert("Could not save: "+e.message)}if(!DEMO)S.D=await reread();render()}
+const sentBack=(p,k)=>Promise.resolve(p).then(()=>{S[k]=null;ibBackTo();if(/^#pb-/.test(location.hash))history.replaceState(null,"","#probs");scrollTo(0,0)});
+async function act(p){try{await p}catch(e){console.warn(e);alert("Could not save: "+e.message)}IBM=null;if(!DEMO)S.D=await reread();render()}
 // 🌙 Late messages (Roger, 14 Nov 2026: "que els alumnes no vegin la hora en que els envio els missatges" … "I want to have the option to
 // tell you send it anyway and you always ask me"): between 21:00 and 7:30 every send to students (announcements, messages and answers,
 // answers to problem reports and ideas, ✅ fixed and thank-you notes, homework emails) asks first: 🌙 hold it until 7:30 (the default) or
@@ -1555,7 +1557,7 @@ function phoneBar(){
   }
   const np=S.D?msgsN():0,cn=corrN().n||0;
   const isG=GR.some(g=>g.id===S.g),here=S.g==="plan"?(S.place==="msgs"?"msgs":"home"):isG?"groups":S.g==="corr"?"corr":"more";
-  const it=[["home","Home",'data-tph="home"'],["groups","Groups",`data-do="tab" data-g="${TPH.g}"`],["corr","Corrections",'data-do="tab" data-g="corr"',cn],["msgs","Messages",'data-tph="msgs"',np],["more","More",'data-tph="more" aria-haspopup="true"']];
+  const it=[["home","Home",'data-tph="home"'],["groups","Groups",`data-do="tab" data-g="${TPH.g}"`],["corr","Corrections",'data-do="tab" data-g="corr"',cn],["msgs","Inbox",'data-tph="msgs"',np],["more","More",'data-tph="more" aria-haspopup="true"']];
   n.innerHTML=it.map(([k,l,a,c])=>{const on=TPH.more?k==="more":k===here;return `<a href="#" ${a}${k===here?' data-here="1"':""}${on?' class="on" aria-current="page"':""}><span class="pi">${tphIcon(TPH_I[k])}</span><span class="pl">${l}</span>${c?`<b>${c>99?"99+":c}</b>`:""}</a>`}).join("");
   // a group's pages: the switch between the four groups at the top
   const main=document.getElementById("main");
@@ -1753,7 +1755,7 @@ function ttPage(){const d=ttDraft(),dirty=JSON.stringify(elTTStore(d))!==JSON.st
     +`<h3>Days without classes</h3><p class="muted">Holidays and days off: no class, no full screen.</p><div class="ttoff">${d.off.map(([a,b],i)=>`<span class="ttslot"><input type="date" data-tt="from" data-i="${i}" value="${a}"> to <input type="date" data-tt="to" data-i="${i}" value="${b}"><button type="button" class="ttx" data-do="ttoffdel" data-i="${i}" title="Remove">✕</button></span>`).join("")}<button type="button" class="ttadd" data-do="ttoffadd">＋ Add days off</button></div>`
     +`<div class="bar"><button data-do="ttsave" ${dirty?"":"disabled"}>💾 Save the timetable</button>${dirty?` <button class="g" data-do="ttundo">Undo changes</button>`:""}${TTE.msg?` <span class="ttmsg">${TTE.msg}</span>`:""}</div></div>`}
 S.place="home";
-const PLACES={fd:["🧠","Flashcards"],att:["🙋","Attendance"],tt:["🗓","Timetable"],plan:["📅","Time plan"],todo:["✅","To do"],paths:["📈","Learning paths"],marks:["📊","Assessment details"],students:["👥","Students' progress"],msgs:["💬","Messages"],cov:["🎯","Coverage"],fp:["🎬","Final product"],exams:["📝","Exams"],week:["📅","Time plan · all groups"],plan2:["📋","Plan both groups"],voyage:["⛵","Class voyage"],prog:["🌱","Progress"],spk:["🗣","Speaking"],reports:["📄","Term reports"]};
+const PLACES={fd:["🧠","Flashcards"],att:["🙋","Attendance"],tt:["🗓","Timetable"],plan:["📅","Time plan"],todo:["✅","To do"],paths:["📈","Learning paths"],marks:["📊","Assessment details"],students:["👥","Students' progress"],msgs:["📥","Inbox"],cov:["🎯","Coverage"],fp:["🎬","Final product"],exams:["📝","Exams"],week:["📅","Time plan · all groups"],plan2:["📋","Plan both groups"],voyage:["⛵","Class voyage"],prog:["🌱","Progress"],spk:["🗣","Speaking"],reports:["📄","Term reports"]};
 // A group's tiles (the class voyage, the four cards) open on the LS the group is doing now (ELWeek.now), unless Roger picked another LS
 // himself in the page heading (S.lsHand; Roger, 28 Nov 2026: "this must be a mistake", every group's voyage on LS1 at 2 %): an LS that a
 // correction, a 🚩 possible problem, 👥 Students' progress (Term 1) or another page set for its own use never stays on the tiles.
@@ -1787,7 +1789,7 @@ const gtCenter=()=>document.querySelectorAll("#main .gtabs,#main .gsubs").forEac
 // one of the old tiles' places, unchanged ("year" = 📆 Term and year marks, S.year; "games" = 🎮 Class games and theory, a new tab). A tab
 // opens the sub-tab last used in it (S.gsub), so another group in the menu keeps the same place, as before.
 const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att","lv1","inc"]],
-  ["prog","📈","Progress",["students","prog","spk","fd","games"]],["mark","✅","Marking",["todo","fp","exams"]],["rep","🎓","Marks and reports",["marks","year","reports"]],["msg","💬","Messages",["msgs"]]];
+  ["prog","📈","Progress",["students","prog","spk","fd","games"]],["mark","✅","Marking",["todo","fp","exams"]],["rep","🎓","Marks and reports",["marks","year","reports"]],["msg","📥","Inbox",["msgs"]]];
 const GSUB={home:["⭐","Overview","the alerts, the class briefing and the ⛵ class map with 🧭 Class steps"],voyage:["⛵","Class voyage","every student by steps done and LS mark so far: who needs a push"],
   plan:["📅","Time plan","your agenda: drag learning paths to class days"],paths:["📈","Learning paths","open and lock, assessment criteria"],cov:["🎯","Coverage","criteria, competences, grammar and lexicon worked, this LS and the year"],
   roster:["👥","Class list","one line per student: how they work, activities done, level, term mark, attendance, streak; Open › for their own page"],lv1:["🧭","Levels and student list","the levels from the LS1 exam (every student's route) and the student list (import, add, edit)"],att:["🙋","Attendance","who was absent or late in each class: the register"],inc:["🤝","Inclusion","PSI, newcomers and other needs: what each student has and what the site does for them (only you)"],
@@ -1796,7 +1798,7 @@ const GSUB={home:["⭐","Overview","the alerts, the class briefing and the ⛵ c
   games:["🎮","Class games and theory","the class games of this LS: % right, each student's answers and theory notes"],
   todo:["✅","To do","comments, marking, possible copies, level requests"],fp:["🎬","Final product","mark the students' work: videos, Roig's drafts, your marks"],exams:["📝","Exams","every student's exam mark and their report, as they see it"],
   marks:["📊","Assessment details","LS grade, criteria, self-assessment"],year:["📆","Term and year marks","every term's mark and the year's, and how many students reach each degree"],
-  reports:["📄","Term reports","each student's Term 1, 2 or 3 report or final report of the year"],msgs:["💬","Messages","announcements, problems, ideas"]};
+  reports:["📄","Term reports","each student's Term 1, 2 or 3 report or final report of the year"],msgs:["📥","Inbox","everything students send you in this group: problems, ideas, answers, comments on work, level requests; and announcements"]};
 // ---- the browser's Back button (Roger, 7 Nov 2026: "When I go back it brings me to other places; I wanted to go where this button takes
 // you"). The dashboard is one page, so Back used to leave it (e.g. to English Lab). Now each move to another screen (a place such as
 // 📈 Learning paths, a group, an LS, the whole year) adds a step to the browser's history: Back returns to the screen before it, e.g. from
@@ -2169,11 +2171,11 @@ function render0(){
   // other similar webs do"; part 3 of the proposal *Teacher dashboard: a tidier layout*, "go"): the 15 tiles became ⭐ Overview · 📅 Plan ·
   // 👥 Students · 📈 Progress · ✅ Marking · 🎓 Marks and reports · 💬 Messages, always at the top, each with a row of sub-tabs that are the
   // old tiles' places, unchanged. The LS picker and 📝 Next exam stay in the heading; the red numbers of the tiles sit on the tabs.
-  const np=pbNew().length,nw=sgNew().length,nr=msgNew(grp.id).length,x=p&&gi>=0?{ls,p,gi,gid:grp.id}:null,nb=x?behind(x).length:0;
+  const nib=ibCount(grp.id),np=pbNew().length,nr=msgNew(grp.id).length,x=p&&gi>=0?{ls,p,gi,gid:grp.id}:null,nb=x?behind(x).length:0;
   const fa=fpAct(ls,list),fw=fa?fpWaiting(fa,inG.filter(s=>!s.away&&!s.tester)):0,tLate=/❌|Possible copy/.test(todoH);
   if(!place[S.place]&&!S.year&&!S.reps)S.place="home";
   const gcur=S.year?"year":S.reps?"reports":S.place==="plan2"?"plan":S.place==="one"?"roster":S.place,gt=GTABS.find(t=>t[3].includes(gcur))||GTABS[0];S.gsub[gt[0]]=gcur;
-  const subB={plan:[nb,true],todo:[nTodo,tLate],fp:[fw,false],msgs:[np+nw+nr,!!np],cov:gt[0]==="plan"?[covGaps(grp,ls),true]:[0]},
+  const subB={plan:[nb,true],todo:[nTodo,tLate],fp:[fw,false],msgs:[nib,false],cov:gt[0]==="plan"?[covGaps(grp,ls),true]:[0]},
     tabB={plan:subB.plan,mark:[nTodo+fw,tLate],msg:subB.msgs},bdg=b=>b&&b[0]?`<span class="tb ${b[1]?"late":""}">${b[0]}</span>`:"";
   const tabs=`<nav class="gtabs" aria-label="${esc(grp.name)}">${GTABS.map(t=>`<a href="#" class="${t===gt?"on":""}" data-do="gtab" data-t="${t[0]}" title="${esc(t[3].filter(q=>q!=="home").map(q=>GSUB[q][1]).join(" · "))}">${t[1]} ${t[2]}${bdg(tabB[t[0]])}</a>`).join("")}</nav>`
     +(gt[3].length?`<div class="gsubs">${gt[3].map(q=>{const u=GSUB[q],on=q===gcur?' class="on" aria-current="true"':"";
@@ -6451,6 +6453,8 @@ const sgWhen=x=>x.created?(x.created.toDate?x.created.toDate():new Date(x.create
 // problems now"): answered (any answer not taken back, as pbAns) or put away with 📥 Archive (done:true, for an idea dealt with without an
 // answer). They go to the collapsed "Answered and archived" list; the open list keeps only the ones still waiting.
 const sgAns=x=>(x.msgs||[]).some(m=>!m.back),sgDone=x=>!!x.done||sgAns(x);
+// the status label of an idea in a list (💡 Ideas and 📥 All)
+const sgLab=x=>sgAns(x)?'<span class="iblab" title="You answered the student">Answered</span>':x.done?'<span class="iblab">Archived</span>':sgDraft(x)?'<span class="iblab" title="Beltran wrote a reply: ↩ Answer opens it, ready to change and send">Reply ready</span>':"";
 function sgBox(){
   const L=[...(S.D.sg||[])].sort((a,b)=>(sgDone(a)-sgDone(b))||((sgWhen(b)||0)-(sgWhen(a)||0))),nw=sgNew().length;
   const who=x=>S.P[x.uid]?name(S.P[x.uid]):esc(x.name||x.email),gr=x=>(GR.find(g=>g.id===x.group)||{}).name;
@@ -6458,8 +6462,8 @@ function sgBox(){
     `${x.uid?`<button data-do="sgmsg" data-id="${esc(x.id)}" title="Write to the student: they see your words on a card the next time they open a page${sgDraft(x)?". Beltran's draft is already in the box":""}">↩ Answer${sgDraft(x)?" (draft ready)":""}</button>`:""}${sgAns(x)?"":`<button data-do="sgdone" data-id="${esc(x.id)}" data-v="${x.done?"":"1"}" title="${x.done?"Back to the open ideas":"You dealt with it without answering: it moves to Answered and archived (nothing is sent to the student)"}">${x.done?"↺ Move back to open":"📥 Archive"}</button>`}<button data-do="sgread" data-id="${esc(x.id)}" data-v="${x.read?"":"1"}">${x.read?"Mark as new":"Mark as read"}</button><button data-do="sgdel" data-id="${esc(x.id)}">🗑 Delete</button>`);
   const how=`<details class="how"><summary>ⓘ How it works</summary><p class="muted">Students (and the tester) send them with 💡 Idea in the bottom bar of any page, in Catalan or English depending on their route. Open one to read it all: the student, group, page and time. A few minutes after an idea arrives, Beltran writes a draft reply (in your voice, both languages; "Reply ready" in the list): ↩ Answer opens it in the box, ready to change, and nothing goes until you press Send. 💬 Answer sends the student your words: they see them on a card at the top of the next page they open (in Catalan or English like their level), and here you see if they have read it. Opening an idea marks it as read. Once you answer an idea (or press 📥 Archive when you dealt with it without answering), it moves to Answered and archived at the bottom.</p></details>`;
   const x=S.sgOpen&&L.find(y=>y.id===S.sgOpen);
-  if(x)return `<div class="box ibx" id="sugg"><button class="g ibback" data-do="sgview" data-id="">‹ All ideas</button><div class="pbl">${li(x)}</div></div>`;
-  const st=x=>sgAns(x)?'<span class="iblab" title="You answered the student">Answered</span>':x.done?'<span class="iblab">Archived</span>':sgDraft(x)?'<span class="iblab" title="Beltran wrote a reply: ↩ Answer opens it, ready to change and send">Reply ready</span>':"";
+  if(x)return `<div class="box ibx" id="sugg"><button class="g ibback" data-do="sgview" data-id="">${S.ibBack?"‹ Inbox":"‹ All ideas"}</button><div class="pbl">${li(x)}</div></div>`;
+  const st=sgLab;
   const open=L.filter(x=>!sgDone(x)),done=L.filter(sgDone),row=x=>ibRow(x,"sgview",!sgDone(x)&&!x.read,esc(ibSender(x)),gr(x),"💡 "+esc(x.text),"",(x.msgs||[]).length,sgWhen(x),st(x));
   return `<div class="box ibx" id="sugg"><h2>💡 Ideas from students <small class="muted">${nw?`<b>${nw} new</b> · `:""}${open.length?`<b>${open.length} open</b> · `:""}${L.length} in total</small></h2>${how}`
     +(!L.length?'<p class="muted">No ideas yet.</p>':open.length?`<ul class="ibl">${open.map(row).join("")}</ul>`:'<p class="muted">No open ideas. 🎉</p>')
@@ -6482,20 +6486,82 @@ const pbDone=x=>!!x.fixed&&!pbWait(x)||pbAns(x);
 function pbNew(){return ((S.D||{}).pb||[]).filter(x=>!pbDone(x)&&!x.seen)}
 // an idea you answered is not new any more, even if it was never marked as read (same rule as pbAns)
 function sgNew(){return ((S.D||{}).sg||[]).filter(x=>!x.read&&!sgDone(x))}
-function msgsN(){return pbNew().length+sgNew().length+msgNew().length}
-const MSG_TABS=[["pb","⚠️","Problems"],["sg","💡","Ideas"],["ann","📣","Announcements"]];
+// ---- 📥 Inbox (Roger, 29 Nov 2026: "why don't I have a general message inbox??"; "I want messages in the to check section menu"):
+// everything students send Roger, from every group, in one list like an email inbox, newest first: ⚠️ problem reports, 💡 ideas,
+// ✉️ answers to his private messages, 💬 comments students leave on their work (before, only in each group's ✅ To do) and 🎯 level
+// change requests. Each line says whether it needs him; a click opens it where it is dealt with (the report or idea, the message window,
+// the student's activity window, Accept or Decline). Below, folded, what was dealt with in the last 30 days. Chips filter by kind and
+// by group (a group's 📥 Inbox tab shows only that group). Built from what the dashboard already holds: no Firestore reads.
+const IB_K={pb:["⚠️","Problems"],sg:["💡","Ideas"],msg:["✉️","Answers to your messages"],cmt:["💬","Comments on work"],lv:["🎯","Level requests"]};
+const ibLab=(t,you,tip)=>`<span class="iblab ${you?"you":""}"${tip?` title="${esc(tip)}"`:""}>${t}</span>`;
+let IBM=null;   // the list, worked out once for each copy of the data (S.D); act() reads a new S.D after every save
+function ibAll(){if(IBM&&IBM.d===S.D)return IBM.L;const L=[],D=S.D||{},now=Date.now(),old=now-30*864e5,gOf=u=>(S.P[u]||{}).group||"";
+  (D.pb||[]).forEach(x=>{const dn=pbDone(x),at=+(pbWhen(x)||0);if(dn&&at<old)return;
+    L.push({k:"pb",id:x.id,uid:x.uid,gid:x.group||"",at,open:!dn,nw:!dn&&!x.seen,you:!dn&&(pbWait(x)||pbStatus(x.auto)==="you"),who:x.teacher?"<b>👨‍🏫 You</b>":esc(ibSender(x)),subj:esc(PB_KIND[x.kind]||x.kind||"Problem"),text:x.text,st:pbLab(x),ans:(x.msgs||[]).length})});
+  (D.sg||[]).forEach(x=>{const dn=sgDone(x),at=+(sgWhen(x)||0);if(dn&&at<old)return;
+    L.push({k:"sg",id:x.id,uid:x.uid,gid:x.group||"",at,open:!dn,nw:!dn&&!x.read,you:!dn&&!x.read,who:esc(ibSender(x)),subj:"Idea",text:x.text,st:sgLab(x),ans:(x.msgs||[]).length})});
+  (D.ann||[]).forEach(a=>{if(a.to!=="one")return;const th=a.thread||[],m=[...th].reverse().find(y=>y.by==="s");if(!m)return;const u=m.uid||msgStu(a),s=S.P[u];if(!s||s.tester)return;
+    const w=msgWait(a),at=+m.at||0;if(!w&&at<old)return;
+    L.push({k:"msg",id:a.id,uid:u,gid:s.group,at,open:w,nw:w,you:w,who:esc(ibSender({uid:u})),subj:"Re: "+esc(String(a.text||"").replace(/\s+/g," ").slice(0,70)),text:m.text,
+      st:w?ibLab("New answer",true,"The student answered your message: ↩ Answer, or ✓ Seen if it needs no answer"):ibLab(th[th.length-1].by==="t"?"Answered":"Seen"),ans:th.some(y=>y.by==="t"&&y.at>m.at)})});
+  Object.values(S.P||{}).filter(s=>s.uid&&!s.tester&&!s.stub&&s.group).forEach(s=>{const u=s.uid,c=(GR.find(g=>g.id===s.group)||{}).course;
+    EL_LS.filter(l=>l.course===c).forEach(l=>acts(l.id).forEach(a=>{if(!a.steps)return;const h=handedIn(u,a),x=(S.D.rs[u]||{})[a.id]||{};
+      a.steps.forEach(([id,t])=>{const y=h[id],q=String((y&&y.comment)||"").trim();if(!q||(window.elNoComment&&elNoComment(q)))return;
+        const op=waits(y,x,id),at=tms(y.date);if(!op&&at<old)return;const k=op&&ELMark.asked(y,x,id)&&x.ask[id],an=(x.answers||{})[id];
+        const st=op?(k?ibLab("Needs you",true,"Beltran left it to you: "+(k.why||"")):ibLab("Beltran answers it",false,"Beltran answers it himself at 17:00; you can answer it first")):
+          (x.seen||{})[id]?ibLab("No reply needed"):(x.flags||{})[id]&&x.flags[id].done==="redo"?ibLab("Sent back to redo"):an&&an.q===q?ibLab("Beltran answered"):ibLab("Answered");
+        L.push({k:"cmt",id:a.id+"/"+id,uid:u,a:a.id,gid:s.group,at,open:op,nw:!!k,you:!!k,who:esc(ibSender({uid:u})),subj:esc(t)+` <small class="muted">· ${esc(a.title)}</small>`,text:q,st})})}));
+    lvAsks(u).forEach(([id,l])=>L.push({k:"lv",id,uid:u,ls:id,to:l.request,gid:s.group,at:tms(l.requestedAt),open:true,nw:true,you:true,who:esc(ibSender({uid:u})),
+      subj:`Level change: ${esc(LV[elRouteOf(S.D.lv[u],id).level]||"–")} → ${esc(LV[l.request]||l.request)}`,text:l.reason||"",st:ibLab("Needs you",true)}))});
+  L.sort((p,q)=>q.at-p.at);IBM={d:S.D,L};return L}
+// the red number of 📥 Inbox (menu, phone bar, a group's tab): new reports and ideas, new answers to your messages, comments Beltran
+// left to you and level requests. gid: one group only.
+const ibBadge=i=>i.open&&(i.k==="pb"||i.k==="sg"?i.nw:i.you);
+const ibCount=gid=>ibAll().filter(i=>ibBadge(i)&&(!gid||i.gid===gid)).length;
+function msgsN(){return ibCount()}
+const ibGrp=()=>GR.some(g=>g.id===S.g)?S.g:S.ibG||"all";
+function ibBox(){const g=ibGrp(),inG=GR.some(x=>x.id===S.g),kf=IB_K[S.ibK]?S.ibK:"all";
+  const mine=ibAll().filter(i=>g==="all"||i.gid===g),open=mine.filter(i=>i.open),you=open.filter(ibBadge).length,sel=L=>kf==="all"?L:L.filter(i=>i.k===kf);
+  const gname=id=>(GR.find(x=>x.id===id)||{}).name||"";
+  const row=i=>`<li><button class="ibrow ${i.nw&&i.open?"new":""}" data-do="ibgo" data-k="${i.k}" data-id="${esc(i.id)}"${i.uid?` data-u="${esc(i.uid)}"`:""}${i.a?` data-a="${esc(i.a)}"`:""}${i.ls?` data-ls="${esc(i.ls)}" data-to="${esc(i.to)}"`:""} title="Open it">`
+    +`<span class="ibwho">${i.who}${!inG&&i.gid?` <small>${esc(gname(i.gid))}</small>`:""}</span><span class="ibsub">${i.st||""}<span class="ibk" title="${IB_K[i.k][1]}">${IB_K[i.k][0]}</span> <b>${i.subj}</b>${i.text?`<span class="ibsn"> - ${esc(String(i.text).slice(0,200))}</span>`:""}</span>`
+    +`<span class="ibmeta">${i.ans?'<span title="You answered">↩</span>':""}<time>${i.at?ibWhen(new Date(i.at)):""}</time></span></button></li>`;
+  const kc=k=>open.filter(i=>i.k===k).length;
+  const chips=`<div class="ibchips" role="group" aria-label="Show"><button class="chip ${kf==="all"?"on":""}" data-do="ibk" data-k="all">Everything${open.length?` <b>${open.length}</b>`:""}</button>`
+    +Object.entries(IB_K).map(([k,[ic,l]])=>`<button class="chip ${kf===k?"on":""}" data-do="ibk" data-k="${k}">${ic} ${l}${kc(k)?` <b>${kc(k)}</b>`:""}</button>`).join("")+`</div>`
+    +(inG?"":`<div class="ibchips" role="group" aria-label="Group"><button class="chip ${g==="all"?"on":""}" data-do="ibg" data-g="all">All groups</button>${GR.map(x=>{const n=ibAll().filter(i=>i.open&&i.gid===x.id).length;return `<button class="chip ${g===x.id?"on":""}" data-do="ibg" data-g="${x.id}">${esc(x.name)}${n?` <small>${n}</small>`:""}</button>`}).join("")}</div>`);
+  const O=sel(open),Dn=sel(mine.filter(i=>!i.open));
+  const how=`<details class="how"><summary>ⓘ How it works</summary><p class="muted">Everything students send you${inG?" in this group":", from every group"}, newest first, like an email inbox: ⚠️ problem reports and 💡 ideas (from the bar at the bottom of every page), ✉️ their answers to your private messages, 💬 the comments they leave when they hand in a step, and 🎯 level change requests. <b>Needs you</b> marks what waits for you; <b>Beltran answers it</b> is a comment he answers himself at 17:00 (open it to answer first). A click opens it where you deal with it. Bold = new. What was dealt with in the last 30 days is folded at the bottom. The ⚠️ Problems, 💡 Ideas and 📣 Announcements tabs still show each kind with its own tools. The red number counts new reports and ideas, new answers, comments left to you and level requests; ✓ Mark all as read clears the first three (comments and level requests leave when you deal with them).</p></details>`;
+  return `<div class="box ibx" id="inbox"><h2>📥 Inbox${inG?` <small class="muted">${esc(gname(g))}</small>`:""} <small class="muted">${you?`<b>${you} new or for you</b> · `:""}${open.length} open</small></h2>${how}${chips}`
+    +(O.length?`<ul class="ibl">${O.map(row).join("")}</ul>`:`<p class="muted">Nothing waiting${kf==="all"?"":" here"}. 🎉</p>`)
+    +(Dn.length?`<details class="ibdone"><summary>Dealt with in the last 30 days <small class="muted">(${Dn.length})</small></summary><ul class="ibl">${Dn.map(row).join("")}</ul></details>`:"")+`</div>`}
+// a line of 📥 All opens where it is dealt with; ‹ Inbox (and a send) brings Roger back to the list (S.ibBack)
+function ibGo(k,u){if(k.k==="pb"||k.k==="sg"){S.ibBack=true;S.msgTab=k.k;scrollTo(0,0);
+    if(k.k==="pb"){S.pbOpen=k.id;const x=S.D.pb.find(y=>y.id===k.id);if(x&&!pbDone(x)&&!x.seen)return act(api.pbSeen(x.id))}
+    else{S.sgOpen=k.id;const x=(S.D.sg||[]).find(y=>y.id===k.id);if(x&&!x.read&&!sgDone(x))return act(api.sgRead(x.id,true))}
+    return render()}
+  if(k.k==="msg")return msgDialog(u,k.id);
+  if(k.k==="cmt")return cellPanel(u,k.a);
+  if(k.k==="lv"){const s=S.P[u],l=((S.D.lv[u]||{})[k.ls])||{};if(!s)return;
+    dlg(`<h3>🎯 ${name(s)} asks for a level change</h3><p>${route(elRouteOf(S.D.lv[u],k.ls).level)} → ${route(k.to)} <small class="muted">· ${lsName(k.ls)}</small></p>${l.reason?`<div class="mbody">${esc(l.reason)}</div>`:'<p class="muted">No reason given.</p>'}`
+      +`<div class="row" style="justify-content:flex-start"><button data-do="acc" data-u="${esc(u)}" data-ls="${esc(k.ls)}" data-to="${esc(k.to)}">Accept</button><button class="g" data-do="rej" data-u="${esc(u)}" data-ls="${esc(k.ls)}">Decline</button></div>`)}}
+const ibBackTo=()=>{if(S.ibBack){S.msgTab="all";S.ibBack=false}};
+const MSG_TABS=[["all","📥","All"],["pb","⚠️","Problems"],["sg","💡","Ideas"],["ann","📣","Announcements"]];
 function msgsBoxes(){
-  const n={pb:pbNew().length,sg:sgNew().length,ann:(S.D.ann||[]).filter(annMine).filter(msgWait).length};
-  const t=MSG_TABS.some(([k])=>k===S.msgTab)?S.msgTab:["pb","sg","ann"].find(k=>n[k])||(S.D.pb.some(x=>!pbDone(x))?"pb":"ann"),all=msgsN();
+  const n={all:ibCount(GR.some(g=>g.id===S.g)?S.g:""),pb:pbNew().length,sg:sgNew().length,ann:(S.D.ann||[]).filter(annMine).filter(msgWait).length};
+  const t=MSG_TABS.some(([k])=>k===S.msgTab)?S.msgTab:"all",all=pbNew().length+sgNew().length+msgNew().length;
   const tabs=`<div class="msgtabs" role="tablist">${MSG_TABS.map(([k,ic,l])=>`<button role="tab" aria-selected="${k===t}" class="${k===t?"on":"g"}" data-do="msgtab" data-t="${k}">${ic} ${l}${n[k]?` <b class="${k==="pb"?"late":""}">${n[k]}</b>`:""}</button>`).join("")}`
-    +(all?`<button class="g seenall" data-do="msgsseen" title="Every count goes back to 0: new problem reports stay open (only the &quot;new&quot; mark goes), ideas are marked as read, new answers to your messages as seen. Nothing is sent to students.">✓ Mark all as read <small class="muted">(${all})</small></button>`:"")+`</div>`;
-  return tabs+(t==="pb"?pbBox():t==="sg"?sgBox():annBox())}
+    +(all?`<button class="g seenall" data-do="msgsseen" title="The new marks go: new problem reports stay open (only the &quot;new&quot; mark goes), ideas are marked as read, new answers to your messages as seen. Comments left to you and level requests stay until you deal with them. Nothing is sent to students.">✓ Mark all as read <small class="muted">(${all})</small></button>`:"")+`</div>`;
+  return tabs+(t==="all"?ibBox():t==="pb"?pbBox():t==="sg"?sgBox():annBox())}
 // ✓ Mark all as read: one write per item (problems/{id}.seen, suggestions/{id}.read, announcements/{id}.tDone), in one batch. Students get nothing.
 async function msgsSeen(){const pb=pbNew(),sg=sgNew(),an=msgNew();
   if(DEMO){pb.forEach(x=>x.seen=true);sg.forEach(x=>x.read=true);an.forEach(a=>a.tDone=(a.thread||[]).length);return}
   const ops=[...pb.map(x=>b=>b.set(F.doc(db(),"problems",x.id),{seen:true},{merge:true})),...sg.map(x=>b=>b.set(F.doc(db(),"suggestions",x.id),{read:true},{merge:true})),
     ...an.map(a=>b=>b.update(F.doc(db(),"announcements",a.id),{tDone:(a.thread||[]).length}))];
   for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(db());ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}}
+// the status label of a problem report in a list (⚠️ Problems and 📥 All)
+const pbLab=x=>{if(pbWait(x)&&!pbAns(x))return '<span class="iblab you" title="Beltran fixed it: the answer waits for you to press 📨 Send it">Fixed · send answer</span>';if(x.fixed)return `<span class="iblab">${x.nobug?"Closed":"Fixed"}</span>`;if(pbAns(x))return '<span class="iblab" title="You answered the student">Answered</span>';const k=pbStatus(x.auto),todo=x.auto&&x.auto.reply&&!x.teacher;
+    return k?`<span class="iblab ${k==="you"?"you":""}" title="Beltran's check${todo?": a reply is ready for you to send":""}">${{fixed:"Fixed",nobug:"Not a bug",you:"Needs you"}[k]}${todo?" · reply ready":""}</span>`:""};
 function pbBox(){
   const L=[...S.D.pb].sort((a,b)=>(pbDone(a)-pbDone(b))||((pbWhen(b)||0)-(pbWhen(a)||0))),np=L.filter(x=>!pbDone(x)).length;
   // the teacher's own reports (⚠️ Problem in the bottom bar of the dashboard, the class tab or any page; Roger, 13 Nov 2026): "👨‍🏫 You",
@@ -6509,12 +6575,11 @@ function pbBox(){
     const tools=`${x.teacher?"":`<button data-do="pbmsg" data-id="${esc(x.id)}" title="Write to the student: they see your words on a card the next time they open a page">↩ Answer</button>`}<button data-do="pbfix" data-id="${esc(x.id)}" data-v="${x.fixed?"":"1"}" title="${x.teacher?(x.fixed?"Open it again":"Your own report: mark it as done"):x.fixed?"Open it again (an unread ✅ note to the student is taken back)":"The student gets a ✅ note saying it is fixed, the next time they open a page"}">${x.fixed?"↺ Reopen":"✅ Mark as fixed"}</button>${x.fixed?"":`<button data-do="pbclaude" data-id="${esc(x.id)}" title="Copy everything in this report and open the English Lab project, to start a thread that fixes it">🤖 Fix with Beltran</button>`}${x.shot?`<button data-do="pbshot" data-id="${esc(x.id)}">📷 Screenshot</button>`:""}<button data-do="pbdel" data-id="${esc(x.id)}">🗑 Delete</button>`;
     return ibMail("pb-"+esc(x.id),esc(PB_KIND[x.kind]||x.kind),tags,x,gr(x),x.route?" "+route(x.route):"",pbWhen(x),wh,x.text,rest,tools)};
   const x=S.pbOpen&&L.find(y=>y.id===S.pbOpen);
-  if(x)return `<div class="box ibx" id="probs"><button class="g ibback" data-do="pbview" data-id="">‹ All reports</button><div class="pbl">${li(x)}</div></div>`;
-  const st=x=>{if(pbWait(x)&&!pbAns(x))return '<span class="iblab you" title="Beltran fixed it: the answer waits for you to press 📨 Send it">Fixed · send answer</span>';if(x.fixed)return `<span class="iblab">${x.nobug?"Closed":"Fixed"}</span>`;if(pbAns(x))return '<span class="iblab" title="You answered the student">Answered</span>';const k=pbStatus(x.auto),todo=x.auto&&x.auto.reply&&!x.teacher;
-    return k?`<span class="iblab ${k==="you"?"you":""}" title="Beltran's check${todo?": a reply is ready for you to send":""}">${{fixed:"Fixed",nobug:"Not a bug",you:"Needs you"}[k]}${todo?" · reply ready":""}</span>`:""};
+  if(x)return `<div class="box ibx" id="probs"><button class="g ibback" data-do="pbview" data-id="">${S.ibBack?"‹ Inbox":"‹ All reports"}</button><div class="pbl">${li(x)}</div></div>`;
+  const st=pbLab;
   const open=L.filter(x=>!pbDone(x)),done=L.filter(pbDone),row=x=>ibRow(x,"pbview",!pbDone(x)&&!x.seen,x.teacher?"<b>👨‍🏫 You</b>":esc(ibSender(x)),gr(x),esc(PB_KIND[x.kind]||x.kind),x.text,(x.msgs||[]).length,pbWhen(x),st(x));
   return `<div class="box ibx" id="probs"><h2>⚠️ Problem reports <small class="muted">${np?`<b>${np} open</b> · `:""}${L.length} in total</small></h2>`
-    +`<details class="how"><summary>ⓘ How it works</summary><p class="muted">Open a report to read it all and act on it (opening it marks it as read). Students (and the tester) send them with ⚠️ Problem in the bottom bar of any page; so can you (👨‍🏫 You: from the dashboard, the class tab or any page, Beltran looks at it straight away). Each report says where the student was (page and the section on screen), their route and device, and the last errors the page logged (for example an audio file that did not load). 🤖 Fix with Beltran copies the whole report and opens the English Lab project (the app or the browser), where you paste it to start a thread. 💬 Answer sends the student your own message (to explain something, or to ask for more details). ✅ Mark as fixed sends the student a note that it is fixed; Delete can send them a thank-you instead. Under each report, Beltran says where it stands (✅ Fixed, 👍 Not a bug or ✋ Needs you, with what to do first) and suggests a reply: 📨 sends it with one click, ✏️ Edit first lets you change it. The 🔔 in the bottom bar of every page and the 💬 Messages count show the new ones; ✓ Mark all as read clears the counts (open reports stay open, with nothing sent to students).</p></details>`
+    +`<details class="how"><summary>ⓘ How it works</summary><p class="muted">Open a report to read it all and act on it (opening it marks it as read). Students (and the tester) send them with ⚠️ Problem in the bottom bar of any page; so can you (👨‍🏫 You: from the dashboard, the class tab or any page, Beltran looks at it straight away). Each report says where the student was (page and the section on screen), their route and device, and the last errors the page logged (for example an audio file that did not load). 🤖 Fix with Beltran copies the whole report and opens the English Lab project (the app or the browser), where you paste it to start a thread. 💬 Answer sends the student your own message (to explain something, or to ask for more details). ✅ Mark as fixed sends the student a note that it is fixed; Delete can send them a thank-you instead. Under each report, Beltran says where it stands (✅ Fixed, 👍 Not a bug or ✋ Needs you, with what to do first) and suggests a reply: 📨 sends it with one click, ✏️ Edit first lets you change it. The 🔔 in the bottom bar of every page and the 📥 Inbox count show the new ones; ✓ Mark all as read clears the counts (open reports stay open, with nothing sent to students).</p></details>`
     +(open.length?`<ul class="ibl">${open.map(row).join("")}</ul>`:'<p class="muted">No open problem reports. 🎉</p>')
     +(done.length?`<details class="ibdone"><summary>Fixed, closed and answered <small class="muted">(${done.length})</small></summary><ul class="ibl">${done.map(row).join("")}</ul></details>`:"")+`</div>`;
 }
@@ -7912,7 +7977,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     if(li){li.scrollIntoView({block:"center"});li.classList.add("askhi");setTimeout(()=>li.classList.remove("askhi"),2500)}else scrollTo(0,0)},
     gtab:()=>{e.preventDefault();const T=GTABS.find(x=>x[0]===k.t);if(!T)return;let q=S.gsub[k.t];if(!T[3].includes(q))q=T[3][0];
       if(q==="year"){S.year=true;S.reps=false;render();scrollTo(0,0)}else{if(q==="cov")S.cov.auto=true;goPlace(q)}},
-    place:()=>{e.preventDefault();if(k.p==="msgs"){S.msgTab=k.t||null;S.pbOpen=S.sgOpen=null}if(k.p==="cov"&&(t.classList.contains("tile")||t.closest(".gsubs")))S.cov.auto=true;t.classList.contains("back")?navBack(k.p):goPlace(k.p)},hls:()=>{const g=GR.find(x=>x.id===k.g);if(!g)return;const now=(ELWeek.now(g.id)||{}).ls;if(k.ls===now)delete S.hls[g.id];else S.hls[g.id]=k.ls;try{localStorage.setItem(HLS_K,JSON.stringify(S.hls))}catch(e){}render()},
+    place:()=>{e.preventDefault();if(k.p==="msgs"){S.msgTab=k.t||null;S.pbOpen=S.sgOpen=null;S.ibBack=false}if(k.p==="cov"&&(t.classList.contains("tile")||t.closest(".gsubs")))S.cov.auto=true;t.classList.contains("back")?navBack(k.p):goPlace(k.p)},hls:()=>{const g=GR.find(x=>x.id===k.g);if(!g)return;const now=(ELWeek.now(g.id)||{}).ls;if(k.ls===now)delete S.hls[g.id];else S.hls[g.id]=k.ls;try{localStorage.setItem(HLS_K,JSON.stringify(S.hls))}catch(e){}render()},
     hwkfold:()=>{S.hwkShut=!S.hwkShut;try{localStorage.setItem("el_t_hwk",S.hwkShut?"0":"1")}catch(e){}render()},hwkgo:()=>{S.hwkOff=+k.v?S.hwkOff+ +k.v:0;render()},
     bgo:()=>{e.preventDefault();S.tutor="all";S.year=S.reps=false;S.stuBoth=false;
       if(k.p==="qa"){S.qa.ls=k.ls;S.qa.g=k.g;S.g="qa";S.place="home";render();scrollTo(0,0);return}
@@ -8056,9 +8121,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     sgopen:()=>{S.open.add("sugg");S.place="msgs";S.msgTab="sg";S.sgOpen=null;render();$("#sugg").scrollIntoView({behavior:"smooth"})},
     annnew:()=>annDialog(),msgnew:()=>msgDialog(u,k.id),loginmail:()=>loginDialog(u),loginsend:()=>lateAsk(()=>loginSend(u)),msgsend:()=>lateAsk(()=>msgSend(u,k.id)),msgseen:()=>{const inStu=$("#dlg").open;act(api.annSeen(k.id)).then(()=>{if(inStu&&S.P[u])stuPanel(u)})},mtdlg:()=>mtDialog(),mton:()=>mtSave(true),mtoff:()=>mtSave(false),annsend:()=>annAtMs()?annSendNow():lateAsk(annSendNow),annto:()=>{annToggle(k.v);annDialog(true)},
     anndel:()=>{if(confirm("Delete this announcement? Students will no longer see it on their board."))act(api.annDel(k.id))},
-    sgread:()=>act(api.sgRead(k.id,!!k.v)),sgdone:()=>act(api.sgDone(k.id,!!k.v)),msgtab:()=>{S.msgTab=k.t;S.pbOpen=S.sgOpen=null;render()},
-    pbview:()=>{S.pbOpen=k.id||null;const x=k.id&&S.D.pb.find(y=>y.id===k.id);scrollTo(0,0);if(x&&!pbDone(x)&&!x.seen)act(api.pbSeen(x.id));else render()},
-    sgview:()=>{S.sgOpen=k.id||null;const x=k.id&&(S.D.sg||[]).find(y=>y.id===k.id);scrollTo(0,0);if(x&&!x.read&&!sgDone(x))act(api.sgRead(x.id,true));else render()},msgsseen:()=>act(msgsSeen()),sgmsg:()=>sgAnswer(k.id),
+    sgread:()=>act(api.sgRead(k.id,!!k.v)),sgdone:()=>act(api.sgDone(k.id,!!k.v)),msgtab:()=>{S.msgTab=k.t;S.pbOpen=S.sgOpen=null;S.ibBack=false;render()},ibgo:()=>ibGo(k,u),ibk:()=>{S.ibK=k.k;render()},ibg:()=>{S.ibG=k.g;render()},
+    pbview:()=>{S.pbOpen=k.id||null;if(!k.id)ibBackTo();const x=k.id&&S.D.pb.find(y=>y.id===k.id);scrollTo(0,0);if(x&&!pbDone(x)&&!x.seen)act(api.pbSeen(x.id));else render()},
+    sgview:()=>{S.sgOpen=k.id||null;if(!k.id)ibBackTo();const x=k.id&&(S.D.sg||[]).find(y=>y.id===k.id);scrollTo(0,0);if(x&&!x.read&&!sgDone(x))act(api.sgRead(x.id,true));else render()},msgsseen:()=>act(msgsSeen()),sgmsg:()=>sgAnswer(k.id),
     sgmsgok:()=>{if(!S.rpW||!S.rpW.ready())return;const v=S.rpW.vals();lateAsk(()=>{$("#dlg").close();act(sentBack(api.sgMsg(k.id,v),"sgOpen"))})},sgdel:()=>{if(confirm("Delete this suggestion?"))act(api.sgDel(k.id))},
     pbopen:()=>{S.open.add("probs");S.place="msgs";S.msgTab="pb";S.pbOpen=null;render();$("#probs").scrollIntoView({behavior:"smooth"})},
     pbshot:async()=>{const x=S.D.pb.find(y=>y.id===k.id)||{},cap=x.shot==="page"?"Captured by the page when the student pressed “Capture this screen” (it can look slightly different from the real screen; videos and embedded content may be blank).":"An image the student chose or pasted.";

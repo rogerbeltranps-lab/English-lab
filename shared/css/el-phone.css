@@ -199,6 +199,9 @@
   /* a group's 7 tabs and its sub-tabs (teacher.html GTABS, 28 Nov 2026): one row each that scrolls sideways */
   body.tph .gtabs a{font-size:14px;padding:8px 10px 7px}
   body.tph .gsubs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}body.tph .gsubs::-webkit-scrollbar{display:none}
+  /* 📥 Inbox (teacher.html msgsBoxes, 29 Nov 2026): its tabs and its rows of chips are one line each that scrolls sideways */
+  body.tph .msgtabs,body.tph .ibchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.tph .msgtabs::-webkit-scrollbar,body.tph .ibchips::-webkit-scrollbar{display:none}
+  body.tph .msgtabs>*,body.tph .ibchips>*{flex:none;white-space:nowrap}body.tph .msgtabs button{padding:7px 13px;font-size:14px}
   /* the account bar (bell, Sign out) goes to the end of the page, as on the students' pages */
   body.tph #el-cloud-bar{position:static!important;margin:16px 0 0;border-radius:14px!important;flex-wrap:wrap;justify-content:center}
 }
