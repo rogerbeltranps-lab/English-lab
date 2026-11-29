@@ -423,6 +423,23 @@ window.elIsGrammar=k=>/^(grammar([A-Z]\w*)?|vocabEx)$/.test(String(k||""));
 // with a 💬 Expressions tab (vocabEx, 16 Nov 2026: 2 ESO LP1 has no grammar step, only Expressions).
 window.EL_CORRECT_GRAMMAR=["2eso/free-time-live/getting-started","2eso/free-time-live/what-are-they-doing","2eso/free-time-live/now-or-usually","2eso/free-time-live/likes-and-screen-tips","2eso/free-time-live/write-your-vlog-script",
   "4eso/seasons-and-celebrations/celebrations-around-the-world","4eso/seasons-and-celebrations/where-traditions-come-from","4eso/seasons-and-celebrations/plan-the-day","4eso/seasons-and-celebrations/write-to-the-head-teacher"];
+// 📽 Class presentations (Roger, 29 Nov 2026: "I want to be able to see the presentations, I need them on a page very well organised and make
+// sure this will be one of the requirements when we do the templates for importing LS"): what one learning path (an EL_CATALOG activity)
+// shows the whole class, for the dashboard's 📽 Presentations page (teacher.html presPage). Every grammar or 💬 Expressions step of a page in
+// EL_CORRECT_GRAMMAR (📘 Grammar / Expressions together, shared/correct/ tab=<step>) and, on every LS2-on page, its 📖 Reading and 📝 Reading
+// log (Read together, tab=read / log), in the order of the path's tabs (EL_SECTIONS); then the older grammar slide decks (EL_SLIDES, LS1).
+// [{kind: grammar|expr|read|log|slides, tab, name (the tab's), topic (the step's title, EL_STEP_TITLES, when loaded), ls, lp, url (from the site root)}]. A new LS appears by itself once its pages are in
+// EL_CORRECT_GRAMMAR and EL_SECTIONS (gen-sections.js).
+window.EL_SLIDES=[{a:"2eso/present-simple-grammar",title:"Present Simple",href:"lab/grammar/2eso-present-simple.html"},
+  {a:"4eso/grammar-phrasal-verbs",title:"Present Simple & phrasal verbs",href:"lab/grammar/4eso-present-simple-phrasal-verbs.html"},
+  {a:"4eso/ls2-celebrations-around-the-world",title:"Customs & dates",href:"lab/grammar/4eso-present-simple-customs.html"}];
+window.elPresentations=function(a){const out=[],m=/^([24]eso\/(?!my-real-routine\/|towards-nativeness\/)[a-z0-9-]+)\/([a-z0-9-]+)\.html$/.exec((a&&a.path)||"");
+  if(m&&!a.checkpoint&&!a.optional){const gram=(window.EL_CORRECT_GRAMMAR||[]).includes(m[1]+"/"+m[2]);
+    ((window.EL_SECTIONS||{})[a.id]||[]).forEach(([id,name])=>{
+      const kind=gram&&window.elIsGrammar(id)?id==="vocabEx"?"expr":"grammar":id==="read"||id==="log"?id:null;
+      const t=((window.EL_STEP_TITLES||{})[a.id]||{})[id];if(kind)out.push({kind,tab:id,name,topic:t&&t[1]||"",ls:m[1],lp:m[2],url:"shared/correct/index.html?ls="+m[1]+"&lp="+m[2]+"&tab="+id})})}
+  window.EL_SLIDES.filter(x=>a&&x.a===a.id).forEach(x=>out.push({kind:"slides",name:x.title,topic:x.title,url:x.href}));
+  return out};
 // "LP3" in the group's plan → its learning path ("LP3 Where traditions come from" somewhere in the plan): {"3": activity}
 window.elLpNumMap=function(ls,p,gi){const m={},acts=(window.EL_CATALOG||[]).filter(a=>a.ls===ls),sh=x=>String(x).split(/[:(]/)[0].trim().toLowerCase();
   ((p&&p.rows)||[]).forEach(r=>String(r.g?r.g[gi]||"":r.what||"").replace(/LP(\d+) ([A-Z][^(\n·]*)/g,(_,n,name)=>{const nm=name.trim().toLowerCase(),a=acts.find(y=>sh(y.title).startsWith(nm)||nm.startsWith(sh(y.title)));if(a&&!m[n])m[n]=a}));
@@ -851,7 +868,7 @@ window.elPhoneTabs=function(o){
 // groups, "tn" ✦ Towards Nativeness (only when the dashboard has it).
 // In five blocks (Roger, 28 Nov 2026: "It's too messy… I dont want you to delete any one at all, only organize it better like other
 // similar webs do"; he approved the proposal with "go"): every day (Announcement, Home, Time plan, Flashcards) · My groups ·
-// To check (📥 Inbox, Corrections, Possible problems; Roger, 29 Nov 2026: "I want messages in the to check section menu") · Teaching (Learning situations, Questions, Class results) · Resources (Materials, Practise,
+// To check (📥 Inbox, Corrections, Possible problems; Roger, 29 Nov 2026: "I want messages in the to check section menu") · Teaching (Learning situations, Questions, Class results) · Resources (Materials, 📽 Presentations, Practise,
 // Games, Reference) · Tools (Timetable, Online, Maintenance, How it works). Nothing was removed, only moved.
 window.EL_TMENU=[
   ["ann","📣","Announcement",{do:"annnew"},"Send a message to one group, a whole course, every group or some students. Sent ones are in 📥 Inbox › 📣 Announcements","ann"],
@@ -871,6 +888,7 @@ window.EL_TMENU=[
   ["rlab","📄","Report lab",{g:"rlab"},"Every group's term reports on one page: rebuild them, show the draft, publish the final version, only the level and the PDF for ESFERA, for all the groups at once"],
   "lab:Resources",
   ["mat","📚","Materials",{g:"mat"},"Class games, paper worksheets and study PDFs of every LS"],
+  ["pres","📽","Presentations",{g:"pres"},"Every class presentation of every LS (📘 Grammar, 💬 Expressions and 📖 Reading together, grammar slides), to open without class mode"],
   ["practise","🎯","Practise",{href:"lab/practice.html"},"The students' Practise, at every level"],
   ["games","🎲","Games",{href:"lab/"},"The vocabulary and grammar games"],
   ["ref","📖","Reference",{g:"ref"},"Competences, criteria (also cross-curricular), grammar and lexicon across 1r–4t ESO, and the LS where each is worked"],
