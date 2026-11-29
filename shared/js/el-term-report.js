@@ -379,9 +379,12 @@
     C.lss.forEach((l, li) => l.pts.forEach(pt => { const i = pts.length, { pct } = elTrepPct(pt, ctx), was = prev[i], ev = evidence(ctx, pt);
       const e0 = ev.find(x => x.k !== "fpok" && x.k !== "fpgo" && strip(x.fix).trim()), ek = e0 ? e0.k : null, speak = !e0 && pct != null && pct < 60 && pt.src.some(s => s.d);
       // a line written by the drafts (they read the learning paths' answers, the page does not) stays while its % is the same
-      const keep = was && was.line && was.pct === pct && !ctx.lp, line = keep ? was.line : lineOf(pct, ev, L, pt);
+      // in the language asked for (the report opens in Catalan for everyone since 29 Nov 2026): the saved line only when it is in that language
+      const keep = was && was.line && was.pct === pct && !ctx.lp, pl = (ctx.prev && ctx.prev.lang) === "ca" ? "ca" : "en",
+        wasIn = k => !keep ? null : pl === k ? was.line : k === "ca" && was.ca ? was.ca : null,
+        line = wasIn(L) || lineOf(pct, ev, L, pt);
       // every English sentence has its Catalan, for the butlletí de notes (Roger, 28 Nov 2026: "per every sentence that we build in English we need the catalan version")
-      const lineCa = L === "ca" ? line : keep && was.ca ? was.ca : lineOf(pct, ev, "ca", pt);
+      const lineCa = L === "ca" ? line : wasIn("ca") || lineOf(pct, ev, "ca", pt);
       pts.push({ i, ls: li, t: pt[L] || pt.en, pct, line, ek, speak }); ptsCa.push({ i, ls: li, t: pt.ca || pt.en, pct, line: lineCa, ek, speak }); }));
     // progress (formative): first tries against the latest answers of every auto-checked step taught (the learning paths' stores)
     let f = 0, l = 0, m = 0; Object.values(ctx.pg || {}).forEach(ls => Object.entries(ls || {}).forEach(([key, v]) => { let s; try { s = typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return; }

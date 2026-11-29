@@ -391,8 +391,8 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=3"></script>
-<script src="shared/js/el-term-report.js?v=20261128j"></script>
+<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=4"></script>
+<script src="shared/js/el-term-report.js?v=20261129c"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
 <script src="lab/game/decks/index.js"></script>
@@ -4850,6 +4850,10 @@ function repPublish(gid,on,k=repTerm()){const g=GR.find(x=>x.id===gid);if(!g)ret
 // ✅ Final version (Roger, 28 Nov 2026: "the button to say that the current reports are the last version (even though I must be able to do any
 // changes I want)"): teams/{group}.repFinal.t1 = when. Students then see the saved report as it is, labelled final (no "draft", no live
 // build). Nothing is locked: 🔄 Rebuild still rewrites any report, and ✏️ Back to draft sets it back to null.
+// 🔢 only the level (Roger, 29 Nov 2026: "al term report posa la opció de posar només el nivell d'assoliment"): teams/{group}.repLv.{term} = true;
+// the student's report then shows each level (NA–AE in words) with no mark out of 10, no points and no % (today.html S.repLv)
+function repLvSet(gid,on,k=repTerm()){const t=S.D.tm[gid]=S.D.tm[gid]||{};t.repLv=Object.assign({},t.repLv,{[k]:on||null});
+  const p=put(["teams",gid],{repLv:{[k]:on||null}});render();if(p)p.catch(e=>alert("Could not save it: "+e.message))}
 function repFinal(gid,on,k=repTerm()){const g=GR.find(x=>x.id===gid);if(!g)return;const nm=repTName(k);
   if(!confirm(on?`Publish the final version of the ${repTNs(k)} of ${g.name}?\n\nEvery student sees their report as it is now, as the final version (no "draft"), on their board, and it no longer changes with their work. You can still 🔄 rebuild any report or go back to draft.`
     :`Take the ${repTNs(k)} of ${g.name} back to draft?\n\nStudents still see them, labelled draft again, and they change with their work.`))return;
@@ -4971,6 +4975,8 @@ function repView(grp,studs,place){repLoad();(REPS.studs=REPS.studs||{})[grp.id]=
       ?pill("#dcfce7","#166534",`✅ Final version published ${when(fin)}: every student of ${esc(grp.name)} sees their final report on their board. A 🔄 Rebuild still changes it.`)+`<button class="chip" data-do="repfin" data-g="${grp.id}" data-v="0">✏️ Back to draft</button><button class="chip" data-do="reppub" data-g="${grp.id}" data-v="0">🔒 Hide</button>`
       :pub?pill("#fef3c7","#92400e",`📣 Draft shown to students since ${when(pub)}: they check it, finish what is missing and tell you about any mistake (⚠️ Report a problem). It changes with their work.`)+btn("repfin",1,"#166534","✅ Publish the final version")+`<button class="chip" data-do="reppub" data-g="${grp.id}" data-v="0">🔒 Hide</button>`
       :pill("#f1f5f9","#334155","🔒 Students can't see their report yet.")+btn("reppub",1,"#b45309","📣 Show them the draft")+btn("repfin",1,"#166534","✅ Publish the final version")}</div>`;
+  const lvOn=!!(((S.D.tm[grp.id]||{}).repLv||{})[K]),lvBar=`<div class="bar" role="group" aria-label="What students see" style="margin:0 0 10px;gap:6px;align-items:center"><span>🔢 Students see:</span>`
+    +`<button class="chip${lvOn?"":" on"}" data-do="replv" data-g="${grp.id}" data-v="0" aria-pressed="${!lvOn}">The level and the mark (Very good · 8.6)</button><button class="chip${lvOn?" on":""}" data-do="replv" data-g="${grp.id}" data-v="1" aria-pressed="${lvOn}">Only the level (Very good)</button></div>`;
   const rb=REPS.rb===grp.id,dn=REPS.done&&REPS.done.g===grp.id&&(REPS.done.k||"t1")===K?REPS.done:null;
   // which report: Term 1, 2, 3 or the final one of the year; a dot on the ones students can see
   const tPub=k=>((S.D.tm[grp.id]||{}).repPub||{})[k],tBar=`<div class="bar" role="group" aria-label="Which report" style="margin:2px 0 10px;gap:6px">${REP_TS.map(([k,l])=>`<button class="chip${k===K?" on":""}" data-do="repterm" data-v="${k}" aria-pressed="${k===K}">${esc(l)}${tPub(k)?` <small title="Students can see it">${((S.D.tm[grp.id]||{}).repFinal||{})[k]?"✅":"📣"}</small>`:""}</button>`).join("")}</div>`;
@@ -4980,7 +4986,7 @@ function repView(grp,studs,place){repLoad();(REPS.studs=REPS.studs||{})[grp.id]=
     +`<span class="muted" style="font-size:13px">${dn?`✅ ${dn.one||dn.n===1?"1 report":dn.n+" reports"} ${dn.back?"put back":"rebuilt"} ${esc(new Date(dn.at).toTimeString().slice(0,5))}.`:"Works out every report again from the students' work, with fixed sentences in your voice (no AI): the lines that quote their mistakes and this list too. The reports it replaces are kept."}</span>`
     +`<button class="chip" data-do="esfopen" data-g="${grp.id}" style="margin-left:auto" title="Every student's competences, criteria and mark (NA–AE, 0–10, 0–4) and the comment, one page each, sorted by first surname, to post the marks on ESFERA">🖨 PDF for ESFERA</button>`
     +`<button class="chip" data-do="repbak" data-g="${grp.id}" ${REPS.rb?"disabled":""} title="The reports as they were before each 🔄 Rebuild: put them back if something went wrong">↩ Earlier versions</button></div>`+(DEMO?"":repBakBox(grp));
-  return back+`<div class="box"><h2>📄 ${esc(repTNs(K).replace(/^f/,"F"))} · ${esc(grp.name)}</h2>${tBar}${tNote}${pubBar}${rbBar}<p class="muted">🟢 ${n("steady")} steady · 🟡 ${n("behind")} behind · 🟠 ${n("last")} last minute · 🔴 ${n("none")} nothing done.</p>`
+  return back+`<div class="box"><h2>📄 ${esc(repTNs(K).replace(/^f/,"F"))} · ${esc(grp.name)}</h2>${tBar}${tNote}${pubBar}${lvBar}${rbBar}<p class="muted">🟢 ${n("steady")} steady · 🟡 ${n("behind")} behind · 🟠 ${n("last")} last minute · 🔴 ${n("none")} nothing done.</p>`
     +`<div style="overflow-x:auto"><table class="t"><thead><tr><th>Student</th><th>How they worked</th><th>Done</th><th>In the class week</th><th>Last minute</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
 // 🖨 PDF for ESFERA (Roger, 29 Nov 2026: "when I do the reports, a pdf document (if I choose the option, where I can choose English, Catalan
 // or both) is created with the comments organized by the first surname of the students… Each student should have Competences worked, criteria
@@ -5010,7 +5016,7 @@ function esfData(grp,studs,K){const lss=EL_LS.filter(l=>l.course===grp.course),i
     return {s,comps,mark}})}
 function esfOpen(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTerm(),ch=(d,v,on,l)=>`<button class="chip${on?" on":""}" data-do="${d}" data-g="${gid}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
   dlg(`<h3>🖨 PDF for ESFERA · ${esc(g.name)} · ${esc(K==="y"?"Whole year":(REP_TS.find(([k])=>k===K)||[,""])[1])}</h3>`
-    +`<p class="muted">One student per page, sorted by first surname: each competence worked and its criteria with the level (NA–AE), the mark out of 10 and out of 4, the ${K==="y"?"year":"term"} mark the same way, and the comment.</p>`
+    +`<p class="muted">One student per page, sorted by first surname: each competence worked and its criteria with the level (NA–AE), the mark out of 10 and out of 4, the ${K==="y"?"year":"term"} mark the same way, the PI and the adaptations made (never a need), and the comment.</p>`
     +`<div class="bar" style="gap:6px;align-items:center"><span>Language:</span>${ch("esflang","en",ESF.lang==="en","English")}${ch("esflang","ca",ESF.lang==="ca","Català")}${ch("esflang","both",ESF.lang==="both","Both")}</div>`
     +`<div class="bar" style="gap:6px;align-items:center"><span>0–4:</span>${ch("esfn4","dec",ESF.n4!=="whole","with decimals (mark ÷ 2.5)")}${ch("esfn4","whole",ESF.n4==="whole","whole numbers (NA 1 · AS 2 · AN 3 · AE 4)")}</div>`
     +`<div class="row"><button data-do="esfgo" data-g="${gid}" style="background:#166534;color:#fff">🖨 Make the PDF</button> <span class="muted">It opens in a new tab: choose <b>Save as PDF</b> in the print window.</span></div>`)}
@@ -5028,13 +5034,17 @@ function esfMake(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const K=repTer
     const cE=R.lang==="en"?tx(R.comment):"",cC=tx(R.commentCa||(R.lang==="ca"?R.comment:""));let h="";
     if(en)h+=`<h4>Comment</h4><p>${cE?esc(cE):cC?`<i>${esc(cC)}</i> <small class="muted">(this student's report is in Catalan)</small>`:"–"}</p>`;
     if(ca)h+=`<h4>Comentari</h4><p>${cC?esc(cC+piCa(s)):"–"}</p>`;return h};
-  const mk=x=>{const M=x.mark,why=[M.net==="near"?"🤏 "+f1(M.base)+" → 5":M.net?"🛟 "+f1(M.base)+" → 5":"",M.b?f1(M.base)+" + "+elNum(M.b,"en")+" ⭐":""].filter(Boolean).join(" · ");
+  // no 🛟 / 🤏 note (Roger, 29 Nov 2026: "no posis allò del 4,7 que arriba al 5, ja que això no és oficial sinó una decisió personal"): the mark as the website shows it
+  const mk=x=>{const M=x.mark,why=M.b&&!M.net?f1(M.base)+" + "+elNum(M.b,"en")+" ⭐":"";
     return `<tr class="avg"><td><b>${K==="y"?two("Year mark","Nota del curs"):two("Term "+K.slice(1)+" mark","Nota del "+({t1:"1r",t2:"2n",t3:"3r"}[K]||"")+" trimestre")}</b>${why?`<div class="ct">${esc(why)}</div>`:""}</td>${cells(M.m)}</tr>`};
   const page=x=>{const s=x.s,R=RD[String(s.email||"").toLowerCase()];
     const rows=x.comps.map(c=>`<tr class="comp"><td><b>${esc(compName(c.k))}</b></td>${cells(c.m)}</tr>`+c.crits.map(z=>`<tr class="crit"><td>${two("Criterion","Criteri")} ${esc(z.c)}<div class="ct">${esc(elCriterion(g.course,z.c)||"")}</div>${(z.by||[]).map(b=>{const d=elDegree(Math.round(b.m*10)/10),I=esfInd(b.l.id,z.c,d);
         if(!I)GAPS.add(`${window.elLsNum?elLsNum(b.l):b.l.id} ${z.c}`);
         return `<div class="ind"><b>${esc(window.elLsNum?elLsNum(b.l):b.l.id)} · ${two("Indicator","Indicador")} ${d}:</b> ${I?esc(I.t)+(I.ca?"":` <i>(${two("no Catalan version yet","encara sense versió en català")})</i>`):`<i>${two("no indicator yet","encara sense indicador")}</i>`}</div>`}).join("")}</td>${cells(z.m)}</tr>`).join("")).join("");
-    return `<section><div class="hd"><b>${esc(g.name)} · English · ${esc(tName)}</b><span>ESFERA</span></div><h2>${esc(fullName(s))}</h2>`
+    // 🤝 the plan (PI) and the adaptations made, never a need (el-inclusion.js EL_INC_PLAN_NAME, elIncShown)
+    const pl=incProf(s).filter(k=>(window.EL_INC_PLAN_NAME||{})[k]).map(k=>EL_INC_PLAN_NAME[k]),ad=window.elIncShown?elIncShown(incOf(s)).map(k=>EL_INC_SHOW[k]):[];
+    const inc=pl.length||ad.length?`<div class="inc">${pl.map(p=>`<b>${esc(two(p[1],p[0]))}</b>`).join(" · ")}${ad.length?`<div>${two("Adaptations made","Adaptacions dutes a terme")}:</div><ul>${ad.map(a=>`<li>${esc(two(a[1],a[0]))}</li>`).join("")}</ul>`:""}</div>`:"";
+    return `<section><div class="hd"><b>${esc(g.name)} · English · ${esc(tName)}</b><span>ESFERA</span></div><h2>${esc(fullName(s))}</h2>${inc}`
       +(x.comps.length?`<table><thead><tr><th>${two("Competences worked and criteria","Competències treballades i criteris")}</th><th>${two("Level","Nivell")}</th><th class="n">0–10</th><th class="n">0–4${ESF.n4==="whole"?"":"<br><small>÷ 2.5</small>"}</th></tr></thead><tbody>${rows}${mk(x)}</tbody></table>`
         :`<p class="muted">${two("No marks yet.","Encara no hi ha notes.")}</p>`)
       +`<div class="cm">${cmt(s,R)}</div><div class="ft">© ${new Date().getFullYear()} Roger Beltran · English Lab · All rights reserved</div></section>`};
@@ -5046,7 +5056,7 @@ section{max-width:800px;margin:0 auto;padding:18px 16px;page-break-after:always;
 .hd{display:flex;justify-content:space-between;border-bottom:2px solid #1d4ed8;padding-bottom:5px;margin-bottom:10px}.hd b{font-size:14px}h2{font-size:17px;margin:0 0 8px}
 table{width:100%;border-collapse:collapse}th{background:#f1f5f9;text-align:left;padding:5px 7px;font-size:11px}th.n,td.n{text-align:center;width:58px}
 td{padding:4px 7px;border-bottom:1px solid #e2e8f0;vertical-align:top}tr{page-break-inside:avoid;break-inside:avoid}tr.comp td{background:#f8fafc;border-top:1px solid #cbd5e1}tr.crit td:first-child{padding-left:18px}
-.ct{color:#64748b;font-size:9.5px;line-height:1.3;margin-top:1px}.ind{color:#1e3a8a;font-size:9.5px;line-height:1.3;margin-top:2px}.ind b{font-weight:600}.lv{color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;font-size:11px}
+.ct{color:#64748b;font-size:9.5px;line-height:1.3;margin-top:1px}.ind{color:#1e3a8a;font-size:9.5px;line-height:1.3;margin-top:2px}.ind b{font-weight:600}.lv{color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;font-size:11px}.inc{border:1px solid #c7d2fe;background:#eef2ff;border-radius:8px;padding:5px 10px;margin:0 0 8px;font-size:11px;page-break-inside:avoid;break-inside:avoid}.inc ul{margin:2px 0 0;padding-left:18px}
 tr.avg td{background:#eff6ff;border-top:2px solid #1d4ed8;font-size:13px}.cm{margin-top:10px;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;page-break-inside:avoid;break-inside:avoid}
 .cm h4{margin:0 0 2px;font-size:10.5px;color:#475569;text-transform:uppercase;letter-spacing:.04em}.cm p{margin:0 0 7px}.muted{color:#64748b}.ft{color:#94a3b8;font-size:9.5px;margin-top:8px;text-align:right}
 @media print{.top{display:none}section{padding:0;max-width:none}body{font-size:10.5px}td{padding:2px 6px}th{padding:3px 6px}.ct,.ind{font-size:8px;line-height:1.2}.gaps{display:none}h2{font-size:15px;margin:0 0 5px}.hd{margin-bottom:6px}tr.avg td{font-size:12px}.cm{margin-top:6px;padding:5px 8px}.cm p{margin:0 0 4px}.lv{font-size:10px;padding:0 6px}}
@@ -8019,7 +8029,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     lspick:()=>{const l=EL_LS.find(x=>x.id===k.ls);if(!l)return;S.ls=l.id;S.year=S.reps=false;S.stuBoth=false;if(S.place==="students"&&!termLss([l],S.term,S.g).length)S.term="t"+lsTerm(l);render()},
     lsboth:()=>{S.stuBoth=true;render()},
     tclose:()=>tclosePanel(k.g,+k.n),tcsave:()=>tcloseSet(k.g,+k.n,k.d),tcopen:()=>{if(confirm("Reopen this term? Everything ticked goes back into its own term."))tcloseSet(k.g,+k.n,null)},
-    tform:()=>tformSet(+k.n,k.v),yearview:()=>{S.year=true;render();scrollTo(0,0)},repview:()=>{S.reps=true;render();scrollTo(0,0)},repclose:()=>{S.reps=false;render();scrollTo(0,0)},reprb:()=>repRebuild(k.g),esfopen:()=>esfOpen(k.g),esflang:()=>{ESF.lang=k.v;esfSave();esfOpen(k.g)},esfn4:()=>{ESF.n4=k.v;esfSave();esfOpen(k.g)},esfgo:()=>esfMake(k.g),reprb1:()=>repRebuild(k.g,k.v),repbak:()=>repBakLoad(k.g),repbakx:()=>{REPS.bak=null;render()},repback:()=>repRestore(k.g,k.v),repfin:()=>repFinal(k.g,k.v==="1"),repterm:()=>{repTermSet(k.v);render()},reppub:()=>repPublish(k.g,k.v==="1"),
+    tform:()=>tformSet(+k.n,k.v),yearview:()=>{S.year=true;render();scrollTo(0,0)},repview:()=>{S.reps=true;render();scrollTo(0,0)},repclose:()=>{S.reps=false;render();scrollTo(0,0)},reprb:()=>repRebuild(k.g),esfopen:()=>esfOpen(k.g),replv:()=>repLvSet(k.g,k.v==="1"),esflang:()=>{ESF.lang=k.v;esfSave();esfOpen(k.g)},esfn4:()=>{ESF.n4=k.v;esfSave();esfOpen(k.g)},esfgo:()=>esfMake(k.g),reprb1:()=>repRebuild(k.g,k.v),repbak:()=>repBakLoad(k.g),repbakx:()=>{REPS.bak=null;render()},repback:()=>repRestore(k.g,k.v),repfin:()=>repFinal(k.g,k.v==="1"),repterm:()=>{repTermSet(k.v);render()},reppub:()=>repPublish(k.g,k.v==="1"),
     stuterm:()=>{S.term=k.t;const g=GR.find(x=>x.id===S.g),inT=g?termLss(EL_LS.filter(l=>l.course===g.course),k.t,g.id):[];
       if(inT.length&&!inT.some(l=>l.id===S.ls)){const mine=l=>elLsForGroup(l,S.D.ls[l.id],S.g);S.ls=(inT.filter(l=>mine(l)&&(S.D.ls[l.id]||{}).status==="open").pop()||inT.filter(mine).pop()||inT[inT.length-1]).id}
       render()},
