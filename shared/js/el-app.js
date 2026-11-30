@@ -191,7 +191,12 @@
     let s = $(".sidebar>nav.elside,.sidebar>nav.eltm");
     if (!s) { s = document.createElement("nav"); s.setAttribute("aria-label", "Menu"); tabs.after(s); }
     // the teacher: the dashboard's menu (elTeacherMenu), under the dashboard's name
-    const tm = tmUse(), br = $(".sidebar>.brand");
+    const tm = tmUse(), sb0 = $(".sidebar");
+    // the teacher after a first drawing for a student (el_who of a student, or the student view, on this browser): the icon strip of the
+    // students' menu (elMiniRail) is undone, so the dashboard's menu is the full column with its brand, not a strip with "English with Roger"
+    if (tm && sb0) { const top = sb0.querySelector(":scope>.elmtop"); if (top) { const b0 = top.querySelector(".brand"); if (b0) top.before(b0); top.remove(); }
+      sb0.classList.remove("elopen"); document.body.classList.remove("elmini"); }
+    const br = $(".sidebar>.brand");
     s.className = tm ? "eltm" : "elside";
     if (br) { if (br.dataset.en == null) { br.dataset.en = br.textContent; br.dataset.h = br.getAttribute("href") || ""; }
       br.textContent = tm ? "Teacher dashboard" : br.dataset.en; br.setAttribute("href", tm ? ROOT + "teacher.html" : br.dataset.h); }

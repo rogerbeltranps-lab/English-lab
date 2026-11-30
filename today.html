@@ -430,7 +430,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-fp-rubrics.js?v=20261127b"></script>
 <script src="shared/js/el-plan.js"></script>
 <script src="shared/js/el-flashdeck.js?v=20261127w"></script><script src="shared/js/el-mascot.js?v=20261126b"></script>
-<script src="shared/js/el-term-report.js?v=20261129d"></script>
+<script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
 <script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=4"></script>
@@ -2185,6 +2185,10 @@ const repFin=(k="t1")=>!!(((D&&D.tm)||{}).repFinal||{})[k],repDr=(k="t1")=>repFi
 // a later term's report exists once that term has started (Term 1 and the year always)
 const repStarted=k=>k==="t1"||k==="y"||EL_TERMS.findIndex(x=>x.id===elTerm())>=EL_TERMS.findIndex(x=>x.id===k);
 const repOk=(k="t1")=>repStarted(k)&&!!(DEMO||AS||all()||(window.EL_REP_ON&&(window.EL_REP_TERM||"t1")===k)||repPub(k));
+// what a student is shown (Roger, 30 Nov 2026: "els alumnes no haurien de tenir el draft del 2trimestre"): only a report Roger has shown or
+// published. The 👁 student view lists the same (tabs, cards, the switch), so it never shows Roger a report students can't see; it can still
+// open any report straight from the dashboard's 📄 Term reports list (repOk).
+const repSeen=(k="t1")=>repStarted(k)&&!!(DEMO||all()||(window.EL_REP_ON&&(window.EL_REP_TERM||"t1")===k)||repPub(k));
 // the board's chips: every report Roger has published, the newest first
 const repChip=cls=>all()?"":REP_TS.filter(k=>repPub(k)).reverse().map(k=>`<a class="${cls}" href="${repHash(k)}">📄 ${repMy(k)}${repDr(k)}</a>`).join("");
 const repTxt=s=>esc(s).replace(/&lt;(\/?)i&gt;/g,"<$1i>");   // the draft's lines: plain text with <i> only
@@ -2230,7 +2234,7 @@ function yearMark(ps){const m=termMark(yearPcs(ps));if(m==null)return {m};const 
   w=ts.reduce((a,[n])=>a+n,0),b=w?Math.round(ts.reduce((a,[n,x])=>a+n*(x.b||0),0)/w*100)/100:0,yy=Math.min(10,m+b);
   return {m:(INC().net||INC().near)&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy,base:m,b,ts}}   // 🛟🤏 every term passed (safety net or Almost there) = the year is not under 5
 // the reports this page can open (the teacher's student view: all four), as chips at the top when there is more than one
-function repSwitch(term){const ks=REP_TS.filter(k=>repOk(k));if(ks.length<2)return "";
+function repSwitch(term){const ks=REP_TS.filter(k=>repSeen(k)||k===term);if(ks.length<2)return "";
   return `<div class="pgterms rpsw" style="margin:0 0 10px" role="group" aria-label="${t("Informe","Report")}">${ks.map(k=>`<a class="pgt${k===term?" on":""}" href="${repHash(k)}"${k===term?' aria-current="page"':""}><b>${k==="y"?"🎓 "+t("Final del curs","Final, whole year"):esc(tmName(+k.slice(1)))}</b><small>${repDr(k)?t("esborrany","draft"):t("versió final","final version")}</small></a>`).join("")}</div>`}
 function reportPlace(lss,ls){
   const course=all()?ls.course:((EL_GROUPS.find(x=>x.id===D.me.group)||{}).course||ls.course),term=repTerm(),tn=term==="y"?0:+term.slice(1);
@@ -2400,11 +2404,11 @@ function howCard(tm,course){
 const PGT=[["overview","progress","⭐","Resum","Overview"],["act","progress-activities","✅","Les meves activitats","My activities"],["sk","progress-skills","💪","Les meves destreses","My skills"],
   ["comp","progress-competences","🧩","Les meves competències","My competences"],["marks","marks","📊","Les meves notes","My marks"],["rep","progress-reports","📄","Els meus informes","My reports"]];
 const pgTab=()=>{const k=({"progress-activities":"act","progress-skills":"sk","progress-competences":"comp","progress-reports":"rep"})[location.hash.slice(1)];
-  return k==="rep"&&!REP_TS.some(k=>repOk(k))?"overview":k||(placeNow()==="marks"?"marks":"overview")};
+  return k==="rep"&&!REP_TS.some(k=>repSeen(k))?"overview":k||(placeNow()==="marks"?"marks":"overview")};
 const pgCourse=ls=>all()?ls.course:((EL_GROUPS.find(x=>x.id===D.me.group)||{}).course||ls.course);
 const pgNow=()=>EL_TERMS.findIndex(x=>x.id===elTerm())+1||1;
 function pgTabs(ls,right){const cur=pgTab(),n=all()?0:howOpen(howCalc(pgNow(),pgCourse(ls)));
-  return `<div class="pgtop"><nav class="pgtabs" aria-label="${t("El meu progrés","My progress")}">${PGT.filter(x=>x[0]!=="rep"||REP_TS.some(k=>repOk(k))).map(([k,h,i,ca,en])=>`<a href="#${h}" class="${k===cur?"on":""}"${k===cur?' aria-current="page"':""}><span aria-hidden="true">${i}</span> ${t(ca,en)}${k==="act"&&n?` <b class="pgbadge">${n}</b>`:""}</a>`).join("")}</nav>${right||""}</div>`}
+  return `<div class="pgtop"><nav class="pgtabs" aria-label="${t("El meu progrés","My progress")}">${PGT.filter(x=>x[0]!=="rep"||REP_TS.some(k=>repSeen(k))).map(([k,h,i,ca,en])=>`<a href="#${h}" class="${k===cur?"on":""}"${k===cur?' aria-current="page"':""}><span aria-hidden="true">${i}</span> ${t(ca,en)}${k==="act"&&n?` <b class="pgbadge">${n}</b>`:""}</a>`).join("")}</nav>${right||""}</div>`}
 function progressPlace(lss,ls){
   const course=pgCourse(ls),mine=EL_LS.filter(l=>l.course===course);
   const map=(window.EL_COMP_MAP||{})[course]||{},nT=EL_TERMS.length,N=Math.max(mine.length,...Object.keys(map).map(Number).filter(n=>n>0),0);
@@ -2420,7 +2424,7 @@ function progressPlace(lss,ls){
   if(tab==="rep")return head+pgReports();
   return head+pgOverview(lss,ls,course,now)}
 // 📄 My reports: one card per report the student can open (Term 1 now)
-const pgRepCard=()=>REP_TS.filter(k=>repOk(k)).reverse().map(k=>`<a class="pgrep" href="${repHash(k)}"><span aria-hidden="true">${k==="y"?"🎓":"📄"}</span><span><b>${repMy(k)}${repDr(k)}</b><small>${k==="y"?t("totes les competències del curs, la nota del curs, la teva feina de cada dia i el comentari del professor","every competence of the year, your year mark, your daily work and your teacher's comment"):t("criteris, gramàtica i vocabulari, la teva feina de cada dia i el comentari del professor","criteria, grammar and vocabulary, your daily work and your teacher's comment")}</small></span><span aria-hidden="true">→</span></a>`).join("");
+const pgRepCard=()=>REP_TS.filter(k=>repSeen(k)).reverse().map(k=>`<a class="pgrep" href="${repHash(k)}"><span aria-hidden="true">${k==="y"?"🎓":"📄"}</span><span><b>${repMy(k)}${repDr(k)}</b><small>${k==="y"?t("totes les competències del curs, la nota del curs, la teva feina de cada dia i el comentari del professor","every competence of the year, your year mark, your daily work and your teacher's comment"):t("criteris, gramàtica i vocabulari, la teva feina de cada dia i el comentari del professor","criteria, grammar and vocabulary, your daily work and your teacher's comment")}</small></span><span aria-hidden="true">→</span></a>`).join("");
 const pgReports=()=>pgRepCard()||`<div class="box"><p class="muted" style="margin:0">${t("Els teus informes sortiran aquí quan el professor te'ls ensenyi.","Your reports will show here when your teacher shares them.")}</p></div>`;
 // ⭐ Overview: how am I doing, at a glance. Row 1: 📊 my LS mark so far · 📋 how I'm working · 👉 what to do next. Row 2: 💪 my skills · 🏆 my points
 function pgOverview(lss,ls,course,now){const H=all()?null:howCalc(now,course);

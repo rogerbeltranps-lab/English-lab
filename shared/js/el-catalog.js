@@ -13,6 +13,9 @@
 // steps: final-product steps (id, title) whose hand-ins (state.steps in the page's key) the dashboard shows; pieces: product-pieces key.
 // mode: "practice" = repeatable, "once" = can be submitted a single time.
 // self: the id of the LS's self-assessment panel (shared/js/el-self.js, on the Reflect page; Roger, 2 Nov 2026): the dashboard's Self-assessment box reads it.
+// 🕒 The time in class mode and in every full screen (shared/js/el-clock.js; Roger, 30 Nov 2026): every page with this file gets it.
+(function(){try{if(typeof document==="undefined"||window.EL_CLOCK)return;const c=document.currentScript;if(!c||!c.src)return;
+  const s=document.createElement("script");s.src=new URL("el-clock.js?v=20261130a",c.src).href;s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
 // LS1 My Real Routine (Roger, 25 Oct 2026): done in class and redesigned for next year; only the exam and the final product count,
 // so its learning paths are graded:false (practice). Results already saved stay in Firestore.
 // Beginners (Roger, 26 Oct 2026): A1, below Insecure, Catalan with heavy scaffolding; the teacher sets it. The teacher sets every route (Roger, 30 Oct 2026: students never choose one, they can only ask for a change on their board).
@@ -1001,6 +1004,10 @@ window.elMiniRail=function(r){
     const o = JSON.parse(sessionStorage.getItem("el_cm") || "null");
     on = new URLSearchParams(location.search).has("elcm") || !!(o && o.g && Date.now() < o.until);
   } catch (e) {}
+  // 🎯 Practise and 🧠 Flashcards opened from the class tab once class mode has stopped are a normal page, with the teacher's menu (Roger,
+  // 30 Nov 2026, "Look a bug!": the tab of the morning's class kept el_cmtab, so 🧠 Flashcards took the whole width and its side menu
+  // spread across the page as one long list, pushing the cards out of sight)
+  if (tab && !on && /\/lab\/practice\.html$/.test(location.pathname)) tab = false;
   if (!tab) return;
   const h = document.documentElement;
   h.classList.add("elcmtab");
@@ -1013,7 +1020,7 @@ window.elMiniRail=function(r){
   try { if (sessionStorage.getItem("el_cm_ag") !== "0") h.classList.add("elcmag"); } catch (e) { h.classList.add("elcmag"); }
   st.textContent = "html.elcmtab.elcmag .elrail .elside,html.elcmtab.elcmag .elrail .eltm,html.elcmtab.elcmag .elrail .eln,html.elcmtab.elcmag aside.side .nvs,"
     + "html.elcmtab .elbar,html.elcmtab .nvs-m,html.elcmtab #bnav,html.elcmtab .elptabs{display:none!important}"
-    + "html.elcmtab:not(.elcmon) .elrail,html.elcmtab:not(.elcmon) aside.side{display:none!important}"
+    + "html.elcmtab:not(.elcmon) .elrail,html.elcmtab:not(.elcmon) aside.side,html.elcmtab:not(.elcmon) .app>aside.sidebar{display:none!important}"
     + "html.elcmtab:not(.elcmon) body.elapp.elhas-rail{padding-left:0!important}"
     + "html.elcmtab:not(.elcmon) .app{grid-template-columns:minmax(0,1fr)!important}"
     // a narrow window: no room for the docked agenda (it floats above the chip), so no empty strip either

@@ -113,7 +113,7 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 #el-cmag .hwb{font-style:normal;margin-left:4px}
 #el-cmag .acts{display:flex;flex-wrap:wrap;gap:5px;margin:-1px 0 8px 41px}#el-cmag .acts button{border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:700 13px system-ui,sans-serif;padding:5px 10px;cursor:pointer}
 #el-cmag .acts button.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}#el-cmag .acts button:hover{border-color:#4338ca}
-#el-cmag .tools{display:flex;gap:6px;margin:0 0 8px}#el-cmag .tools button{flex:1;min-width:0;padding:6px 8px;border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:800 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#el-cmag .tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#el-cmag .tools button{flex:1 1 auto;min-width:0;max-width:100%;padding:6px 8px;border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:800 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 #el-cmag .tools button.on{background:#dcfce7;border-color:#22c55e;color:#166534}#el-cmag .tools button:hover{border-color:#4338ca}
 #el-cmag .hint{margin:0 0 6px;font-size:13px;color:#166534;font-weight:700}#el-cmag .ok{margin:4px 2px 8px;padding:6px 10px;border-radius:10px;background:#dcfce7;color:#166534;font-size:13px;font-weight:700}
 #el-cmag .ok.err{background:#fee2e2;color:#991b1b}
