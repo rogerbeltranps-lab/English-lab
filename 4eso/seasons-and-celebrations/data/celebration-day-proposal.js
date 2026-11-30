@@ -29,38 +29,25 @@
       { id: 'rubric', type: 'info', tab: { ca: 'Rúbrica', en: 'Rubric' }, title: { ca: 'Com s’avalua', en: 'How it is assessed' },
         html: '<div id="rubricHost"></div>', after: level => finalRubric.render(level) },
       /* Day 1 of the short final product (Roger, 30 Nov 2026: "I only have 3-4 days to do the final project with my students, They need to
-         organize an event and learn how to write a formal letter"; he approved the 4-day plan: 1 plan the event · 2 learn the formal letter ·
-         3 write it · 4 present the plan and hand in the letter). Day 1 in class: the LP4 Listening (student council meeting) together, then this
-         tab: the team meeting and the event planner. Each student fills in the team's plan in their own box (handed in by itself). */
-      { id: 'event', type: 'step', tab: { ca: 'Dia 1 · Planifiquem l’esdeveniment', en: 'Day 1 · Plan our event' }, title: { ca: 'Dia 1 · Planifiquem el nostre esdeveniment', en: 'Day 1 · Plan our event' },
-        intro: { ca: 'En equip, trieu un esdeveniment per a l’escola i feu-ne el pla: quan, on, per a qui, pressupost, activitats i qui fa què.', en: 'In your team, choose an event for our school and plan it: when, where, who it is for, the budget, the activities and who does what.' },
-        html: level => {
-          const S = level === 'beginners';
-          const four = S
-            ? '<p><strong>El producte final en 4 classes:</strong> 1 · Planifiquem l’esdeveniment (avui) → 2 · Aprenem a escriure una carta formal → 3 · Escrivim la carta (cada alumne la seva) → 4 · Presentem el pla en 2 minuts i entreguem la carta.</p>'
-            : '<p><strong>Our final product in 4 classes:</strong> 1 · Plan our event (today) → 2 · Learn how to write a formal letter → 3 · Write your own letter about the event → 4 · Present your plan in 2 minutes and hand in your letter.</p>';
-          const ideas = '<p class="tiny">' + (S ? 'Idees (o la celebració que ja vau triar):' : 'Ideas (or the celebration your team chose before):') + ' Winter Fair · Festival of Lights evening · Lunar New Year afternoon · Christmas jumper charity day · Charity breakfast · End-of-term talent show</p>';
-          const say = '<div class="mini-card" style="margin:10px 0"><strong>' + (S ? '🗣 1 · La reunió (en anglès!)' : '🗣 1 · The team meeting (in English!)') + '</strong><p>' + (S ? 'Cadascú proposa una idea. Després voteu.' : 'Everyone suggests one event. Then vote.') + '</p><p class="model">I think we should organise a… because… · Why don’t we…? · Let’s… · I agree. · I’m not sure, because… · Shall we vote? · OK, so we’re going with…</p></div>';
-          const plan = '<div class="mini-card" style="margin:10px 0"><strong>' + (S ? '📝 2 · El pla' : '📝 2 · The plan') + '</strong><p>' + (S ? 'Escriu el pla de l’equip a les caixes de sota, en anglès. Fes servir la pauta de cada caixa.' : 'Write your team’s plan in the boxes below. Use the frame in each box and the future forms we learnt: <em>going to</em> (plans), <em>will</em> (offers and predictions), <em>Present Simple</em> (timetable).') + '</p></div>';
-          const model = '<details style="margin:10px 0"><summary><strong>' + (S ? '👀 Mira un pla model' : '👀 See a model plan') + '</strong> ' + (S ? '(per tenir idees, no el copiïs)' : '(for ideas, do not copy it)') + '</summary><div class="model" style="white-space:pre-wrap;font-weight:500">' +
-            'Our event: a Lunar New Year afternoon, because many families at our school celebrate it and others want to learn about it.\nWhen and where: Friday 12 February, from 3 to 5 pm, in the school hall.\nWho: students, families and the primary school pupils.\nTimetable: the dragon dance starts at 3.15 · at 4 pm, there will be food from different countries · the lantern workshop starts at 4.30.\nWho does what: I’m going to make the posters. Alex is going to buy the food. Pau will help with the lanterns.\nBudget: we’ve got 60 euros: 40 for food and 20 for paper lanterns.\nTo make everyone feel welcome: we will explain the customs at each table.</div></details>';
-          return four + ideas + say + plan + model;
-        },
-        // One planner for the whole team (Roger, 30 Nov 2026: "they are going to do the project together. So I want them to have the same stuff"):
-        // every level gets the same boxes, frames and self-assessment; only Starter reads the labels in Catalan.
+         organize an event and learn how to write a formal letter"; then "I'll do 6 groups (I want to have different levels) I want them to know the
+         celebration they have to prepare (they read it together) an prepare the event"; "I'll give them worksheets to do together and on the website
+         I want them to do a little individual reflection of grup work (asking for each step"). The group work is on paper (six celebration cards and
+         the party planner: project files fp-short-4eso-ls2/); this tab is each student's own reflection on each step of the day. Handed in by itself. */
+      { id: 'event', type: 'step', tab: { ca: 'Dia 1 · Com ha treballat el grup?', en: 'Day 1 · Our group work' }, title: { ca: 'Dia 1 · Com ha treballat el meu grup?', en: 'Day 1 · How did my group work?' },
+        intro: { ca: 'Avui el vostre grup ha llegit la seva celebració i n’ha planificat la festa al full de treball. Ara pensa tu sol com ha anat cada pas.', en: 'Today your group read about its celebration and planned a party for it on the worksheet. Now think on your own about how each step went.' },
+        html: level => level === 'beginners'
+          ? '<p><strong>El producte final en 4 classes:</strong> 1 · Planifiquem la festa en grup (avui) → 2 · Aprenem a escriure una carta formal → 3 · Escrivim la carta (cada alumne la seva) → 4 · Presentem el pla en 2 minuts i entreguem la carta.</p><p>Avui: 📖 1 Llegim la celebració junts → 🗣 2 La reunió → 📝 3 El pla. Respon les preguntes en anglès; fes servir la pauta de cada caixa.</p>'
+          : '<p><strong>Our final product in 4 classes:</strong> 1 · Plan the party in groups (today) → 2 · Learn how to write a formal letter → 3 · Write your own letter about the party → 4 · Present your plan in 2 minutes and hand in your letter.</p><p>Today: 📖 1 Read the celebration together → 🗣 2 The meeting → 📝 3 The plan. Answer in English; the frames in the boxes can help you.</p>',
         fields: [
-          { id: 'name', label: { ca: 'Quin esdeveniment i per què l’hem triat?', en: 'Our event and why we chose it' }, ph: 'We’re going to organise a ___ because ___.', rows: 2 },
-          { id: 'when', label: { ca: 'Quan i on?', en: 'When and where?' }, ph: 'It’s going to be on ___, from ___ to ___, in ___.', rows: 1 },
-          { id: 'who', label: { ca: 'Per a qui? Qui convidem?', en: 'Who is it for? Who are we inviting?' }, ph: 'We’re going to invite ___ and ___.', rows: 1 },
-          { id: 'acts', label: { ca: 'Horari: 3 activitats amb l’hora', en: 'Timetable: 3 activities with the time' }, ph: 'At ___, there will be ___. The ___ starts at ___.', rows: 3 },
-          { id: 'roles', label: { ca: 'Qui fa què? (tots els de l’equip)', en: 'Who does what? (everyone in the team)' }, ph: 'I’m going to ___. ___ is going to ___. ___ will ___.', rows: 3 },
-          { id: 'budget', label: { ca: 'Pressupost: quants diners i per a què?', en: 'Budget: how much money, and for what?' }, ph: 'We’ve got ___ euros: ___ for ___ and ___ for ___.', rows: 2 },
-          { id: 'welcome', label: { ca: 'Una acció perquè tothom s’hi senti benvingut', en: 'One action so everyone feels welcome' }, ph: 'To make everyone feel welcome, we will ___.', rows: 1 }
+          { id: 'read', label: { ca: '📖 Pas 1 · Llegir junts: una cosa que he après de la nostra celebració', en: '📖 Step 1 · Reading together: one thing I learnt about our celebration' }, ph: 'Our celebration is ___. I learnt that ___.', rows: 2 },
+          { id: 'meet', label: { ca: '🗣 Pas 2 · La reunió: la idea que he proposat (i si l’hem triat)', en: '🗣 Step 2 · The meeting: the idea I suggested (and if we chose it)' }, ph: 'I suggested ___. We chose it / We didn’t choose it because ___.', rows: 2 },
+          { id: 'plan', label: { ca: '📝 Pas 3 · El pla: què he fet jo i quina feina tinc per a la festa', en: '📝 Step 3 · The plan: what I did, and my job for the party' }, ph: 'I wrote ___. On the day, I’m going to ___.', rows: 2 },
+          { id: 'better', label: { ca: '🤝 El grup: què ha anat bé i què farem millor la propera classe', en: '🤝 Our group: what went well, and what we will do better next class' }, ph: '___ went well. Next class, we’re going to ___.', rows: 2 }
         ],
         rate: {
-          beginners: ['He parlat en anglès a la reunió', 'El nostre pla diu quan, on, qui hi ve i qui fa què', 'Sé què faré jo el dia de l’esdeveniment'],
-          insecure: ['I spoke English in the team meeting', 'Our plan says when, where, who is coming and who does what', 'I know what I am going to do on the day'],
-          safe: ['I spoke English in the team meeting', 'Our plan says when, where, who is coming and who does what', 'I know what I am going to do on the day']
+          beginners: ['He llegit en veu alta i he entès la nostra celebració', 'He donat idees en anglès a la reunió', 'He ajudat a escriure el pla', 'He escoltat els meus companys'],
+          insecure: ['I read aloud and understood our celebration', 'I gave ideas in English in the meeting', 'I helped to write the plan', 'I listened to my teammates'],
+          safe: ['I read aloud and understood our celebration', 'I gave ideas in English in the meeting', 'I helped to write the plan', 'I listened to my teammates']
         } },
       { id: 'prep', type: 'step', tab: { ca: 'Pas 0 · Les meves peces', en: 'Step 0 · My pieces' }, title: { ca: 'Abans de treballar en grup: les teves peces', en: 'Before the team work: your pieces' },
         intro: { ca: 'Aquí tens el que has desat a cada Learning Path en aquest dispositiu. Si en falta alguna, torna al Learning Path i fes-la. Després explica què vas canviar després del feedback.', en: 'This is what you saved in each Learning Path on this device. If one is missing, go back to its Learning Path and do it. Then explain what you changed after the feedback.' },
