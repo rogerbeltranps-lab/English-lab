@@ -2043,19 +2043,25 @@ const STUDY_MS=90*60e3,STUDY={
   mock:{u:"today.html#exam-practice",h:"#exam-practice",ic:"📝",ca:"Exàmens de prova",en:"Mock exams"}};
 let STUDY_G=null;
 // inside the study place: the board on its place (any place under it), the whole 🎯 Practise page, or a sample exam for 📝 Mock exams
-function studyHere(k){const s=STUDY[k];if(!s)return true;
+function studyHere(k,x){const s=STUDY[k];if(!s)return true;
+  if(k==="flash"&&x&&x.fc)return onPage(s.u.split("#")[0])&&location.hash==="#deck";   // 📣 the teacher's sets open on 🧠 Flashcards itself
   if(k==="mock"){const here=window.EL_CATALOG&&EL_CATALOG.find(y=>y.id===actId);if(here&&/sample-exam$/.test(here.id))return true}
   if(!onPage(s.u.split("#")[0]))return false;
   return !s.h||String(location.hash||"").indexOf(s.h)===0}
 function studyOff(){const b=document.getElementById("el-study");if(b){b.remove();lockPad()}}
+// 📣 Flashcards sets sent by the teacher (Roger, 30 Nov 2026: "I want to be able to push them and make them study sets myself during class
+// mode"): go.study = {s, at, k: "flash", fc: {sets: [tab keys], nm}} from the teacher's 🧠 Flashcards page in class mode (lab/practice.html);
+// the student is taken to 🧠 Flashcards and the page starts a session of those sets at their own level (ELCloud.study() + "el-study" event).
+let STUDY_AT=0;
 function cmStudy(g){const x=g&&g.cm&&g.study,s=x&&STUDY[x.k];
   const on=!!(s&&x.s===g.s&&Date.now()-x.at<STUDY_MS&&elCmOn(g)&&!onDash&&user&&isStudent(user)&&!AS&&!window.EL_EXAM_LOCK);
-  STUDY_G=on?g:null;if(!on){studyOff();return false}
-  const ca=lockCa(),nm=s.ic+" "+(ca?s.ca:s.en),url=new URL(s.u,ROOT);let b=document.getElementById("el-study");
+  STUDY_G=on?g:null;const at=on?x.at:0;if(at!==STUDY_AT){STUDY_AT=at;try{dispatchEvent(new CustomEvent("el-study",{detail:on?x:null}))}catch(e){}}
+  if(!on){studyOff();return false}
+  const ca=lockCa(),nm=s.ic+" "+(ca?s.ca:s.en)+(x.fc&&x.fc.nm?": "+String(x.fc.nm).slice(0,80).replace(/[<>&"]/g,""):""),url=new URL(s.u,ROOT);let b=document.getElementById("el-study");
   if(!b){b=document.createElement("div");b.id="el-study";b.setAttribute("role","status");
     b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:2147482000;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;font:700 15px system-ui,sans-serif;background:#0f766e;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)";
     document.body.prepend(b)}
-  const here=studyHere(x.k),html=`<span>📚 ${ca?"Temps d'estudi":"Study time"}: ${nm}</span>`+(here?"":`<a href="${url.href}" style="border:2px solid #fff;border-radius:999px;padding:5px 14px;font:800 14px system-ui,sans-serif;text-decoration:none;background:#fff;color:#0f766e">${ca?"Ves-hi":"Go there"} →</a>`);
+  const here=studyHere(x.k,x),html=`<span>📚 ${ca?"Temps d'estudi":"Study time"}: ${nm}</span>`+(here?"":`<a href="${url.href}" style="border:2px solid #fff;border-radius:999px;padding:5px 14px;font:800 14px system-ui,sans-serif;text-decoration:none;background:#fff;color:#0f766e">${ca?"Ves-hi":"Go there"} →</a>`);
   if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}lockPad();
   if(here)return true;
   // the first time: 3 seconds to save their work; a page outside it later: back in 2 seconds, as class mode keeps them on a step
@@ -2366,4 +2372,4 @@ document.addEventListener("visibilitychange",newDayReload);window.addEventListen
 const micRef=()=>{if(!user||AS||!isStudent(user)||!myGroup)throw new Error("not a student");return doc(db,"live",myGroup,"micHelp",(user.email||"").toLowerCase())};
 const micHelp=m=>setDoc(micRef(),{name:String(user.displayName||user.email||"").slice(0,120),page:String(m.page||"").slice(0,300),step:String(m.step||"").slice(0,80),title:String(m.title||"").slice(0,200),at:serverTimestamp()});
 const micHelpDone=()=>{try{return deleteDoc(micRef())}catch(e){return Promise.resolve()}};
-window.ELCloud={inc:()=>(myRoster&&myRoster.inc)||null,submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};
+window.ELCloud={inc:()=>(myRoster&&myRoster.inc)||null,submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},study:()=>STUDY_G&&STUDY_G.study||null,cmClass:()=>cmRead(),get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};
