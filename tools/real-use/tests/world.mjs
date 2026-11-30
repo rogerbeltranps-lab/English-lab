@@ -26,7 +26,10 @@ export const DONE4 = Object.assign({},
   tabs('getting-started', ['recall', 'words', 'read', 'listen', 'speak'], '2026-10-26'),
   tabs('celebrations-around-the-world', [...LP, 'vocabEx', 'read', 'log', 'listen', 'grammar', 'mixed', 'write', 'speak'], '2026-10-28'),
   tabs('recall-checkpoint-1', ['check'], '2026-11-02'), tabs('recall-checkpoint-2', ['check'], '2026-11-03'),
-  tabs('where-traditions-come-from', [...LP, 'grammarPrep', 'listen', 'read', 'chart', 'shadow', 'grammar', 'grammarRel', 'grammarComp', 'grammarFeel', 'mixed', 'write', 'speak', 'talk'], '2026-11-04'));
+  tabs('where-traditions-come-from', [...LP, 'grammarPrep', 'listen', 'read', 'chart', 'shadow', 'grammar', 'grammarRel', 'grammarComp', 'grammarFeel', 'mixed', 'write', 'speak', 'talk'], '2026-11-04'),
+  // the three tabs Alex has not done were taught again in Term 2 (ticked Mon 23 Nov), so they are in ✅ To do on NOW (25 Nov): a tab
+  // taught only in Term 1 and never done is no longer To do (Roger, 30 Nov 2026: "always when we start a term, the old to do task don't sum up")
+  tabs('where-traditions-come-from', ['chart', 'speak', 'talk'], '2026-11-23'));
 
 export async function school(t, { level = 'safe', extra = {}, work = ALEX_WORK } = {}) {
   const alex = await t.user({ uid: 'u-alex', email: 'alex.sample@ietramuntana.cat', name: 'Alex Sample' });

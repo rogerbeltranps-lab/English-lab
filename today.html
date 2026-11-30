@@ -2633,10 +2633,11 @@ const leftLinks=(a,o)=>leftTabs(a,o).map(([n,h])=>`<a href="${h}">${esc(n)}</a>`
 const nAct=n=>n===1?t("1 activitat","1 activity"):t(`${n} activitats`,`${n} activities`);
 const lang=()=>EN?"en":"ca",when=d=>ELWeek.date(d,lang());
 // "Sections to finish" box removed (Roger, 2 Nov 2026: the learning paths table on 📈 shows every missing tab, with links).
-function lateList(lss){const today=ELWeek.today(),late=[];
+// only what was due in this term (Roger, 30 Nov 2026: "always when we start a term, the old to do task don't sum up. We reset them")
+function lateList(lss){const today=ELWeek.today(),t0=elTermSpan(elTerm(today))[0],late=[];
   lss.forEach(l=>{const info=D.ls[l.id]||{status:"hidden",enabled:[]},p=(window.EL_PLAN||{})[l.id],gi=ELWeek.col(p,D.me.group);if(info.status!=="open"||gi<0)return;
     const db=window.EL_RAW_OPEN?null:elDueBefore(info,D.me.group);   // only the tabs taught, as elDueWork (el-points.js)
-    Object.keys(p.due||{}).forEach(id=>{const a=EL_CATALOG.find(x=>x.id===id),d=ELWeek.due(p,id,gi);if(!(a&&d&&d<today&&!a.manual&&canDo(a,info)&&!isDone(a)&&!(S.wmiss&&S.wmiss.has(a.id))))return;
+    Object.keys(p.due||{}).forEach(id=>{const a=EL_CATALOG.find(x=>x.id===id),d=ELWeek.due(p,id,gi);if(!(a&&d&&d<today&&!(t0&&d<=t0)&&!a.manual&&canDo(a,info)&&!isDone(a)&&!(S.wmiss&&S.wmiss.has(a.id))))return;
       const o=elTaughtTabs(a,db);if(o===false||!tabsLeft(a,o).length)return;
       late.push([a,d,o])})});
   return late.sort((x,y)=>x[1]<y[1]?-1:1)}
