@@ -976,6 +976,22 @@ var LS2 = (function () {
     const m = p.media || {}, src = p.textFrom && !m.text && LP.panels.find(x => x.id === p.textFrom), t = src && src.media && src.media.text;
     return t && t !== true ? Object.assign({}, m, { text: t, _from: 1 }) : m;
   }
+  /* 🎧 Class listening (Roger, 30 Nov 2026: "I'll do the listening together so that they cant play the audio on their laptops only me.
+     I want the option to allow them if I want with a button"): a step with together: true plays its audio only on the teacher's screen.
+     On a student's page the player is greyed out and can't be started (no slower copy, no computer voice) with a note; the questions
+     stay open. el-cloud.js decides (window.elTgOpen: the teacher, or 🔓 Let them play it for the group, live/{group}.lis) and re-marks the
+     cards (elTgApply); until it has, the step is locked, so nothing plays before sign-in. */
+  const tgOpen = id => !!(window.elTgOpen && window.elTgOpen(id));
+  if (!window.EL_TG_CSS) {
+    window.EL_TG_CSS = 1;
+    const st = document.createElement('style');
+    st.textContent = '.el-tg .el-tg-note{display:none}.el-tg-lock .el-tg-note{display:block;margin:8px 0 0;padding:10px 14px;border-radius:10px;background:#eef2ff;color:#1e1b4b;font-weight:600}'
+      + '.el-tg-lock audio,.el-tg-lock video{pointer-events:none;opacity:.4;filter:grayscale(1)}.el-tg-lock .audio-row{display:none!important}';
+    document.head.append(st);
+    // a play started some other way (keyboard, a script) stops at once while the step is locked
+    document.addEventListener('play', e => { const c = e.target && e.target.closest && e.target.closest('.el-tg'); if (c && !tgOpen(c.dataset.tg)) { e.target.pause(); try { e.target.currentTime = 0; } catch (x) {} } }, true);
+  }
+  const tgNote = () => '<p class="el-tg-note">🎧 ' + (ca() ? 'Aquest listening el fem junts a classe: el professor el posa a la pantalla. Escolta i respon les preguntes.' : 'We do this listening together in class: your teacher plays it on the screen. Listen and answer the questions.') + '</p>';
   function mediaHtml(p) {
     const m = mediaOf(p);
     let h = '';
@@ -989,9 +1005,9 @@ var LS2 = (function () {
       '<div class="actions" role="group" aria-label="Video speed"><button class="btn secondary" type="button" data-vs="' + p.id + i + '" data-slow="0">' + (ca() ? 'Velocitat normal' : 'Normal speed') + '</button><button class="btn secondary" type="button" data-vs="' + p.id + i + '" data-slow="1">' + (ca() ? 'Versió més lenta' : 'Slower version') + '</button></div>' +
       '<video id="' + p.id + 'Video' + i + '" data-base="' + v.base + (starter() ? '-slow' : '') + '" controls preload="metadata" playsinline style="width:100%;border-radius:14px;margin:8px 0;background:#000" poster="' + v.base + '-poster.jpg"><source src="' + v.base + (starter() ? '-slow' : '') + '.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" src="' + v.base + (starter() ? '-slow' : '') + '.vtt"' + (starter() ? ' default' : '') + '></video></div>').join('') +
       (m.videoCredit ? '<p class="tiny">' + m.videoCredit + '</p>' : '');
-    if (m.audio) h += '<div class="audio-card"><strong>' + esc(m.title || 'Listening') + '</strong><audio class="audio-player" id="' + p.id + 'Audio" controls preload="none" src="' + m.audio + '"></audio>' +
+    if (m.audio) h += '<div class="audio-card' + (p.together ? ' el-tg' + (tgOpen(p.id) ? '' : ' el-tg-lock') + '" data-tg="' + p.id : '') + '"><strong>' + esc(m.title || 'Listening') + '</strong><audio class="audio-player" id="' + p.id + 'Audio" controls preload="none" src="' + m.audio + '"></audio>' +
       (ca() ? '<div class="audio-row" id="' + p.id + 'Speed" hidden><button class="btn secondary" type="button" id="' + p.id + 'Slow">Versió més lenta</button></div>' : '') +
-      '<div class="audio-row" id="' + p.id + 'Tts" hidden><button class="btn secondary" type="button" id="' + p.id + 'Speak">▶ ' + (ca() ? 'Escolta (veu de l’ordinador)' : 'Listen (computer voice)') + '</button><button class="btn secondary" type="button" id="' + p.id + 'Stop">■ Stop</button><span class="audio-status">' + (ca() ? 'L’àudio definitiu arribarà aviat.' : 'The final recording is coming soon.') + '</span></div></div>';
+      '<div class="audio-row" id="' + p.id + 'Tts" hidden><button class="btn secondary" type="button" id="' + p.id + 'Speak">▶ ' + (ca() ? 'Escolta (veu de l’ordinador)' : 'Listen (computer voice)') + '</button><button class="btn secondary" type="button" id="' + p.id + 'Stop">■ Stop</button><span class="audio-status">' + (ca() ? 'L’àudio definitiu arribarà aviat.' : 'The final recording is coming soon.') + '</span></div>' + (p.together ? tgNote() : '') + '</div>';
     return h;
   }
   // Until an MP3 exists, read the script with the browser's voices (one voice per speaker).
