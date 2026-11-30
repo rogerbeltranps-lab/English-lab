@@ -15,4 +15,8 @@ const t={},auto=c.ELWeek.autoTicks(LS,ag,t,"2026-12-02");
 ok(auto.some(k=>k.includes("@2026-11-27#"))&&!auto.some(k=>/@2026-1(1-30|2-01)/.test(k)),"autoTicks must tick only days before 30 Nov: "+auto.join(" "));
 const st=c.elHandInStarts(info({[A+"#listen"]:"2026-12-01"}),G,"2026-12-02");
 ok(st(A,"listen")==="2026-12-01"&&st(A,"grammar")==null,"hand-in start = the tick's day: "+st(A,"listen")+" / "+st(A,"grammar"));
+// ✔ Finish the class after the bell (30 Nov 2026): the class's start by the timetable, for the end-of-class window opened later
+const cs=c.elClassStart("4ESOA","2026-11-30"),h=new Date(cs);
+ok(cs&&h.getHours()===8&&h.getMinutes()===30,"elClassStart 4ESOA Mon 30 Nov must be 8:30: "+h);
+ok(c.elClassStart("4ESOA","2026-12-01")===null&&c.elClassStart("4ESOA","2026-12-07")===null,"no class on Tue or on a holiday");
 if(fail.length){console.error("✗ "+fail.join("\n✗ "));process.exit(1)}console.log("✓ Planned tabs are To do only once ✔ Finished (from 30 Nov 2026)");
