@@ -6865,7 +6865,7 @@ function sgBox(){
 // A report Roger has answered counts as dealt with (Roger, 21 Nov 2026, on a "✋ Needs you" report with its suggested reply still showing
 // above "You answered … read ✓": "Pensava q això ja ho havia contestat"): any answer sent and not taken back, whichever button sent it
 // (📨 Send, ✏️ Edit first or ↩ Answer). It leaves the open list and every count, shows "💬 Answered", and its suggested reply goes away.
-const pbAns=x=>!x.teacher&&(x.msgs||[]).some(m=>!m.back);
+const pbAns=x=>!x.teacher&&(x.msgs||[]).some(m=>!m.back&&!(tms(m.go)>Date.now()&&!(x.auto&&x.auto.shown)));   // a ✅ answer held for 📨 Send it (go in the future, not sent yet) is not an answer yet: the report stays open as Fixed · send answer
 // a report Beltran fixed whose ✅ answer waits for your 📨 Send it (auto.wait, Roger 24 Nov 2026) stays in the open list until you send it
 const pbWait=x=>!!(x.fixed&&!x.teacher&&x.auto&&x.auto.wait&&!x.auto.shown&&tms(x.auto.go)>Date.now());
 const pbDone=x=>!!x.fixed&&!pbWait(x)||pbAns(x);
