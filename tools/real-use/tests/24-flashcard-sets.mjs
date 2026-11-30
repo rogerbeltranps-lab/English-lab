@@ -45,7 +45,11 @@ export default [{
     const until = NOW + 50 * 60e3;
     // class mode already running for 4ESO A from this tab (its first move wrote go: the class step)
     await t.seed({ 'live/4ESOA': { go: { cm: true, u: LP1, p: 'read', pn: 'Reading', t: 'LP1 Getting started', at: NOW, s: NOW, lock: true, until } } });
-    const q = await (await t.device(roger, { now: NOW })).open(`lab/practice.html?elcm=4ESOA.${until}.g#deck`);
+    // the class tab is on the class step; 📋 Today's 🧠 Send flashcard sets opens his Flashcards in the same tab (Roger, 30 Nov: "will i have acces from class mode?")
+    const q = await (await t.device(roger, { now: NOW })).open(`${LP1}?elcm=4ESOA.${until}.g`);
+    const fcs = await q.waitForSelector('[data-fcs]', { timeout: 30000 }).catch(() => null);
+    t.ok(!!fcs, '📋 Today on the class tab has no 🧠 Send flashcard sets button');
+    if (fcs) await fcs.click(); else await q.goto(q.url().replace(/[^/]*$/, '').replace(/4eso\/.*$/, '') + 'lab/practice.html#deck');
     await q.waitForSelector('[data-fd="ls"]', { timeout: 30000 });
     const lv = await q.locator('.levels .lv.on').innerText().catch(() => '');
     t.ok(/All levels/.test(lv), 'the teacher\'s Flashcards in class mode do not open on All levels: ' + JSON.stringify(lv));
