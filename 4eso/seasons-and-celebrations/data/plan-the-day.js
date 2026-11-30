@@ -38,7 +38,7 @@ window.LP = {
         { r: 'safe', q: 'We need to make a ___ so everyone knows what happens and when.', a: ['timetable', 'schedule', 'programme', 'program'] },
         { r: 'safe', q: 'The event will be ___ in the school hall.', a: ['held'] }
       ] },
-    { id: 'listen', type: 'mc', tab: 'Listening', title: { ca: 'Listening: reunió del consell d’alumnes', en: 'Listening: student council meeting' }, pill: { ca: 'Respon-ho tot', en: 'Answer all' },
+    { id: 'listen', type: 'mc', together: true, tab: 'Listening', title: { ca: 'Listening: reunió del consell d’alumnes', en: 'Listening: student council meeting' }, pill: { ca: 'Respon-ho tot', en: 'Answer all' },
       intro: { ca: 'Escolta la reunió una vegada per la idea general i una altra per als detalls.', en: 'Listen once for the general idea and again for the details.' },
       media: { audio: 'audio/student-council-meeting.mp3', title: 'Student council meeting', script: [
         ['Laia', 'OK, everyone. We’re meeting the head teacher on Monday, so we need a plan today.'],
