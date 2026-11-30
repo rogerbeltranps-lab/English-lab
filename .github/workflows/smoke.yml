@@ -25,3 +25,5 @@ jobs:
       # 🔔 the students' notifications and the mascot in the bar, with a fake in-memory database (Roger, 25 Nov 2026): nothing held shows early
       - run: node tools/notify/check.mjs
       - run: node tools/hand-tick/check.mjs
+      # 🧭 the teacher's menu on Practise and Flashcards, also in the class tab once class mode has stopped (Roger, 30 Nov 2026)
+      - run: node tools/teacher-menu/check.mjs

@@ -163,7 +163,7 @@ const EN_K="el_cm_en";let EN=new Set();
 function enLoad(){try{const o=JSON.parse(sessionStorage.getItem(EN_K)||"null");EN=new Set(o&&o.s===C.s&&Array.isArray(o.en)?o.en:[])}catch(e){EN=new Set()}}
 function enSave(){try{sessionStorage.setItem(EN_K,JSON.stringify({s:C.s,en:[...EN]}))}catch(e){}}
 // today's steps on the agenda (learning path tabs, whole paths, games): [{x (the LS: {ls, info, ag}), it, a, p}]
-function todayItems(){if(!L)return [];const t=today();   // in the panel's order (runs: each path's tabs together, its games after them)
+function todayItems(day){if(!L)return [];const t=day||today();   // in the panel's order; day: another class day (wrapUp after the bell) (runs: each path's tabs together, its games after them)
   return L.flatMap(x=>runs(x.ag,t).flatMap(g=>g.its).map(String).filter(it=>it!=="self"&&it!=="exam"&&!/^note:/.test(it)).map(it=>{const i=it.indexOf("#");if(i<0)return null;
     const a=byId(it.slice(0,i));return a?{x,it,a,p:it.slice(i+1)}:null}).filter(Boolean))}
 const lpLab=(x,a)=>(x.ag.lab||{})[a.id]||(window.elLpLabel?elLpLabel(a):a.title);
@@ -216,7 +216,7 @@ async function hwWrite(x,o){const w={};Object.entries(o).forEach(([id,h])=>{w[id
   const g=Object.assign({},hwOf(x));Object.entries(o).forEach(([id,h])=>{if(h)g[id]=h;else delete g[id]});x.info.homework=Object.assign({},x.info.homework,{[C.g]:g})}
 const hwNew=(x,z,d)=>({text:lpLab(z.x,z.a)+": "+itName(z.a,z.p),by:nextDay(d),set:d,tabs:{[z.a.id]:[z.p]},next:true});
 // ✔ ticked on the Time plan for today (teacherPlan/{group}.ticks "ls|@day#item" = the day), and "ls|@day" when the whole day is ticked
-async function tickDone(list){if(!list.length)return;const t=today(),ref=C.doc(C.db,"teacherPlan",C.g);let cur={};
+async function tickDone(list,day){if(!list.length)return;const t=day||today(),ref=C.doc(C.db,"teacherPlan",C.g);let cur={};
   try{const s=await C.getDoc(ref);cur=(s.exists()&&s.data().ticks)||{}}catch(e){console.warn("ticks",e)}
   const tk={};list.forEach(z=>{tk[z.x.ls.id+"|@"+t+"#"+z.it]=t});
   [...new Set(list.map(z=>z.x))].forEach(x=>{const its=[...((x.ag.days||{})[t]||[]).filter(it=>it!=="self"),...(x.ag.exam===t?["exam"]:[])],
@@ -473,16 +473,21 @@ export function refresh(){if(box&&L)draw()}
 // ⏹ The end of the class: each of today's steps ✔ Finished, ⏭ Next class or 🏠 Homework (Roger, 12 Nov 2026: "When I finish the class mode, a
 // window should pop up and let me say the SLP FINISHED and the ones to continue next class"). Resolves "saved", "skipped" (ended without
 // saving) or "back" (back to the class, only when canBack). Nothing for today: "none" at once.
-export async function wrapUp(canBack){try{await init();L=await agendas()}catch(e){return "none"}
-  const t=today(),rows=todayItems();if(!rows.length)return "none";
+// After the bell (Roger, 30 Nov 2026: "when I finished the 4A game it was already 9:30 and couldn't finish the class … be able to finish the
+// class and set what we did"): o = {day, later} from the dashboard (✔ Finish the class on Home and on the Time plan, and 🏁 End the class
+// at the end of a game, which goes there): the same window for that class day, with class mode already over. 📈 Class performance and its
+// emails only for a class finished the same day ("today's class"); students in it = beats since that class's start by the timetable.
+export async function wrapUp(canBack,o){o=o||{};try{await init();L=await agendas()}catch(e){return "none"}
+  const t=o.day||today(),isT=t===today(),rows=todayItems(t);if(!rows.length)return "none";
+  const ctx=C.s?C:Object.assign({},C,{s:(window.elClassStart&&elClassStart(C.g,t))||Date.now()-60*60e3});
   if(!document.getElementById("el-cmag-css")){const st=document.createElement("style");st.id="el-cmag-css";st.textContent=CSS;document.head.append(st)}
   const nd=nextDay(t),ch=rows.map(z=>z.p&&!isGame(z.p)&&hwNext(z.x,t,z.it)?"hw":"done");
   const w=document.createElement("div");w.id="el-cmwrap";let last="";
   const seg=(i,z)=>[["done","✔ Finished"],...(nd?[["next","⏭ Next class"]]:[]),...(z.p&&!isGame(z.p)?[["hw","🏠 Homework"]]:[])].map(([v,l])=>`<button type="button" data-r="${i}" data-v="${v}" class="${ch[i]===v?"on":""}" aria-pressed="${ch[i]===v}">${l}</button>`).join("");
   const body=()=>rows.map((z,i)=>{const lp=z.p?lpLab(z.x,z.a):"",h=lp&&lp!==last?`<div class="lp">${E(lp)}</div>`:"";last=lp||last;
     return h+`<div class="r"><span class="n">${E(z.p?itName(z.a,z.p):lpLab(z.x,z.a))}</span><span class="seg">${seg(i,z)}</span></div>`}).join("");
-  w.innerHTML=`<div class="bx" role="dialog" aria-modal="true" aria-labelledby="el-cmwrap-h"><div class="hd"><h2 id="el-cmwrap-h">🎓 End of the class · ${E(C.gname)}</h2><p>How did today's steps go? ✔ Finished is ticked on your Time plan and goes to ✅ To do for the students who haven't finished it (nothing else does), ⏭ Next class moves it to ${nd?E(dLab(nd)):"the next class"}, 🏠 Homework is for students to finish at home by then.</p></div>`
-    +`<div class="ls">${body()}</div><label class="ml"><input type="checkbox" ${mailOn()?"checked":""}> ✉️ Email students their result: below ${PERF.BELOW}% of the ✔ Finished steps “please keep up”, 100% “well done” <small>(only students who were in class mode; everyone's % goes to 📈 Class performance in Students' progress)</small></label><div class="ft"><span class="m"></span>${canBack?'<button type="button" data-a="back">↩ Back to class</button>':""}<button type="button" data-a="skip">End without saving</button><button type="button" class="go" data-a="save">✔ Save and end class</button></div></div>`;
+  w.innerHTML=`<div class="bx" role="dialog" aria-modal="true" aria-labelledby="el-cmwrap-h"><div class="hd"><h2 id="el-cmwrap-h">🎓 End of the class · ${E(C.gname)}${isT?"":" · "+E(dLab(t))}</h2><p>How did ${isT?"today's":E(dLab(t))+"'s"} steps go? ✔ Finished is ticked on your Time plan and goes to ✅ To do for the students who haven't finished it (nothing else does), ⏭ Next class moves it to ${nd?E(dLab(nd)):"the next class"}, 🏠 Homework is for students to finish at home by then.</p></div>`
+    +`<div class="ls">${body()}</div>${isT?"":`<p class="ml" style="margin:0;cursor:default">📈 Class performance and its emails are only for a class finished the same day.</p>`}${isT?`<label class="ml"><input type="checkbox" ${mailOn()?"checked":""}> ✉️ Email students their result: below ${PERF.BELOW}% of the ✔ Finished steps “please keep up”, 100% “well done” <small>(only students who were in class mode; everyone's % goes to 📈 Class performance in Students' progress)</small></label>`:""}<div class="ft"><span class="m"></span>${canBack?'<button type="button" data-a="back">↩ Back to class</button>':""}<button type="button" data-a="skip">${o.later?"✕ Close without saving":"End without saving"}</button><button type="button" class="go" data-a="save">✔ Save and end class</button></div></div>`;
   document.body.append(w);
   return new Promise(res=>{const m=w.querySelector(".ft .m"),done=v=>{w.remove();res(v)};
     w.onclick=async e=>{const b=e.target.closest("button");if(!b)return;
@@ -492,9 +497,10 @@ export async function wrapUp(canBack){try{await init();L=await agendas()}catch(e
       try{await saveWrap(rows,ch,t,nd)}
       catch(err){console.warn("class mode",err);m.className="m err";m.textContent="✗ Not saved: "+(err.code||err.message||err);w.querySelectorAll("button").forEach(q=>q.disabled=false);return}
       // 📈 each student's share of the ✔ Finished steps: saved for the dashboard and emailed (el-class-perf.js); the Time plan is saved already
+      if(!isT){m.className="m ok";m.textContent="✔ Saved on your Time plan";await new Promise(z=>setTimeout(z,1500));return done("saved")}
       const ml=w.querySelector(".ml input"),mail=!!(ml&&ml.checked);mailSet(mail);if(ml)ml.disabled=true;
       try{const fin=rows.filter((z,i)=>ch[i]==="done"&&z.a&&!isGame(z.p)).map(z=>({a:z.a,p:z.p,it:z.it,n:stepName(z),ag:z.x.ag}));
-        const r=await PERF.run(C,fin,t,mail,x=>{m.className="m";m.textContent=x});
+        const r=await PERF.run(ctx,fin,t,mail,x=>{m.className="m";m.textContent=x});
         if(r.saved){m.className="m ok";m.textContent="✔ Saved"+(r.present?` · ${r.present} in class`+(mail?` · ✉️ ${r.sent} emailed`+(r.failed?` · ✗ ${r.failed} not sent`:""):""):" · nobody was in class mode");
           await new Promise(z=>setTimeout(z,r.failed?6000:2500))}
         done("saved")}
@@ -505,5 +511,5 @@ async function saveWrap(rows,ch,t,nd){const xs=[...new Set(rows.map(z=>z.x))];
     if(nx.length&&nd)await agWrite(x,ag=>{nx.forEach(it=>mvIt(ag,t,nd,it))});
     const hw={};mine.forEach(([z,v])=>{if(!z.p||isGame(z.p))return;const cur=hwNext(x,t,z.it);if(v==="hw"&&!cur){const h=hwNew(x,z,t);if(h.by)hw["h"+Date.now().toString(36)+Object.keys(hw).length]=h}else if(v!=="hw"&&cur)hw[cur[0]]=null});
     if(Object.keys(hw).length)await hwWrite(x,hw)}
-  await tickDone(rows.filter((z,i)=>ch[i]==="done"));
+  await tickDone(rows.filter((z,i)=>ch[i]==="done"),t);
   EN.clear();enSave()}

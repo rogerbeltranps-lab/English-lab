@@ -225,3 +225,10 @@ window.elClassEnd=function(gid,at){const T=window.EL_TIMETABLE,d=new Date(at||Da
   for(const sl of T.groups[gid]){const x=String(sl).match(/^(\w{3}) (\d{1,2}):(\d\d)$/);if(!x||x[1]!==dn)continue;const s=+x[2]*60+ +x[3];
     const len=+T.len||60;if(m>=s-5&&m<s+len){const e=new Date(d);e.setHours(0,0,0,0);return e.getTime()+(s+len)*60e3}}
   return null};
+// Start of the group's class on day ymd ("2026-11-30"), as a time in ms (this computer's clock), or null when the timetable has no class
+// for the group that day (a holiday too). Finishing a class after the bell (el-cm-agenda.js wrapUp with a day) needs it.
+window.elClassStart=function(gid,ymd){const T=window.EL_TIMETABLE;if(!T||!T.groups||!T.groups[gid]||!ymd)return null;
+  if((T.off||[]).some(o=>Array.isArray(o)?o[0]<=ymd&&ymd<=o[1]:o===ymd))return null;
+  const d=new Date(ymd+"T00:00"),dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()];
+  for(const sl of T.groups[gid]){const x=String(sl).match(/^(\w{3}) (\d{1,2}):(\d\d)$/);if(x&&x[1]===dn)return d.getTime()+(+x[2]*60+ +x[3])*60e3}
+  return null};

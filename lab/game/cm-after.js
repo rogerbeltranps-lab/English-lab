@@ -7,7 +7,8 @@
 //   waiting on the end screen follow it (play.js cmFree: a newer go.at). Nothing known → the dashboard, with its own 🎓 Class mode.
 //   (The class tab itself, sessionStorage el_cm, keeps its own 🎓 Back to class mode: the boards call that instead.)
 // - 🏁 End the class: as ⏹ Stop class mode on the dashboard (go: null, fs: null: no class mode, no full screen) with the game off and
-//   ce = now: the students' game screen says the class is over, with ← Back. This tab goes to the dashboard.
+//   ce = now: the students' game screen says the class is over, with ← Back. This tab goes to the dashboard, which opens the end-of-class
+//   window (✔ Finished · ⏭ Next class · 🏠 Homework) for the group's class of today when it has steps not marked yet (?do=finish).
 // Reads: none of its own (see() takes the live/{group} docs the board reads anyway). Writes: one, to live/{group}.
 export function cmAfter({S,db}){
   const seen={};   // group → {go, tt}: the last class mode (even one that has ended) and the timetable this board saw in live/{group}
@@ -37,6 +38,8 @@ export function cmAfter({S,db}){
   async function endClass(g){if(!g)return;const now=Date.now();
     await S.setDoc(S.doc(db,"live",g),{go:null,fs:null,on:false,cmBack:now,ce:now,at:S.serverTimestamp()},{merge:true});
     try{const o=JSON.parse(sessionStorage.getItem("el_cm")||"null");if(o&&o.g===g){sessionStorage.removeItem("el_cm");sessionStorage.removeItem("el_cm_last")}}catch(e){}
-    location.href=dash()}
-  const btns=(g,busy)=>`<button class="btn cm" data-do="cmclass" title="${isOn(g)?"Class mode is on: the students go back to its page":"Class mode starts again at the class page, the students follow it"}">${busy==="cm"?"Going back…":"🎓 Class mode"}</button> <button class="btn ghost" data-do="cmendclass" title="Stops class mode and full screen: the class is over">${busy==="end"?"Ending…":"🏁 End the class"}</button>`;
+    // the dashboard opens the end-of-class window for the group (✔ Finished · ⏭ Next class · 🏠 Homework; teacher.html ?do=finish, Roger 30 Nov
+    // 2026: the class time had run out during the closing game, so the class tab's own window never came)
+    const u=new URL(dash());u.searchParams.set("g",g);u.searchParams.set("do","finish");location.href=u.href}
+  const btns=(g,busy)=>`<button class="btn cm" data-do="cmclass" title="${isOn(g)?"Class mode is on: the students go back to its page":"Class mode starts again at the class page, the students follow it"}">${busy==="cm"?"Going back…":"🎓 Class mode"}</button> <button class="btn ghost" data-do="cmendclass" title="Stops class mode and full screen: the class is over. Then you say what you did (✔ Finished · ⏭ Next class · 🏠 Homework)">${busy==="end"?"Ending…":"🏁 End the class"}</button>`;
   return {see,isOn,toClass,endClass,btns,until}}
