@@ -15,8 +15,17 @@
 .top{display:flex;align-items:center;gap:.6em;padding:.6em 1em;font-weight:600;min-height:3.2em}
 .top .sp{flex:1}.top .pill{flex:0 0 auto;background:rgba(0,0,0,.25);border-radius:999px;padding:.2em .8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}.top .pill:first-child{flex:0 1 auto;min-width:0}
 .top .btn{padding:.3em .8em}
-.main{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:0 16px 16px}
-.center{flex:1;display:grid;place-items:center;text-align:center;padding:1em}
+/* 📌 The top bar never leaves the screen (Roger, 30 Nov 2026: "when students play the game at the top of the screen they dont see all
+   the buttons well"): when a screen is taller than the Chromebook's (a zoomed-in page, a long question, the end screen), the page itself
+   used to scroll when a button got the focus, and the top bar slid half off the top. Now only the part under the bar scrolls, the page
+   never does, and on a narrow screen the bar's pills go onto a second line instead of past the edge. */
+html,body{overflow:hidden;overscroll-behavior:none}
+.app{height:100%;height:100dvh;max-height:100%}
+.app>.top,.app>.srwayw{flex:0 0 auto}
+.top{flex-wrap:wrap;row-gap:.4em}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:0 16px 16px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.center{flex:1 0 auto;display:grid;place-items:safe center;text-align:center;padding:1em}
+@media (max-width:640px){.top{gap:.4em;padding:.5em .6em}.top .pill{padding:.2em .6em}.top .pill.cbme small{display:none}.top .sp{flex-basis:0}.top>.btn.rep{margin-left:auto}}
 .big{font-size:clamp(28px,5vw,56px);font-weight:700;margin:.1em 0;text-shadow:0 .06em 0 rgba(0,0,0,.25)}
 .mid{font-size:clamp(18px,2.4vw,28px);margin:.3em 0;opacity:.95}
 .emo{font-size:clamp(64px,12vw,140px);line-height:1;margin:.1em 0}
