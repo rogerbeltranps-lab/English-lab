@@ -94,7 +94,7 @@
   <script src="../shared/js/el-voice.js"></script>
   <script src="../shared/js/el-wordcards.js"></script>
   <script src="../shared/js/el-plan.js"></script>
-  <script src="../shared/js/el-flashdeck.js?v=20261127w"></script>
+  <script src="../shared/js/el-flashdeck.js?v=20261130a"></script>
   <script src="../shared/js/el-mascot.js?v=20261126b"></script>
   <link rel="stylesheet" href="../shared/css/el-app.css">
 </head>
@@ -194,7 +194,7 @@ function loadPage(a) {
 }
 // Pro panels (data/native/<page>.js adds LP.native to the page's LP); only for an LS with Pro content (EL_LS pro:true)
 function loadNative(pg) {
-  if (!pg || pg.kind !== 'engine') return Promise.resolve(pg);
+  if (!pg || pg.kind !== 'engine' || pg.file === 'book') return Promise.resolve(pg);   // the LS book has no Pro version (data/native/book.js 404)
   if (pg.nativeTried) return pg.nativeTried;
   return pg.nativeTried = (async () => {
     try { const txt = await fetchText(pg.dir + 'data/native/' + pg.file + '.js'), w = Object.create(window), LP = Object.assign({}, pg.LP);
@@ -283,7 +283,7 @@ function extract(pg, lv, off) {
     // groups named only by their verb (MAKE · DO · HAVE · TAKE & PAY) are one part, so the card asks which verb goes with it
     const VERB = /^[A-Z]+(\s*&\s*[A-Z]+)*$/, verbs = G.filter(([g]) => VERB.test(plain(g))).map(([g]) => plain(g).toLowerCase().replace(/\s*&\s*/g, ', '));
     const collo = verbs.length > 1 ? t('Col·locacions', 'Collocations') + ': ' + verbs.join(', ').replace(/, ([^,]+)$/, ' & $1') : '';
-    G.forEach(([g, list]) => list.forEach(en => { out.words.push({ en, ca: pg.ca[en] || '', ex: pg.ex[en] || '', g, lp, at }); out.cards.push(vCard(en, pg.ca[en], pg.ex[en], false, (collo && VERB.test(plain(g)) ? collo : plain(g)) || t('Vocabulari', 'Vocabulary'), lv === 'native')); }));
+    G.forEach(([g, list]) => list.forEach(en => { out.words.push({ en, ca: pg.ca[en] || '', ex: pg.ex[en] || '', g, lp, at }); out.cards.push(Object.assign(vCard(en, pg.ca[en], pg.ex[en], false, (collo && VERB.test(plain(g)) ? collo : plain(g)) || t('Vocabulari', 'Vocabulary'), lv === 'native'), { set: at + '#ls1:' + (collo && VERB.test(plain(g)) ? 'collo' : norm(plain(g))) })); }));
     ((pg.info[L] || {}).builders || []).forEach(b => out.build.push({ s: b.join(' '), lp, at }));
     const qs = pg.listening && pg.listening[L];
     if (pg.audio && Array.isArray(qs) && qs.length)
@@ -297,13 +297,15 @@ function extract(pg, lv, off) {
     // for the group, at the student's route, go to the LS deck (shared/js/el-flashdeck.js)
     if (Array.isArray(p.groups) && p.groups.some(g => Array.isArray(g.items))) {
       const core = new Set(forLevel(p.core, lv)), part = plain(byLevel(p.title, lv)) || t('Vocabulari', 'Vocabulary');
-      p.groups.filter(g => inR(g, lv)).forEach(g => (g.items || []).forEach(it => { const [en, ca, ex] = Array.isArray(it) ? it : [it.en, it.ca, it.ex]; if (en) out.cards.push(vCard(en, ca, ex, core.has(en), part, lv === 'native')); }));
+      p.groups.filter(g => inR(g, lv)).forEach(g => (g.items || []).forEach(it => { const [en, ca, ex] = Array.isArray(it) ? it : [it.en, it.ca, it.ex]; if (en) out.cards.push(Object.assign(vCard(en, ca, ex, core.has(en), part, lv === 'native'), { set: at + '#' + p.id })); }));
     }
     if (p.type === 'typed' && /^(grammar|mixed|vocabEx)/.test(p.id)) {
       const items = forLevel(p.items, lv).filter(q => q && q.q && Array.isArray(q.a) && q.a.length && typeof q.a[0] === 'string');
       const ptitle = id => { const x = (p.parts || []).find(y => y.id === id); return x ? plain(byLevel(x.title, lv)) : ''; };
       const mixed = p.id === 'mixed' ? t('Barreja', 'Mixed practice') + (mainG ? ' · ' + plain(byLevel(mainG.title, lv)) : '') : '';
-      items.forEach((it, i) => out.cards.push(gCard(it, items, p.id === 'vocabEx' ? 'e' : 'g', mixed || (p.parts && p.parts.length > 1 && ptitle(it.p)) || plain(byLevel(p.title, lv)) || ptitle(it.p), lv, at + p.id + i)));
+      // c.set: the tab (and its part) the card comes from, the same at every level: what the teacher sends to the class (el-flashdeck.js)
+      items.forEach((it, i) => out.cards.push(Object.assign(gCard(it, items, p.id === 'vocabEx' ? 'e' : 'g', mixed || (p.parts && p.parts.length > 1 && ptitle(it.p)) || plain(byLevel(p.title, lv)) || ptitle(it.p), lv, at + p.id + i),
+        { set: at + '#' + p.id + (!mixed && p.parts && p.parts.length > 1 && it.p ? '@' + it.p : '') })));
     }
     if (p.type === 'vocab') {
       const core = new Set(forLevel(p.core, lv));
@@ -385,8 +387,12 @@ const canDo = a => { const i = D.ls[a.ls] || {}; return all() || i.status === 'c
 // "by level, not by course" mix): a student practises only their own course's LSs and opened Learning Paths, at their route, so a
 // 2 ESO Core (A2) student no longer gets the 4 ESO Base topics, slides and words. The teacher view picks one course + route at a time.
 const LADDER = elLadder();
-const stepOf = (c, lv) => elCefr(c, lv);
-const pairsOf = () => [[S.course, S.level]];
+const stepOf = (c, lv) => lv === ALLV ? t('Tots els nivells', 'All levels') : elCefr(c, lv);
+// 🧠 the teacher's Flashcards open on every level at once (Roger, 30 Nov 2026: "when I'm in class the teacher opens their flashcards, they
+// don't see the level and then all the LS and sets in it appear"): ALLV builds the decks of every level of the course, Core first, each card
+// once and each set (tab) one part, so he can tick sets and send them to the class; each student then studies them at their own level
+const ALLV = '*', ALLORD = ['safe', 'insecure', 'daring', 'beginners', 'native'];
+const pairsOf = () => S.level === ALLV ? ALLORD.filter(lv => levelsOf(S.course).includes(lv)).map(lv => [S.course, lv]) : [[S.course, S.level]];
 const otherLS = c => EL_LS.filter(l => l.course === c && /^(open|closed)$/.test((D.ls[l.id] || {}).status || ''));
 const otherDo = a => { const i = D.ls[a.ls] || {}; return i.status === 'closed' || EL_GROUPS.some(g => g.course === (EL_LS.find(l => l.id === a.ls) || {}).course && elLpOpen(a, i, g.id)); };
 const lsOf = c => all() || c === myCourse() ? visibleLS(c) : otherLS(c);
@@ -395,7 +401,7 @@ const lsName = l => (new Set(pairsOf(S.step).map(x => x[0])).size > 1 ? COURSES[
 // the student's level now: the route of the latest LS they can see (elRouteOf carries it over from earlier LSs)
 const myLevel = () => { if (all()) return null; const L = visibleLS(myCourse()); return L.length ? elRouteOf(D.lv, L[L.length - 1].id).level : null; };
 const levelsOf = c => ROUTES.concat(c === '4eso' && (all() || myLevel() === 'native') ? ['native'] : []);
-const name = lv => (EL_LEVELS.find(l => l.id === lv) || {}).name || lv;
+const name = lv => lv === ALLV ? t('Tots els nivells', 'All levels') : (EL_LEVELS.find(l => l.id === lv) || {}).name || lv;
 
 /* ---------- content for the level on screen ---------- */
 async function content() {
@@ -413,6 +419,7 @@ async function content() {
   pages.forEach((pg, i) => { if (!pg) return; const x = extract(pg, acts[i].lv, offOf(acts[i].a)); Object.keys(x).forEach(k => out[k].push(...x[k].map(y => Object.assign(y, { ls: acts[i].l, act: acts[i].a.id })))); });
   // 🧠 one deck per LS, newest first for students (as content() lists them), each card once
   out.decks = out.ls.map(l => { const ids = new Set(); return { id: l.id, name: lsName(l), cards: out.cards.filter(c => c.ls === l && !ids.has(c.id) && ids.add(c.id)) }; }).filter(d => d.cards.length);
+  if (S.level === ALLV) out.decks.forEach(d => { const nm = {}; d.cards.forEach(c => { if (c.set) c.part = nm[c.set] = nm[c.set] || c.part; }); });   // every level: one part per set
   return out;
 }
 // 🎯 Practise per LS (Roger, 25 Nov 2026: "I want practice per LSs, so you can choose on LS (grammar, vocab, listening, reading, writing,
@@ -436,13 +443,13 @@ if (DEMO && DEMO.harvest) window.EL_PRACTICE_HARVEST = async () => { const r = [
 function header() {
   const mine = myLevel(), c = S.course, rec = mine || 'insecure', L = levelsOf(c);
   const label = lv => esc(elLevelLabel(c, lv));
-  const meBox = all() ? `<div class="me"><div><div class="lbl">${t('Vista del professor', 'Teacher view')}</div><div class="big">${esc(COURSES[c] + ' ' + name(S.level) + ' (' + S.step + ')')}</div><p class="muted"> ${t('Tria un nivell per veure el que hi practiquen els alumnes.', 'Choose a level to see what students practise there.')}</p></div></div>`
+  const meBox = all() ? `<div class="me"><div><div class="lbl">${t('Vista del professor', 'Teacher view')}</div><div class="big">${esc(S.level === ALLV ? COURSES[c] + ' · ' + name(S.level) : COURSES[c] + ' ' + name(S.level) + ' (' + S.step + ')')}</div><p class="muted"> ${S.level === ALLV ? 'Every set of every level. In class mode, tick sets and send them to the class: each student studies them at their own level.' : t('Tria un nivell per veure el que hi practiquen els alumnes.', 'Choose a level to see what students practise there.')}</p></div></div>`
     : `<div class="me"><div><div class="lbl">${t('El teu nivell', 'Your level')}</div><div class="big">${mine ? label(mine) : t('Encara no en tens', 'Not set yet')}</div>
       ${mine ? '' : `<p>${t(`El professor encara no t'ha posat el nivell. De moment practiques al <b>${elCefr(c, rec)}</b>.`, `Your teacher has not set your level yet. For now you practise at <b>${elCefr(c, rec)}</b>.`)}</p>`}</div></div>`;
   // Students see only their own level (Roger, 31 Oct 2026: "those buttons where you can change the level should be only for the
   // teacher's view. Students should only see their level and that's all"). The teacher and testers keep the level buttons.
   if (!all()) return meBox;
-  return meBox + `<div class="levels" role="group" aria-label="${t('Nivell', 'Level')}">${Object.keys(COURSES).map(pc => levelsOf(pc).map(lv => { const on = pc === c && lv === S.level;
+  return meBox + `<div class="levels" role="group" aria-label="${t('Nivell', 'Level')}">${Object.keys(COURSES).map(pc => (FC ? [ALLV] : []).concat(levelsOf(pc)).map(lv => { const on = pc === c && lv === S.level;
     return `<button class="lv ${on ? 'on' : ''}" data-do="level" data-v="${pc}|${lv}" aria-pressed="${on}"><b>${esc(stepOf(pc, lv))}</b><span>${esc(COURSES[pc] + ' ' + name(lv))}</span></button>`; }).join('')).join('')}</div>`;
 }
 // Students do not see where the practice comes from (Roger, 7 Nov 2026: "I don't want students to see where the info comes from.
@@ -603,11 +610,34 @@ function fdCloud() {   // once per visit: the account's copy, merged with this b
   fdRead = F.getDoc(fdRef()).then(snap => { const cloud = snap.exists() ? JSON.parse(snap.data().p || '{}') : null; if (!cloud) return;
     const m = ELFlashDeck.merge(fdLoad(), cloud); try { localStorage.setItem(FKEY(), JSON.stringify(m)) } catch (e) {} if (fd) fd.reload(); }).catch(e => console.warn('flashcards read', e));
 }
+/* 📣 Sets for the class (Roger, 30 Nov 2026: "I want to be able to push them and make them study sets myself during class mode"; "if I select
+   a deck that a level doesn't have it's okay, they don't do it"): on the teacher's class tab (🎓 class mode on, ELCloud.cmClass), the parts he
+   ticks on 🧠 Flashcards (every level at once, ALLV) go to live/{group}.go.study = {s, at, k: 'flash', fc: {sets, nm}}, one write, as 📋 Today's
+   📚 Study time does (el-cm-agenda.js); ✕ End study time there or here takes it off. Each student is taken to 🧠 Flashcards (el-cloud.js
+   cmStudy) and a session of those sets starts once, at their own level; the 📣 card on top starts it again. No reads. */
+const cmG = () => !DEMO && all() && FC && ELCloud.cmClass ? ELCloud.cmClass() : null;
+const fdPush = {
+  label: () => { const o = cmG(); return o ? ((EL_GROUPS.find(x => x.id === o.g) || {}).name || o.g) : ''; },
+  active: () => { const o = cmG(); if (!o) return null; try { const v = JSON.parse(sessionStorage.getItem('el_fc_push') || 'null'), k = sessionStorage.getItem('el_cm_study') || '';
+    return v && v.s === o.s && k === o.s + '|flash' ? v : null; } catch (e) { return null; } },
+  async send(x) { const o = cmG(); if (!o) throw new Error('class mode is off');
+    await F.setDoc(F.doc(ELCloud.db, 'live', o.g), { go: x ? { study: { s: o.s, at: Date.now(), k: 'flash', fc: x }, self: null } : { study: null } }, { merge: true });
+    try { if (x) { sessionStorage.setItem('el_cm_study', o.s + '|flash'); sessionStorage.setItem('el_fc_push', JSON.stringify({ s: o.s, nm: x.nm })); sessionStorage.removeItem('el_cm_self'); }
+      else { sessionStorage.removeItem('el_cm_study'); sessionStorage.removeItem('el_fc_push'); } } catch (e) {} }
+};
+const fdPushed = () => { if (DEMO || all() || fdAs() || !ELCloud.study) return null; const x = ELCloud.study(); return x && x.k === 'flash' && x.fc && Array.isArray(x.fc.sets) ? Object.assign({ at: x.at }, x.fc) : null; };
+function fdPushGo() {   // once per send: the student's session of the teacher's sets starts by itself
+  const x = fdPushed(); if (!fd || !x) return; const k = 'el_fc_go_' + x.at;
+  try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+  fd.close(); if (!fd.studySets(x.sets, x.nm)) fd.render();
+}
+addEventListener('el-study', () => { if (!fd) return; fd.render(); fdPushGo(); });
 function deck() {
   $('#body').innerHTML = '<div id="fdSlot"></div>'; $('#fdSlot').replaceWith(fdHost);
-  if (!fd) fd = ELFlashDeck.mount(fdHost, { decks: () => X.decks, ca: () => !EN, load: fdLoad, save: fdSave, say, me: () => fdAs() || all() ? null : (U ? U.uid : '') });
+  if (!fd) fd = ELFlashDeck.mount(fdHost, { decks: () => X.decks, ca: () => !EN, load: fdLoad, save: fdSave, say, me: () => fdAs() || all() ? null : (U ? U.uid : ''),
+    pushed: fdPushed, push: all() && !DEMO ? fdPush : null });
   else fd.render();
-  fdCloud();
+  fdCloud(); fdPushGo();
 }
 
 /* 🧩 Sentence builder: sentences of the route's models and examples, words shuffled */
@@ -1033,7 +1063,8 @@ document.addEventListener('change', e => { const el = e.target.closest('select[d
 
 function start() {
   const c = myCourse();
-  S.course = S.course || (all() ? (c || '2eso') : c);
+  const cmc = FC && all() && !DEMO && ELCloud.cmClass && ELCloud.cmClass();   // class mode on this tab: the class's course first
+  S.course = S.course || (all() ? ((cmc && (EL_GROUPS.find(x => x.id === cmc.g) || {}).course) || c || '2eso') : c);
   EN = all() || (myLevel() ? !elCa(base(myLevel())) : false);
   document.documentElement.lang = EN ? 'en' : 'ca';
   $('#title').textContent = FC ? '🧠 ' + t('Targetes', 'Flashcards') : t('Practica', 'Practise');
@@ -1042,9 +1073,9 @@ function start() {
   if (!S.course) { $('#lead').textContent = t('Encara no tens cap grup: parla amb el professor.', 'You are not in a group yet: talk to your teacher.'); return; }
   $('#lead').innerHTML = FC ? t('Tot el vocabulari i la gramàtica de cada LS, al teu nivell. Estudia una mica cada dia: cada targeta torna quan la necessites.', 'All the vocabulary and grammar of each LS, at your level. Study a little every day: each card comes back when you need it.')
     : t('A dalt tria una LS, o totes barrejades, i després què vols practicar: vocabulari, gramàtica, listening, reading, writing o speaking. Tot és del teu nivell i no s’entrega res: practica tant com vulguis.', 'Choose an LS at the top, or all of them mixed, and then what you want to practise: vocabulary, grammar, listening, reading, writing or speaking. It is all at your level and nothing is handed in: practise as much as you like.');
-  S.level = all() ? (S.level || 'insecure') : (myLevel() || 'insecure');   // a student always works at their own level
+  S.level = all() ? (S.level || (FC ? ALLV : 'insecure')) : (myLevel() || 'insecure');   // a student always works at their own level
   // students get everything at their level in one place (no LS filter, newest LS first: content())
-  if (!levelsOf(S.course).includes(S.level)) S.level = 'insecure';
+  if (!levelsOf(S.course).includes(S.level) && !(FC && all() && S.level === ALLV)) S.level = 'insecure';
   const want = all() && new URLSearchParams(location.search).get('level'), st = want && LADDER.find(x => x.k === want);
   if (st && !S.step) [S.course, S.level] = st.pairs[0];
   S.step = S.step || stepOf(S.course, S.level);

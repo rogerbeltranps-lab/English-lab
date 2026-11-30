@@ -21,7 +21,13 @@
      say: x => {}                   // play a text or [word, example]
      only: 'deckId'                 // optional: open straight on that deck, no list of LSs (Towards Nativeness › 🧠 Preposition flashcards)
      names: { all, choose, chooseHow, mix, stats }   // optional: the page's own words instead of "LS" (Towards Nativeness › 🧠 My flashcards)
-   }) → { render(), close() } */
+     pushed: () => { sets: [set keys], nm } | null   // optional: the sets the teacher sent to the class (🎓 class mode), shown on top
+     push: { label: () => '4ESO A' | '', send: ({ sets, nm } | null) => Promise }   // optional: the teacher's class tab sends the parts ticked
+   }) → { render(), close(), studySets(keys, name) }
+   ☑ Several parts together (Roger, 30 Nov 2026: "I want students to be able to choose some set to study at the same time"): every part of an
+   LS page has a tick; the parts ticked (in one LS or several) are studied together in one session, like 🎯 One part. A card's set (c.set: the
+   tab it comes from, the same for every route) is what the teacher sends to the class: each student studies the cards of those tabs at
+   their own route. */
 (function (root) {
   if (root.ELFlashDeck) return;
   const NEW_PER_DAY = 15, LEARN = [1, 10], RELEARN = [10], AHEAD = 20, START_EASE = 2500, MIN_EASE = 1300, MAX_IVL = 365, MATURE = 21;
@@ -77,6 +83,13 @@
 .elfd-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:10px 0}
 .elfd-part{border:1px solid #e5e7eb;border-radius:16px;padding:12px 14px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .elfd-part:hover{box-shadow:0 10px 26px rgba(23,32,51,.08)}.elfd-part b{display:block;color:#172033!important}.elfd-part small{color:#667085}
+.elfd-pt{display:flex;padding:0;overflow:hidden}.elfd-pt .elfd-pgo{flex:1;min-width:0;border:0;background:none;text-align:left;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}
+.elfd-tick{flex:none;width:54px;border:0;border-left:1px solid #e5e7eb;background:#f8fafc;color:#94a3b8;font:inherit;font-size:1.35rem;font-weight:800;cursor:pointer}.elfd-tick:hover{background:#f5f3ff;color:#6d28d9}.elfd-tick:focus-visible,.elfd-pgo:focus-visible{outline:3px solid #7c3aed;outline-offset:-3px}
+.elfd-pt.on{border-color:#7c3aed;box-shadow:0 0 0 2px #ddd6fe}.elfd-pt.on .elfd-tick{background:#6d28d9;color:#fff;border-left-color:#6d28d9}
+.elfd-selbar{position:sticky;bottom:76px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0;padding:12px 16px;border-radius:18px;background:#1e1b4b;color:#fff;box-shadow:0 10px 30px rgba(30,27,75,.3)}
+.elfd-selbar .tx{flex:1 1 220px;font-weight:700}.elfd-selbar .tx small{display:block;font-weight:600;color:#e0e7ff}.elfd-selbar .b{background:#fff;color:#1e1b4b}.elfd-selbar .b.g{background:transparent;color:#fff;border:1px solid #c7d2fe}.elfd-selbar .b.p{background:#f59e0b;color:#1c1917}.elfd-selbar .m{flex-basis:100%;margin:0;font-weight:700;color:#fde68a}.elfd-selbar .m:empty{display:none}
+.elfd-push{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;width:100%;margin:0 0 14px;border:0;border-radius:20px;padding:16px 20px;background:linear-gradient(120deg,#9a3412,#7c2d12);color:#fff;text-align:left;font:inherit}button.elfd-push{cursor:pointer}button.elfd-push:hover{filter:brightness(1.1)}
+.elfd-push .tx{flex:1 1 240px;display:flex;flex-direction:column;gap:3px}.elfd-push .tx b{font-size:1.2rem;color:#fff}.elfd-push small{font-weight:600;color:#fff}.elfd-push .go{flex:none;background:#fff;color:#9a3412;border-radius:999px;padding:8px 18px;font-weight:800}.elfd-push .b{background:#fff;color:#9a3412}
 .elfd-bar{height:8px;border-radius:99px;background:#eef2f7;overflow:hidden;display:flex;margin-top:8px}.elfd-bar i{display:block;height:100%}
 .elfd-full{position:fixed;inset:0;z-index:2147480000;display:flex;flex-direction:column;padding:16px clamp(14px,4vw,48px);background:#f5f7fb;overflow:auto;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 .elfd-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.elfd-top .grow{flex:1}.elfd-top .nm{font-weight:800;color:#475569}
@@ -218,13 +231,13 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
 
     // ---------- a study session ----------
     function start(d, part) {
-      const now = Date.now(), cards = part ? d.cards.filter(c => c.part === part) : d.cards;
+      const now = Date.now(), cards = part && !d.sel ? d.cards.filter(c => c.part === part) : d.cards, back = view;
       const st = c => D(deckOfCard(d, c)).c[c.id], end = dayStart(now) + DAY;
       let fresh = shuffle(cards.filter(c => !st(c)));
       if (!part) { const left = {}; fresh = fresh.filter(c => { const k = deckOfCard(d, c); if (left[k] == null) left[k] = counts({ id: k, cards: (decks().find(x => x.id === k) || { cards: [] }).cards }, now).newToday; return left[k]-- > 0; }); }
       const due = shuffle(cards.filter(c => { const s = st(c); return s && s[0] === S_REV && s[1] < end; }));
       const extra = part ? shuffle(cards.filter(c => { const s = st(c); return s && s[0] === S_REV && s[1] >= end; })) : [];   // one part: the rest of it too
-      ses = { d, part, fresh, due, extra, lrn: cards.filter(c => { const s = st(c); return s && s[0] !== S_REV; }), cur: null, shown: false, n: 0, t0: Date.now(), turn: 0 };
+      ses = { d, part, back, fresh, due, extra, lrn: cards.filter(c => { const s = st(c); return s && s[0] !== S_REV; }), cur: null, shown: false, n: 0, t0: Date.now(), turn: 0 };
       view = { k: 'study' }; open(); pick();
     }
     function pick() {
@@ -271,10 +284,10 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
           ${n.all ? `<span class="big">${n.all}</span><small>${t('targetes per estudiar avui', 'cards to study today')}</small><small class="ln">${todayLine(n)}</small>` : `<span class="big ok">✓</span><small>${t('Fet per avui', 'Done for today')}</small><small class="ln">&nbsp;</small>`}
           ${bar(s)}<small>${d.cards.length} ${t('targetes', 'cards')} · ${Math.round((s.mat + s.young) / s.n * 100)}% ${t('apreses', 'learnt')}</small><span class="go">${t('Obre', 'Open')} ›</span></button>`; };
       const all = ds.length > 1 ? todayOf({ id: '*' }) : null;
-      return `<div class="elfd-head"><div><h3>${N('choose', 'Tria una LS', 'Choose an LS')}</h3><p>${N('chooseHow', 'Cada LS té les seves targetes amb el vocabulari i la gramàtica que heu fet a classe.', 'Each LS has its own cards with the vocabulary and grammar you have done in class.')}</p></div>
+      return pushHtml() + `<div class="elfd-head"><div><h3>${N('choose', 'Tria una LS', 'Choose an LS')}</h3><p>${N('chooseHow', 'Cada LS té les seves targetes amb el vocabulari i la gramàtica que heu fet a classe.', 'Each LS has its own cards with the vocabulary and grammar you have done in class.')}</p></div>
         <div class="elfd-side">${mzHead()}<button class="b g" data-fd="stats" data-v="*">📊 ${t('Les meves estadístiques', 'My statistics')}</button></div></div>
         <div class="elfd-lss">${ds.map(card).join('')}</div>
-        ${all ? mixCard(ds, all) : ''}`;
+        ${all ? mixCard(ds, all) : ''}${selBar()}`;
     }
     // 🔀 every LS mixed (Roger, 25 Nov 2026: "this should be another color and more accesible or visual"): a big teal card like the LS
     // page's ▶ Study everything mixed, with today's cards, one chip per LS and a ▶ Start pill; white text on a dark teal for contrast
@@ -292,15 +305,53 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     const strength = (d, cards) => { let mat = 0, young = 0, lrn = 0; cards.forEach(c => { const s = D(deckOfCard(d, c)).c[c.id]; if (!s) return; if (s[0] === S_REV) s[2] >= MATURE ? mat++ : young++; else lrn++; }); return { mat, young, lrn, nw: cards.length - mat - young - lrn, n: cards.length }; };
     const bar = s => `<div class="elfd-bar">${[['mat', COL.mature], ['young', COL.young], ['lrn', COL.lrn], ['nw', '#dbeafe']].map(([k, c]) => s[k] ? `<i style="width:${s[k] / s.n * 100}%;background:${c}"></i>` : '').join('')}</div>`;
     const icon = k => k === 'g' ? '📘' : k === 'e' ? '💬' : '🃏';
+    // ☑ the parts ticked, in one LS or several: "deck id \u0001 part"; kept while the page is open
+    const sel = new Set(), selK = (id, part) => id + '\u0001' + part;
+    let selMsg = '';
+    function selDeck() {
+      const ds = decks(), seen = new Set(), cards = [], dn = new Set();
+      sel.forEach(k => { const [id, part] = k.split('\u0001'), d = ds.find(x => x.id === id); if (!d) return;
+        d.cards.forEach(c => { if (c.part !== part || seen.has(id + '|' + c.id)) return; seen.add(id + '|' + c.id); dn.add(id); cards.push(Object.assign({}, c, { deck: id })); }); });
+      const one = dn.size === 1 ? ds.find(x => dn.has(x.id)) : null;
+      return { id: '*sel', sel: true, name: one ? one.name : t('Les parts triades', 'The parts I chose'), cards };
+    }
+    const nParts = n => n + ' ' + (n === 1 ? t('part', 'part') : t('parts', 'parts'));
+    // the parts' names, for the class: "Future forms · Celebrations words"
+    const selNames = () => [...sel].map(k => k.split('\u0001')[1]).join(' · ');
+    function selBar() {
+      if (!sel.size) return '';
+      const d = selDeck(), lab = o.push && o.push.label ? o.push.label() : '';
+      return `<div class="elfd-selbar" role="region" aria-label="${esc(t('Parts triades', 'Parts chosen'))}"><span class="tx">☑ ${nParts(sel.size)} · ${d.cards.length} ${t('targetes', 'cards')}<small>${esc(selNames())}</small></span>
+        <button class="b" data-fd="selgo" ${d.cards.length ? '' : 'disabled'}>▶ ${t('Estudia-les juntes', 'Study them together')}</button>
+        ${lab ? `<button class="b p" data-fd="selpush" ${d.cards.length ? '' : 'disabled'} title="${esc('Every student of ' + lab + ' in class mode studies these parts at their own level (a part their level does not have is left out)')}">📣 ${esc('Make ' + lab + ' study them')}</button>` : ''}
+        <button class="b g sm" data-fd="selclear">✕ ${t('Treu-les totes', 'Clear')}</button><p class="m" role="status">${esc(selMsg)}</p></div>`;
+    }
+    // 📣 the sets the teacher sent to the class (students), or the class studying now (the teacher's class tab)
+    const setCards = keys => { const K = new Set(keys || []), seen = new Set(), out = [];
+      decks().forEach(d => d.cards.forEach(c => { if (!c.set || !K.has(c.set) || seen.has(d.id + '|' + c.id)) return; seen.add(d.id + '|' + c.id); out.push(Object.assign({}, c, { deck: d.id })); })); return out; };
+    function pushHtml() {
+      const lab = o.push && o.push.label ? o.push.label() : '', on = o.push && o.push.active ? o.push.active() : null;
+      if (lab && on) return `<div class="elfd-push" role="status"><span class="tx"><b>📣 ${esc(lab)} ${'is studying'}: ${esc(on.nm || '')}</b><small>Each student at their own level.</small></span><button class="b" data-fd="pushend">✕ End study time</button></div>`;
+      const x = o.pushed && o.pushed(); if (!x || !x.sets) return '';
+      const n = setCards(x.sets).length;
+      if (!n) return `<div class="elfd-push" role="status"><span class="tx"><b>📣 ${t('Targetes del professor', 'Your teacher’s cards')}: ${esc(x.nm || '')}</b><small>${t('Aquestes targetes encara no són al teu nivell. Estudia les teves LS aquí sota.', 'These cards are not at your level. Study your own LSs below.')}</small></span></div>`;
+      return `<button class="elfd-push" data-fd="pushgo"><span class="tx"><b>📣 ${t('Targetes del professor', 'Your teacher’s cards')}: ${esc(x.nm || '')}</b><small>${n} ${t('targetes', 'cards')}</small></span><span class="go">▶ ${t('Comença', 'Start')}</span></button>`;
+    }
+    // study the cards of these sets (the tabs they come from), every LS; false when the student has none of them
+    function studySets(keys, name) {
+      const cards = setCards(keys); if (!cards.length) return false;
+      start({ id: '*sel', sel: true, name: t('Targetes del professor', 'Your teacher’s cards'), cards }, name || nParts(new Set(cards.map(c => c.deck + c.part)).size)); return true;
+    }
     function lsPage(d) {
       const ps = partsOf(d), now = Date.now(), end = dayStart(now) + DAY, n = todayOf(d);
-      return `<div class="elfd-head">${o.only ? '<span></span>' : `<button class="b g sm" data-fd="back">← ${N('all', 'Totes les LS', 'All LSs')}</button>`}<button class="b g" data-fd="stats" data-v="${esc(d.id)}">📊 ${t('Estadístiques', 'Statistics')}</button></div>
+      return pushHtml() + `<div class="elfd-head">${o.only ? '<span></span>' : `<button class="b g sm" data-fd="back">← ${N('all', 'Totes les LS', 'All LSs')}</button>`}<button class="b g" data-fd="stats" data-v="${esc(d.id)}">📊 ${t('Estadístiques', 'Statistics')}</button></div>
         <h3 style="margin:6px 0 10px">🧠 ${esc(d.name)}</h3>
         <button class="elfd-main" data-fd="study" data-v="${esc(d.id)}" ${n.all ? '' : 'disabled'}><b>▶ ${t('Estudia-ho tot barrejat', 'Study everything mixed')}</b>
           <small>${n.all ? `${n.all} ${t('targetes avui', 'cards today')}: ${todayLine(n)}` : t('Fet per avui ✓ Torna demà, o estudia una part aquí sota.', 'Done for today ✓ Come back tomorrow, or study one part below.')}</small></button>
-        <h4>🎯 ${t('O estudia només una part', 'Or study only one part')}</h4>
-        <div class="elfd-parts">${ps.map(p => { const s = strength(d, p.cards), due = p.cards.filter(c => { const x = D(d.id).c[c.id]; return x && x[1] < end; }).length;
-          return `<button class="elfd-part" data-fd="part" data-v="${esc(d.id)}" data-p="${esc(p.part)}"><b>${icon(p.kind)} ${esc(p.part)}</b><small>${p.cards.length} ${t('targetes', 'cards')} · ${Math.round((s.mat + s.young) / s.n * 100)}% ${t('apreses', 'learnt')}${due ? ` · <span class="due">${due} ${t('per repassar', 'to review')}</span>` : ''}</small>${bar(s)}</button>`; }).join('')}</div>
+        <h4>🎯 ${t('O estudia només una part, o marca’n unes quantes amb ＋ per estudiar-les juntes', 'Or study only one part, or tick several with ＋ to study them together')}</h4>
+        <div class="elfd-parts">${ps.map(p => { const s = strength(d, p.cards), due = p.cards.filter(c => { const x = D(d.id).c[c.id]; return x && x[1] < end; }).length, on = sel.has(selK(d.id, p.part));
+          return `<div class="elfd-part elfd-pt${on ? ' on' : ''}"><button class="elfd-pgo" data-fd="part" data-v="${esc(d.id)}" data-p="${esc(p.part)}"><b>${icon(p.kind)} ${esc(p.part)}</b><small>${p.cards.length} ${t('targetes', 'cards')} · ${Math.round((s.mat + s.young) / s.n * 100)}% ${t('apreses', 'learnt')}${due ? ` · <span class="due">${due} ${t('per repassar', 'to review')}</span>` : ''}</small>${bar(s)}</button>`
+            + `<button class="elfd-tick" data-fd="tick" data-v="${esc(d.id)}" data-p="${esc(p.part)}" aria-pressed="${on}" aria-label="${esc((on ? t('Treu', 'Untick') : t('Marca', 'Tick')) + ': ' + p.part)}" title="${esc(on ? t('Treu-la de les triades', 'Take it out of the ones chosen') : t('Marca-la per estudiar-la amb altres parts', 'Tick it to study it with other parts'))}">${on ? '✓' : '＋'}</button></div>`; }).join('')}</div>${selBar()}
         <div class="elfd-key">${[[COL.mature, t('Madures (21+ dies)', 'Mature (21+ days)')], [COL.young, t('Joves', 'Young')], [COL.lrn, t('Aprenent', 'Learning')], ['#dbeafe', t('Noves', 'New')]].map(([c, l]) => `<span style="--c:${c}">${l}</span>`).join('')}</div>`;
     }
     function stats(d) {
@@ -368,7 +419,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     }
 
     function open() { document.documentElement.classList.add('elfd-on'); if (!layer) { layer = document.createElement('div'); layer.className = 'elfd elfd-full'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.addEventListener('click', click); } if (!layer.isConnected) document.body.appendChild(layer); }
-    function close() { if (layer && layer.isConnected) layer.remove(); document.documentElement.classList.remove('elfd-on'); if (ses) saveSoon(true); const id = ses && ses.d.id; ses = null; if (view.k === 'study') view = id && id !== '*' ? { k: 'ls', id } : { k: 'list' }; render(); }
+    function close() { if (layer && layer.isConnected) layer.remove(); document.documentElement.classList.remove('elfd-on'); if (ses) saveSoon(true); const id = ses && ses.d.id, back = ses && ses.back; ses = null; if (view.k === 'study') view = back && back.k !== 'study' ? back : id && id !== '*' ? { k: 'ls', id } : { k: 'list' }; render(); }
     function render() {
       host.classList.add('elfd');
       if (view.k === 'study' && ses) { open(); layer.classList.toggle('elfd-dark', !TNN() && fdDark); layer.innerHTML = studyHtml();
@@ -385,8 +436,16 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
       else if (k === 'part' && d) start(d, el.dataset.p);
       else if (k === 'ls' || k === 'stats') { view = { k, id: v }; render(); host.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
       else if (k === 'back') { view = o.only ? { k: 'ls', id: o.only } : view.k === 'stats' && view.id !== '*' ? { k: 'ls', id: view.id } : { k: 'list' }; render(); }
+      else if (k === 'tick') { const key = selK(v, el.dataset.p); sel.has(key) ? sel.delete(key) : sel.add(key); selMsg = ''; render(); const f = host.querySelector(`.elfd-tick[data-v="${root.CSS.escape(v)}"][data-p="${root.CSS.escape(el.dataset.p)}"]`); if (f) f.focus(); }
+      else if (k === 'selclear') { sel.clear(); selMsg = ''; render(); }
+      else if (k === 'selgo') { const s2 = selDeck(); if (s2.cards.length) start(s2, nParts(sel.size)); }
+      else if (k === 'selpush' && o.push) { const s2 = selDeck(), keys = [...new Set(s2.cards.map(c => c.set).filter(Boolean))]; if (!keys.length) return;
+        selMsg = 'Sending…'; render();
+        Promise.resolve(o.push.send({ sets: keys, nm: selNames().slice(0, 300) })).then(() => { sel.clear(); selMsg = ''; render(); }, e => { selMsg = '✗ Not sent: ' + (e && (e.code || e.message) || e); render(); }); }
+      else if (k === 'pushend' && o.push) Promise.resolve(o.push.send(null)).then(render, render);
+      else if (k === 'pushgo') { const x = o.pushed && o.pushed(); if (x && x.sets) studySets(x.sets, x.nm); }
       else if (k === 'close') close();
-      else if (k === 'statsnow') { const id = ses.d.id; close(); view = { k: 'stats', id }; render(); }
+      else if (k === 'statsnow') { const id = ses.d.sel ? '*' : ses.d.id; close(); view = { k: 'stats', id }; render(); }
       else if (k === 'show') turn();
       else if (k === 'check' || k === 'opt') {   // ✍ a typed card: right or wrong, it turns over; a spelling slip tries again
         const c = ses.cur; if (!c || ses.shown) return;
@@ -415,7 +474,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     // hidden: save what was studied here; visible again: take in what another tab saved meanwhile
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSoon(true); else { sync(); if (!ses) render(); } });
     render();
-    return { render, close, reload() { sync(); render(); },   // the account's copy came in: merged, never replacing cards studied meanwhile
+    return { render, close, studySets, reload() { sync(); render(); },   // the account's copy came in: merged, never replacing cards studied meanwhile
       summary() { const ds = decks(), now = Date.now(); return ds.reduce((a, d) => { const n = counts(d, now); a.due += n.due + n.lrn; a.new += n.newToday; a.total += n.total; return a; }, { due: 0, new: 0, total: 0 }); } };
   }
   // the numbers the tile on Practise shows before the deck is open
