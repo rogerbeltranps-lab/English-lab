@@ -17,7 +17,8 @@ export default [{
     const id = await box.getAttribute('id'), n = id.match(/\d+$/)[0], fb = '#' + id.replace(/(\d+)$/, 'f$1');
     for (const txt of ["This weekend I'm going to go to a party. But if you want I 'll help you do the homework.",
       'This weekend I’m going to go to a party. If you want, I´ll help you with the homework.']) {
-      await box.fill(txt);
+      // typed letter by letter: writing boxes refuse a whole chunk at once (✋ no dictation)
+      await box.fill(''); await box.click(); await p.keyboard.type(txt, { delay: 5 });
       await p.locator(`button.el-one[data-i="${n}"][data-one="grammar"]`).click();
       const said = (await p.textContent(fb)).trim();
       t.ok(/Well done/.test(said), `the own example ${JSON.stringify(txt)} was refused (it says: "${said}")`);
