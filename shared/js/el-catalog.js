@@ -454,7 +454,7 @@ window.EL_CORRECT_GRAMMAR=["2eso/free-time-live/getting-started","2eso/free-time
 window.EL_SLIDES=[{a:"2eso/present-simple-grammar",title:"Present Simple",href:"lab/grammar/2eso-present-simple.html"},
   {a:"4eso/grammar-phrasal-verbs",title:"Present Simple & phrasal verbs",href:"lab/grammar/4eso-present-simple-phrasal-verbs.html"},
   {a:"4eso/ls2-celebrations-around-the-world",title:"Customs & dates",href:"lab/grammar/4eso-present-simple-customs.html"},
-  {a:"4eso/ls2-party-project",title:"Our celebration party · Day 1",href:"lab/project/4eso-party-project.html"}];
+  {a:"4eso/ls2-party-project",title:"Our celebration party · Days 1–4",href:"lab/project/4eso-party-project.html"}];
 window.elPresentations=function(a){const out=[],m=/^([24]eso\/(?!my-real-routine\/|towards-nativeness\/)[a-z0-9-]+)\/([a-z0-9-]+)\.html$/.exec((a&&a.path)||"");
   if(m&&!a.checkpoint&&!a.optional){const gram=(window.EL_CORRECT_GRAMMAR||[]).includes(m[1]+"/"+m[2]);
     ((window.EL_SECTIONS||{})[a.id]||[]).forEach(([id,name])=>{
