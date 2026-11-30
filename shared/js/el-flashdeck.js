@@ -189,7 +189,8 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     const repBtn = () => typeof root.elReport === 'function' ? `<button class="elfd-ib" data-fd="report" title="${esc(t("Avisa d'un problema", 'Report a problem'))}" aria-label="${esc(t("Avisa d'un problema", 'Report a problem'))}"><span aria-hidden="true">⚠️</span></button>` : '';
     const plain = h => { const x = document.createElement('div'); x.innerHTML = String(h || ''); return (x.textContent || '').replace(/\s+/g, ' ').trim(); };
     function reportCard() {
-      if (typeof root.elReport !== 'function' || !ses) return;
+      if (typeof root.elReport !== 'function') return;
+      if (!ses) { root.elReport({ where: '🧠 ' + t('Targetes', 'Flashcards') + ' › 📣 ' + (lock && lock.nm || '') }); return; }
       const c = ses.cur, dk = c ? deckOfCard(ses.d, c) : ses.d.id, dn = (decks().find(x => x.id === dk) || ses.d).name;
       // the card's id first, so the 120 characters the report keeps always name it
       const txt = c ? plain(caFirst(c) ? c.ca : c.front) : '', card = txt.length > 40 ? txt.slice(0, 39) + '…' : txt;
@@ -327,8 +328,23 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
         <button class="b g sm" data-fd="selclear">✕ ${t('Treu-les totes', 'Clear')}</button><p class="m" role="status">${esc(selMsg)}</p></div>`;
     }
     // 📣 the sets the teacher sent to the class (students), or the class studying now (the teacher's class tab)
-    const setCards = keys => { const K = new Set(keys || []), seen = new Set(), out = [];
-      decks().forEach(d => d.cards.forEach(c => { if (!c.set || !K.has(c.set) || seen.has(d.id + '|' + c.id)) return; seen.add(d.id + '|' + c.id); out.push(Object.assign({}, c, { deck: d.id })); })); return out; };
+    // a set sent by the teacher: the cards of that tab (and part); a level whose tab has its parts cut differently takes the whole tab
+    const setCards = keys => { const pool = o.pool ? o.pool() : decks(), base = k => String(k).split('@')[0], all = pool.flatMap(d => d.cards.filter(c => c.set).map(c => [d, c]));
+      const K = new Set(), have = new Set(all.map(([, c]) => c.set)); (keys || []).forEach(k => { if (have.has(k)) K.add(k); else all.forEach(([, c]) => { if (base(c.set) === base(k)) K.add(c.set); }); });
+      const seen = new Set(), out = [];
+      all.forEach(([d, c]) => { if (!K.has(c.set) || seen.has(d.id + '|' + c.id)) return; seen.add(d.id + '|' + c.id); out.push(Object.assign({}, c, { deck: d.id })); }); return out; };
+    // 📣 locked to the teacher's sets (o.pushed, class mode): the session only, no menu, no ✕ Close, until he ends it (lockTo / unlock)
+    let lock = null;
+    function lockTo(keys, name, at) {
+      if (lock && lock.at === at && (ses && ses.lock || !setCards(keys).length)) return;
+      lock = { sets: keys, nm: name, at }; if (ses) { saveSoon(true); ses = null; }
+      if (!studySets(keys, name)) { view = { k: 'list' }; render(); }
+    }
+    function unlock() { if (!lock) return; lock = null; if (ses && ses.lock) close(); else { if (layer && layer.isConnected && !ses) { layer.remove(); document.documentElement.classList.remove('elfd-on'); } render(); } }
+    function lockHtml() {
+      return `<div class="elfd-top"><span class="nm">📣 ${t('Targetes del professor', 'Your teacher’s cards')}${lock.nm ? ': ' + esc(lock.nm) : ''}</span><span class="grow"></span>${darkBtn()}${repBtn()}</div>
+        <div class="elfd-card"><div class="elfd-done">⏳</div><p>${t('Aquestes targetes encara no són al teu nivell.', 'These cards are not at your level.')}</p><p class="elfd-tag">${t('Espera les instruccions del professor.', 'Wait for your teacher’s instructions.')}</p></div>`;
+    }
     function pushHtml() {
       const lab = o.push && o.push.label ? o.push.label() : '', on = o.push && o.push.active ? o.push.active() : null;
       if (lab && on) return `<div class="elfd-push" role="status"><span class="tx"><b>📣 ${esc(lab)} ${'is studying'}: ${esc(on.nm || '')}</b><small>Each student at their own level.</small></span><button class="b" data-fd="pushend">✕ End study time</button></div>`;
@@ -340,7 +356,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     // study the cards of these sets (the tabs they come from), every LS; false when the student has none of them
     function studySets(keys, name) {
       const cards = setCards(keys); if (!cards.length) return false;
-      start({ id: '*sel', sel: true, name: t('Targetes del professor', 'Your teacher’s cards'), cards }, name || nParts(new Set(cards.map(c => c.deck + c.part)).size)); return true;
+      start({ id: '*sel', sel: true, name: t('Targetes del professor', 'Your teacher’s cards'), cards }, name || nParts(new Set(cards.map(c => c.deck + c.part)).size)); if (lock) { ses.lock = true; render(); } return true;
     }
     function lsPage(d) {
       const ps = partsOf(d), now = Date.now(), end = dayStart(now) + DAY, n = todayOf(d);
@@ -383,14 +399,15 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
       const d = ses.d, c = ses.cur, now = Date.now(), st = x => D(deckOfCard(d, x)).c[x.id];
       const nN = ses.fresh.length, nL = ses.lrn.filter(x => st(x)[1] - now <= AHEAD * MIN).length, nR = ses.due.length + ses.extra.length;
       const kindOf = x => !x ? '' : !st(x) ? 'new' : st(x)[0] === S_REV ? 'due' : 'lrn';
-      const top = `<div class="elfd-top"><button class="elfd-x" data-fd="close">✕ ${t('Tanca', 'Close')}</button><span class="nm">${esc(d.name)}${ses.part ? ' · ' + esc(ses.part) : ''}</span><span class="grow"></span>${darkBtn()}${repBtn()}<button class="b g sm elfd-dir" data-fd="dir" title="${esc(t('Automàtic: les expressions de més d’una paraula surten primer en català, i les paraules soles en anglès. Toca per canviar-ho.', 'Automatic: expressions of more than one word show the Catalan first, single words the English first. Tap to change it.'))}">⇄ ${dirLbl()}</button>
+      const top = `<div class="elfd-top">${ses.lock ? '' : `<button class="elfd-x" data-fd="close">✕ ${t('Tanca', 'Close')}</button>`}<span class="nm">${esc(d.name)}${ses.part ? ' · ' + esc(ses.part) : ''}</span><span class="grow"></span>${darkBtn()}${repBtn()}<button class="b g sm elfd-dir" data-fd="dir" title="${esc(t('Automàtic: les expressions de més d’una paraula surten primer en català, i les paraules soles en anglès. Toca per canviar-ho.', 'Automatic: expressions of more than one word show the Catalan first, single words the English first. Tap to change it.'))}">⇄ ${dirLbl()}</button>
         <span class="elfd-cnt"><span class="new">${kindOf(c) === 'new' && !ses.shown ? '<u>' + (nN + 1) + '</u>' : nN}</span><span class="lrn">${kindOf(c) === 'lrn' && !ses.shown ? '<u>' + nL + '</u>' : nL}</span><span class="due">${kindOf(c) === 'due' && !ses.shown ? '<u>' + (nR + 1) + '</u>' : nR}</span></span></div>`;
       if (!c) {
         const later = ses.lrn.length ? Math.min(...ses.lrn.map(x => st(x)[1])) - now : 0;
         const z = mzDone();
         return top + `<div class="elfd-card">${z.h ? `<div class="elmz" style="cursor:default;margin-left:30px">${z.h}</div>` : ''}<div class="elfd-done">${z.mile ? t(`${z.mile} dies seguits! 🎉`, `${z.mile} days in a row! 🎉`) : (z.h ? '' : '🎉 ') + (later > 0 || leftToday() ? t('Fet per ara!', 'Done for now!') : t('Fet per avui!', 'Done for today!'))}</div><p>${t(`Has estudiat ${ses.n} targetes.`, `You studied ${ses.n} cards.`)}</p>
           <p class="elfd-tag">${later > 0 ? t('Algunes targetes tornen d’aquí a ', 'Some cards come back in ') + span(later, ca()) + '.' : t('Torna demà: repassar una mica cada dia és el que fa que tot es quedi.', 'Come back tomorrow: a little every day is what makes it stick.')}</p>
-          <div class="elfd-acts"><button class="b" data-fd="statsnow">📊 ${t('Estadístiques', 'Stats')}</button><button class="b g" data-fd="close">${t('Tanca', 'Close')}</button></div></div>`;
+          ${ses.lock ? `<div class="elfd-acts"><button class="b" data-fd="pushgo">↺ ${t('Estudia-les una altra vegada', 'Study them again')}</button></div><p class="elfd-tag">${t('O espera les instruccions del professor.', 'Or wait for your teacher’s instructions.')}</p>`
+            : `<div class="elfd-acts"><button class="b" data-fd="statsnow">📊 ${t('Estadístiques', 'Stats')}</button><button class="b g" data-fd="close">${t('Tanca', 'Close')}</button></div>`}</div>`;
       }
       const tag = `<div class="elfd-tag ${c.kind}">${icon(c.kind)} ${c.kind === 'v' ? t('Vocabulari', 'Vocabulary') : c.kind === 'e' ? 'Expressions' : t('Gramàtica', 'Grammar')} · ${esc(c.part)}</div>`;
       const rev = caFirst(c);
@@ -422,6 +439,8 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     function close() { if (layer && layer.isConnected) layer.remove(); document.documentElement.classList.remove('elfd-on'); if (ses) saveSoon(true); const id = ses && ses.d.id, back = ses && ses.back; ses = null; if (view.k === 'study') view = back && back.k !== 'study' ? back : id && id !== '*' ? { k: 'ls', id } : { k: 'list' }; render(); }
     function render() {
       host.classList.add('elfd');
+      if (lock && !(view.k === 'study' && ses) && setCards(lock.sets).length) { studySets(lock.sets, lock.nm); return; }   // the cards came in after the send
+      if (lock && !(view.k === 'study' && ses)) { open(); layer.classList.toggle('elfd-dark', !TNN() && fdDark); layer.innerHTML = lockHtml(); host.innerHTML = ''; return; }
       if (view.k === 'study' && ses) { open(); layer.classList.toggle('elfd-dark', !TNN() && fdDark); layer.innerHTML = studyHtml();
         const box = layer.querySelector('#elfdIn'); if (box) { box.addEventListener('input', () => { ses.val = box.value; });
           if (!matchMedia('(pointer:coarse)').matches || ses.fb) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }
@@ -443,9 +462,9 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
         selMsg = 'Sending…'; render();
         Promise.resolve(o.push.send({ sets: keys, nm: selNames().slice(0, 300) })).then(() => { sel.clear(); selMsg = ''; render(); }, e => { selMsg = '✗ Not sent: ' + (e && (e.code || e.message) || e); render(); }); }
       else if (k === 'pushend' && o.push) Promise.resolve(o.push.send(null)).then(render, render);
-      else if (k === 'pushgo') { const x = o.pushed && o.pushed(); if (x && x.sets) studySets(x.sets, x.nm); }
-      else if (k === 'close') close();
-      else if (k === 'statsnow') { const id = ses.d.sel ? '*' : ses.d.id; close(); view = { k: 'stats', id }; render(); }
+      else if (k === 'pushgo') { const x = lock || o.pushed && o.pushed(); if (x && x.sets) { if (ses) { saveSoon(true); ses = null; } studySets(x.sets, x.nm); } }
+      else if (k === 'close') { if (!(ses && ses.lock)) close(); }
+      else if (k === 'statsnow') { if (ses && ses.lock) return; const id = ses.d.sel ? '*' : ses.d.id; close(); view = { k: 'stats', id }; render(); }
       else if (k === 'show') turn();
       else if (k === 'check' || k === 'opt') {   // ✍ a typed card: right or wrong, it turns over; a spelling slip tries again
         const c = ses.cur; if (!c || ses.shown) return;
@@ -466,7 +485,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     document.addEventListener('keydown', e => {
       if (ses && view.k === 'study' && e.target.id === 'elfdIn' && e.key === 'Enter') { e.preventDefault(); click({ target: layer.querySelector('[data-fd="check"]') }); return; }
       if (!ses || view.k !== 'study' || (e.target.closest && e.target.closest('input,textarea,select,dialog')) || document.querySelector('dialog[open]')) return;   // the ⚠️ window is open: its keys are its own
-      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Escape') { e.preventDefault(); if (!ses.lock) close(); }
       else if ((e.key === ' ' || e.key === 'Enter') && !ses.shown && ses.cur) { const b = layer.querySelector('[data-fd="show"]'); if (b) { e.preventDefault(); click({ target: b }); } }
       else if (ses.shown && /^[1-4]$/.test(e.key)) { e.preventDefault(); answer(+e.key); }
     });
@@ -474,7 +493,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     // hidden: save what was studied here; visible again: take in what another tab saved meanwhile
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSoon(true); else { sync(); if (!ses) render(); } });
     render();
-    return { render, close, studySets, reload() { sync(); render(); },   // the account's copy came in: merged, never replacing cards studied meanwhile
+    return { render, close, studySets, lockTo, unlock, reload() { sync(); render(); },   // the account's copy came in: merged, never replacing cards studied meanwhile
       summary() { const ds = decks(), now = Date.now(); return ds.reduce((a, d) => { const n = counts(d, now); a.due += n.due + n.lrn; a.new += n.newToday; a.total += n.total; return a; }, { due: 0, new: 0, total: 0 }); } };
   }
   // the numbers the tile on Practise shows before the deck is open
