@@ -17,6 +17,7 @@ import {awayWatch,awayCount} from "../../shared/js/el-away.js";   // 🎓 leavin
 const G=window.ELGame,{esc,md,pic}=G;
 const app=getApps()[0]||initializeApp(CONFIG),auth=A.getAuth(app),db=S.getFirestore(app);
 const app$=document.getElementById("app");G.bg();
+addEventListener("scroll",()=>{if(scrollX||scrollY)scrollTo(0,0)});   // 📌 the page itself never scrolls: the top bar stays on the screen (play.html)
 const P=new URLSearchParams(location.search),FROM=(P.get("from")||"").startsWith("/")?P.get("from"):new URL("../../today.html",location.href).pathname;
 let joined=null,CBP=null;   // 🕵️ Code Breakers (cb-play.js): what this game's answers doc held when the student joined (a reload goes on from there)
 let user=null,group=(P.get("g")||"").replace(/[^\w-]/g,""),x=null,ref=null,mySid=0,mine={},tester=false,stop=null,shown="",draft={k:"",v:""};
