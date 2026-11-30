@@ -53,7 +53,7 @@ window.LP.native = {
       { q: 'The ___ (LOGISTIC) are the hardest part of the job.', a: ['logistics'] }
     ] },
 
-  listen: { type: 'mc', tab: 'Listening', title: 'Listening: student council meeting', pill: { ca: 'Respon-ho tot', en: 'Answer all' },
+  listen: { type: 'mc', together: true, tab: 'Listening', title: 'Listening: student council meeting', pill: { ca: 'Respon-ho tot', en: 'Answer all' },
     intro: 'The same meeting as your class, with C2 Proficiency Listening questions: implied meaning, how decisions are reached and what is left unresolved.',
     media: { audio: 'audio/student-council-meeting.mp3', title: 'Student council meeting' },
     items: [

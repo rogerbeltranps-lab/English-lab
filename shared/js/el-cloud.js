@@ -1174,6 +1174,7 @@ function gamePush(u){
     // 📝 a student in the web exam (el-web-exam.js sets EL_EXAM_LOCK while they wait for ▶ Start or take it) is never moved: not by class
     // mode, a class game or a pull-up (Roger, 17 Nov 2026: Elunei takes her exam while the rest of the class is in class mode)
     examFlag(x&&x.exam);
+    tgFollow(x&&x.lis);   // 🎧 class listening unlocked for the group (tgStart)
     if(window.EL_EXAM_LOCK)return;
     // exam mode first: a student called to the exam is not taken to a class game the others play
     if(examPull(x&&x.exam))return;
@@ -2249,6 +2250,49 @@ function remember(u){try{
   let was=null;try{was=JSON.parse(localStorage.getItem("el_who")||"null")}catch(e){}
   const ca=role!=="student"?false:l?elCa(l):was&&was.uid===u.uid&&typeof was.ca==="boolean"?was.ca:null;
   origSet.call(localStorage,"el_who",JSON.stringify({uid:u.uid,role,group:role==="student"?myGroup:null,ca,t:Date.now()}))}catch(e){}}
+// 🎧 Class listening (Roger, 30 Nov 2026: "I'll do the listening together so that they cant play the audio on their laptops only me. ( I want
+// the option to allow them if I want with a button)"): a learning path step with together: true (the LS2 engines mark its audio card .el-tg
+// and lock it until this says otherwise) plays only on the teacher's screen. Students see it greyed out with a note, and can still answer.
+// On the teacher's page (the class tab on the projector too) a bar on the card has one button per group of the course, 🔓 Let them play it /
+// 🔒 Lock it again, which writes live/{group}.lis.{page__step} = {on, at} (deleted to lock). Students read it from the live/{group} listener
+// they already have (gamePush), so no extra reads; the teacher's bar listens to live/{group} of the course's groups (2 reads, only on a page
+// with such a step); the 👁 student view reads its student's group once. It stays open until the teacher locks it again.
+const TG={teacher:false,open:new Set(),st:{},subs:null,obs:null,raf:0};
+const tgKey=id=>String(actId||location.pathname).replace(/[^A-Za-z0-9]/g,"_")+"__"+String(id).replace(/[^A-Za-z0-9]/g,"_");
+window.elTgOpen=id=>TG.teacher||TG.open.has(tgKey(id));
+const tgGroups=()=>{const c=(location.pathname.match(/\/(2eso|4eso)\//)||[])[1];return (window.EL_GROUPS||[]).filter(g=>g.course===c)};
+function tgApply(){
+  document.querySelectorAll(".el-tg[data-tg]").forEach(c=>{const id=c.dataset.tg,lk=!window.elTgOpen(id);
+    if(c.classList.contains("el-tg-lock")!==lk)c.classList.toggle("el-tg-lock",lk);
+    if(lk)c.querySelectorAll("audio,video").forEach(a=>{if(!a.paused)a.pause()});
+    if(TG.teacher)tgBar(c,id)})}
+function tgBar(c,id){
+  const k=tgKey(id),gs=tgGroups(),E=t=>String(t).replace(/</g,"&lt;");
+  const sig=gs.map(g=>g.id+":"+(TG.st[g.id]&&TG.st[g.id][k]?1:0)+(TG.st[g.id]===undefined?"?":"")).join(",");
+  let b=c.querySelector(":scope>.el-tg-bar");if(b&&b.dataset.sig===sig)return;
+  if(!b){b=document.createElement("div");b.className="el-tg-bar";c.prepend(b);
+    b.addEventListener("click",e=>{const x=e.target.closest("button[data-g]");if(!x||x.disabled)return;x.disabled=true;
+      const on=x.dataset.on!=="1";
+      setDoc(doc(db,"live",x.dataset.g),{lis:{[k]:on?{on:true,at:Date.now()}:FBM[2].deleteField()}},{merge:true})
+        .catch(er=>{console.warn("class listening",er);x.disabled=false;x.textContent="✗ Not saved: "+(er.code||er.message||er)})})}
+  b.dataset.sig=sig;
+  b.style.cssText="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff7ed;border:2px solid #fdba74;color:#431407;font:600 14px/1.4 system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center";
+  const bs="border:0;border-radius:999px;padding:6px 14px;cursor:pointer;font:700 13px system-ui,sans-serif;";
+  b.innerHTML='<span style="flex:1 1 260px">🎧 <b>Class listening</b>: it plays only on your screen. Students can\'t play it on their Chromebooks unless you let them.</span>'
+    +gs.map(g=>{const st=TG.st[g.id],on=!!(st&&st[k]);
+      return '<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%">'+E(g.name)+': '+(st===undefined?'…':on?'🔓 can play it':'🔒 can\'t play it')
+        +' <button type="button" data-g="'+E(g.id)+'" data-on="'+(on?1:0)+'"'+(st===undefined?' disabled':'')+' style="'+bs+(on?'background:#fff;color:#9a3412;border:1px solid #9a3412':'background:#c2410c;color:#fff')+'">'
+        +(on?'🔒 Lock it again':'🔓 Let them play it')+'</button></span>'}).join("")}
+function tgWatch(){if(TG.obs)return;TG.obs=new MutationObserver(()=>{if(TG.raf)return;TG.raf=requestAnimationFrame(()=>{TG.raf=0;tgApply()})});
+  TG.obs.observe(document.body,{childList:true,subtree:true})}
+function tgFollow(lis){const n=new Set(Object.keys(lis||{}).filter(k=>lis[k]&&lis[k].on!==false));
+  if(n.size===TG.open.size&&[...n].every(k=>TG.open.has(k)))return;TG.open=n;tgApply()}
+function tgStart(u){
+  if(!document.querySelector(".el-tg[data-tg]"))return;
+  TG.teacher=!!u&&isTeacher(u)&&!AS;tgWatch();tgApply();
+  if(TG.teacher&&!TG.subs)TG.subs=tgGroups().map(g=>onSnapshot(doc(db,"live",g.id),s=>{TG.st[g.id]=(s.exists()&&s.data().lis)||{};tgApply()},e=>console.warn("class listening",e)));
+  else if(AS&&AS.group)getDoc(doc(db,"live",AS.group)).then(s=>tgFollow(s.exists()?s.data().lis:null)).catch(e=>console.warn("class listening",e));
+}
 onAuthStateChanged(auth,async u=>{
   window.EL_VIEW_LEVEL=viewLevel(u);   // before anything reads a route (elRouteOf)
   // 👁 the teacher's student view of this tab: started by the student's board (today.html?student=uid), ended by the dashboard
@@ -2287,6 +2331,7 @@ onAuthStateChanged(auth,async u=>{
   if(lr&&lr.level&&lr.ls)try{const ref=doc(db,"students",u.uid,"levels",lr.ls);if(!(await myLevels(u.uid))[lr.ls]){await setDoc(ref,{level:lr.level,changed:serverTimestamp(),was:null,why:null});once.drop("lv:"+u.uid)}}catch(e){console.warn("route from the list",e)}
   gamePush(u);
   if(isTeacher(u)&&!AS)cmTeacher();
+  tgStart(u);
   lsMenu(u).catch(e=>console.warn("ls menu",e));
   document.querySelectorAll("[data-el-teacher]").forEach(e=>e.hidden=!isTeacher(u)||!!AS);   // teacher-only links (e.g. a class game on its learning path)
   menuLink(u);   // again after gate, which knows the route (the label follows its language)
