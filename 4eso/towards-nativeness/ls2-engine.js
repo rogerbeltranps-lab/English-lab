@@ -245,7 +245,8 @@ var LS2 = (function () {
     });
     return { items: out, need, per };
   }
-  const ownOk = (it, v) => { const t = String(v || '').trim(); return words(t) >= (it.own.min || 5) && (it.own.must || []).every(re => new RegExp(re, 'i').test(t)); };
+  // "I 'll", "I´ll" = I’ll: a typing slip never hides the form (problem report, 4ESOB, 30 Nov 2026)
+  const ownOk = (it, v) => { const t = String(v || '').trim().replace(/[´`‘]/g, '’').replace(/(\w)\s+(['’])(ll|s|re|ve|d|m|t)\b/gi, '$1$2$3'); return words(t) >= (it.own.min || 5) && (it.own.must || []).every(re => new RegExp(re, 'i').test(t)); };
   function kindChip(it, m) {
     const K = { listen: ['🎧', 'Escolta i completa', 'Listen and complete'], pick: ['👆', 'Tria', 'Choose'], join: ['🔗', 'Uneix les dues frases', 'Join the two sentences'],
       change: ['🔄', 'Canvia la frase', 'Change the sentence'], fix: ['🔧', 'Troba l’error i corregeix-lo', 'Find the mistake and correct it'],
