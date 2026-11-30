@@ -22,6 +22,7 @@ async function start0({db,user,group,root,lsId,seesAll,results,levels,lsInfo}){
   if(!window.EL_PLAN)await load(new URL("shared/js/el-plan.js",root).href);
   if(!window.ELWeek)await load(new URL("shared/js/el-week.js",root).href);
   if(!window.EL_SECTIONS)await load(new URL("shared/js/el-sections.js",root).href);
+  if(!window.elTermSpan)await load(new URL("shared/js/el-points.js",root).href);   // EL_TERMS: ✅ To do starts empty each term (elTodoList)
   const W=window.ELWeek,x=W&&W.now(group);if(!x)return;
   const {ls,p,gi}=x,today=W.today();
   let i=W.row(p);if(i<0)i=p.rows.findIndex(r=>r.from>today);

@@ -395,16 +395,33 @@ window.elDueBefore=function(info,gid,today){const ag=elAgendaOf(info,gid);if(!ag
   // today's class counts too once it is over (Roger, 9 Nov 2026: "If the student didn't come to class they can do the checkpoint at home.
   // So that be a to do thing"): about an hour after the class opens (elClassOpenAt = 5 minutes before it starts); no class today: tomorrow
   const op=real?elClassOpenAt(gid,today):null,over=op!=null&&Date.now()>op+60*60e3;
-  const v={acts:new Set(),tabs:{}},add=(it,d)=>{if(d!==true&&(!d||d>today||(d===today&&!over)))return;it=String(it);const i=it.indexOf("#");if(i<0||/^note:/.test(it))return;
-    const id=it.slice(0,i),p=it.slice(i+1);if(/^game:/.test(p))return;if(!p)v.acts.add(id);else (v.tabs[id]=v.tabs[id]||new Set()).add(p)};
+  // v.at = {"activity" or "activity#panel": the latest day it was taught (a class day, a tick, the day homework was set)}: ✅ To do keeps only
+  // what was taught in the current term (elTodoList; Roger, 30 Nov 2026: "always when we start a term, the old to do task don't sum up")
+  const v={acts:new Set(),tabs:{},at:{}},add=(it,d,at)=>{if(d!==true&&(!d||d>today||(d===today&&!over)))return;it=String(it);const i=it.indexOf("#");if(i<0||/^note:/.test(it))return;
+    const id=it.slice(0,i),p=it.slice(i+1);if(/^game:/.test(p))return;if(!p)v.acts.add(id);else (v.tabs[id]=v.tabs[id]||new Set()).add(p);
+    const k=p?id+"#"+p:id,w=d===true?at||today:d;if(!v.at[k]||w>v.at[k])v.at[k]=w};
   Object.entries(ag.days||{}).forEach(([d,its])=>{if(elAgendaSelfCounts(d))(its||[]).forEach(it=>add(it,d))});
   Object.entries(((info.done||{})[gid])||{}).forEach(([k,d])=>add(k,d));
   Object.values(((info.homework||{})[gid])||{}).forEach(h=>{if(!h||!h.tabs||typeof h.tabs!=="object"||h.set&&h.set>today)return;
-    Object.entries(h.tabs).forEach(([id,ps])=>{if(!ps||!ps.length)v.acts.add(id);else ps.forEach(p=>add(id+"#"+p,true))})});
+    const hd=h.set||h.by||today;Object.entries(h.tabs).forEach(([id,ps])=>{if(!ps||!ps.length){v.acts.add(id);if(!v.at[id]||hd>v.at[id])v.at[id]=hd}else ps.forEach(p=>add(id+"#"+p,true,hd))})});
   return v};
+// the latest day each path or tab was ticked as done in class (ls/{id}.done) or set as homework, up to today: {"activity#panel" or "activity": day}
+window.elTaughtDays=function(info,gid,today){const o={},put=(k,d)=>{if(d&&d<=today&&(!o[k]||d>o[k]))o[k]=d};
+  Object.entries(((info&&info.done||{})[gid])||{}).forEach(([k,d])=>{k=String(k);if(typeof d==="string")put(k.endsWith("#")?k.slice(0,-1):k,d.slice(0,10))});
+  Object.values(((info&&info.homework||{})[gid])||{}).forEach(h=>{if(!h||!h.tabs||typeof h.tabs!=="object")return;const d=h.set||h.by||today;
+    Object.entries(h.tabs).forEach(([id,ps])=>{if(!ps||!ps.length)put(id,d);else ps.forEach(p=>put(id+"#"+p,d))})});
+  return o};
 window.elTodoList=function(ls,info,gid,doneOf,isDone,p,gi){const st=info&&info.status==="public"?"open":info&&info.status;if(st!=="open"||!gid)return [];
   const W=window.ELWeek,today=W?W.today():new Date().toISOString().slice(0,10),dr=(p&&gi>=0&&(p._dropped||{})[gi])||[],due=a=>p&&gi>=0&&W?W.due(p,a.id,gi):null;
-  const db=window.EL_RAW_OPEN?null:elDueBefore(info,gid),dueA=a=>!db||db.acts.has(a.id)||!!db.tabs[a.id],dueT=(a,id)=>!db||db.acts.has(a.id)||!!(db.tabs[a.id]&&db.tabs[a.id].has(id));
+  // 🆕 Each term starts with an empty To do (Roger, 30 Nov 2026: "always when we start a term, the old to do task don't sum up. We reset
+  // them"): a path or tab counts only when it was taught in the current term (db.at: after the last day of the term before, elTermSpan);
+  // with no agenda, by the path's plan day. Only this list (and the board's ⏰ late, lateList): marks, the bonus and the reports keep their own rules.
+  // With no agenda (every opened tab is To do): the day it was ticked in the Time plan or set as homework, else the path's plan day.
+  const t0=window.elTermSpan&&window.elTerm?elTermSpan(elTerm(today))[0]:"",now=d=>!t0||!d||d>t0;
+  const db=window.EL_RAW_OPEN?null:elDueBefore(info,gid),at=k=>db&&db.at?db.at[k]:null,
+    nd=db?null:elTaughtDays(info,gid,today),day=(a,id)=>nd&&(nd[a.id+"#"+id]||nd[a.id+"#"]||nd[a.id])||due(a),
+    dueA=a=>!db?!t0||Object.keys(nd).some(k=>k.startsWith(a.id+"#")&&now(nd[k]))||now(nd[a.id]||due(a)):(db.acts.has(a.id)&&now(at(a.id)))||Object.keys(db.at||{}).some(k=>k.startsWith(a.id+"#")&&now(db.at[k])),
+    dueT=(a,id)=>!db?now(day(a,id)):(db.acts.has(a.id)&&now(at(a.id)))||!!(db.tabs[a.id]&&db.tabs[a.id].has(id)&&now(at(a.id+"#"+id)));
   return (window.EL_CATALOG||[]).filter(a=>a.ls===ls).map((a,i)=>({a,i,d:due(a)})).filter(({a})=>!a.manual&&!a.optional&&!dr.includes(a.id)&&elLpOpen(a,info,gid)&&!isDone(a)&&dueA(a))
     .sort((x,y)=>(x.d||"~")<(y.d||"~")?-1:(x.d||"~")>(y.d||"~")?1:x.i-y.i)
     .map(({a,d})=>{const done=doneOf(a),secs=(window.EL_SECTIONS||{})[a.id]||[],off=secs.length?elSecLockedFor(a,info,gid,done):[];
