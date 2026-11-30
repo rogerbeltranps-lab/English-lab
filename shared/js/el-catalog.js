@@ -128,7 +128,8 @@ window.EL_CATALOG=(function(){
         L("recall-checkpoint-4.html","Recall checkpoint 4",["4.1","5.1"],"ls2Checkpoint44ESO",1,C),
         L("research-it-right.html","Research it right",["4.2","6.1","1.2","CC3 3.2"],"ls2Research4ESO",10,{steps:[["card","Research card"],["talk","Talk"]]}),
         L("sample-exam.html","Sample exam 1",["2.2","4.1","5.1"],"ls2SampleExam4ESO",7,{graded:false,optional:true}),   // Roger 19 Nov 2026: practice for the first exam (LP1, LP2, LP3 vocab + grammar)
-        L("celebration-day-proposal.html","Final product: Celebration Day Proposal",["1.1","1.2","3.2","4.2","5.1","6.1","CC1 1.3","CC3 3.2"],"ls2FinalProduct4ESO",0,{manual:true,video:true,steps:[["event","Day 1 · Our group work"],["prep","0 · My pieces"],["source","1 · My source"],["contribution","2 · My contribution"],["part","3 · My part"],["email","4 · My email"],["feedback","Feedback to a group"],["team","5 · Teamwork"]],pieces:"ls2Products4ESO"}),
+        L("celebration-day-proposal.html","Final product: Celebration Day Proposal",["1.1","1.2","3.2","4.2","5.1","6.1","CC1 1.3","CC3 3.2"],"ls2FinalProduct4ESO",0,{manual:true,video:true,steps:[["prep","0 · My pieces"],["source","1 · My source"],["contribution","2 · My contribution"],["part","3 · My part"],["email","4 · My email"],["feedback","Feedback to a group"],["team","5 · Teamwork"]],pieces:"ls2Products4ESO"}),
+        L("party-project.html","Final product: Our celebration party",["5.1"],"ls2Party4ESO",0,{steps:[["day1","Day 1 · Our group work"]]}),   // short final product in 4 classes (Roger, 30 Nov 2026), one tab per day
         L("reflect.html","Reflect",[],"ls2Reflect4ESO",2,{graded:false,self:"self"})
       ];
     })(),
@@ -452,7 +453,8 @@ window.EL_CORRECT_GRAMMAR=["2eso/free-time-live/getting-started","2eso/free-time
 // EL_CORRECT_GRAMMAR and EL_SECTIONS (gen-sections.js).
 window.EL_SLIDES=[{a:"2eso/present-simple-grammar",title:"Present Simple",href:"lab/grammar/2eso-present-simple.html"},
   {a:"4eso/grammar-phrasal-verbs",title:"Present Simple & phrasal verbs",href:"lab/grammar/4eso-present-simple-phrasal-verbs.html"},
-  {a:"4eso/ls2-celebrations-around-the-world",title:"Customs & dates",href:"lab/grammar/4eso-present-simple-customs.html"}];
+  {a:"4eso/ls2-celebrations-around-the-world",title:"Customs & dates",href:"lab/grammar/4eso-present-simple-customs.html"},
+  {a:"4eso/ls2-party-project",title:"Our celebration party · Day 1",href:"lab/project/4eso-party-project.html"}];
 window.elPresentations=function(a){const out=[],m=/^([24]eso\/(?!my-real-routine\/|towards-nativeness\/)[a-z0-9-]+)\/([a-z0-9-]+)\.html$/.exec((a&&a.path)||"");
   if(m&&!a.checkpoint&&!a.optional){const gram=(window.EL_CORRECT_GRAMMAR||[]).includes(m[1]+"/"+m[2]);
     ((window.EL_SECTIONS||{})[a.id]||[]).forEach(([id,name])=>{
@@ -705,7 +707,8 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "4eso/ls2-write-to-the-head-teacher":[...LP,"read","register","again","shadow","grammar","write","speak","talk"],
     "4eso/ls2-recall-checkpoint-1":["check"],"4eso/ls2-recall-checkpoint-2":["check"],"4eso/ls2-recall-checkpoint-3":["check"],"4eso/ls2-recall-checkpoint-4":["check"],
     "4eso/ls2-sample-exam":["listen","chart","read","log","vocab","grammar","write"],
-    "4eso/ls2-celebration-day-proposal":["event","video","email","submit"],   // event: Day 1 of the short final product (Roger, 30 Nov 2026)
+    "4eso/ls2-celebration-day-proposal":["video","email","submit"],
+    "4eso/ls2-party-project":["day1"],
     "4eso/ls2-reflect":["self","reflect"]
   });
   // Revised programme (24 Oct 2026): 2.1, 3.1, 6.2 and CE2 2.3 are no longer LS2 criteria, so speaking steps practise the pitch (3.2).
@@ -722,7 +725,8 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "4eso/ls2-write-to-the-head-teacher":{shadow:SH,cards:RS,read:["4.1"],register:["5.1"],again:["2.2"],practice:LW,grammar:S,write:["5.1","CC1 1.3"],speak:["3.2"],talk:S},
     "4eso/ls2-recall-checkpoint-1":ck,"4eso/ls2-recall-checkpoint-2":ck,"4eso/ls2-recall-checkpoint-3":ck,"4eso/ls2-recall-checkpoint-4":ck,
     "4eso/ls2-sample-exam":{listen:["2.2"],chart:["2.2"],read:["4.1"],log:["4.1"],write:["5.1"]},
-    "4eso/ls2-celebration-day-proposal":{event:["5.1"],video:["3.2","1.1","1.2","CC3 3.2"],email:["5.1","CC1 1.3"],submit:[]},
+    "4eso/ls2-celebration-day-proposal":{video:["3.2","1.1","1.2","CC3 3.2"],email:["5.1","CC1 1.3"],submit:[]},
+    "4eso/ls2-party-project":{day1:["5.1"]},
     "4eso/ls2-reflect":{self:[],reflect:[]}
   };
 })();

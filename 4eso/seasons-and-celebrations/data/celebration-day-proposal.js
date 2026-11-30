@@ -28,28 +28,6 @@
         })[level === 'insecure' || level === 'beginners' ? 'ca' : 'en'] },
       { id: 'rubric', type: 'info', tab: { ca: 'Rúbrica', en: 'Rubric' }, title: { ca: 'Com s’avalua', en: 'How it is assessed' },
         html: '<div id="rubricHost"></div>', after: level => finalRubric.render(level) },
-      /* Day 1 of the short final product (Roger, 30 Nov 2026: "I only have 3-4 days to do the final project with my students, They need to
-         organize an event and learn how to write a formal letter"; then "I'll do 6 groups (I want to have different levels) I want them to know the
-         celebration they have to prepare (they read it together) an prepare the event"; "I'll give them worksheets to do together and on the website
-         I want them to do a little individual reflection of grup work (asking for each step"). The group work is on paper (six celebration cards and
-         the party planner: project files fp-short-4eso-ls2/); this tab is each student's own reflection on each step of the day. Handed in by itself. */
-      { id: 'event', type: 'step', tab: { ca: 'Dia 1 · Com ha treballat el grup?', en: 'Day 1 · Our group work' }, title: { ca: 'Dia 1 · Com ha treballat el meu grup?', en: 'Day 1 · How did my group work?' },
-        intro: { ca: 'Avui el vostre grup ha llegit la seva celebració i n’ha planificat la festa al dossier del grup. Ara pensa tu sol com ha anat cada pas.', en: 'Today your group read about its celebration and planned a party for it in your group dossier. Now think on your own about how each step went.' },
-        html: level => level === 'beginners'
-          ? '<p><strong>El producte final en 4 classes:</strong> 1 · Planifiquem la festa en grup (avui) → 2 · Aprenem a escriure una carta formal → 3 · Escrivim la carta (cada alumne la seva) → 4 · Presentem el pla en 2 minuts i entreguem la carta.</p><p>Avui: 📖 1 Llegim la celebració junts → 🗣 2 La reunió → 📝 3 El pla → 🎨 4 El cartell. Respon les preguntes en anglès; fes servir la pauta de cada caixa.</p>'
-          : '<p><strong>Our final product in 4 classes:</strong> 1 · Plan the party in groups (today) → 2 · Learn how to write a formal letter → 3 · Write your own letter about the party → 4 · Present your plan in 2 minutes and hand in your letter.</p><p>Today: 📖 1 Read the celebration together → 🗣 2 The meeting → 📝 3 The plan → 🎨 4 The poster. Answer in English; the frames in the boxes can help you.</p>',
-        fields: [
-          { id: 'read', label: { ca: '📖 Pas 1 · Llegir junts: una cosa que he après de la nostra celebració', en: '📖 Step 1 · Reading together: one thing I learnt about our celebration' }, ph: 'Our celebration is ___. I learnt that ___.', rows: 2 },
-          { id: 'meet', label: { ca: '🗣 Pas 2 · La reunió: la idea que he proposat (i si l’hem triat)', en: '🗣 Step 2 · The meeting: the idea I suggested (and if we chose it)' }, ph: 'I suggested ___. We chose it / We didn’t choose it because ___.', rows: 2 },
-          { id: 'plan', label: { ca: '📝 Pas 3 · El pla: què he fet jo i quina feina tinc per a la festa', en: '📝 Step 3 · The plan: what I did, and my job for the party' }, ph: 'I wrote ___. On the day, I’m going to ___.', rows: 2 },
-          { id: 'poster', label: { ca: '🎨 Pas 4 · El cartell: què hi he afegit jo (si no hi heu arribat, deixa-ho en blanc)', en: '🎨 Step 4 · The poster: what I added to it (if you didn’t get to it, leave it empty)' }, ph: 'I drew ___. I wrote ___.', rows: 2, optional: true },
-          { id: 'better', label: { ca: '🤝 El grup: què ha anat bé i què farem millor la propera classe', en: '🤝 Our group: what went well, and what we will do better next class' }, ph: '___ went well. Next class, we’re going to ___.', rows: 2 }
-        ],
-        rate: {
-          beginners: ['He llegit en veu alta i he entès la nostra celebració', 'He donat idees en anglès a la reunió', 'He ajudat a escriure el pla', 'He escoltat els meus companys'],
-          insecure: ['I read aloud and understood our celebration', 'I gave ideas in English in the meeting', 'I helped to write the plan', 'I listened to my teammates'],
-          safe: ['I read aloud and understood our celebration', 'I gave ideas in English in the meeting', 'I helped to write the plan', 'I listened to my teammates']
-        } },
       { id: 'prep', type: 'step', tab: { ca: 'Pas 0 · Les meves peces', en: 'Step 0 · My pieces' }, title: { ca: 'Abans de treballar en grup: les teves peces', en: 'Before the team work: your pieces' },
         intro: { ca: 'Aquí tens el que has desat a cada Learning Path en aquest dispositiu. Si en falta alguna, torna al Learning Path i fes-la. Després explica què vas canviar després del feedback.', en: 'This is what you saved in each Learning Path on this device. If one is missing, go back to its Learning Path and do it. Then explain what you changed after the feedback.' },
         html: pieces,
