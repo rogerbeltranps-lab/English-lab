@@ -94,7 +94,7 @@
   <script src="../shared/js/el-voice.js"></script>
   <script src="../shared/js/el-wordcards.js"></script>
   <script src="../shared/js/el-plan.js"></script>
-  <script src="../shared/js/el-flashdeck.js?v=20261130a"></script>
+  <script src="../shared/js/el-flashdeck.js?v=20261130c"></script>
   <script src="../shared/js/el-mascot.js?v=20261126b"></script>
   <link rel="stylesheet" href="../shared/css/el-app.css">
 </head>
@@ -271,7 +271,7 @@ function gCard(it, items, kind, part, lv, salt) {
 
 // What a page gives one level: words, sentences to build, listenings (with their questions) and shadowing clips.
 function extract(pg, lv, off) {
-  const out = { words: [], grammar: [], build: [], listen: [], read: [], write: [], speak: [], shadow: [], tabs: [], cards: [] }, lp = pg.a.title, at = pg.a.id;
+  const out = { words: [], grammar: [], build: [], listen: [], read: [], write: [], speak: [], shadow: [], tabs: [], cards: [], hid: [] }, lp = pg.a.title, at = pg.a.id;
   if (pg.kind === 'ls1') {
     const L = ls1Level(lv);
     // LS1 words are cumulative, as on the LS1 page (cumulativeGroups): Plus keeps the Base and Core words and adds its own (Roger,
@@ -291,22 +291,25 @@ function extract(pg, lv, off) {
     return out;
   }
   const texts = [], PS = panelsOf(pg, lv), mainG = PS.find(p => p.type === 'typed' && p.id === 'grammar') || PS.find(p => p.type === 'typed' && /^grammar/.test(p.id));
-  PS.filter(p => !(off && off.has(elTabOf(at, p.id)))).forEach(p => {
-    out.tabs.push({ t: at + '#' + p.id, dir: pg.dir });   // the tabs open for the group: 🎲 Random questions draw from them
+  PS.forEach(p => {
+    // a tab not open for the group yet: only its cards, kept apart (out.hid) for 📣 sets the teacher sends to the class, never in the decks
+    const hid = !!(off && off.has(elTabOf(at, p.id))), cards = hid ? out.hid : out.cards;
+    if (!hid) out.tabs.push({ t: at + '#' + p.id, dir: pg.dir });   // the tabs open for the group: 🎲 Random questions draw from them
     // 🧠 Flashcards (Roger, 24 Nov 2026): every word of the Vocabulary steps and every grammar / 💬 Expressions question of the tabs open
     // for the group, at the student's route, go to the LS deck (shared/js/el-flashdeck.js)
     if (Array.isArray(p.groups) && p.groups.some(g => Array.isArray(g.items))) {
       const core = new Set(forLevel(p.core, lv)), part = plain(byLevel(p.title, lv)) || t('Vocabulari', 'Vocabulary');
-      p.groups.filter(g => inR(g, lv)).forEach(g => (g.items || []).forEach(it => { const [en, ca, ex] = Array.isArray(it) ? it : [it.en, it.ca, it.ex]; if (en) out.cards.push(Object.assign(vCard(en, ca, ex, core.has(en), part, lv === 'native'), { set: at + '#' + p.id })); }));
+      p.groups.filter(g => inR(g, lv)).forEach(g => (g.items || []).forEach(it => { const [en, ca, ex] = Array.isArray(it) ? it : [it.en, it.ca, it.ex]; if (en) cards.push(Object.assign(vCard(en, ca, ex, core.has(en), part, lv === 'native'), { set: at + '#' + p.id })); }));
     }
     if (p.type === 'typed' && /^(grammar|mixed|vocabEx)/.test(p.id)) {
       const items = forLevel(p.items, lv).filter(q => q && q.q && Array.isArray(q.a) && q.a.length && typeof q.a[0] === 'string');
       const ptitle = id => { const x = (p.parts || []).find(y => y.id === id); return x ? plain(byLevel(x.title, lv)) : ''; };
       const mixed = p.id === 'mixed' ? t('Barreja', 'Mixed practice') + (mainG ? ' · ' + plain(byLevel(mainG.title, lv)) : '') : '';
       // c.set: the tab (and its part) the card comes from, the same at every level: what the teacher sends to the class (el-flashdeck.js)
-      items.forEach((it, i) => out.cards.push(Object.assign(gCard(it, items, p.id === 'vocabEx' ? 'e' : 'g', mixed || (p.parts && p.parts.length > 1 && ptitle(it.p)) || plain(byLevel(p.title, lv)) || ptitle(it.p), lv, at + p.id + i),
+      items.forEach((it, i) => cards.push(Object.assign(gCard(it, items, p.id === 'vocabEx' ? 'e' : 'g', mixed || (p.parts && p.parts.length > 1 && ptitle(it.p)) || plain(byLevel(p.title, lv)) || ptitle(it.p), lv, at + p.id + i),
         { set: at + '#' + p.id + (!mixed && p.parts && p.parts.length > 1 && it.p ? '@' + it.p : '') })));
     }
+    if (hid) return;
     if (p.type === 'vocab') {
       const core = new Set(forLevel(p.core, lv));
       (p.groups || []).filter(g => inR(g, lv)).forEach(g => (g.items || []).forEach(it => {
@@ -409,7 +412,7 @@ async function content() {
   pairsOf(S.step).forEach(([c, lv]) => (all() ? lsOf(c) : lsOf(c).slice().reverse()).forEach(l => { if (!L.includes(l)) L.push(l);
     const ok = all() || c === myCourse() ? canDo : otherDo;
     EL_CATALOG.filter(a => a.ls === l.id && !a.manual && !a.inClass && !a.checkpoint && !/reflect$/.test(a.id) && ok(a)).forEach(a => acts.push({ a, l, lv })); }));
-  const out = { words: [], grammar: [], build: [], listen: [], read: [], write: [], speak: [], shadow: [], tabs: [], cards: [], lps: acts, ls: L };
+  const out = { words: [], grammar: [], build: [], listen: [], read: [], write: [], speak: [], shadow: [], tabs: [], cards: [], hid: [], lps: acts, ls: L };
   const pages = await Promise.all(acts.map(({ a, l, lv }) => loadPage(a).then(pg => lv === 'native' && l.pro ? loadNative(pg) : pg)));
   // Only the tabs the learning path itself shows (Roger, 22 Nov 2026: "Why some 4ESO students could do the future forms if they are scheduled
   // for next Wednesday?"): a tab the teacher locked, or one the Time plan keeps for a later class (or none yet), stays out of Practise
@@ -419,6 +422,8 @@ async function content() {
   pages.forEach((pg, i) => { if (!pg) return; const x = extract(pg, acts[i].lv, offOf(acts[i].a)); Object.keys(x).forEach(k => out[k].push(...x[k].map(y => Object.assign(y, { ls: acts[i].l, act: acts[i].a.id })))); });
   // 🧠 one deck per LS, newest first for students (as content() lists them), each card once
   out.decks = out.ls.map(l => { const ids = new Set(); return { id: l.id, name: lsName(l), cards: out.cards.filter(c => c.ls === l && !ids.has(c.id) && ids.add(c.id)) }; }).filter(d => d.cards.length);
+  // 📣 what a set the teacher sends can draw on: the decks plus the cards of tabs not open yet (he chose them)
+  out.pool = out.ls.map(l => { const ids = new Set(); return { id: l.id, name: lsName(l), cards: out.cards.concat(out.hid).filter(c => c.ls === l && !ids.has(c.id) && ids.add(c.id)) }; }).filter(d => d.cards.length);
   if (S.level === ALLV) out.decks.forEach(d => { const nm = {}; d.cards.forEach(c => { if (c.set) c.part = nm[c.set] = nm[c.set] || c.part; }); });   // every level: one part per set
   return out;
 }
@@ -626,16 +631,19 @@ const fdPush = {
       else { sessionStorage.removeItem('el_cm_study'); sessionStorage.removeItem('el_fc_push'); } } catch (e) {} }
 };
 const fdPushed = () => { if (DEMO || all() || fdAs() || !ELCloud.study) return null; const x = ELCloud.study(); return x && x.k === 'flash' && x.fc && Array.isArray(x.fc.sets) ? Object.assign({ at: x.at }, x.fc) : null; };
-function fdPushGo() {   // once per send: the student's session of the teacher's sets starts by itself
-  const x = fdPushed(); if (!fd || !x) return; const k = 'el_fc_go_' + x.at;
-  try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
-  fd.close(); if (!fd.studySets(x.sets, x.nm)) fd.render();
+// Roger, 30 Nov 2026: "I want them to be sent to the flashcards to study not the menu, like when we are playin the games that they cant have
+// any option but do what I say": while the sets are on, the student is always inside their session (no ✕ Close, no menu, Esc does nothing);
+// at the end, ↺ Study them again; ✕ End study time (or ⏹ Stop) lets them go.
+function fdPushGo() {
+  if (!fd) return; const x = fdPushed();
+  if (!x) { fd.unlock(); return; }
+  fd.lockTo(x.sets, x.nm, x.at);
 }
-addEventListener('el-study', () => { if (!fd) return; fd.render(); fdPushGo(); });
+addEventListener('el-study', () => { if (!fd) return; fdPushGo(); fd.render(); });
 function deck() {
   $('#body').innerHTML = '<div id="fdSlot"></div>'; $('#fdSlot').replaceWith(fdHost);
   if (!fd) fd = ELFlashDeck.mount(fdHost, { decks: () => X.decks, ca: () => !EN, load: fdLoad, save: fdSave, say, me: () => fdAs() || all() ? null : (U ? U.uid : ''),
-    pushed: fdPushed, push: all() && !DEMO ? fdPush : null });
+    pushed: fdPushed, pool: () => X.pool || X.decks, push: all() && !DEMO ? fdPush : null });
   else fd.render();
   fdCloud(); fdPushGo();
 }

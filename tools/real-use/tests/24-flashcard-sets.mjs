@@ -78,11 +78,17 @@ export default [{
     t.ok(/teacher/i.test(top), 'the teacher\'s cards did not start by themselves: ' + JSON.stringify(top) + ' · ' + (await p.locator('body').innerText().catch(() => '')).slice(0, 300));
     const bar = await p.locator('#el-study').innerText().catch(() => '');
     t.ok(/Flashcards/.test(bar), 'no 📚 Study time bar on the student\'s page: ' + JSON.stringify(bar));
+    // locked like a class game (Roger, 30 Nov 2026: "they cant have any option but do what I say"): no ✕ Close, Esc does nothing, no menu
+    t.ok(!(await p.locator('.elfd-full [data-fd="close"], .elfd-full [data-fd="statsnow"]').count()), 'the student can close the teacher\'s session');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    t.ok(await p.locator('.elfd-full').count(), 'Esc took the student out of the teacher\'s session');
 
     // ✕ End study time on Roger's page clears it
     await q.click('[data-fd="pushend"]');
     const off = await t.until(() => t.read('live/4ESOA'), (d) => d && d.go && !d.go.study, 15000);
     t.ok(off && off.go && !off.go.study, 'Roger\'s ✕ End study time did not end it: ' + JSON.stringify(off && off.go && off.go.study));
+    await p.waitForFunction(() => !document.querySelector('.elfd-full'), null, { timeout: 15000 }).catch(() => {});
+    t.ok(!(await p.locator('.elfd-full').count()), 'the student stayed locked in the session after ✕ End study time');
     void LS4;
   },
 }];
