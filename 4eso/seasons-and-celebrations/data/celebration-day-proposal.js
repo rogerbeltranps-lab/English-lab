@@ -35,76 +35,32 @@
       { id: 'event', type: 'step', tab: { ca: 'Dia 1 · Planifiquem l’esdeveniment', en: 'Day 1 · Plan our event' }, title: { ca: 'Dia 1 · Planifiquem el nostre esdeveniment', en: 'Day 1 · Plan our event' },
         intro: { ca: 'En equip, trieu un esdeveniment per a l’escola i feu-ne el pla: quan, on, per a qui, pressupost, activitats i qui fa què.', en: 'In your team, choose an event for our school and plan it: when, where, who it is for, the budget, the activities and who does what.' },
         html: level => {
-          const S = level === 'beginners', P = level === 'daring' || level === 'native';
+          const S = level === 'beginners';
           const four = S
             ? '<p><strong>El producte final en 4 classes:</strong> 1 · Planifiquem l’esdeveniment (avui) → 2 · Aprenem a escriure una carta formal → 3 · Escrivim la carta (cada alumne la seva) → 4 · Presentem el pla en 2 minuts i entreguem la carta.</p>'
             : '<p><strong>Our final product in 4 classes:</strong> 1 · Plan our event (today) → 2 · Learn how to write a formal letter → 3 · Write your own letter about the event → 4 · Present your plan in 2 minutes and hand in your letter.</p>';
           const ideas = '<p class="tiny">' + (S ? 'Idees (o la celebració que ja vau triar):' : 'Ideas (or the celebration your team chose before):') + ' Winter Fair · Festival of Lights evening · Lunar New Year afternoon · Christmas jumper charity day · Charity breakfast · End-of-term talent show</p>';
-          const say = S
-            ? '<div class="mini-card" style="margin:10px 0"><strong>🗣 1 · La reunió (en anglès!)</strong><p>Cadascú proposa una idea. Després voteu.</p><p class="model">I think we should organise a ___. · Why don’t we ___? · Let’s ___. · I agree. · I’m not sure.</p></div>'
-            : '<div class="mini-card" style="margin:10px 0"><strong>🗣 1 · The team meeting (in English!)</strong><p>' + (P ? 'Everyone suggests one event and gives a reason. Discuss the pros and cons, then vote.' : 'Everyone suggests one event. Then vote.') + '</p><p class="model">' +
-              (P ? 'I think we should… because… · Why don’t we…? · That’s a good idea, but… · On the other hand… · Shall we vote? · OK, so we’re going with…'
-                 : level === 'insecure' ? 'I think we should organise a… · Why don’t we…? · Let’s… · I agree. · I’m not sure, because…'
-                 : 'I think we should… because… · Why don’t we…? · That’s a good idea, but… · Shall we vote? · OK, so we’re going with…') + '</p></div>';
-          const plan = S
-            ? '<div class="mini-card" style="margin:10px 0"><strong>📝 2 · El pla</strong><p>Escriu el pla de l’equip a les caixes de sota, en anglès. Fes servir la pauta de cada caixa (<em>going to</em>, <em>will</em>).</p></div>'
-            : '<div class="mini-card" style="margin:10px 0"><strong>📝 2 · The plan</strong><p>Write your team’s plan in the boxes below. Notes are fine, but use the future forms we learnt: ' +
-              (level === 'insecure' ? '<em>going to</em> for plans and <em>will</em> for offers.' : '<em>going to</em> (plans), <em>Present Continuous</em> (arrangements), <em>Present Simple</em> (timetable) and <em>will</em> (predictions and offers).') + '</p></div>';
+          const say = '<div class="mini-card" style="margin:10px 0"><strong>' + (S ? '🗣 1 · La reunió (en anglès!)' : '🗣 1 · The team meeting (in English!)') + '</strong><p>' + (S ? 'Cadascú proposa una idea. Després voteu.' : 'Everyone suggests one event. Then vote.') + '</p><p class="model">I think we should organise a… because… · Why don’t we…? · Let’s… · I agree. · I’m not sure, because… · Shall we vote? · OK, so we’re going with…</p></div>';
+          const plan = '<div class="mini-card" style="margin:10px 0"><strong>' + (S ? '📝 2 · El pla' : '📝 2 · The plan') + '</strong><p>' + (S ? 'Escriu el pla de l’equip a les caixes de sota, en anglès. Fes servir la pauta de cada caixa.' : 'Write your team’s plan in the boxes below. Use the frame in each box and the future forms we learnt: <em>going to</em> (plans), <em>will</em> (offers and predictions), <em>Present Simple</em> (timetable).') + '</p></div>';
           const model = '<details style="margin:10px 0"><summary><strong>' + (S ? '👀 Mira un pla model' : '👀 See a model plan') + '</strong> ' + (S ? '(per tenir idees, no el copiïs)' : '(for ideas, do not copy it)') + '</summary><div class="model" style="white-space:pre-wrap;font-weight:500">' +
-            (S ? 'Our event is a Lunar New Year afternoon.\nIt’s going to be on Friday 12 February at 3 pm.\nIt’s going to take place in the school hall.\nFamilies and the primary school pupils are coming.\nAt 3 pm, there will be a dragon dance. At 4 pm, there will be food.\nI’m going to make the posters. Alex is going to buy the food.\nWe’ve got 60 euros for food and lanterns.'
-              : level === 'insecure' ? 'Event: a Lunar New Year afternoon.\nWhen: Friday 12 February, 3–5 pm.\nWhere: the school hall.\nWho: families and the primary school pupils.\nActivities: 3 pm a dragon dance · 4 pm food from different countries · 4.30 pm paper lanterns.\nWho does what: I’m going to make the posters. Alex is going to buy the food. Pau will help with the lanterns.\nMaterials: red paper, lanterns, plates, music.\nBudget: 60 euros (food 40, lanterns 20).\nTo make everyone feel welcome: we will explain the customs at each table.'
-              : 'Event: a Lunar New Year afternoon, because many families at our school celebrate it and others want to learn about it.\nWhen and where: Friday 12 February, 3–5 pm, in the school hall.\nWho for: students, families and the primary school.\nTimetable: the doors open at 3 pm · the dragon dance starts at 3.15 · the food tables open at 4 · lantern workshop at 4.30.\nRoles: I’m going to design the posters. Alex is going to order the food. Pau is going to run the workshop.\nArrangements: we’re meeting the head teacher on Monday and we’re borrowing the speakers from the music department.\nBudget: 90 euros (food 50, paper and lanterns 25, decorations 15).\nTo make everyone feel welcome: the posters will be in three languages, and a student will explain the customs at each table.' +
-                (P ? '\nWho pays: the parents’ association (60 euros) and a 1-euro ticket for the food.\nPlan B: if fewer families come, we’ll invite the 1 ESO classes too.' : '')) + '</div></details>';
+            'Our event: a Lunar New Year afternoon, because many families at our school celebrate it and others want to learn about it.\nWhen and where: Friday 12 February, from 3 to 5 pm, in the school hall.\nWho: students, families and the primary school pupils.\nTimetable: the dragon dance starts at 3.15 · at 4 pm, there will be food from different countries · the lantern workshop starts at 4.30.\nWho does what: I’m going to make the posters. Alex is going to buy the food. Pau will help with the lanterns.\nBudget: we’ve got 60 euros: 40 for food and 20 for paper lanterns.\nTo make everyone feel welcome: we will explain the customs at each table.</div></details>';
           return four + ideas + say + plan + model;
         },
-        fields: {
-          beginners: [
-            { id: 'name', label: { ca: 'Quin esdeveniment? (en anglès)', en: 'Which event?' }, ph: { ca: 'Our event is a ___.' }, rows: 1 },
-            { id: 'when', label: { ca: 'Quan? Dia i hora', en: 'When?' }, ph: { ca: 'It’s going to be on ___ at ___.' }, rows: 1 },
-            { id: 'where', label: { ca: 'On?', en: 'Where?' }, ph: { ca: 'It’s going to take place in ___.' }, rows: 1 },
-            { id: 'who', label: { ca: 'Qui hi ve?', en: 'Who is coming?' }, ph: { ca: '___ and ___ are coming.' }, rows: 1 },
-            { id: 'acts', label: { ca: 'Dues activitats amb l’hora', en: 'Two activities with the time' }, ph: { ca: 'At ___, there will be ___. At ___, there will be ___.' }, rows: 2 },
-            { id: 'roles', label: { ca: 'Qui fa què? (tu i els companys)', en: 'Who does what?' }, ph: { ca: 'I’m going to ___. ___ is going to ___.' }, rows: 2 },
-            { id: 'budget', label: { ca: 'Pressupost: quants diners i per a què?', en: 'Budget' }, ph: { ca: 'We’ve got ___ euros for ___.' }, rows: 1 }
-          ],
-          insecure: [
-            { id: 'name', label: 'Event: what are we going to organise?', ph: 'Our event is a ___.', rows: 1 },
-            { id: 'when', label: 'When? (day and time)', ph: 'It’s going to be on ___, from ___ to ___.', rows: 1 },
-            { id: 'where', label: 'Where?', ph: 'It’s going to take place in ___.', rows: 1 },
-            { id: 'who', label: 'Who is it for? Who are we inviting?', ph: 'We’re going to invite ___ and ___.', rows: 1 },
-            { id: 'acts', label: 'Three activities with the time', ph: 'At ___, there will be ___.', rows: 3 },
-            { id: 'roles', label: 'Who does what? (everyone in the team)', ph: 'I’m going to ___. ___ is going to ___. ___ will ___.', rows: 3 },
-            { id: 'materials', label: 'Materials', ph: 'We need ___, ___ and ___.', rows: 1 },
-            { id: 'budget', label: 'Budget: how much money, and for what?', ph: 'We’ve got ___ euros: ___ for ___ and ___ for ___.', rows: 2 },
-            { id: 'welcome', label: 'One action so everyone feels welcome', ph: 'To make everyone feel welcome, we will ___.', rows: 1 }
-          ],
-          safe: [
-            { id: 'name', label: 'Event and why we chose it', ph: 'We’re going to organise a ___ because ___.', rows: 2 },
-            { id: 'when', label: 'Date, time and place', ph: 'It’s on ___, from ___ to ___, in ___.', rows: 1 },
-            { id: 'who', label: 'Who is it for? Who are we inviting?', rows: 1 },
-            { id: 'acts', label: 'Timetable: 3–4 activities (Present Simple)', ph: 'The doors open at ___. The ___ starts at ___.', rows: 4 },
-            { id: 'roles', label: 'Roles: who is going to do what? (everyone in the team)', ph: 'I’m going to ___. ___ is going to ___.', rows: 3 },
-            { id: 'arr', label: 'One arrangement we have already made (Present Continuous)', ph: 'We’re meeting ___ on ___.', rows: 1 },
-            { id: 'budget', label: 'Budget: total and three costs', ph: '___ euros: ___ (food), ___ (decorations), ___', rows: 2 },
-            { id: 'welcome', label: 'One decision so every student and family feels welcome', rows: 2 }
-          ],
-          daring: [
-            { id: 'name', label: 'Event and why it is a good idea for our school', rows: 2 },
-            { id: 'when', label: 'Date, time and place', rows: 1 },
-            { id: 'who', label: 'Who is it for? Who are we inviting?', rows: 1 },
-            { id: 'acts', label: 'Timetable: 4 activities (Present Simple)', rows: 4 },
-            { id: 'roles', label: 'Roles: who is going to do what? (everyone in the team)', rows: 3 },
-            { id: 'arr', label: 'Arrangements already made (Present Continuous)', rows: 2 },
-            { id: 'budget', label: 'Budget: each cost, the total and who pays', rows: 3 },
-            { id: 'welcome', label: 'Two decisions so everyone feels welcome, each with a reason', rows: 3 },
-            { id: 'planb', label: 'One possible problem and a plan B (will)', ph: 'If ___, we’ll ___.', rows: 2 }
-          ]
-        },
+        // One planner for the whole team (Roger, 30 Nov 2026: "they are going to do the project together. So I want them to have the same stuff"):
+        // every level gets the same boxes, frames and self-assessment; only Starter reads the labels in Catalan.
+        fields: [
+          { id: 'name', label: { ca: 'Quin esdeveniment i per què l’hem triat?', en: 'Our event and why we chose it' }, ph: 'We’re going to organise a ___ because ___.', rows: 2 },
+          { id: 'when', label: { ca: 'Quan i on?', en: 'When and where?' }, ph: 'It’s going to be on ___, from ___ to ___, in ___.', rows: 1 },
+          { id: 'who', label: { ca: 'Per a qui? Qui convidem?', en: 'Who is it for? Who are we inviting?' }, ph: 'We’re going to invite ___ and ___.', rows: 1 },
+          { id: 'acts', label: { ca: 'Horari: 3 activitats amb l’hora', en: 'Timetable: 3 activities with the time' }, ph: 'At ___, there will be ___. The ___ starts at ___.', rows: 3 },
+          { id: 'roles', label: { ca: 'Qui fa què? (tots els de l’equip)', en: 'Who does what? (everyone in the team)' }, ph: 'I’m going to ___. ___ is going to ___. ___ will ___.', rows: 3 },
+          { id: 'budget', label: { ca: 'Pressupost: quants diners i per a què?', en: 'Budget: how much money, and for what?' }, ph: 'We’ve got ___ euros: ___ for ___ and ___ for ___.', rows: 2 },
+          { id: 'welcome', label: { ca: 'Una acció perquè tothom s’hi senti benvingut', en: 'One action so everyone feels welcome' }, ph: 'To make everyone feel welcome, we will ___.', rows: 1 }
+        ],
         rate: {
-          beginners: ['He proposat una idea en anglès a la reunió', 'El nostre pla diu quan, on i qui hi ve', 'Sé què faré jo el dia de l’esdeveniment'],
-          insecure: ['I suggested an idea in English in the meeting', 'Our plan says when, where and who is coming', 'I know what I am going to do on the day'],
-          safe: ['I spoke English in the team meeting', 'Our plan is realistic for our school and our budget', 'I used the right future form for each reason'],
-          daring: ['I spoke English in the team meeting and gave reasons', 'Our plan is realistic for our school and our budget', 'I used the right future form for each reason']
+          beginners: ['He parlat en anglès a la reunió', 'El nostre pla diu quan, on, qui hi ve i qui fa què', 'Sé què faré jo el dia de l’esdeveniment'],
+          insecure: ['I spoke English in the team meeting', 'Our plan says when, where, who is coming and who does what', 'I know what I am going to do on the day'],
+          safe: ['I spoke English in the team meeting', 'Our plan says when, where, who is coming and who does what', 'I know what I am going to do on the day']
         } },
       { id: 'prep', type: 'step', tab: { ca: 'Pas 0 · Les meves peces', en: 'Step 0 · My pieces' }, title: { ca: 'Abans de treballar en grup: les teves peces', en: 'Before the team work: your pieces' },
         intro: { ca: 'Aquí tens el que has desat a cada Learning Path en aquest dispositiu. Si en falta alguna, torna al Learning Path i fes-la. Després explica què vas canviar després del feedback.', en: 'This is what you saved in each Learning Path on this device. If one is missing, go back to its Learning Path and do it. Then explain what you changed after the feedback.' },
