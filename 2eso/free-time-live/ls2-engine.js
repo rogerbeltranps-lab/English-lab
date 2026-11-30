@@ -452,7 +452,7 @@ var LS2 = (function () {
   const typedAs = el => String(el.value || '').trim().slice(0, 40);
   // only: the questions to check and show (one sentence's ✓ Check, or the ones checked before on a restore); null = all of them
   function checkTyped(items, prefix, reveal, count, only) {
-    let score = 0; got = [];
+    let score = 0; got = []; PFX = prefix;
     items.forEach((it, i) => {
       const v = norm($('#' + prefix + i).value), ok = it.own ? ownOk(it, $('#' + prefix + i).value) : fits(it.q, it.a, $('#' + prefix + i).value), f = $('#' + prefix + 'f' + i);
       got.push([ok, typedAs($('#' + prefix + i))]);
@@ -460,6 +460,7 @@ var LS2 = (function () {
       const key = prefix + i;
       // a spelling slip (laod for load): the word is named instead of the grammar rule, and it isn't one of the two tries before the answer
       const sl = !ok && v && !it.own && !it.whole && !picking(it) ? spellSlips(it.q, it.a, $('#' + prefix + i).value, items.flatMap(x => Array.isArray(x.a) ? x.a : [])) : null;
+      if (sl) got[i][2] = 1;   // a spelling slip: not a try (credit below)
       if (ok) score++; else if (v && count !== false && !sl) tries[key] = (tries[key] || 0) + 1;
       if (picking(it) && v && !ok) $$('[data-pick="' + key + '"]').forEach(b => { if (norm(b.dataset.v) === v) { b.disabled = true; b.style.textDecoration = 'line-through'; } });
       const why = ca() ? (it.ca || it.en || '') : (it.en || it.ca || '');
@@ -502,12 +503,43 @@ var LS2 = (function () {
   const allIx = items => items.map((_, i) => i);
   // the questions a check has just marked: the ones shown that have an answer
   const marked = (items, prefix, only) => { const v = vals(items, prefix); return (only || allIx(items)).filter(i => filledV(v[i])); };
+  /* 📐 Credit by tries (Roger, 30 Nov 2026: "for now go ahead with 1 and correct the marks done", after "this means they will all have
+     excellent grades"): a question checked one at a time can be fixed until it is right, so the latest score is nearly always 10 / 10.
+     The LEVEL of an auto-checked step (term 2, 📐 levels) counts each question by how many tries it took: right at its first check = 1,
+     right after one wrong check = ½, right only after two wrong checks (the answer shows then) = 0, still wrong = 0. A spelling slip is
+     not a try (as for the answer showing). state.cr[k] = {w: {question id: wrong checks before it was first right}, f: {question id: 1 once
+     right}, score (may be .5), max, level, date}. The latest score (state.last) and the first try (state.tries) don't change; the level
+     reads state.cr (el-points.js elCredOf). A step checked before this rule starts from its first checks (state.items) and the wrong
+     tries kept with its answers (state.ans[id].tries), at least one for a question that was wrong at its first check. */
+  const CRED = w => !w ? 1 : w === 1 ? 0.5 : 0;
+  let PFX = '';   // the prefix of the latest typed check (checkTyped), for the tries kept with the answers
+  function credit(k, id, src, items, sc, idx, g) {
+    state.cr = state.cr || {}; let C = state.cr[k];
+    if (!C) {
+      C = state.cr[k] = { w: {}, f: {} };
+      const R = (state.items || {})[id + '_' + level], A = state.ans && state.ans[id];
+      const was = key => { if (!A || !Array.isArray(A.q)) return 0; const j = A.q.indexOf(key); return j < 0 ? 0 : +((A.tries || {})[PFX + j]) || 0; };
+      if (R && R.per && Array.isArray(R.q)) R.q.forEach((q, j) => { const it = Array.isArray(src) ? src[q] : items[q]; if (!it) return; const key = qid(it);
+        if (R.ok[j]) C.f[key] = 1; else C.w[key] = Math.max(1, was(key)); });
+    }
+    idx.forEach(i => { const key = qid(items[i]); if (!key || C.f[key] || !g[i]) return;
+      if (g[i][0]) C.f[key] = 1; else if (filledV(g[i][1]) && !g[i][2]) C.w[key] = (C.w[key] || 0) + 1; });
+    credScore(k, items, sc, i => !!(g[i] && g[i][0]));
+  }
+  // the step's credit score from the questions as they stand (okAt(i): right now); true when it changed
+  function credScore(k, items, sc, okAt) {
+    const C = state.cr && state.cr[k]; if (!C) return false;
+    const s = sc.reduce((n, i) => n + (okAt(i) ? CRED((C.w || {})[qid(items[i])]) : 0), 0);
+    if (C.score === s && C.max === sc.length) return false;
+    Object.assign(C, { score: s, max: sc.length, level, date: new Date().toISOString() }); return true;
+  }
   // k: the step (tries / last / done); id: the activity (state.items id_route); need: the counted positions; idx: the ones just checked;
   // g: [right, answer] per question; counts(i): false for a question that is saved but never scored (a 🔮 guess)
   function firsts(k, id, src, items, need, idx, g, counts) {
     idx = idx.filter(i => need.includes(i)); if (!idx.length) return;
     counts = counts || (() => true);
     const now = new Date().toISOString(), sc = need.filter(counts);
+    credit(k, id, src, items, sc, idx, g);
     lastTry(k, sc.filter(i => g[i] && g[i][0]).length, sc.length, sc.every(i => g[i] && g[i][1] != null && String(g[i][1]).trim() !== ''));
     state.items = state.items || {}; state.tries = state.tries || {};
     const key = id + '_' + level; let R = state.items[key];
@@ -626,17 +658,18 @@ var LS2 = (function () {
     const v = vals(items, prefix), N = state.nb && state.nb[id], re = N && N.re && typeof N.re === 'object' ? N.re : {}; let ch = false;
     items.forEach((it, i) => { const ok = okIn($('#' + prefix + 'f' + i)); if (ok == null || !filledV(v[i])) return;
       const r = re[qid(it)]; if (setAns(id, it, v[i], ok, r && String(r.v) === String(v[i]) ? r.at : null)) ch = true; });
-    try { if (NBS[id] && NBS[id].one && lastFromPage(id, prefix, NBS[id].one, v)) ch = true; } catch (e) {}   // NBS is set up further down
+    try { if (NBS[id] && NBS[id].one && lastFromPage(id, prefix, NBS[id].one, v, items)) ch = true; } catch (e) {}   // NBS is set up further down
     if (ch) save();
   }
   /* 📊 The latest score on the teacher's dashboard (state.last: "First try 6/10 → latest 9/10"; Roger, 22 Nov 2026: "On the teacher's
      dashboard I want to see the first tries and last tries"): the counted questions as they stand now, after a ✏️ correction or today's
      check. Only when every answered counted question shows ✓ or ✗ (an empty one is not right) and they are the same questions as the saved
      score. The first try never changes. */
-  function lastFromPage(id, prefix, one, v) {
+  function lastFromPage(id, prefix, one, v, items) {
     const tk = tkOf(id), L = (state.last || {})[tk] || (state.tries || {})[tk]; if (!L || !one || !one.length || one.length !== L.max) return false;
     const oks = one.map(i => { const o = okIn($('#' + prefix + 'f' + i)); return o == null && !filledV((v || [])[i]) ? 0 : o; }); if (oks.some(x => x == null)) return false;
-    const sc = oks.filter(Boolean).length; if (sc === L.score) return false;
+    const cr = items ? credScore(tk, items, one, i => !!oks[one.indexOf(i)]) : false;
+    const sc = oks.filter(Boolean).length; if (sc === L.score) return cr;
     lastTry(tk, sc, one.length); return true;
   }
   // c: the questions checked in this attempt (✓ Check one at a time, 16 Nov 2026). The notebook gets each question's answer at its first
@@ -860,7 +893,7 @@ var LS2 = (function () {
     const at = new Date().toISOString(); nb.re[qid(S.items[i])] = { v, t: tries[key] || 0, ok: ok ? 1 : 0, at };
     setAns(id, S.items[i], v, ok ? 1 : 0, at); if (!S.cur) S.cur = S.first.slice(); S.cur[i] = v;   // the newest answer, on the page too
     if (ok) S.open.delete(i);
-    lastFromPage(id, S.prefix, S.one, vals(S.items, S.prefix));   // 📊 the dashboard's latest score follows the correction
+    lastFromPage(id, S.prefix, S.one, vals(S.items, S.prefix), S.items);   // 📊 the dashboard's latest score follows the correction
     save(); nbFix(id, true);
   }
   /* "📓 Saved in your notebook ✓" under a checked activity (Roger, 14 Nov 2026: "so somehow they have the feeling that they are writing
