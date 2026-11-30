@@ -306,7 +306,7 @@ kbd{font:600 .9em var(--f-body);border:1px solid var(--line);border-bottom-width
     <li data-step="1"><b>👥</b><span data-ca="<b>Grups de 4 o 5</b>, amb nivells barrejats. Cada grup és un equip de reporters amb un lloc del poble."><b>Groups of 4 or 5</b>, mixed levels. Each group is a team of reporters with one place in our town.</span></li>
     <li data-step="2"><b>🧩</b><span data-ca="<b>Cadascú té una feina</b> al grup, i <b>tothom parla</b> al vlog."><b>Everyone has a group job</b>, and <b>everyone speaks</b> in the vlog.</span></li>
     <li data-step="3"><b>📒</b><span data-ca="<b>El dossier del grup</b>, en paper: el secretari hi escriu. Es queda a classe: el professor el guarda."><b>The group dossier</b>, on paper: the secretary writes in it. It stays in class: your teacher keeps it.</span></li>
-    <li data-step="4"><b>🇬🇧</b><span data-ca="<b>Només anglès</b> al grup: les frases útils són a la pantalla."><b>English only</b> in your group: the useful phrases are on the screen.</span></li>
+    <li data-step="4"><b>🇬🇧</b><span data-ca="<b>Només anglès</b> al grup: les frases útils són a la pantalla. Una paraula que no sabeu? L’English checker la busca al <b>🔍 diccionari</b> de la pantalla."><b>English only</b> in your group: the useful phrases are on the screen. A word you don’t know? Your English checker looks it up in the <b>🔍 dictionary</b> on the screen.</span></li>
     <li data-step="5"><b>⏱</b><span data-ca="<b>Cada tasca té un temps.</b> Quan sona la campana, pareu i mireu la pantalla."><b>Every task has a time.</b> When the bell rings, stop and look at the screen.</span></li>
     <li data-step="6"><b>✍️</b><span data-ca="<b>El dia 3, cadascú escriu la seva part</b> del guió, sol. El dia 4, el grup fa el vlog en directe."><b>On Day 3, you write your own part</b> of the script, on your own. On Day 4, your group does the show live.</span></li>
     <li data-step="7"><b>💻</b><span data-ca="<b>Al final de cada classe:</b> la teva reflexió al web (cinc minuts, tu sol)."><b>At the end of every class:</b> your reflection on the website (five minutes, on your own).</span></li>
@@ -319,7 +319,7 @@ kbd{font:600 .9em var(--f-body);border:1px solid var(--line);border-bottom-width
   <p class="sub" data-ca="Sis grups. Cada grup té un lloc i un dossier amb els vostres noms i les feines.">Six groups. Each group has one place and one dossier with your names and jobs.</p>
   <div class="modes" style="font-size:1.25em">
     <div class="mcell" data-step="1"><span class="ico">🧭</span><span><b>Leader</b><span data-ca="Fa que tothom parli i que el grup decideixi.">Makes sure everyone speaks and the group decides.</span></span></div>
-    <div class="mcell" data-step="2"><span class="ico">🇬🇧</span><span><b>English checker</b><span data-ca="Recorda a tothom que parli en anglès i revisa la llengua.">Reminds everyone to speak English and checks the language.</span></span></div>
+    <div class="mcell" data-step="2"><span class="ico">🇬🇧</span><span><b>English checker</b><span data-ca="Recorda a tothom que parli en anglès, revisa la llengua i busca les paraules al 🔍 diccionari de la pantalla.">Reminds everyone to speak English, checks the language and looks up words in the 🔍 dictionary on the screen.</span></span></div>
     <div class="mcell" data-step="3"><span class="ico">✍️</span><span><b>Secretary</b><span data-ca="Escriu les respostes del grup al dossier.">Writes the group’s answers in the dossier.</span></span></div>
     <div class="mcell" data-step="4"><span class="ico">⏱</span><span><b>Timekeeper</b><span data-ca="Mira el temps perquè el grup acabi cada tasca.">Watches the time so the group finishes every task.</span></span></div>
     <div class="mcell" data-step="5"><span class="ico">🎨</span><span><b>Designer</b><span data-ca="Fa que el pla i la miniatura del vlog quedin clars i bonics (en grups de 4, ho fa tot el grup).">Makes the plan and the vlog thumbnail clear and nice (in groups of 4, the whole group does it).</span></span></div>
@@ -782,4 +782,10 @@ go(cur);
 </script>
 <script src="../../shared/js/el-route-names.js" defer></script>
 <script type="module" src="../../shared/js/el-report-btn.js?before=fsBtn"></script>
+<!-- 🔍 Dictionary on the panel while the groups work (Roger, 30 Nov 2026): the English checker comes to the screen to look words up. Only on slides with a timer. -->
+<style>body:not(.dictok) .eldict-fab,body:not(.dictok) .eldict,body:not(.dictok) .eldict-tipbox{display:none!important}
+.eldict-fab{font-size:1.35rem!important;padding:14px 22px 14px 18px!important}.eldict{width:520px!important;font-size:1.25rem}.eldict input{font-size:1.3rem!important}</style>
+<script>window.EL_DICT_LS='../../2eso/free-time-live/';(function(){function f(){var s=document.querySelector('.slide.on');document.body.classList.toggle('dictok',!!(s&&s.querySelector('.go321')))}
+new MutationObserver(f).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});document.addEventListener('DOMContentLoaded',f);f()})();</script>
+<script src="../../shared/js/el-dict.js?v=4" defer></script>
 <script src="../../shared/js/el-clock.js?v=20261130a" defer></script></body></html>

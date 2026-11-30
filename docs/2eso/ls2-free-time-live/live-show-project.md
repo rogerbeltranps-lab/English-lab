@@ -13,7 +13,7 @@ Every class: a 🧭 *How we will work* slide at the start and a ✅ *Before we s
 
 ## Groups and jobs
 
-Six mixed-level groups per class (4 or 5 students, snake draft by level), one place each. The leader is the student with the highest level; then 🇬🇧 English checker, ✍️ secretary, ⏱ timekeeper and, in groups of 5, 🎨 designer. Students who don't come to class are in no group. Everyone says at least one part of the vlog.
+Six mixed-level groups per class (4 or 5 students, snake draft by level), one place each. The leader is the student with the highest level; then 🇬🇧 English checker, ✍️ secretary, ⏱ timekeeper and, in groups of 5, 🎨 designer. Students who don't come to class are in no group. Everyone says at least one part of the vlog. While the groups work (every slide with a timer), the teacher deck shows the site's 🔍 Dictionary on the panel (the LS word list first, then the free online sources); the group's 🇬🇧 English checker comes to the screen to look words up (Roger, 30 Nov 2026).
 
 ## The dossier (4 pages per group)
 

@@ -15,8 +15,14 @@
   var MODE = 'both';   // 'both': EN ↔ CA, LS list + online · 'en-ca': English → Catalan only · 'ls': this LS's word list only
   var d = document, path = location.pathname, here = path.split('/').pop() || 'index.html';
   var base = path.slice(0, path.lastIndexOf('/') + 1);
-  if (!/\/(?:2|4)eso\/[^/]+\/(?:[^/]+\.html)?$/.test(path) || /\/my-real-routine\//.test(path)) return;   // a learning path, or the LS page (📓 the notebook loads it)
-  if (/^(recall-checkpoint-\d+|sample-exam|reflect)\.html$/.test(here)) return;
+  // A class deck on the projector (lab/project/…) names its LS folder in window.EL_DICT_LS, e.g. '../../2eso/free-time-live/' (Roger, 30 Nov 2026:
+  // a dictionary on the panel while groups work, looked up by the group's English checker).
+  var DECK = typeof window.EL_DICT_LS === 'string' && /^(?:\.\.\/)*(?:2|4)eso\/[\w-]+\/$/.test(window.EL_DICT_LS);
+  if (DECK) base = new URL(window.EL_DICT_LS, location.href).pathname;
+  else {
+    if (!/\/(?:2|4)eso\/[^/]+\/(?:[^/]+\.html)?$/.test(path) || /\/my-real-routine\//.test(path)) return;   // a learning path, or the LS page (📓 the notebook loads it)
+    if (/^(recall-checkpoint-\d+|sample-exam|reflect)\.html$/.test(here)) return;
+  }
   var ELD = window.ELDict = { words: [], answers: [] };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ca = function () { return d.documentElement.classList.contains('el-ca'); };
@@ -60,7 +66,7 @@
     var pages = [], re = /\['([\w-]+\.html)',\s*'(\d+)\s*·\s*([^']*)'\]/g, m;
     while ((m = re.exec(eng))) pages.push({ f: m[1], n: +m[2], fp: /final product/i.test(m[3]) });
     var me = pages.filter(function (p) { return p.f === here; })[0];
-    var home = here === 'index.html';   // the LS page: 📓 the notebook (el-notebook.js loads this file there)
+    var home = here === 'index.html' || DECK;   // the LS page (or a class deck): 📓 the notebook (el-notebook.js loads this file there)
     if (!pages.length || (!me && !home) || (me && me.fp)) return false;   // not a learning path of an LS2-engine LS (or its final product)
     return Promise.all(pages.map(function (p) {
       return fetch(base + 'data/' + p.f.replace(/\.html$/, '.js')).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
