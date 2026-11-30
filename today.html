@@ -437,7 +437,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
-<script src="shared/js/el-voyage.js?v=20261125b"></script><script src="shared/js/el-charts.js?v=20261129l"></script>
+<script src="shared/js/el-voyage.js?v=20261130a"></script><script src="shared/js/el-charts.js?v=20261129l"></script>
 <script type="module">
 // Student board: the same grid the teacher sees, for this student only (one row).
 // Language (Roger, 25 Oct 2026): Catalan for Insecure, English for Safe and Daring, by the student's route in the LS on screen
@@ -796,13 +796,20 @@ function voyageData(ls,info,nx){
   const stops=beds.filter(b=>b.kind!=="fp").flatMap(b=>b.plants.filter(x=>!x.later));
   if(nx&&!stops.some(x=>x.key===nowKey)){const x=stops.find(y=>y.st!=="bloom");
     if(x){now=x.key;cont={href:x.href,label:""}}else if(fa){now=null;cont={href:fp.href,label:fp.title}}}
-  return {ls:window.elLsNum?elLsNum(ls):"",skin:ls.id,en:EN,beds,now,fp,
+  return {ls:window.elLsNum?elLsNum(ls):"",skin:ls.id,en:EN,beds,now,fp,lv:vyLevels(ls),
     me:{s:null,n:elVoyage.first(D.me.name)},mates:Object.entries(road).filter(([u,x])=>u!==me&&x&&x.n).map(([,x])=>({n:x.n,s:+x.s||0})),
     cont,
     store:"el_voyage_"+me+"_"+ls.id,save:!AS,
     // music always on, except in the group's class time by its timetable and in class mode: a student can't turn it on then; the teacher's
     // view of a student's board can (Roger, 20 Nov 2026)
     quiet:()=>vyClass(),lock:()=>!AS&&vyClass()}}
+// 📐 each step's level at the right of its box in 🧭 Your steps (Roger, 30 Nov 2026: "it'd be super cool that they see their marks here on
+// the right, in the box"): the rows of 🎓 My progress › ✅ My activities for the current term (howCalc), so the two always agree; only in a
+// 📐 levels term (term 1 keeps only the ✓). {step key: {lv, late, wait}}; nothing new is read from Firestore.
+function vyLevels(ls){try{const tm=EL_TERMS.findIndex(x=>x.id===elTerm())+1,H=tm&&howCalc(tm,ls.course);if(!H||!H.lvOn)return {};const o={};
+  H.rows.forEach(x=>{if(x.a.ls!==ls.id)return;const k=x.a.id+"#"+panelOf(x.a,x.tab);
+    o[k]=x.late?{late:true}:x.lv?{lv:x.lv}:x.done&&x.by&&!/checkpoint/.test(x.a.id)&&!/^recall/.test(x.tab)?{wait:true}:null});
+  return o}catch(e){console.warn("voyage levels",e);return {}}}
 const vyClass=()=>!!(LIVE&&LIVE.go&&elCmOn(LIVE.go))||!!(window.elSlotNow&&elSlotNow((LIVE&&LIVE.tt)||(window.elTT&&D&&D.me&&elTT(D.me.group))));
 // Only what the teacher put on the group's Time plan agenda (Roger, 20 Nov 2026: "they only needed to see the activities I add on the
 // calendar"): a tab is a stop when "path#tab" is on any day of the agenda (past or coming), a whole path ("path#", a recall checkpoint)
