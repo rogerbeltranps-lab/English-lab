@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en" class="notranslate" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../../shared/js/el-nocopy.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f6b52">
+<link rel="icon" type="image/png" href="/English-lab/favicon-192.png"><link rel="apple-touch-icon" href="/English-lab/apple-touch-icon.png">
+<title>2 ESO · Our Free Time Live! show · Project deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;500;600&display=swap">
+<style>
+/* Layout: the 2 ESO green projector deck (a copy of lab/project/4eso-party-project.html) (same chrome as 4eso-present-simple-phrasal-verbs.html), built for class participation.
+   Every slide asks first and reveals in steps: → / Space / clicker shows the next step, then the next slide.
+   In a slide: [data-step=n] appears at step n, [data-open=n] reveals its answer at step n, [data-until=n] goes away at step n.
+   Colour code: subject (blue), verb (green), -s (shaded), do / does / be (amber), chunk (shaded blue), on (green) · in (blue) · at (amber). */
+:root{
+  --bg:#f2f6f3; --surface:#ffffff; --ink:#1a2a23; --muted:#5a6c64; --line:#d2e0d8;
+  --accent:#1f6b52; --accent-ink:#ffffff; --soft:#e1efe7;
+  --subj:#2457a6; --verb:#12704e; --adv:#7236aa; --aux:#a3560f; --end:#b2380f; --end-bg:#ffdccc;
+  --part:#174d3d; --part-bg:#d8eee3; --obj:#a0205e;
+  --g1:#12704e; --g1-bg:#e1f3ea; --g2:#315f9f; --g2-bg:#e3edfc; --g3:#a3560f; --g3-bg:#fbeedd;
+  --ok:#17784a; --ok-bg:#d9f1e3; --no:#b3261e; --no-bg:#fbe0dc;
+  --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Lexend","Segoe UI",system-ui,sans-serif;
+  --fs:clamp(16px, .85vw + 8px, 26px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1714; --surface:#17221e; --ink:#e3eee8; --muted:#9bb0a6; --line:#2a3b34;
+  --accent:#5cc79d; --accent-ink:#0b1712; --soft:#1c2f28;
+  --subj:#86acff; --verb:#5fd6a6; --adv:#c79dff; --aux:#f2aa63; --end:#ffb79c; --end-bg:#5a2614;
+  --part:#d6e4ff; --part-bg:#2b3f66; --obj:#ff8abb;
+  --g1:#5fd6a6; --g1-bg:#15342a; --g2:#8fb4ee; --g2-bg:#1b2c48; --g3:#f2aa63; --g3-bg:#3d2a14;
+  --ok:#6fdca4; --ok-bg:#16392a; --no:#ff9b91; --no-bg:#46201c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1714; --surface:#17221e; --ink:#e3eee8; --muted:#9bb0a6; --line:#2a3b34;
+  --accent:#5cc79d; --accent-ink:#0b1712; --soft:#1c2f28;
+  --subj:#86acff; --verb:#5fd6a6; --adv:#c79dff; --aux:#f2aa63; --end:#ffb79c; --end-bg:#5a2614;
+  --part:#d6e4ff; --part-bg:#2b3f66; --obj:#ff8abb;
+  --g1:#5fd6a6; --g1-bg:#15342a; --g2:#8fb4ee; --g2-bg:#1b2c48; --g3:#f2aa63; --g3-bg:#3d2a14;
+  --ok:#6fdca4; --ok-bg:#16392a; --no:#ff9b91; --no-bg:#46201c; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%}
+body{margin:0;height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.5 var(--f-body)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+a{color:var(--accent)}
+
+/* chrome */
+.top{display:flex;align-items:center;gap:.8em;padding:.45em max(16px,env(safe-area-inset-right,0px)) .45em max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font:800 1em/1 var(--f-display);white-space:nowrap;letter-spacing:-.01em}
+.brand small{display:block;font:500 .6em/1.4 var(--f-body);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.rail{display:flex;gap:.3em;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:.15em}
+.rail::-webkit-scrollbar{display:none}
+.rail button{flex:0 0 auto;min-width:2em;height:2em;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 .72em var(--f-body);font-variant-numeric:tabular-nums}
+.rail button.seen{color:var(--ink)}
+.rail button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cabtn{display:inline-flex;align-items:center;gap:.5em;border:2px solid var(--accent);background:var(--soft);color:var(--accent);border-radius:999px;padding:.25em .9em .25em .3em;font:600 .78em var(--f-body);white-space:nowrap}
+.cabtn .caroute{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:.1em .6em;font-size:.82em;letter-spacing:.04em}
+.cabtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.cabtn[aria-pressed="true"] .caroute{background:var(--accent-ink);color:var(--accent)}
+.cabtn[aria-pressed="true"] .calab::after{content:" ✓"}
+@media (max-width:620px){.cabtn .caroute{display:none}}
+.cahint{display:block;font-size:.8em;color:var(--muted)}
+.back-lab{display:inline-flex;align-items:center;justify-content:center;width:2em;height:2em;border-radius:999px;border:1px solid var(--line);color:var(--accent);text-decoration:none;font-weight:700;flex:0 0 auto}
+.tbtn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:.3em .8em;font:600 .72em var(--f-body);white-space:nowrap}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage{flex:1;overflow:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.45em max(16px,env(safe-area-inset-right,0px)) calc(.45em + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line)}
+.mid{display:flex;align-items:center;gap:.8em;min-width:0;flex:1;justify-content:center}
+#where{font-size:.75em;color:var(--muted);text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navbtn{border:0;border-radius:12px;padding:.5em 1.2em;font-weight:600;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
+.navbtn.back{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.tools{display:flex;gap:.35em;flex:0 0 auto}
+.tool{border:1px solid var(--line);background:transparent;border-radius:999px;padding:.3em .75em;font:600 .72em var(--f-body);white-space:nowrap}
+.tool[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (max-width:900px){.tool .tl{display:none}#where{display:none}}
+@media (max-width:620px){#fsBtn,.brand small,.tools{display:none}.top{gap:.5em}.navbtn{padding:.5em .8em}}
+
+/* slides */
+.slide{display:none;max-width:1180px;margin-inline:auto;padding-block:.8em 1.4em}
+.slide.on{display:block}
+.eyebrow{font-size:.7em;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 .3em}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.015em}
+h2{font-size:1.9em;line-height:1.05;font-weight:800;margin-bottom:.4em}
+h3{font-size:1.15em;font-weight:600;margin-bottom:.2em}
+p{margin:0}
+.lead{font-size:1.1em;color:var(--muted);max-width:42em}
+.stack{display:flex;flex-direction:column;gap:.9em;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:.6em;align-items:center}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4em;align-items:start}
+.cols>*{min-width:0}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)!important}}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em}
+@media (max-width:760px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:.45em 1em;font:600 .82em var(--f-body);text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+.small{font-size:.82em;color:var(--muted)}
+.tag{font-size:.68em;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.big{font:800 1.6em/1.15 var(--f-display)}
+.l-ca{display:none}
+:root.ca-on .l-ca{display:inline}
+:root.ca-on .l-en{display:none}
+
+/* colour code */
+.sent{font:700 1.6em/1.35 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.verb{color:var(--verb)} .subj{color:var(--subj)} .aux{color:var(--aux)}
+.end{background:var(--end-bg);color:var(--end);border-radius:.15em;padding:0 .05em}
+.chunk{background:var(--part-bg);color:var(--part);border-radius:.22em;padding:0 .14em}
+.pon,.pin,.pat{font-weight:800;border-radius:.22em;padding:0 .14em}
+.pon{color:var(--g1);background:var(--g1-bg)} .pin{color:var(--g2);background:var(--g2-bg)} .pat{color:var(--g3);background:var(--g3-bg)}
+mark{background:var(--ok-bg);color:var(--ok);border-radius:.2em;padding:0 .08em}
+
+/* panels */
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1em 1.2em;display:flex;flex-direction:column;gap:.55em;min-width:0}
+.rule.key{border:2px solid var(--accent)}
+.rule .sent{font-size:1.25em}
+.gbox{border-radius:16px;padding:.8em 1em;display:flex;flex-direction:column;gap:.35em;border:2px solid transparent;min-width:0}
+.gbox.g1{background:var(--g1-bg);border-color:var(--g1)} .gbox.g2{background:var(--g2-bg);border-color:var(--g2)} .gbox.g3{background:var(--g3-bg);border-color:var(--g3)}
+.gbox h3{font-size:1.5em;line-height:1}
+.gbox.g1 h3{color:var(--g1)} .gbox.g2 h3{color:var(--g2)} .gbox.g3 h3{color:var(--g3)}
+.gbox .list{font:700 1.05em/1.5 var(--f-display)}
+.rrow{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:.1em .6em;align-items:baseline}
+.rrow h3{grid-row:span 2}
+.chunks{display:flex;flex-wrap:wrap;gap:.4em .5em}
+.chunks>span{background:var(--soft);border-radius:10px;padding:.25em .6em;font:700 1.05em var(--f-display)}
+.routes{display:flex;flex-direction:column;gap:.45em}
+.routes p{display:flex;gap:.6em;align-items:baseline;font-size:.9em}
+.route{flex:0 0 auto;font:600 .68em var(--f-body);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:.2em .7em;background:var(--soft);color:var(--accent)}
+.route.daring{background:var(--accent);color:var(--accent-ink)}
+
+/* steps */
+[data-step]{transition:opacity .3s}
+.later{visibility:hidden;opacity:0}
+.seq>.later,.gone{display:none!important}
+.ans,.ans-i{display:none}
+.open .ans{display:block}
+.open .ans-i{display:inline}
+.open .q-only{display:none}
+
+/* ask bar: how the class answers */
+.ask{display:flex;flex-wrap:wrap;gap:.5em .7em;align-items:center}
+.mode{display:inline-flex;align-items:center;gap:.4em;border-radius:999px;padding:.3em .9em;background:var(--ink);color:var(--bg);font:600 .8em/1.3 var(--f-body)}
+.go321{border:2px solid var(--accent);background:var(--soft);color:var(--accent);border-radius:999px;padding:.25em .9em;font:700 .78em var(--f-body);white-space:nowrap}
+.go321:hover,.tbtn:hover,.tool:hover{border-color:var(--accent)}
+
+/* poll: predict, then reveal */
+.poll{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1em 1.2em;display:flex;flex-direction:column;gap:.75em;min-width:0}
+.q{font:700 1.7em/1.25 var(--f-display);text-wrap:balance}
+.opts{display:grid;gap:.55em;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr))}
+.opt{display:flex;gap:.6em;align-items:center;text-align:left;font-size:1.1em;font-weight:600;padding:.5em .8em;border-radius:14px;border:2px solid var(--line);background:var(--bg);min-width:0}
+.opt .key{font:800 .8em var(--f-display);width:1.8em;height:1.8em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);flex:0 0 auto}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.no{border-color:var(--no);background:var(--no-bg);text-decoration:line-through}
+.opt.dim{opacity:.4}
+.why{font-size:.95em}
+.why b.g{color:var(--ok)}
+.gap{display:inline-block;min-width:2.6em;border-bottom:.08em solid var(--muted);text-align:center;line-height:1.15}
+.gap::before{content:"\200b"}
+.gap.w{min-width:5em}
+.gap.sx{min-width:.9em}
+.gap>.fill{display:none}
+.open .gap>.fill{display:inline}
+.open .gap{border-bottom-color:transparent;min-width:0}
+.open .gap:not(.sx):not(.c){background:var(--ok-bg);color:var(--ok);border-radius:.2em;padding:0 .1em}
+.vs{white-space:nowrap}
+.open .gap.none{display:none}
+
+/* answer cards: the next one to answer has a ring */
+.xcard{display:flex;flex-direction:column;gap:.3em;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:.6em .9em;min-width:0;transition:box-shadow .2s,border-color .2s,background-color .2s}
+.xcard .sent{font-size:1.2em}
+.xcard.now{box-shadow:0 0 0 3px var(--accent);border-color:var(--accent)}
+.xcard.open{border-color:var(--ok)}
+.tagline{font-size:.82em;font-weight:600;color:var(--muted)}
+.tagline .plus{color:var(--end)}
+.tcard{align-items:center;text-align:center;justify-content:center;min-height:3.2em}
+.tcard{padding:.5em}
+.tcard .sent{font-size:1.1em}
+.tcard.open[data-p="on"]{background:var(--g1-bg);border-color:var(--g1)}
+.tcard.open[data-p="in"]{background:var(--g2-bg);border-color:var(--g2)}
+.tcard.open[data-p="at"]{background:var(--g3-bg);border-color:var(--g3)}
+.rwcard.open.right{background:var(--ok-bg);border-color:var(--ok)}
+.rwcard.open.wrong{background:var(--no-bg);border-color:var(--no)}
+.rwcard .verdict{font-weight:600;font-size:.88em}
+.rwcard .verdict b{font-family:var(--f-display)}
+.rwcard.right .verdict b{color:var(--ok)} .rwcard.wrong .verdict b{color:var(--no)}
+.rwcard .fix{font:700 1.05em/1.35 var(--f-display)}
+.fcard.open .wrongline{color:var(--no);text-decoration:line-through;text-decoration-thickness:.06em;font-size:1em}
+.from{font-size:.85em;color:var(--muted);font-weight:600}
+.cnt{font:600 .7em var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ncard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 .8em;align-items:baseline}
+.ncard .num{grid-row:span 2;font:800 1.5em var(--f-display);color:var(--accent)}
+
+/* text excerpts */
+.excerpt{display:flex;flex-direction:column;gap:.7em;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1em 1.2em}
+.excerpt p{font:500 1.15em/1.55 var(--f-body)}
+.excerpt p b{font-family:var(--f-display)}
+.excerpt .hl{border-radius:.2em;transition:background-color .3s}
+.excerpt.open .hl{background:var(--soft);box-shadow:0 0 0 .12em var(--soft)}
+.excerpt:not(.open) .hl .chunk,.excerpt:not(.open) .hl .pon,.excerpt:not(.open) .hl .pin{background:none;color:inherit;font-weight:inherit;padding:0}
+
+/* guess the celebration */
+.round{display:flex;flex-direction:column;gap:.6em}
+.clue{display:flex;gap:.8em;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.55em .9em}
+.clue .sent{font-size:1.35em;flex:1;min-width:0}
+.pts{flex:0 0 auto;font:700 .75em var(--f-body);color:var(--accent);background:var(--soft);border-radius:999px;padding:.15em .7em;white-space:nowrap}
+.reveal{display:flex;align-items:center;justify-content:center;gap:.4em;min-height:2.6em;border:2px dashed var(--line);border-radius:16px;font:800 1.9em/1.1 var(--f-display);background:var(--surface)}
+.reveal .q-only{color:var(--muted)}
+.reveal.open{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.reveal.open .ans{display:inline}
+
+/* cover */
+.cover{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2em;align-items:center;min-height:60vh}
+.cover>*{min-width:0}
+@media (max-width:860px){.cover{grid-template-columns:minmax(0,1fr);min-height:0}}
+.cover h1{font-size:4.1em;line-height:.95;font-weight:800}
+.cover .sub{font-size:1.15em;color:var(--muted);margin-top:.5em}
+.flow{list-style:none;margin:.4em 0 0;padding:0;display:flex;flex-direction:column;gap:.45em}
+.flow li{display:flex;gap:.7em;align-items:baseline}
+.flow li>b{font:800 1.1em var(--f-display);color:var(--accent);min-width:1em}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
+@media (max-width:560px){.modes{grid-template-columns:minmax(0,1fr)}}
+.mcell{display:flex;gap:.6em;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.5em .7em;font-size:.85em}
+.mcell .ico{font-size:1.5em;line-height:1}
+.mcell b{display:block}
+.keys{font-size:.72em;color:var(--muted)}
+kbd{font:600 .9em var(--f-body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 .35em;background:var(--surface)}
+
+/* overlays: 3 · 2 · 1 and random student */
+.overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-left,0px));background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(3px)}
+.cd-num{font:800 min(14em,40vw)/1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums;animation:pop .8s ease-out}
+.cd-go{font:800 min(5em,14vw)/1.1 var(--f-display);text-align:center;animation:pop .6s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:.2}to{transform:scale(1);opacity:1}}
+.pick{background:var(--surface);border:2px solid var(--accent);border-radius:24px;padding:1.2em 1.6em;display:flex;flex-direction:column;align-items:center;gap:.6em;min-width:min(22em,100%);max-width:100%}
+.pick-num{font:800 min(9em,34vw)/1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.pick label{font-size:.8em;color:var(--muted);display:flex;gap:.5em;align-items:center}
+.pick input{width:4em;font:600 1em var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.2em .4em}
+
+/* timer */
+.tpill{position:fixed;z-index:40;right:max(16px,env(safe-area-inset-right,0px));bottom:5em;display:flex;flex-wrap:wrap;gap:.4em .5em;align-items:center;justify-content:flex-end;max-width:calc(100vw - 32px);background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:.45em .7em;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.tpill .t{font:800 2.3em/1 var(--f-display);font-variant-numeric:tabular-nums;min-width:2.6em;text-align:center}
+.tpill.up{border-color:var(--no)}
+.tpill.up .t{color:var(--no);animation:pop .5s}
+.tpill .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:.2em .6em;font:600 .7em var(--f-body)}
+.tpill .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* the class strip (#teambar) and the live view are styled by shared/js/el-deck-points.js */
+.deck-live .navbtn,.deck-live .tools,.deck-live .rail{visibility:hidden}
+
+/* category tooltip */
+.gtip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font:600 14px/1.3 var(--f-body);letter-spacing:.02em;padding:.35em .7em;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:nowrap;max-width:calc(100vw - 16px)}
+.gtip small{display:block;font-weight:500;opacity:.75}
+.gcat{cursor:help}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="back-lab" href="/English-lab/lab/practice.html#grammar" title="Back to Practise" aria-label="Back to Practise">←</a>
+  <script>(function(){var a=document.currentScript.previousElementSibling,f=new URLSearchParams(location.search).get("from");if(f&&/^\/English-lab\/[\w\-\/]+\.html$/.test(f)){a.href=f;a.title="Back to previous page";a.setAttribute("aria-label","Back to previous page");}})();</script>
+  <div class="brand">Our Free Time Live! show<small>2 ESO · Free Time, Live! · Final product</small></div>
+  <nav class="rail" id="rail" aria-label="Slides"></nav>
+  <button class="cabtn" id="caBtn" type="button" aria-pressed="false" title="Ajuda en català (C)"><span class="caroute">Insecure</span><span class="calab">Ajuda en català</span></button>
+  <button class="tbtn" id="fsBtn" type="button" title="Full screen (F)" data-ca="Pantalla completa">Full screen</button>
+</header>
+
+<main class="stage" id="stage">
+
+<!-- Our Free Time Live! show: the teacher explains the project and guides each day (Roger, 30 Nov 2026). Content: docs/2eso/ls2-free-time-live/live-show-project.md. -->
+<section class="slide" data-title="Our Free Time Live! show">
+  <div class="cover">
+    <div class="stack">
+      <div>
+        <p class="eyebrow" data-ca="LS2 · Producte final">LS2 · Final product</p>
+        <h1>Our Free Time Live! show 🎥</h1>
+        <p class="sub" data-ca="En grups, sou reporters: planifiqueu un vlog en directe des d’un lloc de temps lliure del poble. Després cadascú escriu i diu la seva part.">In groups, you are reporters: plan a live vlog show from a free-time place in our town. Then each of you writes and says your own part.</p>
+      </div>
+      <div class="rule">
+        <p class="tag" data-ca="El projecte en 4 classes">The project in 4 classes</p>
+        <ol class="flow">
+          <li><b>1</b><span data-ca="<b>Planifiquem el vlog</b> en grup."><b>Plan the vlog</b> in your group.</span></li>
+          <li><b>2</b><span data-ca="<b>Aprenem</b> a escriure un guió de vlog."><b>Learn</b> how to write a vlog script.</span></li>
+          <li><b>3</b><span data-ca="<b>Escrivim</b> la nostra part del guió (cadascú la seva) i assagem."><b>Write</b> your own part of the script and rehearse.</span></li>
+          <li><b>4</b><span data-ca="<b>Fem el vlog en directe</b> davant la classe i entreguem els guions."><b>Do the show live</b> in front of the class and hand in your scripts.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="rule key" data-step="1">
+        <div class="ask"><span class="mode" data-ca="💬 Parla amb la parella · 1 min">💬 Turn and talk · 1 min</span><button type="button" class="go321" data-timer="60" data-ca="⏱ Comença 1 min">⏱ Start 1 min</button></div>
+        <p class="big">What do you usually do on Saturdays?</p>
+        <p class="small" data-ca="I ara mateix, què està fent la teva família? (Present Continuous!)">And right now, what is your family doing? (Present Continuous!)</p>
+      </div>
+      <p class="keys">Teacher: <kbd>→</kbd> or the clicker shows the next step · <kbd>T</kbd> timer · <kbd>C</kbd> Catalan · <kbd>F</kbd> full screen</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="How we will work">
+  <h2 data-ca="🧭 Com treballarem">🧭 How we will work</h2>
+  <ol class="flow">
+    <li data-step="1"><b>👥</b><span data-ca="<b>Grups de 4 o 5</b>, amb nivells barrejats. Cada grup és un equip de reporters amb un lloc del poble."><b>Groups of 4 or 5</b>, mixed levels. Each group is a team of reporters with one place in our town.</span></li>
+    <li data-step="2"><b>🧩</b><span data-ca="<b>Cadascú té una feina</b> al grup, i <b>tothom parla</b> al vlog."><b>Everyone has a group job</b>, and <b>everyone speaks</b> in the vlog.</span></li>
+    <li data-step="3"><b>📒</b><span data-ca="<b>El dossier del grup</b>, en paper: el secretari hi escriu. Es queda a classe: el professor el guarda."><b>The group dossier</b>, on paper: the secretary writes in it. It stays in class: your teacher keeps it.</span></li>
+    <li data-step="4"><b>🇬🇧</b><span data-ca="<b>Només anglès</b> al grup: les frases útils són a la pantalla. Una paraula que no sabeu? L’English checker la busca al <b>🔍 diccionari</b> de la pantalla."><b>English only</b> in your group: the useful phrases are on the screen. A word you don’t know? Your English checker looks it up in the <b>🔍 dictionary</b> on the screen.</span></li>
+    <li data-step="5"><b>⏱</b><span data-ca="<b>Cada tasca té un temps.</b> Quan sona la campana, pareu i mireu la pantalla."><b>Every task has a time.</b> When the bell rings, stop and look at the screen.</span></li>
+    <li data-step="6"><b>✍️</b><span data-ca="<b>El dia 3, cadascú escriu la seva part</b> del guió, sol. El dia 4, el grup fa el vlog en directe."><b>On Day 3, you write your own part</b> of the script, on your own. On Day 4, your group does the show live.</span></li>
+    <li data-step="7"><b>💻</b><span data-ca="<b>Al final de cada classe:</b> la teva reflexió al web (cinc minuts, tu sol)."><b>At the end of every class:</b> your reflection on the website (five minutes, on your own).</span></li>
+  </ol>
+  <div class="rule" data-step="8"><p class="small" data-ca="Què compta: la teva part del guió, com la dius al vlog i com treballes al grup.">What counts: your part of the script, how you say it in the show, and how you work in your group.</p></div>
+</section>
+
+<section class="slide" data-title="Your group and your job">
+  <h2 data-ca="El vostre grup i la vostra feina">Your group and your job</h2>
+  <p class="sub" data-ca="Sis grups. Cada grup té un lloc i un dossier amb els vostres noms i les feines.">Six groups. Each group has one place and one dossier with your names and jobs.</p>
+  <div class="modes" style="font-size:1.25em">
+    <div class="mcell" data-step="1"><span class="ico">🧭</span><span><b>Leader</b><span data-ca="Fa que tothom parli i que el grup decideixi.">Makes sure everyone speaks and the group decides.</span></span></div>
+    <div class="mcell" data-step="2"><span class="ico">🇬🇧</span><span><b>English checker</b><span data-ca="Recorda a tothom que parli en anglès, revisa la llengua i busca les paraules al 🔍 diccionari de la pantalla.">Reminds everyone to speak English, checks the language and looks up words in the 🔍 dictionary on the screen.</span></span></div>
+    <div class="mcell" data-step="3"><span class="ico">✍️</span><span><b>Secretary</b><span data-ca="Escriu les respostes del grup al dossier.">Writes the group’s answers in the dossier.</span></span></div>
+    <div class="mcell" data-step="4"><span class="ico">⏱</span><span><b>Timekeeper</b><span data-ca="Mira el temps perquè el grup acabi cada tasca.">Watches the time so the group finishes every task.</span></span></div>
+    <div class="mcell" data-step="5"><span class="ico">🎨</span><span><b>Designer</b><span data-ca="Fa que el pla i la miniatura del vlog quedin clars i bonics (en grups de 4, ho fa tot el grup).">Makes the plan and the vlog thumbnail clear and nice (in groups of 4, the whole group does it).</span></span></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Day 1 · Plan the vlog">
+  <p class="eyebrow" data-ca="Dia 1">Day 1</p>
+  <h2 data-ca="🎥 Avui: planifiquem el vlog">🎥 Today: plan the vlog</h2>
+  <ol class="flow">
+    <li data-step="1"><b>📖</b><span data-ca="<b>Tasca 1:</b> llegiu junts sobre el vostre lloc · 10 min"><b>Task 1:</b> read about your place together · 10 min</span></li>
+    <li data-step="2"><b>🗣</b><span data-ca="<b>Tasca 2:</b> la reunió: com serà el nostre vlog? · 8 min"><b>Task 2:</b> the meeting: what is our vlog going to be like? · 8 min</span></li>
+    <li data-step="3"><b>📝</b><span data-ca="<b>Tasca 3:</b> el pla del vlog: les 6 parts i qui diu cada una · 15 min"><b>Task 3:</b> the vlog plan: the 6 parts and who says each one · 15 min</span></li>
+    <li data-step="4"><b>🎨</b><span data-ca="<b>Tasca 4:</b> la miniatura del vlog (si hi ha temps) · 5 min"><b>Task 4:</b> the vlog thumbnail (if there is time) · 5 min</span></li>
+    <li data-step="5"><b>💻</b><span data-ca="<b>La meva reflexió</b> al web: Dia 1 · Com ha treballat el meu grup? · 5 min"><b>My reflection</b> on the website: Day 1 · Our group work · 5 min</span></li>
+  </ol>
+</section>
+
+<section class="slide" data-title="Before we start">
+  <h2 data-ca="✅ Abans de començar">✅ Before we start</h2>
+  <p class="sub" data-ca="Repassem-ho: quan tothom estigui a punt, comencem la Tasca 1.">Let’s check: when everyone is ready, we start Task 1.</p>
+  <ol class="flow">
+    <li data-step="1"><b>☐</b><span data-ca="Seieu amb el vostre grup.">Sit with your group.</span></li>
+    <li data-step="2"><b>☐</b><span data-ca="El líder agafa el dossier; el secretari agafa un bolígraf.">The leader takes the dossier; the secretary takes a pen.</span></li>
+    <li data-step="3"><b>☐</b><span data-ca="Cadascú sap quina feina té (és a la primera pàgina del dossier).">Everyone knows their job (it’s on the first page of the dossier).</span></li>
+    <li data-step="4"><b>☐</b><span data-ca="El controlador del temps mira la pantalla: quan sona la campana, parem.">The timekeeper watches the screen: when the bell rings, we stop.</span></li>
+    <li data-step="5"><b>☐</b><span data-ca="Parlem en anglès. Si no saps una paraula, pregunta: How do you say… in English?">We speak English. If you don’t know a word, ask: How do you say… in English?</span></li>
+    <li data-step="6"><b>☐</b><span data-ca="Ordinadors tancats fins a la reflexió del final.">Laptops closed until the reflection at the end.</span></li>
+  </ol>
+  <div class="rule" data-step="7"><p class="big" data-ca="Preguntes? Som-hi! 🎬">Any questions? Let’s go! 🎬</p></div>
+</section>
+
+<section class="slide" data-title="Task 1 · Read together">
+  <h2 data-ca="📖 Tasca 1 · Llegiu junts sobre el vostre lloc">📖 Task 1 · Read about your place together</h2>
+  <div class="rule"><ol class="flow">
+    <li><b>1</b><span data-ca="Per torns: cadascú llegeix en veu alta dues o tres frases.">Take turns: each person reads two or three sentences aloud.</span></li>
+    <li><b>2</b><span data-ca="Subratlleu les paraules noves i mireu-les a la llista de sota el text.">Underline the new words and check them in the list under the text.</span></li>
+    <li><b>3</b><span data-ca="Responeu junts al dossier: on és? quan obre? què hi fa la gent normalment? quant costa? què passa aquest dissabte?">Answer together in the dossier: Where is it? When is it open? What do people usually do there? How much does it cost? What is happening this Saturday?</span></li>
+  </ol></div>
+  <div class="rule key" data-step="1"><div class="ask"><span class="mode" data-ca="⏱ El controlador del temps mira el rellotge">⏱ Timekeeper, watch the clock!</span><button type="button" class="go321" data-timer="600" data-ca="⏱ Comença 10 min">⏱ Start 10 min</button></div></div>
+</section>
+
+<section class="slide" data-title="Task 2 · The meeting">
+  <h2 data-ca="🗣 Tasca 2 · La reunió: com serà el nostre vlog?">🗣 Task 2 · The meeting: what is our vlog going to be like?</h2>
+  <p class="sub" data-ca="Dissabte sou al vostre lloc i graveu en directe. Cadascú proposa una idea: què està passant? què hi fa la gent normalment? què us agrada? quins consells doneu? Després voteu.">On Saturday you are at your place, filming live. Everyone suggests one idea: What is happening? What do people usually do there? What do you like? What tips do you give? Then vote.</p>
+  <div class="rule" data-step="1"><p class="big">I think we should… because… · Why don’t we…? · Let’s…</p><p class="big">Who wants to say the… part? · I can say…</p><p class="big">I agree. · I’m not sure, because… · Shall we vote?</p></div>
+  <div class="rule key" data-step="2"><div class="ask"><span class="mode" data-ca="🇬🇧 Només en anglès!">🇬🇧 English only!</span><button type="button" class="go321" data-timer="480" data-ca="⏱ Comença 8 min">⏱ Start 8 min</button></div></div>
+</section>
+
+<section class="slide" data-title="Task 3 · The vlog plan">
+  <h2 data-ca="📝 Tasca 3 · El pla del vlog">📝 Task 3 · The vlog plan</h2>
+  <p class="sub" data-ca="El secretari ho escriu al dossier: unes notes per a cada part i qui la diu. Tothom diu almenys una part.">The secretary writes it in the dossier: notes for each part and who says it. Everyone says at least one part.</p>
+  <div class="rule" data-step="1"><p class="big"><b>Present Continuous</b> → live now · <b>Present Simple</b> → usually</p><p class="small">Right now, two teams are playing. · On Saturdays, people usually come at 10.</p></div>
+  <div class="rule" data-step="2"><p class="big"><b>love · like · hate + -ing</b> → likes · <b>You should… · Don’t…</b> → tips</p><p class="small">I love cooking. · Pau doesn’t like losing! · You should come early. · Don’t forget your water bottle.</p></div>
+  <div class="rule" data-step="3"><p class="small" data-ca="Les 6 parts: 👋 hola i on som · 🔴 en directe · 🔁 normalment · 📌 dades · ❤️ què ens agrada · 💡 consells i adeu">The 6 parts: 👋 hello and where we are · 🔴 live now · 🔁 usually · 📌 facts · ❤️ likes · 💡 tips and goodbye</p></div>
+  <div class="rule key" data-step="4"><div class="ask"><span class="mode" data-ca="⏱ 15 minuts">⏱ 15 minutes</span><button type="button" class="go321" data-timer="900" data-ca="⏱ Comença 15 min">⏱ Start 15 min</button></div></div>
+</section>
+
+<section class="slide" data-title="Task 4 · The thumbnail">
+  <h2 data-ca="🎨 Tasca 4 · La miniatura del vlog (si hi ha temps)">🎨 Task 4 · The vlog thumbnail (if there is time)</h2>
+  <p class="sub" data-ca="La miniatura és la imatge que fa que la gent vulgui mirar el vlog.">The thumbnail is the picture that makes people want to watch your vlog.</p>
+  <div class="rule"><p class="small" data-ca="El nom del programa i del lloc · el dia i l’hora · un dibuix gran · tres paraules que enganxin · els vostres noms de reporters">The name of the show and the place · the day and the time · a big drawing · three words that make people watch · your names as reporters</p></div>
+  <div class="rule" data-step="1"><p class="big">LIVE! · Free Time, Live! from the… · This Saturday at 10!</p></div>
+  <div class="rule key" data-step="2"><div class="ask"><span class="mode" data-ca="🇬🇧 El revisor d’anglès ho comprova">🇬🇧 English checker: check it</span><button type="button" class="go321" data-timer="300" data-ca="⏱ Comença 5 min">⏱ Start 5 min</button></div></div>
+</section>
+
+<section class="slide" data-title="My reflection">
+  <h2 data-ca="💻 Abans de marxar: la meva reflexió">💻 Before you leave: my reflection</h2>
+  <ol class="flow">
+    <li><b>1</b><span data-ca="Doneu el dossier al professor.">Give the dossier to your teacher.</span></li>
+    <li><b>2</b><span data-ca="Obre al web: LS2 › Our Free Time Live! show › <b>Dia 1 · Com ha treballat el grup?</b>">On the website open: LS2 › Our Free Time Live! show › <b>Day 1 · Our group work</b>.</span></li>
+    <li><b>3</b><span data-ca="Respon tu sol: cada pas, la teva feina al grup i l’autoavaluació. S’entrega sol.">Answer on your own: each step, your group job and the self-assessment. It is handed in by itself.</span></li>
+  </ol>
+  <div class="rule key" data-step="1"><div class="ask"><span class="mode" data-ca="⏱ 5 minuts">⏱ 5 minutes</span><button type="button" class="go321" data-timer="300" data-ca="⏱ Comença 5 min">⏱ Start 5 min</button></div></div>
+</section>
+
+<section class="slide" data-title="Day 2 · The vlog script">
+  <p class="eyebrow" data-ca="Dia 2">Day 2</p>
+  <h2 data-ca="🎬 Avui: aprenem a escriure un guió de vlog">🎬 Today: learn how to write a vlog script</h2>
+  <ol class="flow">
+    <li data-step="1"><b>1</b><span data-ca="<b>Escalfament:</b> cada grup explica el seu vlog en una frase · 5 min"><b>Warm-up:</b> each group tells the class its vlog in one sentence · 5 min</span></li>
+    <li data-step="2"><b>2</b><span data-ca="<b>Ara o normalment?</b> · 10 min"><b>Now or usually?</b> · 10 min</span></li>
+    <li data-step="3"><b>3</b><span data-ca="<b>El guió model</b> i les seves 6 parts · 15 min"><b>The model script</b> and its 6 parts · 15 min</span></li>
+    <li data-step="4"><b>4</b><span data-ca="<b>En grup:</b> fes-ho en directe · 10 min"><b>In groups:</b> make it live · 10 min</span></li>
+    <li data-step="5"><b>5</b><span data-ca="<b>Planifica la teva part</b> · 10 min"><b>Plan your own part</b> · 10 min</span></li>
+  </ol>
+  <div class="rule key" data-step="6"><div class="ask"><span class="mode" data-ca="💬 Una frase per grup">💬 One sentence per group</span><button type="button" class="go321" data-timer="300" data-ca="⏱ Comença 5 min">⏱ Start 5 min</button></div>
+    <p class="big">Our vlog is live from… On Saturdays, people usually… Right now, …</p></div>
+</section>
+<section class="slide" data-title="Now or usually?">
+  <h2 data-ca="🔴🔁 Ara o normalment?">🔴🔁 Now or usually?</h2>
+  <p class="sub" data-ca="Llegeix la frase: és en directe (ara) o el que passa normalment? Digues-ho abans que aparegui.">Read the sentence: is it live (now) or what usually happens? Say it before it appears.</p>
+  <div class="rule"><p class="big">Look! The players <b>are running</b> onto the pitch. <span class="small" data-step="1">→ 🔴 now</span></p></div>
+  <div class="rule"><p class="big">The club <b>meets</b> every Saturday at 10. <span class="small" data-step="2">→ 🔁 usually</span></p></div>
+  <div class="rule"><p class="big">Right now, my friend <b>is trying</b> the new game. <span class="small" data-step="3">→ 🔴 now</span></p></div>
+  <div class="rule"><p class="big">Families <b>don’t pay</b> anything here. <span class="small" data-step="4">→ 🔁 usually</span></p></div>
+  <div class="rule" data-step="5"><p class="small" data-ca="Pistes: now · right now · look! · at the moment → Present Continuous · usually · every Saturday · on Sundays · always → Present Simple">Clues: now · right now · look! · at the moment → Present Continuous · usually · every Saturday · on Sundays · always → Present Simple</p></div>
+</section>
+<section class="slide" data-title="The model script">
+  <h2 data-ca="📄 El guió model: Live from the comic club">📄 The model script: Live from the comic club</h2>
+  <div class="rule">
+    <p><b data-step="1">① 👋 Hi everyone, and welcome to Free Time, Live! We are at the comic club in the town library.</b></p>
+    <p><span data-step="2">② 🔴 It’s Saturday morning and it’s very busy! Right now, ten teenagers are drawing their own comics, and Alex Sample is reading a new manga.</span></p>
+    <p><span data-step="3">③ 🔁 The club meets every Saturday from 10 to 12. People usually read for an hour, and then they draw together.</span></p>
+    <p><span data-step="4">④ 📌 It’s free, and the library gives you paper and pencils. You only need a library card.</span></p>
+    <p><span data-step="5">⑤ ❤️ I love drawing superheroes, but Pau Exemple hates drawing hands! We all like sharing our stories.</span></p>
+    <p><span data-step="6">⑥ 💡 You should come early, because it fills up. Don’t forget your library card! Thanks for watching. See you next Saturday!</span></p>
+  </div>
+</section>
+<section class="slide" data-title="The 6 parts">
+  <h2 data-ca="🧩 Les 6 parts del guió">🧩 The 6 parts of the script</h2>
+  <ol class="flow">
+    <li data-step="1"><b>1</b><span data-ca="<b>👋 Hola i on som:</b> Hi everyone, and welcome to… We are at…"><b>👋 Hello and where we are:</b> Hi everyone, and welcome to… We are at…</span></li>
+    <li data-step="2"><b>2</b><span data-ca="<b>🔴 En directe:</b> Right now, … is / are …ing. Look!"><b>🔴 Live now:</b> Right now, … is / are …ing. Look!</span></li>
+    <li data-step="3"><b>3</b><span data-ca="<b>🔁 Normalment:</b> On Saturdays, people usually… It opens at…"><b>🔁 Usually:</b> On Saturdays, people usually… It opens at…</span></li>
+    <li data-step="4"><b>4</b><span data-ca="<b>📌 Dades:</b> It costs… You need…"><b>📌 Facts:</b> It costs… You need…</span></li>
+    <li data-step="5"><b>5</b><span data-ca="<b>❤️ Què ens agrada:</b> I love …ing. … doesn’t like …ing."><b>❤️ Likes:</b> I love …ing. … doesn’t like …ing.</span></li>
+    <li data-step="6"><b>6</b><span data-ca="<b>💡 Consells i adeu:</b> You should… Don’t… Thanks for watching!"><b>💡 Tips and goodbye:</b> You should… Don’t… Thanks for watching!</span></li>
+  </ol>
+</section>
+<section class="slide" data-title="Make it live">
+  <h2 data-ca="🔁 En grup: fes-ho en directe">🔁 In groups: make it live</h2>
+  <p class="sub" data-ca="Les frases tenen un error. Escriviu-les bé a la llibreta. Després les corregim junts.">Each sentence has a mistake. Write it correctly in your notebook. Then we correct them together.</p>
+  <ol class="flow">
+    <li><b>1</b><span>Right now, the girls play football. <span class="small" data-step="2">→ <b>Right now, the girls are playing football.</b></span></span></li>
+    <li><b>2</b><span>On Saturdays, people are usually coming at 10. <span class="small" data-step="3">→ <b>On Saturdays, people usually come at 10.</b></span></span></li>
+    <li><b>3</b><span>My friend love dancing. <span class="small" data-step="4">→ <b>My friend loves dancing.</b></span></span></li>
+    <li><b>4</b><span>I hate lose! <span class="small" data-step="5">→ <b>I hate losing!</b></span></span></li>
+    <li><b>5</b><span>Look! The chef is cuting the pizza. <span class="small" data-step="6">→ <b>Look! The chef is cutting the pizza.</b></span></span></li>
+    <li><b>6</b><span>You should to bring water. <span class="small" data-step="7">→ <b>You should bring water.</b></span></span></li>
+  </ol>
+  <div class="rule key" data-step="1"><div class="ask"><span class="mode" data-ca="🇬🇧 L’English checker comprova">🇬🇧 English checker, check it</span><button type="button" class="go321" data-timer="480" data-ca="⏱ Comença 8 min">⏱ Start 8 min</button></div></div>
+</section>
+<section class="slide" data-title="Plan your part">
+  <h2 data-ca="📝 Planifica la teva part">📝 Plan your own part</h2>
+  <p class="sub" data-ca="Agafa el dossier del grup. A la llibreta, escriu 3 o 4 idees per a la teva part (o les teves parts). Demà l’escrius tu sol.">Take your group dossier. In your notebook, write 3 or 4 ideas for your part (or parts). Tomorrow you write it on your own.</p>
+  <div class="rule"><p class="small" data-ca="Què està passant ara? · què hi fa la gent normalment i quan? · quant costa? · què t’agrada a tu? · quin consell dones?">What is happening now? · What do people usually do, and when? · How much is it? · What do you like? · What tip do you give?</p></div>
+  <div class="rule key" data-step="1"><div class="ask"><span class="mode" data-ca="⏱ 10 minuts">⏱ 10 minutes</span><button type="button" class="go321" data-timer="600" data-ca="⏱ Comença 10 min">⏱ Start 10 min</button></div>
+    <p class="small" data-ca="Al final: torneu el dossier al professor.">At the end: give the dossier back to your teacher.</p></div>
+</section>
+<section class="slide" data-title="Day 3 · Write your part">
+  <p class="eyebrow" data-ca="Dia 3">Day 3</p>
+  <h2 data-ca="✍️ Avui: escriu la teva part del guió">✍️ Today: write your own part of the script</h2>
+  <div class="rule"><p class="big" data-ca="Cadascú escriu la seva part en un full, sol. Fes servir el dossier i el teu pla d’ahir.">Everyone writes their own part on a sheet of paper, on their own. Use the dossier and your plan from yesterday.</p>
+    <p class="small" data-ca="Starter 30–50 paraules · Base 40–60 · Core 60–90 · Plus 80–120">Starter 30–50 words · Base 40–60 · Core 60–90 · Plus 80–120</p></div>
+  <div class="rule" data-step="1"><p class="small" data-ca="Fes servir: Present Continuous (ara) · Present Simple (normalment) · love / like / hate + -ing · un consell (You should…)">Use: Present Continuous (now) · Present Simple (usually) · love / like / hate + -ing · one tip (You should…)</p></div>
+  <div class="rule key" data-step="2"><div class="ask"><span class="mode" data-ca="✍️ Escriu sol · 25 min">✍️ Write on your own · 25 min</span><button type="button" class="go321" data-timer="1500" data-ca="⏱ Comença 25 min">⏱ Start 25 min</button></div></div>
+</section>
+<section class="slide" data-title="Check and rehearse">
+  <h2 data-ca="✅ Revisa i assaja amb el grup">✅ Check and rehearse with your group</h2>
+  <p class="sub" data-ca="Canvia el full amb un company del grup. Marca el que hi és; després cadascú arregla la seva part i l’assagem en ordre.">Swap with someone in your group. Tick what is there; then fix your own part and rehearse the whole vlog in order.</p>
+  <ol class="flow">
+    <li><b>☐</b><span data-ca="Present Continuous per al que passa ara (am / is / are + -ing)">Present Continuous for what is happening now (am / is / are + -ing)</span></li>
+    <li><b>☐</b><span data-ca="Present Simple per al que passa normalment (he / she / it + -s)">Present Simple for what usually happens (he / she / it + -s)</span></li>
+    <li><b>☐</b><span data-ca="love / like / hate + -ing">love / like / hate + -ing</span></li>
+    <li><b>☐</b><span data-ca="L’ortografia de l’-ing: running, dancing, swimming">The -ing spelling: running, dancing, swimming</span></li>
+    <li><b>☐</b><span data-ca="Majúscules als noms i als dies (Saturday)">Capital letters for names and days (Saturday)</span></li>
+  </ol>
+  <div class="rule key" data-step="1"><div class="ask"><span class="mode" data-ca="⏱ Revisa i assaja">⏱ Check and rehearse</span><button type="button" class="go321" data-timer="900" data-ca="⏱ Comença 15 min">⏱ Start 15 min</button></div>
+    <p class="small" data-ca="Al final: dona el full al professor. L’entregues definitiu el dia 4.">At the end: give your sheet to your teacher. You hand in the final version on Day 4.</p></div>
+</section>
+<section class="slide" data-title="Day 4 · Get ready">
+  <p class="eyebrow" data-ca="Dia 4">Day 4</p>
+  <h2 data-ca="🎤 Avui: el vlog en directe, 2–3 minuts per grup">🎤 Today: the live show, 2–3 minutes per group</h2>
+  <p class="sub" data-ca="Tothom parla. Assageu-ho en ordre, amb la miniatura a la mà. Mireu el públic, no el paper!">Everyone speaks. Rehearse it in order, with your thumbnail in your hand. Look at the audience, not at the paper!</p>
+  <ol class="flow">
+    <li><b>1</b><span>Hi everyone, and welcome to Free Time, Live! We are at…</span></li>
+    <li><b>2</b><span>Right now, … · Look!</span></li>
+    <li><b>3</b><span>On Saturdays, people usually… It opens at…</span></li>
+    <li><b>4</b><span>It costs… You need…</span></li>
+    <li><b>5</b><span>I love …ing. … hates …ing!</span></li>
+    <li><b>6</b><span>You should… Don’t… Thanks for watching!</span></li>
+  </ol>
+  <div class="rule key" data-step="1"><div class="ask"><span class="mode" data-ca="🗣 Assajeu">🗣 Practice</span><button type="button" class="go321" data-timer="600" data-ca="⏱ Comença 10 min">⏱ Start 10 min</button></div></div>
+</section>
+<section class="slide" data-title="Live shows">
+  <h2 data-ca="🎤 Els vlogs en directe: 3 minuts per grup">🎤 The live shows: 3 minutes per group</h2>
+  <div class="rule"><p class="big" data-ca="Mentre escoltes: apunta una cosa que està passant ara i una cosa que la gent fa normalment a cada lloc.">While you listen: note one thing that is happening now and one thing people usually do at each place.</p>
+    <p class="small" data-ca="Al final votem: a quin lloc aniries dissabte? (No pots votar el teu.)">At the end we vote: which place would you go to on Saturday? (Not your own!)</p></div>
+  <div class="rule key" data-step="1"><div class="ask"><span class="mode" data-ca="🎤 El grup següent">🎤 Next group</span><button type="button" class="go321" data-timer="180" data-ca="⏱ Comença 3 min">⏱ Start 3 min</button></div>
+    <p class="small" data-ca="Torna a prémer per a cada grup.">Press it again for each group.</p></div>
+</section>
+<section class="slide" data-title="Hand in">
+  <h2 data-ca="📥 Entrega i acabem">📥 Hand in and finish</h2>
+  <ol class="flow">
+    <li><b>1</b><span data-ca="Entrega la teva part del guió (la versió final).">Hand in your part of the script (the final version).</span></li>
+    <li><b>2</b><span data-ca="El grup entrega el dossier i la miniatura.">Your group hands in the dossier and the thumbnail.</span></li>
+    <li data-step="1"><b>3</b><span data-ca="🏆 La votació: a quin lloc aniries dissabte?">🏆 The vote: which place would you go to on Saturday?</span></li>
+  </ol>
+  <div class="rule key" data-step="2"><div class="ask"><span class="mode" data-ca="⏱ 5 minuts">⏱ 5 minutes</span><button type="button" class="go321" data-timer="300" data-ca="⏱ Comença 5 min">⏱ Start 5 min</button></div></div>
+</section>
+
+</main>
+
+<div class="teambar" id="teambar" data-course="2eso" data-ls="2eso-free-time-live" hidden aria-label="Class"></div>
+<footer class="bottom">
+  <button class="navbtn back" id="prev" type="button" data-ca="← Enrere">← Back</button>
+  <div class="mid">
+    <div class="tools">
+      <button class="tool" id="pickBtn" type="button" title="Random number (R)">🎲<span class="tl" data-ca=" Número"> Number</span></button>
+      <button class="tool" id="timerBtn" type="button" title="Timer (T)" aria-pressed="false">⏱<span class="tl" data-ca=" Temps"> Timer</span></button>
+      <button class="tool" id="teamsBtn" type="button" title="Start the class" aria-pressed="false">📡<span class="tl" data-ca=" Classe"> Class</span></button>
+      <button class="tool" id="sndBtn" type="button" title="Sound effects on (M)">🔊<span class="tl" data-ca=" So"> Sound</span></button>
+    </div>
+    <span id="where" aria-live="polite"></span>
+  </div>
+  <button class="navbtn" id="next" type="button">Next →</button>
+</footer>
+
+<div class="overlay" id="cd" hidden></div>
+<div class="overlay" id="pick" hidden role="dialog" aria-modal="true" aria-label="Random number">
+  <div class="pick">
+    <p class="tag" data-ca="Qui respon?">Who answers?</p>
+    <p class="pick-num" id="pickNum" aria-live="polite">–</p>
+    <p class="small" id="pickLeft"></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn" type="button" id="pickAgain" data-ca="Un altre (R)">Another (R)</button>
+      <button class="btn ghost" type="button" id="pickReset" data-ca="Torna a començar">Start again</button>
+      <button class="btn ghost" type="button" id="pickClose" data-ca="Tanca (Esc)">Close (Esc)</button>
+    </div>
+    <label for="pickN"><span data-ca="Alumnes a la classe">Students in the class</span> <input id="pickN" type="number" min="2" max="40" value="28"></label>
+  </div>
+</div>
+<div class="tpill" id="tpill" hidden aria-label="Timer">
+  <span class="t" id="tShow" aria-live="polite">00:30</span>
+  <button class="chip" type="button" data-sec="30">30 s</button><button class="chip" type="button" data-sec="60">1 min</button><button class="chip" type="button" data-sec="120">2 min</button><button class="chip" type="button" data-sec="300">5 min</button><button class="chip" type="button" data-sec="480">8 min</button><button class="chip" type="button" data-sec="600">10 min</button><button class="chip" type="button" data-sec="720">12 min</button>
+  <button class="btn" type="button" id="tGo">Start</button>
+  <button class="btn ghost" type="button" id="tClose" aria-label="Close the timer">✕</button>
+</div>
+
+<script src="../../shared/js/learning-path-support.js"></script>
+<script src="../../shared/js/el-sound.js"></script>
+<script src="../../shared/js/el-points.js"></script>
+<script src="../../shared/js/el-deck-points.js"></script>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffled=a=>window.learningSupport?learningSupport.shuffled(a):a.slice();
+const store={get(k,d){try{const v=localStorage.getItem('showDeck2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('showDeck2.'+k,JSON.stringify(v))}catch(e){}}};
+const B=(en,ca)=>`<span class="l-en">${en}</span><span class="l-ca">${ca}</span>`;
+const isCa=()=>document.documentElement.classList.contains('ca-on');
+const MK={s:'subj',v:'verb',a:'aux',e:'end',c:'chunk',on:'pon',in:'pin',at:'pat'};
+const mk=s=>s.replace(/\{(\w+):([^}]*)\}/g,(_,k,t)=>k==='m'?`<mark>${t}</mark>`:`<span class="${MK[k]}">${t}</span>`);
+const gap=(fill,cls='')=>`<span class="gap ${cls}${/^<span/.test(fill)?' c':''}"><span class="fill">${fill}</span></span>`;
+const withGap=(s,fill,cls)=>mk(esc(s)).replace('___',gap(fill,cls));
+
+/* Catalan help: [data-ca] holds the Catalan version of an English instruction */
+$$('[data-ca]').forEach(el=>{el.innerHTML=B(el.innerHTML.trim(),el.getAttribute('data-ca'))});
+
+/* polls: fill the gap with the right option, number the options for finger votes; data-i = original position (live view) */
+$$('.opts').forEach(b=>$$('.opt',b).forEach((o,i)=>{o.dataset.i=i}));
+$$('.poll').forEach(p=>{
+  const ok=$('.opt[data-ok]',p);
+  $$('.opt',p).forEach(o=>{o.innerHTML=`<span class="key"></span><span>${o.innerHTML}</span>`});
+  $$('.gap>.fill',p).forEach(f=>{if(!f.innerHTML&&ok)f.innerHTML=ok.lastElementChild.innerHTML});
+});
+function setupPolls(s){
+  $$('.opts',s).forEach((box,n)=>{
+    const opts=$$('.opt',box),o=live&&live.order&&live.order[n]!=null?String(live.order[n]).split(',').map(Number):null;   // following the class: the teacher's order, so 1 2 3 match the projector
+    (o?o.map(i=>opts.find(x=>+x.dataset.i===i)).filter(Boolean):box.hasAttribute('data-fixed')?opts:shuffled(opts)).forEach((o,i)=>{box.appendChild(o);$('.key',o).textContent=i+1;o.setAttribute('aria-pressed','false')});
+  });
+}
+function markPoll(p,on){$$('.opt',p).forEach(o=>{const ok=o.hasAttribute('data-ok'),picked=o.getAttribute('aria-pressed')==='true';o.classList.toggle('ok',on&&ok);o.classList.toggle('no',on&&!ok&&picked);o.classList.toggle('dim',on&&!ok&&!picked)})}
+
+/* ---------- deck: slides and steps ---------- */
+const slides=$$('.slide'),rail=$('#rail'),stage=$('#stage');
+slides.forEach(s=>{const n=new Set();$$('[data-step],[data-open],[data-until]',s).forEach(el=>['step','open','until'].forEach(k=>{if(el.dataset[k])n.add(+el.dataset[k])}));s._beats=[...n].sort((a,b)=>a-b)});
+const st=slides.map(()=>({b:0,man:new Set()}));
+/* class quiz (shared/js/el-deck-points.js): every question a student can answer on their device while following the class gets
+   data-q; a poll's value is the option's data-i, a card's (data-ch: its choices) the choice's position; data-okv is the right one */
+slides.forEach((s,i)=>$$('.poll,[data-ch]',s).filter(el=>el.hasAttribute('data-ch')||$('.opts',el)).forEach((el,k)=>{el.dataset.q=`s${i}q${k}`;const ok=$('.opt[data-ok]',el);if(ok)el.dataset.okv=ok.dataset.i}));
+let cur=Math.min(Math.max(0,store.get('slide',0)|0),slides.length-1);
+let live=null;   // a student following the class: the teacher's latest step (see "live" below)
+slides.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.title=s.dataset.title;b.setAttribute('aria-label',`Slide ${i+1}: ${s.dataset.title}`);b.onclick=()=>live||go(i);rail.appendChild(b)});
+
+function apply(i){
+  const s=slides[i],{b,man}=st[i];
+  $$('[data-step]',s).forEach(el=>el.classList.toggle('later',+el.dataset.step>b));
+  $$('[data-until]',s).forEach(el=>el.classList.toggle('gone',+el.dataset.until<=b));
+  $$('[data-open]',s).forEach(el=>{const on=+el.dataset.open<=b||man.has(el);el.classList.toggle('open',on);if(el.classList.contains('poll'))markPoll(el,on)});
+  $$('.now',s).forEach(el=>el.classList.remove('now'));
+  const nx=$$('.xcard[data-open]',s).filter(el=>!el.classList.contains('open')&&!el.closest('.later,.gone')).sort((x,y)=>x.dataset.open-y.dataset.open)[0];
+  if(nx)nx.classList.add('now');
+  nav();
+  dispatchEvent(new CustomEvent('deckstep',{detail:info()}));
+}
+const changes=(i,n)=>{const s=slides[i];return !!$(`[data-step="${n}"],[data-until="${n}"]`,s)||$$(`[data-open="${n}"]`,s).some(el=>!st[i].man.has(el))};
+const nextBeat=i=>slides[i]._beats.find(n=>n>st[i].b&&changes(i,n));
+function label(i,n){
+  const s=slides[i],el=$(`[data-step="${n}"][data-label]`,s)||$(`[data-open="${n}"][data-label]:not([data-step])`,s);
+  if(el)return B(el.dataset.label,el.dataset.lca||el.dataset.label);
+  return $(`[data-open="${n}"]`,s)?B('Show the answer','Mostra la resposta'):B('Next step','Següent pas');
+}
+function nav(){
+  const n=nextBeat(cur),L=slides[cur]._beats.length,k=slides[cur]._beats.filter(x=>x<=st[cur].b).length;
+  $('#next').innerHTML=(n!==undefined?label(cur,n):B('Next slide','Següent diapositiva'))+' →';
+  $('#next').disabled=n===undefined&&cur===slides.length-1;
+  $('#prev').disabled=cur===0&&st[cur].b===0;
+  $('#where').innerHTML=`${cur+1} / ${slides.length} · ${esc(slides[cur].dataset.title)}`+(L?` · ${B('step','pas')} ${k} / ${L}`:'');
+}
+function go(i,full){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  const s=slides[cur];st[cur].man.clear();
+  st[cur].b=full&&s._beats.length?s._beats[s._beats.length-1]:0;
+  setupPolls(s);
+  slides.forEach((x,j)=>x.classList.toggle('on',j===cur));
+  [...rail.children].forEach((b,j)=>{b.setAttribute('aria-current',String(j===cur));if(j===cur)b.classList.add('seen')});
+  stage.scrollTop=0;
+  const rb=rail.children[cur];if(rb)rail.scrollLeft=rb.offsetLeft-rail.offsetLeft-(rail.clientWidth-rb.offsetWidth)/2;
+  store.set('slide',cur);
+  apply(cur);
+}
+function reveal(el){if(!el)return;const r=el.getBoundingClientRect(),sr=stage.getBoundingClientRect();if(r.bottom>sr.bottom||r.top<sr.top)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function next(){
+  const n=nextBeat(cur);
+  if(n===undefined){if(cur<slides.length-1)go(cur+1);return}
+  st[cur].b=n;apply(cur);
+  reveal($(`[data-step="${n}"],[data-open="${n}"]`,slides[cur]));
+}
+function back(){
+  const t=st[cur];
+  if(t.b>0){const l=slides[cur]._beats.filter(n=>n<t.b);t.b=l.length?l[l.length-1]:0;t.man.forEach(el=>{if(+el.dataset.open>t.b)t.man.delete(el)});apply(cur)}
+  else if(cur>0)go(cur-1,true);
+}
+$('#prev').onclick=()=>live||back();$('#next').onclick=()=>live||next();
+
+/* clicks inside slides: vote on a poll option, open a card */
+stage.addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o){const p=o.closest('.poll'),on=o.getAttribute('aria-pressed')!=='true';if(live&&p.classList.contains('open'))return;   // following: the answer is out
+    $$('.opt',p).forEach(x=>x.setAttribute('aria-pressed','false'));o.setAttribute('aria-pressed',String(on));if(p.classList.contains('open'))markPoll(p,true);
+    if(live&&p.dataset.q)dispatchEvent(new CustomEvent('deckanswer',{detail:{q:p.dataset.q,v:on?+o.dataset.i:-1}}));return}
+  const c=e.target.closest('.xcard[data-open]');
+  if(c&&!c.closest('.later')&&!live){const t=st[cur];if(+c.dataset.open<=t.b)return;if(t.man.has(c))t.man.delete(c);else t.man.add(c);apply(cur);return}
+  const g=e.target.closest('.go321');
+  if(g){if(g.dataset.timer)showTimer(+g.dataset.timer,true);else if(g.hasAttribute('data-pick'))openPick();else if(g.hasAttribute('data-teams'))ELDeckPoints.toggle(true);else countdown(g.dataset.say)}
+});
+
+/* ---------- Catalan, full screen, keys ---------- */
+function setCa(on){document.documentElement.classList.toggle('ca-on',on);$('#caBtn').setAttribute('aria-pressed',String(on));store.set('ca',on);pickInfo()}
+const toggleCa=()=>setCa(!isCa());
+$('#caBtn').onclick=toggleCa;
+function fs(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#fsBtn').onclick=fs;
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const k=e.key;
+  if(live&&k!=='c'&&k!=='C'&&k!=='f'&&k!=='F')return;   // following the class: only Catalan and full screen
+  if(!$('#pick').hidden){if(k==='Escape'||k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();closePick()}else if(k==='r'||k==='R')pickOne();return}
+  if(!$('#cd').hidden&&k==='Escape'){stopCd();return}
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();next()}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();back()}
+  else if(k==='Home'){go(0)}else if(k==='End'){go(slides.length-1)}
+  else if(k==='c'||k==='C'){toggleCa()}else if(k==='f'||k==='F'){fs()}
+  else if(k==='r'||k==='R'){openPick()}
+  else if(k==='t'||k==='T'){$('#tpill').hidden?showTimer(total,false):closeTimer()}
+  else if(k==='s'||k==='S'){const g=$('.go321[data-say]',slides[cur]);countdown(g?g.dataset.say:'fingers')}
+  else if(k==='m'||k==='M'){toggleSnd()}
+});
+/* sound effects (shared/js/el-sound.js): countdown, random number, timer, team points, buzzer; 🔊 / M mutes them in this browser */
+const snd=n=>window.ELSound&&ELSound.play(n);
+function drawSnd(){const b=$('#sndBtn'),on=!window.ELSound||ELSound.on();b.title=on?'Sound effects on (M)':'Sound effects off (M)';b.firstChild.textContent=on?'🔊':'🔇'}
+function toggleSnd(){if(!window.ELSound)return;ELSound.set(!ELSound.on());drawSnd()}
+$('#sndBtn').onclick=toggleSnd;drawSnd();
+
+/* ---------- 3 · 2 · 1 · Show! ---------- */
+const SAY={fingers:['✋ Fingers up!','✋ Amunt els dits!'],thumbs:['👍 👎 Thumbs!','👍 👎 Polzes!'],write:['✏️ Show your answer!','✏️ Ensenya la resposta!']};
+let cdT=[];
+function stopCd(){cdT.forEach(clearTimeout);cdT=[];$('#cd').hidden=true}
+function countdown(mode){
+  stopCd();const cd=$('#cd'),say=SAY[mode]||SAY.fingers;cd.hidden=false;
+  [3,2,1].forEach((n,i)=>cdT.push(setTimeout(()=>{cd.innerHTML=`<span class="cd-num">${n}</span>`;snd('tick')},i*800)));
+  cdT.push(setTimeout(()=>{cd.innerHTML=`<span class="cd-go">${B(say[0],say[1])}</span>`;snd('go')},2400));
+  cdT.push(setTimeout(stopCd,4200));
+}
+$('#cd').onclick=stopCd;
+
+/* ---------- random number (class list numbers, no repeats until everyone has had a turn) ---------- */
+let size=Math.min(40,Math.max(2,store.get('size',28)|0)),left=store.get('left',null);
+$('#pickN').value=size;
+function pickInfo(){$('#pickLeft').innerHTML=Array.isArray(left)?B(`${left.length} numbers left`,`Queden ${left.length} números`):''}
+function pickOne(){
+  if(!Array.isArray(left)||!left.length)left=shuffled([...Array(size).keys()].map(n=>n+1));
+  const n=left.pop();store.set('left',left);
+  const el=$('#pickNum');el.textContent=n;el.style.animation='none';void el.offsetWidth;el.style.animation='pop .5s ease-out';pickInfo();snd('pick');
+}
+function openPick(){$('#pick').hidden=false;pickOne();$('#pickAgain').focus()}
+function closePick(){$('#pick').hidden=true}
+$('#pickBtn').onclick=openPick;$('#pickAgain').onclick=pickOne;$('#pickClose').onclick=closePick;
+$('#pickReset').onclick=()=>{left=null;store.set('left',null);pickOne()};
+$('#pick').addEventListener('click',e=>{if(e.target.id==='pick')closePick()});
+$('#pickN').onchange=()=>{size=Math.min(40,Math.max(2,+$('#pickN').value|0));$('#pickN').value=size;store.set('size',size);left=null;store.set('left',null);pickInfo()};
+
+/* ---------- timer ---------- */
+let total=30,remain=30,tid=null;
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function beep(){   // a bell that rings three times when the timer ends, even with the sound effects off (Roger, 30 Nov 2026: "when it finishes it rings")
+  try{const C=window.AudioContext||window.webkitAudioContext,ac=beep.ac||(beep.ac=new C()),t0=ac.currentTime+.05;
+    [0,.9,1.8].forEach(d=>[880,1320,1760].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.35/(k+1),t0+d+.01);g.gain.exponentialRampToValueAtTime(.0005,t0+d+.85);o.connect(g).connect(ac.destination);o.start(t0+d);o.stop(t0+d+.9)}))}catch(e){snd('time')}}
+function tdraw(){
+  $('#tShow').innerHTML=remain>0?fmt(remain):B('Time!','Temps!');
+  $('#tpill').classList.toggle('up',remain<=0);
+  $('#tGo').innerHTML=tid?B('Pause','Pausa'):(remain<total&&remain>0?B('Resume','Continua'):B('Start','Comença'));
+  $$('#tpill [data-sec]').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.sec===total)));
+  $('#timerBtn').setAttribute('aria-pressed',String(!$('#tpill').hidden));
+}
+function tstop(){clearInterval(tid);tid=null}
+function tstart(){if(remain<=0)remain=total;tid=setInterval(()=>{remain--;if(remain<=0){remain=0;tstop();beep()}tdraw()},1000)}
+function placeTimer(){$('#tpill').style.bottom=($('.bottom').offsetHeight+($('#teambar').hidden?0:$('#teambar').offsetHeight)+12)+'px'}
+function showTimer(sec,run){tstop();total=remain=sec;$('#tpill').hidden=false;placeTimer();if(run)tstart();tdraw()}
+function closeTimer(){tstop();$('#tpill').hidden=true;tdraw()}
+$('#tGo').onclick=()=>{if(tid)tstop();else tstart();tdraw()};
+$('#tClose').onclick=closeTimer;
+$$('#tpill [data-sec]').forEach(c=>c.onclick=()=>showTimer(+c.dataset.sec,false));
+$('#timerBtn').onclick=()=>$('#tpill').hidden?showTimer(total,false):closeTimer();
+addEventListener('resize',()=>{if(!$('#tpill').hidden)placeTimer()});
+
+/* team points: shared/js/el-deck-points.js (the 🏆 Teams strip, saved for the class group when the teacher is signed in) */
+
+/* ---------- category tooltip: hover or tap a coloured word ---------- */
+const CAT={end:['-s for he / she / it','terminació -s'],subj:['subject','subjecte'],aux:['do / does · am / is / are','auxiliar'],verb:['verb','verb'],chunk:['fixed chunk: learn it as one block','frase fixa: aprèn-la com un bloc'],pon:['preposition of time','preposició de temps'],pin:['preposition of time','preposició de temps'],pat:['preposition of time','preposició de temps']};
+const CSEL=Object.keys(CAT).map(k=>'.'+k).join(',');
+const tip=document.createElement('div');tip.className='gtip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);
+let tipEl=null;
+function catEl(t){const el=t&&t.closest?t.closest(CSEL):null;if(!el||el.closest('.opt,.later,.gtip')||el.closest('.excerpt:not(.open)'))return null;return el}
+function showTip(el){
+  const k=Object.keys(CAT).find(c=>el.classList.contains(c));if(!k)return;
+  tipEl=el;el.classList.add('gcat');
+  tip.innerHTML=esc(CAT[k][0])+(isCa()?`<small>${esc(CAT[k][1])}</small>`:'');tip.hidden=false;
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,innerWidth-w-8));
+  let y=r.top-h-8;if(y<8)y=r.bottom+8;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function hideTip(){tip.hidden=true;tipEl=null}
+document.addEventListener('pointerover',e=>{const el=catEl(e.target);if(el){if(el!==tipEl)showTip(el)}else if(e.pointerType==='mouse')hideTip()});
+document.addEventListener('pointerdown',e=>{const el=catEl(e.target);if(el)showTip(el);else hideTip()});
+stage.addEventListener('scroll',hideTip,{passive:true});
+document.addEventListener('keydown',hideTip);
+
+/* ---------- live: students follow the teacher's screen (shared/js/el-deck-points.js) ---------- */
+// Every step announces where the deck is (deckstep: slide, step, cards opened by hand, answer order). A student following the class
+// gets the same view with ELDeck.show(state); their own navigation is off until ELDeck.show(null). live is declared with the deck state above.
+function info(){const s=slides[cur],op=$$('[data-open]',s);return {slide:cur,step:st[cur].b,man:op.map((el,k)=>st[cur].man.has(el)?k:-1).filter(k=>k>=0),order:$$('.opts',s).map(b=>$$('.opt',b).map(o=>o.dataset.i).join(','))}}   // strings: Firestore has no nested arrays
+function show(x){
+  const was=live;live=x;document.documentElement.classList.toggle('deck-live',!!x);if(!x){nav();return}
+  const same=was&&was.slide===x.slide&&JSON.stringify(was.order)===JSON.stringify(x.order)&&x.slide===cur;
+  if(!same)go(x.slide);
+  const op=$$('[data-open]',slides[cur]);st[cur].b=x.step;st[cur].man=new Set((x.man||[]).map(k=>op[k]).filter(Boolean));apply(cur);
+  if(same&&was.step!==x.step)reveal($(`[data-step="${x.step}"],[data-open="${x.step}"]`,slides[cur]));   // not on the teacher's every-minute signal
+}
+window.ELDeck={info,show,setCa};
+
+setCa(!!store.get('ca',false));
+go(cur);
+})();
+</script>
+<script src="../../shared/js/el-route-names.js" defer></script>
+<script type="module" src="../../shared/js/el-report-btn.js?before=fsBtn"></script>
+<!-- 🔍 Dictionary on the panel while the groups work (Roger, 30 Nov 2026): the English checker comes to the screen to look words up. Only on slides with a timer. -->
+<style>body:not(.dictok) .eldict-fab,body:not(.dictok) .eldict,body:not(.dictok) .eldict-tipbox{display:none!important}
+.eldict-fab{font-size:1.35rem!important;padding:14px 22px 14px 18px!important;left:18px!important;right:auto!important;top:auto!important;bottom:84px!important}.eldict{width:520px!important;font-size:1.25rem;left:18px!important;right:auto!important;top:auto!important;bottom:148px!important;max-height:calc(100vh - 220px)!important}.eldict input{font-size:1.3rem!important}</style>
+<script>window.EL_DICT_LS='../../2eso/free-time-live/';(function(){function f(){var s=document.querySelector('.slide.on');document.body.classList.toggle('dictok',!!(s&&s.querySelector('.go321')))}
+new MutationObserver(f).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});document.addEventListener('DOMContentLoaded',f);f()})();</script>
+<script src="../../shared/js/el-dict.js?v=4" defer></script>
+<script src="../../shared/js/el-clock.js?v=20261130a" defer></script></body></html>

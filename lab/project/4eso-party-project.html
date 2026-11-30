@@ -318,7 +318,7 @@ kbd{font:600 .9em var(--f-body);border:1px solid var(--line);border-bottom-width
   <div class="rule" data-step="1"><p class="big">🧭 Leader</p><p class="small" data-ca="Fa que tothom parli i que el grup decideixi.">Makes sure everyone speaks and the group decides.</p></div>
   <div class="rule" data-step="2"><p class="big">✍️ Secretary</p><p class="small" data-ca="Escriu les respostes del grup al dossier.">Writes the group’s answers in the dossier.</p></div>
   <div class="rule" data-step="3"><p class="big">⏱ Timekeeper</p><p class="small" data-ca="Mira el temps perquè el grup acabi cada tasca.">Watches the time so the group finishes every task.</p></div>
-  <div class="rule" data-step="4"><p class="big">🇬🇧 English checker</p><p class="small" data-ca="Recorda a tothom que parli en anglès i revisa la llengua.">Reminds everyone to speak English and checks the language.</p></div>
+  <div class="rule" data-step="4"><p class="big">🇬🇧 English checker</p><p class="small" data-ca="Recorda a tothom que parli en anglès, revisa la llengua i busca les paraules al 🔍 diccionari de la pantalla.">Reminds everyone to speak English, checks the language and looks up words in the 🔍 dictionary on the screen.</p></div>
   <div class="rule" data-step="5"><p class="big">🎨 Designer</p><p class="small" data-ca="Fa que el pla i el cartell quedin clars i bonics.">Makes the plan and the poster clear and nice.</p></div>
 </section>
 
@@ -774,4 +774,10 @@ go(cur);
 </script>
 <script src="../../shared/js/el-route-names.js" defer></script>
 <script type="module" src="../../shared/js/el-report-btn.js?before=fsBtn"></script>
+<!-- 🔍 Dictionary on the panel while the groups work (Roger, 30 Nov 2026): the English checker comes to the screen to look words up. Only on slides with a timer. -->
+<style>body:not(.dictok) .eldict-fab,body:not(.dictok) .eldict,body:not(.dictok) .eldict-tipbox{display:none!important}
+.eldict-fab{font-size:1.35rem!important;padding:14px 22px 14px 18px!important;left:18px!important;right:auto!important;top:auto!important;bottom:84px!important}.eldict{width:520px!important;font-size:1.25rem;left:18px!important;right:auto!important;top:auto!important;bottom:148px!important;max-height:calc(100vh - 220px)!important}.eldict input{font-size:1.3rem!important}</style>
+<script>window.EL_DICT_LS='../../4eso/seasons-and-celebrations/';(function(){function f(){var s=document.querySelector('.slide.on');document.body.classList.toggle('dictok',!!(s&&s.querySelector('.go321')))}
+new MutationObserver(f).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});document.addEventListener('DOMContentLoaded',f);f()})();</script>
+<script src="../../shared/js/el-dict.js?v=4" defer></script>
 <script src="../../shared/js/el-clock.js?v=20261130a" defer></script></body></html>
