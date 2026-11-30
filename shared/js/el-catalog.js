@@ -1001,6 +1001,10 @@ window.elMiniRail=function(r){
     const o = JSON.parse(sessionStorage.getItem("el_cm") || "null");
     on = new URLSearchParams(location.search).has("elcm") || !!(o && o.g && Date.now() < o.until);
   } catch (e) {}
+  // 🎯 Practise and 🧠 Flashcards opened from the class tab once class mode has stopped are a normal page, with the teacher's menu (Roger,
+  // 30 Nov 2026, "Look a bug!": the tab of the morning's class kept el_cmtab, so 🧠 Flashcards took the whole width and its side menu
+  // spread across the page as one long list, pushing the cards out of sight)
+  if (tab && !on && /\/lab\/practice\.html$/.test(location.pathname)) tab = false;
   if (!tab) return;
   const h = document.documentElement;
   h.classList.add("elcmtab");
@@ -1013,7 +1017,7 @@ window.elMiniRail=function(r){
   try { if (sessionStorage.getItem("el_cm_ag") !== "0") h.classList.add("elcmag"); } catch (e) { h.classList.add("elcmag"); }
   st.textContent = "html.elcmtab.elcmag .elrail .elside,html.elcmtab.elcmag .elrail .eltm,html.elcmtab.elcmag .elrail .eln,html.elcmtab.elcmag aside.side .nvs,"
     + "html.elcmtab .elbar,html.elcmtab .nvs-m,html.elcmtab #bnav,html.elcmtab .elptabs{display:none!important}"
-    + "html.elcmtab:not(.elcmon) .elrail,html.elcmtab:not(.elcmon) aside.side{display:none!important}"
+    + "html.elcmtab:not(.elcmon) .elrail,html.elcmtab:not(.elcmon) aside.side,html.elcmtab:not(.elcmon) .app>aside.sidebar{display:none!important}"
     + "html.elcmtab:not(.elcmon) body.elapp.elhas-rail{padding-left:0!important}"
     + "html.elcmtab:not(.elcmon) .app{grid-template-columns:minmax(0,1fr)!important}"
     // a narrow window: no room for the docked agenda (it floats above the chip), so no empty strip either
