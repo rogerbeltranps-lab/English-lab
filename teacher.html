@@ -41,7 +41,7 @@ table.plan td,table.plan th{text-align:left;vertical-align:top}table.plan tr.t t
 #prz-frame{position:fixed;inset:0;z-index:2147483000;background:#0f2a3a}#prz-frame iframe{width:100%;height:100%;border:0}
 #prz-frame button{position:absolute;top:8px;right:10px;font:700 15px system-ui,sans-serif;padding:7px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer}
 @media (max-width:640px){.prz-lp{grid-template-columns:1fr;gap:6px;padding:10px 12px}.prz-it{min-width:0;flex:1 1 100%}.prz-day{min-width:0;display:block}}
-table.mat{width:100%}table.mat td,table.mat th{text-align:left;vertical-align:top}a.chip{text-decoration:none;display:inline-block;margin:1px}.box h3{margin:14px 0 6px;font-size:1rem}
+table.mat{width:100%}table.mat td,table.mat th{text-align:left;vertical-align:top}a.chip{text-decoration:none;display:inline-block;margin:1px}.box h3{margin:14px 0 6px;font-size:1rem}.ppst{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 12px;max-height:38vh;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px}.ppst label{display:flex;gap:6px;align-items:center;padding:2px 0}.ppst .route{font-size:.75rem}
 table.qa td.ql,table.qa th.ql{text-align:left;max-width:440px;white-space:normal}table.qa td{vertical-align:top;white-space:nowrap}.qwrap{overflow:auto;border:1px solid #e2e8f0;border-radius:8px}.tp>*{min-width:0}tr.qa-area td{border-top:2px solid #94a3b8}.qp{border-radius:999px;padding:0 6px;font-weight:700;font-size:12px}.tpc ol,.tpc ul{padding-left:20px;margin:4px 0}.tpc li{margin:3px 0}
 .tab.cplan.on{background:#0f172a;border-color:#0f172a;color:#fff}.tp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px}.tpc{border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;background:#fff}.tpc.c2eso{border-top:4px solid #16a34a}.tpc.c4eso{border-top:4px solid #2563eb}.tpc h3{margin:0 0 4px}
 .exam{display:inline-block;background:#fef2f2;color:#991b1b;border-radius:10px;padding:4px 10px;font-weight:700;margin:4px 0}.exam.past{background:#f1f5f9;color:#475569}.wk{margin:8px 0}.wk b{display:block}.wk .s{white-space:pre-line}label.ck{display:flex;gap:8px;align-items:flex-start;padding:3px 4px;border-radius:6px;cursor:pointer}label.ck:hover{background:#f1f5f9}label.ck input{margin-top:3px;flex:none;width:16px;height:16px}label.ck.on span{color:#64748b;text-decoration:line-through}label.ck.today{background:#ecfdf5}label.ck.carry{background:#fffbeb}.dtabs{display:block;font-size:12px;color:#334155;margin-top:2px;line-height:1.5}.dtabs a{color:#1d4ed8}.wk .dtabs b{display:inline}.mvd{color:#7c3aed;font-weight:600}.dropl{color:#b91c1c;font-weight:600}.dropt{background:#fef2f2;color:#7f1d1d;border-radius:8px;padding:4px 10px;margin:4px 0;font-size:13px}.tabsec{border:1px solid #86efac;background:#dcfce7;color:#166534;font-weight:700;cursor:pointer;padding:0 3px;margin-left:3px;font-size:10px;line-height:15px;border-radius:6px;vertical-align:1px}.tabsec.off{background:#fee2e2;border-color:#fca5a5}.tabsec:hover{outline:2px solid #6366f1}
@@ -6274,7 +6274,7 @@ function agDay(x,d,c){const ag=agOf(x),hwS=hwItems(x),t=ELWeek.today(),its=(ag.d
     +`<button type="button" class="g mini" data-do="agnote" data-d="${d}" ${D} title="Add a short note to this day">✎ Note</button>`
     +`<button type="button" class="g mini" data-do="agdue" data-d="${d}" ${D} title="Add a deadline to this day (e.g. the final product): students see it in their Class agenda with a 📅 Add to your calendar button">⏰ Deadline</button>`
     +(sis&&its.some(it=>it!=="self")?`<button type="button" class="g mini" data-do="agcp" data-d="${d}" ${D} title="Copy this class to ${esc(sis.name)}'s matching class (you choose what and which day)">⧉ Copy to ${esc(sis.name)}</button>`:"")
-    +(its.some(it=>/#/.test(it)&&!/^note:/.test(it))?`<button type="button" class="g mini" data-do="agprint" data-d="${d}" ${D} title="This class on paper, for students without a Chromebook: its tabs and games, per level, with an answer key">🖨 Print session</button>`:"")+`</div></div>`}
+    +(its.some(it=>/#/.test(it)&&!/^note:/.test(it))?`<button type="button" class="g mini" data-do="ppopen" data-d="${d}" ${D} title="This class on paper, for students without a Chromebook: each student at their own level with their name, or the whole class by level with an answer key">🖨 Print</button>`:"")+`</div></div>`}
 // the class days to show, by week: [[monday, [days]]]; holidays the timetable has a class on are listed too ("no class")
 function agWeeks(x,extra){const ag=agOf(x),sp=ELWeek.span(x.p)||[ELWeek.today(),ELWeek.today()],ds=agDays(ag),first=[sp[0],ds[0]].filter(Boolean).sort()[0];
   let last=[sp[1],ds[ds.length-1]].filter(Boolean).sort().pop();last=ELWeek.add(last,7*(extra||0));
@@ -7114,6 +7114,50 @@ function phoFill(gid){const m=PHO.d[gid]||{};document.querySelectorAll(".spic[da
 const phoIni=s=>{const n=nameOf(s),w=n?[n.first,n.surname1]:String(fullName(s)).split(/[\s,]+/);return esc(w.map(x=>String(x||"").trim().charAt(0)).join("").toUpperCase()||"?")};
 function stuPic(s,cls){const g=s&&s.group||"";if(g)phoLoad(g);const v=g&&phoOk((PHO.d[g]||{})[phoKey(s)]);
   return `<span class="spic${cls?" "+cls:""}" data-g="${esc(g)}" data-pic="${esc(phoKey(s))}" aria-hidden="true">${v?`<img src="${v}" alt="">`:phoIni(s)}</span>`}
+// ---- 🖨 Print for students (Roger, 30 Nov 2026: "apart from being able to print the grammar that I'll explain in the class I want to be able
+// to print what is scheduled for a certain student or students taking into account their levels in case they dont have laptops"). One window,
+// opened from 👥 Class list, a student's own page and 🖨 Print on a Time plan class day: tick students (or All), then what: 📅 a class day of
+// the Time plan (its tabs and games) and/or ✅ what each one still has to do this term (the same tabs as 📋 How I'm working: taught, not done;
+// recall checkpoints left out, they are done on the website), and how much: the theory and the activities, or only the theory (How it works
+// and the word lists). Each student gets their own sheets at their own level (Starter in Catalan), their name at the top, a new page each:
+// shared/print/today.html?pack=1, from the list saved in this browser (localStorage el_print_pack; no name in the address). No Firestore reads.
+const PP={};
+function ppDays(x){const ag=agOf(x);if(!ag)return [];return agDays(ag).filter(d=>agRuns(ag,d).flatMap(g=>g.its).some(it=>/#/.test(it)&&!/^note:|#game:cb-/.test(it)))}
+const ppName=s=>{const n=nameOf(s);return n?[n.first,n.surname1,n.surname2].filter(Boolean).join(" "):fullName(s)};
+function ppDialog(o){const grp=GR.find(g=>g.id===o.gid);if(!grp)return;
+  const lss=EL_LS.filter(l=>l.course===grp.course),ls=o.ls&&lss.some(l=>l.id===o.ls)?o.ls:S.ls&&lss.some(l=>l.id===S.ls)?S.ls:(lss[lss.length-1]||{}).id;
+  Object.assign(PP,{gid:grp.id,ls});
+  const x=planX(ls,grp.id),days=x.p&&x.gi>=0?ppDays(x):[],t=ELWeek.today(),def=o.d&&days.includes(o.d)?o.d:days.find(d=>d>=t)||days[days.length-1]||"";
+  const studs=Object.entries(S.P||{}).filter(([,s])=>s.group===grp.id&&!s.tester).sort((a,b)=>byName(a[1],b[1]));
+  const pre=o.u?new Set([o.u]):null;
+  dlg(`<h2>🖨 Print for students · ${esc(grp.name)}</h2><p class="muted">For students without a laptop. Each student gets their own sheets, with their name at the top, at their own level (Starter in Catalan), each starting on a new page. Fine in black and white.</p>`
+    +`<h3>1 · Who</h3><div class="bar"><button type="button" class="chip" data-do="ppall" data-v="1">✓ All</button><button type="button" class="chip" data-do="ppall" data-v="0">None</button></div>`
+    +`<div class="ppst">${studs.map(([k,s])=>{const l=s.uid&&level(s.uid,ls);return `<label><input type="checkbox" name="ppu" value="${esc(k)}" ${pre?(pre.has(s.uid)||pre.has(k)?"checked":""):""}> ${esc(fullName(s))} ${l?`<span class="route r-${l}">${LV[l]}</span>`:`<span class="muted">${s.away?"not signed in yet · ":""}no level: Base</span>`}</label>`}).join("")||'<p class="muted">No students in this group yet.</p>'}</div>`
+    +`<h3>2 · What</h3>`
+    +(days.length?`<p><label><input type="checkbox" id="ppday" ${def?"checked":""}> 📅 The class of <select id="ppd">${days.map(d=>`<option value="${d}" ${d===def?"selected":""}>${esc(ELWeek.date(d))}${d===t?" (today)":""}</option>`).join("")}</select></label> <small class="muted">its tabs and games, from the 📅 Time plan</small></p>`:`<p class="muted">📅 No class days with activities on this LS's Time plan.</p>`)
+    +`<p><label><input type="checkbox" id="pptodo" ${!days.length||o.u?"checked":""}> ✅ What each one still has to do this term</label> <small class="muted">their own ✅ To do: the tabs done in class or set as homework that they haven't finished (not recall checkpoints)</small></p>`
+    +`<h3>3 · How much</h3><p><label><input type="radio" name="ppm" value="all" checked> ✏️ The theory and the activities</label><br><label><input type="radio" name="ppm" value="theory"> 📘 Only the theory: How it works and the word lists, to study (they do the activities on the website)</label></p>`
+    +`<div class="row"><button data-do="ppgo">🖨 Make the sheets</button>${days.length?`<button class="g" data-do="ppcls" title="One sheet for the whole class at one level, with the level buttons and the answer key (the old 🖨 Print session)">🔑 The class by level, with answer keys</button>`:""}</div>`
+    +`<p id="ppmsg" class="muted"></p>`)}
+function ppGo(){const grp=GR.find(g=>g.id===PP.gid);if(!grp)return;const m=$("#ppmsg"),say=v=>{if(m)m.textContent=v};
+  const ks=[...document.querySelectorAll("#dlgc [name=ppu]:checked")].map(i=>i.value),studs=ks.map(k=>S.P[k]).filter(Boolean).sort(byName);
+  const dOn=$("#ppday")&&$("#ppday").checked,d=dOn?($("#ppd")||{}).value:"",todo=$("#pptodo")&&$("#pptodo").checked,mode=(document.querySelector("#dlgc [name=ppm]:checked")||{}).value||"all";
+  if(!window.elPrintItems)return say("Hard reload the dashboard first (Cmd+Shift+R / Ctrl+Shift+R).");
+  if(!studs.length)return say("Tick at least one student.");if(!d&&!todo)return say("Tick 📅 a class day or ✅ what they still have to do.");
+  const x=planX(PP.ls,grp.id),ag=agOf(x),dayIts=d&&ag?agRuns(ag,d).flatMap(g=>g.its):[],dayP=d?elPrintItems(dayIts):null,dayKeys=new Set(dayIts.map(String));
+  const list=studs.map(s=>{const secs=[];
+    if(dayP&&(dayP.items||dayP.games.length))secs.push({k:"day",items:dayP.items,games:dayP.games});
+    if(todo&&s.uid&&!s.away){let H=null;try{H=stuData(s,grp).H}catch(e){console.warn("print to do",e)}
+      const its=H?H.rows.filter(r=>!r.done&&!isCp(r.a)&&!dayKeys.has(r.a.id+"#"+r.tab)).map(r=>r.a.id+"#"+r.tab):[],p=elPrintItems(its);if(p.items)secs.push({k:"todo",items:p.items,games:[]})}
+    return {n:ppName(s),r:s.uid&&level(s.uid,PP.ls)||"insecure",secs}});
+  try{localStorage.setItem("el_print_pack",JSON.stringify({at:Date.now(),g:grp.name,ls:PP.ls,d,dl:d?ELWeek.date(d):"",mode,list}))}catch(e){return say("This browser could not keep the list: "+e.message)}
+  window.open("shared/print/today.html?pack=1","_blank","noopener");$("#dlg").close()}
+document.addEventListener("click",e=>{const t=e.target.closest('[data-do^="pp"]');if(!t||!/^pp(open|all|go|cls)$/.test(t.dataset.do))return;e.preventDefault();const k=t.dataset;
+  if(k.do==="ppopen")return ppDialog({gid:k.gid,ls:k.ls,d:k.d,u:k.u});
+  if(k.do==="ppall")return document.querySelectorAll("#dlgc [name=ppu]").forEach(i=>i.checked=k.v==="1");
+  if(k.do==="ppgo")return ppGo();
+  if(k.do==="ppcls"){const x=planX(PP.ls,PP.gid),ag=agOf(x),d=($("#ppd")||{}).value;if(!ag||!d)return;   // 🖨 the day on paper, one level for the whole class (elPrintDay)
+    window.open(elPrintDay(agRuns(ag,d).flatMap(g=>g.its),(GR.find(g=>g.id===PP.gid)||{}).name||PP.gid,ELWeek.date(d)),"_blank","noopener")}});
 // ---- 👥 Class list and one page per student (Roger, 28 Nov 2026, part 5 of the dashboard proposal: the mockup's student list and student
 // page; "ok go"). The Class list is one line per student: Level · How they work · Activities done · within a week · 📐 Level of activities ·
 // 🗓 term mark so far · 🙋 Attendance · ⚡ Streak · Last activity · Open ›. Every number is worked out the way the student's own 🎓 My progress
@@ -7156,6 +7200,7 @@ function classList(grp,studs){attLoad(grp.id);const q=norm(S.stuQ||""),lss=EL_LS
       +`<td><button class="chip" ${open}>Open ›</button></td></tr>`}).join("");
   const T=EL_TERMS.find(t=>t.id===elTerm());
   return `<div class="box cl"><div class="bar clf"><input id="stufind" class="cfind" type="search" placeholder="🔍 Find a student" value="${esc(S.stuQ||"")}" autocomplete="off">`
+    +`<button class="chip" data-do="ppopen" data-gid="${esc(grp.id)}" title="Their scheduled work on paper, each at their own level, for students without a laptop">🖨 Print for students</button>`
     +(noFd?`<button class="chip" data-do="fdtall" data-g="${esc(grp.id)}" title="Reads each student's flashcards once (${studs.filter(s=>s.uid&&!s.away).length} reads), as 🧠 Flashcards does">⚡ Show streaks</button>`:"")+`</div>`
     +`<div class="wrap clw"><table class="cltab"><thead><tr><th class="stu">Student</th><th>Level</th><th>How they work</th><th title="Activities done of the ones done in class or set as homework in ${esc(T?T.en:"the term")} so far">Activities done</th><th title="Done within a week of their class">Within a week</th><th title="📐 The level of their activities so far (from Mon 30 Nov 2026)">📐 Level</th><th>🗓 ${esc(T?T.en:"Term")} so far</th><th title="Classes they were here, of the classes saved in 🙋 Attendance">🙋 Attendance</th><th title="🧠 Flashcards: days in a row">⚡ Streak</th><th title="The last day they finished an activity of the term">Last activity</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
     +`<p class="muted" style="margin:8px 0 0">The same numbers each student sees in 🎓 My progress › 📋 How I'm working. Open › is the student's own page: their activities, exams, final products, reports, flashcards, attendance and messages, with 🔑 Email their login and the student view.</p></div>`}
@@ -7165,7 +7210,7 @@ function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"
   const nw=msgSent(u).filter(msgWait).length,rq=((S.D.lv[u]||{})[S.ls]||{}).request;
   const info=[s.ro&&s.ro.tutor?"tutor: "+esc(s.ro.tutor):"",s.email?`✉️ ${esc(s.email)}`:"<b>no email yet</b>"].filter(Boolean).join(" · ");
   const head=`<div class="ph sph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="roster">‹ ${esc(grp.name)} · Students</a></p><div class="sphr">${stuPic(s,"lg")}<div><h1>${name(s)} ${stuLvBadge(u,S.ls)}</h1>`
-    +`<div class="sub"><span class="muted">${info}</span></div><div class="bar sacts">${loginLine(u)?`<button class="chip" data-do="loginmail" data-u="${esc(u)}">🔑 Email their login</button>`:""}<button class="chip" data-do="msgnew" data-u="${esc(u)}">✉️ Send a message</button>`
+    +`<div class="sub"><span class="muted">${info}</span></div><div class="bar sacts">${loginLine(u)?`<button class="chip" data-do="loginmail" data-u="${esc(u)}">🔑 Email their login</button>`:""}<button class="chip" data-do="msgnew" data-u="${esc(u)}">✉️ Send a message</button><button class="chip" data-do="ppopen" data-gid="${esc(grp.id)}" data-u="${esc(u)}" title="Their scheduled work on paper, at their level">🖨 Print their work</button>`
     +`<a class="chip" href="today.html?student=${encodeURIComponent(u)}" target="_blank" rel="noopener" title="Their board, as they see it (read-only)">👁 Student view ↗</a><button class="chip" data-do="stu" data-u="${esc(u)}" title="Group, level, the student list entry and the visit history">⚙️ Details</button></div></div></div></div>`;
   const tabs=`<nav class="gsubs stabs" aria-label="${esc(fullName(s))}">${STU_TABS.map(([k,ic,lb])=>`<a href="#" data-do="stutab" data-t="${k}"${k===t?' class="on" aria-current="true"':""}>${ic} ${lb}${k==="msg"&&nw?`<span class="tb late">${nw}</span>`:""}</a>`).join("")}</nav>`;
   const card=(big,lab,col)=>`<div class="sc1"><b${col?` style="color:${col}"`:""}>${big}</b><span>${lab}</span></div>`,lv=x.lvl!=null?elDegree(x.lvl):null,f=stuStreak(s,grp),a=stuAtt(s,grp.id);
@@ -8450,8 +8495,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
       $("#dlg").close();agCpGo(planX(k.ls,k.gid),k.d,its,k.sid,to)},
     agnext:()=>{e.preventDefault();const x=planX(k.ls,k.gid),ag=agOf(x),nd=nextClassDay(x,k.d);if(!nd)return alert("No later class in the timetable.");
       agMove(x,((ag.days||{})[k.d]||[]).filter(it=>it!=="self"&&!tkOf(x)[x.ls+"|"+itKey(k.d,it)]),k.d,nd)},
-    agprint:()=>{e.preventDefault();const x=planX(k.ls,k.gid),ag=agOf(x);if(!ag)return;   // 🖨 the day on paper (elPrintDay in el-catalog.js)
-      window.open(elPrintDay(agRuns(ag,k.d).flatMap(g=>g.its),(GR.find(g=>g.id===k.gid)||{}).name||k.gid,ELWeek.date(k.d)),"_blank","noopener")},
+
     // ⏰ Deadline (Roger, 9 Nov 2026: "a final product deadline (I need to be able to add it on the teacher's agenda when I want it and that
     // should appear in the students dashboard"): a note "⏰ Deadline: …" on the day; the students' Class agenda shows it with 📅 Add to your calendar
     agdue:()=>{e.preventDefault();const v=(prompt("What is due on "+ELWeek.date(k.d)+"? Students see it in their Class agenda with a 📅 Add to your calendar button.","Final product")||"").replace(/\s+/g," ").replace(/·/g,"-").trim();if(v)agSave(planX(k.ls,k.gid),ag=>{addIt(ag,k.d,"note:⏰ Deadline: "+v)})},
