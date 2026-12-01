@@ -38,8 +38,8 @@ table.plan td,table.plan th{text-align:left;vertical-align:top}table.plan tr.t t
 .prz-it small{color:#475569;font-size:.8rem}.prz-it>small:first-child{color:var(--zt);opacity:.8;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:.7rem}.prz-it .ok{color:#15803d;font-weight:700}.prz-it .nx{color:#1d4ed8;font-weight:700}.prz-it .lk{color:#94a3b8}
 .prz-it.k-grammar{--zc:#93c5fd;--zb:#eff6ff;--zt:#1d4ed8}.prz-it.k-expr{--zc:#c4b5fd;--zb:#f5f3ff;--zt:#6d28d9}.prz-it.k-read,.prz-it.k-log{--zc:#fdba74;--zb:#fff7ed;--zt:#9a3412}.prz-it.k-slides{--zc:#86efac;--zb:#f0fdf4;--zt:#166534}
 .prz-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:#475569;margin:6px 0 0}
-#prz-frame{position:fixed;inset:0;z-index:2147483000;background:#0f2a3a}#prz-frame iframe{width:100%;height:100%;border:0}
-#prz-frame button{position:absolute;top:8px;right:10px;font:700 15px system-ui,sans-serif;padding:7px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer}
+#prz-frame{position:fixed;inset:0;z-index:2147483000;background:#0f2a3a;display:flex;flex-direction:column}#prz-frame .przbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px;font:600 14px system-ui,sans-serif;color:#fff}#prz-frame iframe{flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff}
+#prz-frame button{font:700 14px system-ui,sans-serif;padding:5px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer}
 @media (max-width:640px){.prz-lp{grid-template-columns:1fr;gap:6px;padding:10px 12px}.prz-it{min-width:0;flex:1 1 100%}.prz-day{min-width:0;display:block}}
 table.mat{width:100%}table.mat td,table.mat th{text-align:left;vertical-align:top}a.chip{text-decoration:none;display:inline-block;margin:1px}.box h3{margin:14px 0 6px;font-size:1rem}.ppst{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 12px;max-height:38vh;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px}.ppst label{display:flex;gap:6px;align-items:center;padding:2px 0}.ppst .route{font-size:.75rem}
 table.qa td.ql,table.qa th.ql{text-align:left;max-width:440px;white-space:normal}table.qa td{vertical-align:top;white-space:nowrap}.qwrap{overflow:auto;border:1px solid #e2e8f0;border-radius:8px}.tp>*{min-width:0}tr.qa-area td{border-top:2px solid #94a3b8}.qp{border-radius:999px;padding:0 6px;font-weight:700;font-size:12px}.tpc ol,.tpc ul{padding-left:20px;margin:4px 0}.tpc li{margin:3px 0}
@@ -1457,11 +1457,11 @@ function cmTarget(gid){const c=nextClass(gid),y=sessOf(gid,c&&c.date);
   if(y){const a=((dayTabs(y.x,y.l)[0]||lineActs(y.x,y.l)[0])||[])[0];if(a)return {href:a.path,ls:y.x.ls,a:a.id}}
   const n=ELWeek.now(gid),l=n&&EL_LS.find(z=>z.id===n.ls);return {href:l?l.course+"/"+l.id.slice(l.course.length+1)+"/index.html":"index.html"}}
 function cmStart(gid,href,ls,aid,p,tr){const now=Date.now(),until=elClassEnd(gid,now)||now+70*60e3,t=href?{href,ls,a:aid}:cmTarget(gid),a=t.a&&byId(t.a);
-  if(tr){const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);u.searchParams.set("elcmtry","1");if(p)u.hash=p;window.open(u.href,"_blank","noopener");return}   // 🧪 Try: nothing opens or moves for the group
+  if(tr){const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);u.searchParams.set("elcmtry","1");u.searchParams.set("elcmback",location.href);if(p)u.hash=p;window.open(u.href,"_blank","noopener");return}   // 🧪 Try: nothing opens or moves for the group
   if(a&&t.ls&&!/-my-real-routine$/.test(t.ls)){const info=S.D.ls[t.ls]||{},ps=[];   // a locked learning path or tab opens for the group
     if(!elLpOpen(a,info,gid)){const ids=[...acts(t.ls).filter(x=>elLpOpen(x,info,gid)).map(x=>x.id),a.id];ps.push(api.lpOpen(t.ls,gid,ids))}
     if(p&&elSecLocked(a,info,gid).includes(p))ps.push(api.secLock(t.ls,gid,a.id,elSecLocked(a,info,gid).filter(x=>x!==p)));if(ps.length)quick(ps)}
-  const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);if(p)u.hash=p;
+  const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);u.searchParams.set("elcmback",location.href);if(p)u.hash=p;   // ⏹ Stop comes back to this page
   if(DEMO){FSW.g=gid;FSW.x=Object.assign({},FSW.x,{go:{cm:true,u:t.href,p:p||"",pn:p?((EL_SECTIONS[t.a]||[]).find(z=>z[0]===p)||[])[1]||p:"",t:a?elLpLabel(a):"LS home",at:now,s:now,lock:true,until}});fsDraw();render();return}
   if(!GR.some(x=>x.id===S.g))fsWatch(gid);   // from Home: watch that group, so its card and the top right show ⏹ Stop class mode
   window.open(u.href,"_blank","noopener")}
@@ -3613,8 +3613,10 @@ function presPage(){
 document.addEventListener("click",e=>{const t=e.target.closest('[data-do="przopen"],[data-do="przc"]');if(!t)return;e.preventDefault();const k=t.dataset;
   if(k.do==="przc"){S.presC=k.c;try{localStorage.setItem("el_t_presc",k.c)}catch(x){}render();return}
   if(k.tab){import("./shared/correct/open.js").then(m=>m.openCorrect(new URL(".",location.href).href,{ls:k.ls,lp:k.lp,tab:k.tab})).catch(x=>{console.warn("presentation",x);open(k.url,"_blank","noopener")});return}
-  const f=document.createElement("div");f.id="prz-frame";f.innerHTML=`<iframe title="Presentation" src="${esc(k.url)}"></iframe><button type="button">✕ Close</button>`;
-  const close=()=>{f.remove();removeEventListener("keydown",esc1)},esc1=ev=>{if(ev.key==="Escape")close()};f.querySelector("button").onclick=close;addEventListener("keydown",esc1);document.body.append(f)});
+  const f=document.createElement("div");f.id="prz-frame";f.innerHTML=`<div class="przbar">📽 Presentation<button type="button">✕ Close</button></div><iframe title="Presentation" src="${esc(k.url)}"></iframe>`;   // ✕ Close on its own bar, never over the deck's buttons (Roger, 1 Dec 2026)
+  const close=()=>{f.remove();removeEventListener("keydown",esc1)},esc1=ev=>{if(ev.key==="Escape")close()};f.querySelector("button").onclick=close;addEventListener("keydown",esc1);
+  // the deck's own ← (Back to Practise) comes back to 📽 Presentations here, as in class mode (Roger, 1 Dec 2026)
+  const fr=f.querySelector("iframe");fr.onload=()=>{try{fr.contentDocument.querySelectorAll("a.back-lab").forEach(a=>{a.title="Back to Presentations";a.setAttribute("aria-label","Back to Presentations");a.removeAttribute("href");a.style.cursor="pointer";a.onclick=ev=>{ev.preventDefault();close()}})}catch(x){}};document.body.append(f)});
 // ---- 🧭 Learning situations (Roger, 12 Nov 2026: "here I should have LSs sections; when i get in I should see the courses and choose one"):
 // a side-menu place for every LS, not tied to a group. S.g="lss" and S.place: "home" = the courses, "c:<course>" = that course's LSs
 // (one card each), "one" = the LS in S.ls: its groups (each opens that group's page on this LS), learning paths (open ↗, and which
