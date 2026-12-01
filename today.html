@@ -433,7 +433,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=4"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -2335,7 +2335,7 @@ function hwLevel(a,tab){if(/checkpoint/.test(a.id)||/^recall/.test(tab))return n
   (window.elSecSteps?elSecSteps(a,tab):[tab]).forEach(k=>{
     const L=Object.entries((r.levels||{})[k]||{}).filter(([c,l])=>!/^(CC|CD|CPSAA|CE)\s?\d/.test(c)&&HW_M[l]!=null).map(([,l])=>HW_M[l]);
     if(L.length&&!(Date.parse(go[k])>now)){ms.push(L.reduce((x,y)=>x+y,0)/L.length);return}
-    let b=null;S.forEach(s=>Object.entries(s.last||{}).forEach(([x,l])=>{if(x.replace(HW_SUF,"")===k&&l&&+l.max>0&&(!b||Date.parse(l.date||0)>Date.parse(b.date||0)))b=l}));
+    let b=null;S.forEach(s=>Object.keys(s.last||{}).forEach(x=>{const l=(window.elCredOf&&elCredOf(s,x))||s.last[x];if(x.replace(HW_SUF,"")===k&&l&&+l.max>0&&(!b||Date.parse(l.date||0)>Date.parse(b.date||0)))b=l}));   // the level counts tries (elCredOf, 30 Nov 2026)
     if(b)ms.push(HW_M[elPctLevel(b.score/b.max*10)])});
   if(!ms.length)return null;const m=ms.reduce((x,y)=>x+y,0)/ms.length;return m<5?"NA":m<7?"AS":m<9?"AN":"AE"}
 const hwDeg=lv=>{const [ca,en]=REP_DEG[HW_LV.indexOf(lv)];return `<span class="hw-dg dg-${lv.toLowerCase()}">${EN?`${en} <small>(${ca})</small>`:ca}</span>`};

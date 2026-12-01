@@ -212,6 +212,11 @@ a.flsum,a.flsum *{text-decoration:none}a.flsum b{font-size:1.25rem}a.flsum span{
 .cline{padding:7px 0;border-top:1px solid #eef2f7}.cwho{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}details.cgrp details.cgrp,details.cday details.cgrp{margin-left:14px}
 .chip.cchip{font-size:13px;padding:2px 10px;cursor:pointer}.chip.cchip:hover{border-color:#3157d5;color:#2443ad}.chip.cchip.late{border-color:#fca5a5;background:#fef2f2;color:#991b1b}
 /* ✏️ Corrections › 📅 Newest first (corrByDate) */
+.cstat{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:700;white-space:nowrap;border:1px solid #cbd5e1;background:#f8fafc;color:#334155}
+.cstat.wait{background:#fffbeb;border-color:#f59e0b;color:#92400e}.cstat.hold{background:#eff6ff;border-color:#93c5fd;color:#1e3a8a}.cstat.sent{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}.cstat.you{background:#fef2f2;border-color:#fca5a5;color:#991b1b}.cstat.ok{background:#f0fdf4;border-color:#86efac;color:#166534}.cstat.none{color:#475569}
+table.ctab td.cstt{min-width:190px;width:1%}table.ctab tr.cwr td{background:#fffdf5}table.ctab tbody.cwait tr.cdh th{background:#fef3c7;border-top-color:#f59e0b}
+.ckey{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;color:#475569;margin:4px 0 8px}
+.chip.cchip.cs-wait{border-color:#f59e0b;background:#fffbeb}.chip.cchip.cs-hold{border-color:#93c5fd;background:#eff6ff}.chip.cchip.cs-you{border-color:#fca5a5;background:#fef2f2}
 table.ctab tr.cdh th{background:#f1f5f9;font-size:13.5px;padding:6px 8px;border-top:2px solid #cbd5e1}table.cbd td.ctd .cchip{display:inline-block}.csort{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 6px}
 .cstu{padding:9px 0;border-top:1px solid #eef2f7}.cst{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.chead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 6px}.cst .cfix,.chead .cfix,.cst .cask,.chead .cask{margin-left:auto}
 button.cfix{background:#3157d5;color:#fff;border:0;border-radius:10px;padding:5px 12px;font-weight:700;cursor:pointer}button.cfix:hover{background:#2443ad}.cask{margin-left:auto;color:#15803d;font-weight:700;font-size:14px}
@@ -417,7 +422,7 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261129zd"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261201cs"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -454,7 +459,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=4"></script><script src="shared/js/el-groupwork.js?v=20261201a"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script><script src="shared/js/el-groupwork.js?v=20261201a"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -1437,13 +1442,22 @@ function lpBox(ls,grp){
 // is locked for the group opens it first. No release is needed after class: full screen and class mode both end with the class.
 const cmOf=gid=>{const x=FSW.g===gid&&FSW.x&&FSW.x.go;return elCmOn(x)?x:null};
 // where class mode starts: the page of the group's class session (its first learning path), else its current LS's home page
+// the first learning path tab on the Time plan agenda for that class day (the same list 📋 Today shows), before the older session lines:
+// a line such as "Final product …" matched the old final product page instead of the planned one (Roger, 1 Dec 2026, 🧪 Try, 4ESO B)
+function cmAgFirst(gid,d){const g=GR.find(x=>x.id===gid);if(!g||!d||!window.elAgendaOf)return null;
+  for(const l of EL_LS.filter(l=>l.course===g.course&&!/-my-real-routine$/.test(l.id))){const ag=elAgendaOf(S.D.ls[l.id],gid);
+    for(const it of ((ag&&ag.days)||{})[d]||[]){if(it==="self"||/^note:/.test(it))continue;const i=it.indexOf("#"),p=i<0?"":it.slice(i+1);if(/^game:/.test(p))continue;
+      const a=byId(i<0?it:it.slice(0,i));if(a&&a.path)return {href:a.path,ls:l.id,a:a.id}}}
+  return null}
 function cmTarget(gid){const c=nextClass(gid),y=sessOf(gid,c&&c.date);
   // 📝 the exam day on the Time plan of an LS with a web exam: class mode opens the exam (the class tab turns exam mode on there, every
   // student of the group is taken to it and waits for ▶ Start; Roger, 17 Nov 2026: "when I go class mode they should all go to the exam")
   {const n=ELWeek.now(gid),d=(c&&c.date)||ELWeek.today(),w=n&&n.p&&n.gi>=0&&ELWeek.exam(n.p,n.gi)===d&&(exOf(n.ls)||{}).web;if(w&&w.page)return {href:w.page,ls:n.ls}}
+  {const f=cmAgFirst(gid,(c&&c.date)||ELWeek.today());if(f)return f}
   if(y){const a=((dayTabs(y.x,y.l)[0]||lineActs(y.x,y.l)[0])||[])[0];if(a)return {href:a.path,ls:y.x.ls,a:a.id}}
   const n=ELWeek.now(gid),l=n&&EL_LS.find(z=>z.id===n.ls);return {href:l?l.course+"/"+l.id.slice(l.course.length+1)+"/index.html":"index.html"}}
-function cmStart(gid,href,ls,aid,p){const now=Date.now(),until=elClassEnd(gid,now)||now+70*60e3,t=href?{href,ls,a:aid}:cmTarget(gid),a=t.a&&byId(t.a);
+function cmStart(gid,href,ls,aid,p,tr){const now=Date.now(),until=elClassEnd(gid,now)||now+70*60e3,t=href?{href,ls,a:aid}:cmTarget(gid),a=t.a&&byId(t.a);
+  if(tr){const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);u.searchParams.set("elcmtry","1");if(p)u.hash=p;window.open(u.href,"_blank","noopener");return}   // 🧪 Try: nothing opens or moves for the group
   if(a&&t.ls&&!/-my-real-routine$/.test(t.ls)){const info=S.D.ls[t.ls]||{},ps=[];   // a locked learning path or tab opens for the group
     if(!elLpOpen(a,info,gid)){const ids=[...acts(t.ls).filter(x=>elLpOpen(x,info,gid)).map(x=>x.id),a.id];ps.push(api.lpOpen(t.ls,gid,ids))}
     if(p&&elSecLocked(a,info,gid).includes(p))ps.push(api.secLock(t.ls,gid,a.id,elSecLocked(a,info,gid).filter(x=>x!==p)));if(ps.length)quick(ps)}
@@ -1549,7 +1563,9 @@ const fsRoster=gid=>Object.entries((S.D&&S.D.ro)||{}).filter(([,r])=>r&&r.group=
 const fsWhy=y=>y.why==="full"?"out of full screen"+(y.left?` · left ${fsHm(y.left.at)}${y.left.n>1?` (${y.left.n}×)`:""}`:""):y.why==="closed"?`screen closed or another window · since ${fsHm(y.seen)}${elAwayNote(y.left)}`:`lost connection · since ${fsHm(y.seen)}`;
 // 🎓 the class mode button (or ⏹ Stop and where the class tab is) of the group shown
 const cmBtn=g=>{const c=cmOf(g.id);return c?`<button type="button" class="fsbtn cmbtn on" data-do="cmstop" data-gid="${g.id}" title="Stop class mode: ${esc(g.name)} can move freely again">⏹ <span class="lg">Stop class mode</span><span class="sm">Stop</span></button>`
-  :`<button type="button" class="fsbtn cmbtn" data-do="cmstart" data-gid="${g.id}" title="Opens ${esc(g.name)}'s class page in a new tab for the projector: every student follows that tab (page and tab) until you stop it or the class ends. This tab stays free.">🎓 <span class="lg">Class mode</span><span class="sm">Class</span></button>`};
+  :`<button type="button" class="fsbtn cmbtn" data-do="cmstart" data-gid="${g.id}" title="Opens ${esc(g.name)}'s class page in a new tab for the projector: every student follows that tab (page and tab) until you stop it or the class ends. This tab stays free.">🎓 <span class="lg">Class mode</span><span class="sm">Class</span></button>`
+    // 🧪 Try beside it on every group page too (Roger, 1 Dec 2026: "it'd be cool to have it here too"): the same class tab, nobody moved, nothing saved
+    +`<button type="button" class="fsbtn cmbtn" data-do="cmtry" data-gid="${g.id}" title="Try class mode: opens ${esc(g.name)}'s class tab, 📋 Today and the slides, but no student is moved or put in full screen and nothing is saved">🧪 <span class="lg">Try</span><span class="sm">Try</span></button>`};
 const cmInfo=g=>{const c=cmOf(g.id),ef=fsEff(g.id);return c?`<div class="fsinfo cminfo">🎓 <b>Class mode:</b> ${esc(g.name)} follows your class tab · now on <b>${esc(c.t||c.u)}${c.pn?" · "+esc(c.pn):""}</b>${ef&&ef.until===c.until?"":` · until ${fsHm(c.until)}`}</div>`:""};
 // the floating 👁 Student view / 🎓 Class mode buttons (top right) must not cover the board's own buttons (Roger, 14 Nov 2026: "look what
 // happens": 📊 Student progress beside and ⛶ Full screen were under them): --fsw = their width, the 📋 board's bar keeps that space free
@@ -2101,7 +2117,7 @@ function briefBox(g,ls0,pick){const b=brief(g,ls0),one=ls0&&!pick;remSave(g,b);c
 // the top-right 🎓 only shows for the group open or in class, so on Home at the weekend there was none. It opens the class page of the
 // group's next class (cmTarget), lasting 70 minutes outside class time; ⏹ Stop while that group is in class mode.
 const bCm=(g,c)=>(cmOf(g.id)?`<button type="button" class="bcm on" data-do="cmstop" data-gid="${g.id}" title="Stop class mode: ${esc(g.name)} can move freely again">⏹ Stop class mode</button>`
-  :`<button type="button" class="bcm" data-do="cmstart" data-gid="${g.id}" title="Opens ${esc(g.name)}'s class page${c&&!c.now?" (the next class, "+esc(ELWeek.date(c.date))+")":""} in a new tab for the projector: every student follows that tab until you stop it${c&&c.now?" or the class ends":" (70 minutes outside class time)"}. Works any day, to prepare or try it.">🎓 Class mode</button>`);
+  :`<button type="button" class="bcm" data-do="cmstart" data-gid="${g.id}" title="Opens ${esc(g.name)}'s class page${c&&!c.now?" (the next class, "+esc(ELWeek.date(c.date))+")":""} in a new tab for the projector: every student follows that tab until you stop it${c&&c.now?" or the class ends":" (70 minutes outside class time)"}. Works any day, to prepare or try it.">🎓 Class mode</button><button type="button" class="bcm" data-do="cmtry" data-gid="${g.id}" title="Try ${esc(g.name)}'s class mode on your own: the same class tab, 📋 Today and slides, but no student is moved and nothing is saved (safe at night or at the weekend)">🧪 Try</button>`);
 // the 📝 exam row under a group's card: the whole exam (mark out of 10 in the ring) and one ring per part (% of its points); a click opens 📝 Exams
 const XIC={Listening:"🎧",Reading:"📖",Vocabulary:"📚",Grammar:"🧩",Writing:"✍️"};
 function xRings(g,x){if(!x)return "";const lab=lsLabel(x.l).split(" · ")[0],go=`href="#" data-do="bgo" data-g="${g.id}" data-p="exams" data-ls="${x.l.id}"`,left=x.N-x.n;
@@ -3212,14 +3228,18 @@ function corrScan(){if(CORR.d===S.D&&Date.now()-CORR.t<4000)return CORR.v;
       // possible copies waiting for the teacher (Claude does not correct them again: Accept or Redo in the To do)
       Object.entries(fl).forEach(([step,f])=>{if(f&&f.why&&!f.done)wait.push(Object.assign({step,k:"copy",name:corrNm(a.id,step),ready:false,at:tms(f.at)},base))});
       // history
-      Object.entries(x.fbSig||{}).forEach(([step,v])=>{if(!v||v==="redo"||v==="kept")return;const at=(x.fbAt||{})[step];done.push(Object.assign({step,k:ckOf(step,items[step]),name:(items[step]||{}).title||corrNm(a.id,step),at:tms(at||x.updated),approx:!at},base))});
-      Object.entries(x.marked||{}).forEach(([step,at])=>{if(ms.some(m=>m.step===step))done.push(Object.assign({step,k:"level",name:corrNm(a.id,step),at:tms(at)},base))});
-      Object.entries(fl).forEach(([step,f])=>{if(!f||!f.at)return;if(f.auto&&f.done==="redo")done.push(Object.assign({step,k:"back",name:corrNm(a.id,step),at:tms(f.at)},base));
-        else if(f.why&&!f.back&&!f.auto)done.push(Object.assign({step,k:"copy",name:corrNm(a.id,step),at:tms(f.at)},base))});
-      Object.entries(x.answers||{}).forEach(([step,o])=>{if(o&&o.t&&o.at)done.push(Object.assign({step,k:"answer",name:((a.steps||[]).find(z=>z[0]===step)||[])[1]||corrNm(a.id,step),at:tms(o.at)},base))});
+      Object.entries(x.fbSig||{}).forEach(([step,v])=>{if(!v||v==="redo"||v==="kept")return;const at=(x.fbAt||{})[step];done.push(Object.assign({step,k:ckOf(step,items[step]),name:(items[step]||{}).title||corrNm(a.id,step),at:tms(at||x.updated),approx:!at,go:tms((x.fbGo||{})[step])},base))});
+      Object.entries(x.marked||{}).forEach(([step,at])=>{if(ms.some(m=>m.step===step))done.push(Object.assign({step,k:"level",name:corrNm(a.id,step),at:tms(at),go:tms((x.fbGo||{})[step])},base))});
+      Object.entries(fl).forEach(([step,f])=>{if(!f||!f.at)return;if(f.auto&&f.done==="redo")done.push(Object.assign({step,k:"back",name:corrNm(a.id,step),at:tms(f.at),go:tms((x.fbGo||{})[step])},base));
+        else if(f.why&&!f.back&&!f.auto)done.push(Object.assign({step,k:"copy",name:corrNm(a.id,step),at:tms(f.at),you:!f.done},base))});
+      Object.entries(x.answers||{}).forEach(([step,o])=>{if(o&&o.t&&o.at)done.push(Object.assign({step,k:"answer",name:((a.steps||[]).find(z=>z[0]===step)||[])[1]||corrNm(a.id,step),at:tms(o.at),go:tms(o.at)},base))});
       // Gemini: a recording it transcribed, with its notes on the task and pronunciation (the fields marked rec, el-mic.js upload)
       Object.entries(steps).forEach(([step,h])=>{const rec=((h&&h.f)||[]).filter(f=>f&&f.rec&&String(f.v||"").trim());if(!h||!h.audio||!rec.length)return;
-        gem.push(Object.assign({step,k:"gspeak",name:h.title||corrNm(a.id,step),at:tms(h.date),note:rec.some(f=>/^Notes/.test(f.l||""))?"transcript and notes":"transcript"},corrEur("audio",h.audio),base))})})});
+        const fs=(x.fbSig||{})[step],fixed=fs&&fs!=="redo"&&fs!=="kept";
+        gem.push(Object.assign({step,k:"gspeak",name:h.title||corrNm(a.id,step),at:tms(h.date),note:rec.some(f=>/^Notes/.test(f.l||""))?"transcript and notes":"transcript",
+          fixed:!!fixed,fixAt:fixed?tms((x.fbAt||{})[step]):0,go:fixed?tms((x.fbGo||{})[step]):0},corrEur("audio",h.audio),base))})})});
+  // a recording Roig transcribed that is still waiting for Beltran's correction says so (Roger, 1 Dec 2026)
+  const wk=new Set(wait.filter(i=>i.k!=="copy").map(i=>i.u+"|"+i.aid+"|"+i.step));gem.forEach(g=>{if(!g.fixed&&wk.has(g.u+"|"+g.aid+"|"+g.step))g.wt=1});
   done.sort((p,q)=>q.at-p.at);CORR.d=S.D;CORR.t=Date.now();CORR.v={wait,done,gem};return CORR.v}
 // ---- Last corrections by student (Roger, 14 Nov 2026: "To me the most important thing is the student, then the task and then the day.
 // On the other hand, I want a table with Gemini's corrections and a table with Claude's correction"; "The blue box is not needed … and add
@@ -3252,15 +3272,33 @@ document.addEventListener("input",e=>{if(e.target.id==="corrfind"){S.corrQ=e.tar
 // 📅 Newest first (Roger, 28 Nov 2026: "I need the corrections to be order by dates, not by students (but I could have a button to switch from
 // dates to students"): the default; one row per correction under its day (newest day first, newest time first), the time button opens it.
 // 👤 By student is the table above (14 Nov 2026). The choice stays on this computer (el_t_corrsort).
-function corrByDate(L){const hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),days={};
+// 🚦 Status of every row (Roger, 1 Dec 2026: "here I dont see if they are corrected or not, or if the corrections have been sent"):
+//  ⏳ Waiting (handed in, no correction yet: corrected in the next run) · 🕗 Corrected, not shown yet (fbGo / answers.at still to come:
+//  weekdays from 17:00) · 📨 Sent (the student sees it since …) · 👉 a possible copy waiting for you · ✅ dealt with / approved.
+//  Returns [css class, label, the line under it].
+function corrSt(x){const now=Date.now(),seen=t=>"student sees it since "+corrWhen(t),hold=t=>"student sees it at "+goWhen(t),nx=corrNext(),
+    nxt=nx?nx.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+" 17:43":"next weekday 17:43";
+  const sent=(lab,go,at,sl)=>go>now?["hold","🕗 "+lab+", not sent yet",hold(go)]:["sent","📨 "+(sl||lab+" and sent"),seen(go||at)];
+  if(x.wait)return x.k==="level"&&!x.ready?["wait","⏳ Not ready yet",x.from?"marked from "+ELWeek.date(x.from):"marked a week after its class"]:["wait","⏳ Waiting to be corrected","Beltran corrects it "+nxt];
+  if(x.k==="copy")return x.you?["you","👉 Waiting for you","possible copy: Accept or Redo"]:["ok","✅ Dealt with","possible copy, checked"];
+  if(x.k==="gfp")return /approved/.test(x.note||"")?["ok","✅ Approved","final product mark"]:["you","🟡 To approve","Roig's draft, the student sees nothing yet"];
+  if(x.k==="gspeak")return x.fixed?sent("Corrected by Beltran",x.go,x.fixAt||x.at):x.wt?["wait","⏳ Waiting for Beltran","Beltran corrects it "+nxt]:["none","🔷 Roig's notes only","for you · Beltran's correction comes once its class is done"];
+  if(x.k==="answer")return sent("Answered",x.go,x.at);
+  if(x.k==="back")return sent("Sent back to redo",x.go,x.at,"Sent back to redo");
+  return sent("Corrected",x.go,x.at)}
+const corrStTd=x=>{const [c,l,sub]=corrSt(x);return `<td class="cstt"><span class="cstat ${c}">${esc(l)}</span>${sub?`<br><small class="muted">${esc(sub)}</small>`:""}</td>`};
+const corrRow=(x,hm)=>{const s=S.P[x.u],g=GR.find(z=>z.id===x.gid),ic=ckI(x.k);
+  return `<tr data-cn="${esc(corrFold(s?fullName(s)+" "+name(s):""))}"${x.wait?' class="cwr"':""}><td class="ctd"><button class="chip mini cchip" data-do="corropen" data-u="${x.u}" data-a="${esc(x.aid)}" data-s="${esc(x.step)}" data-k="${x.k}" title="${x.wait?"Open what they handed in":"Open what the student got"}${x.est?" (💶 an estimate: this was before the cost was saved)":""}">${x.at&&!x.approx?esc(hm(x.at)):"Open"}${x.eur!=null?` · 💶 ${eurTx(x.eur,x.est)}`:""}</button></td>`
+    +`<td class="ctn"><b>${s?name(s):"?"}</b></td><td class="ctg">${esc(g?g.name:"")}</td>`
+    +`<td>${ic[0]} <b>${esc(x.k==="answer"?"Comment on "+(x.name||""):x.name||ic[1])}</b><br><small class="muted">${esc(x.wait?"Handed in "+(x.at?corrWhen(x.at):""):ic[1])}${x.note&&!x.wait&&x.k!=="gfp"?" · "+esc(x.note):x.k==="gfp"&&/watched/.test(x.note||"")?" · "+esc(x.note.replace(/^.*?· /,"")):""} · ${esc(actTitle(x.aid))}</small></td>${corrStTd(x)}</tr>`};
+function corrByDate(L,W){const hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),days={};
   L.slice().sort((p,q)=>(q.at||0)-(p.at||0)).forEach(i=>{const d=i.at?ymd(i.at):"";(days[d]=days[d]||[]).push(i)});
-  const body=Object.entries(days).map(([d,is])=>`<tbody class="cdy"><tr class="cdh"><th colspan="4">${d?esc(corrDay(is[0].at)):"No date"} <span class="muted">· ${plural(is.length,"correction")}</span></th></tr>`
-    +is.map(x=>{const s=S.P[x.u],g=GR.find(z=>z.id===x.gid),ic=ckI(x.k);
-      return `<tr data-cn="${esc(corrFold(s?fullName(s)+" "+name(s):""))}"><td class="ctd"><button class="chip mini cchip" data-do="corropen" data-u="${x.u}" data-a="${esc(x.aid)}" data-s="${esc(x.step)}" data-k="${x.k}" title="Open what the student got${x.est?" (💶 an estimate: this was before the cost was saved)":""}">${x.at&&!x.approx?esc(hm(x.at)):"Open"}${x.eur!=null?` · 💶 ${eurTx(x.eur,x.est)}`:""}</button></td>`
-        +`<td class="ctn"><b>${s?name(s):"?"}</b></td><td class="ctg">${esc(g?g.name:"")}</td>`
-        +`<td>${ic[0]} <b>${esc(x.k==="answer"?"Comment on "+(x.name||""):x.name||ic[1])}</b><br><small class="muted">${esc(ic[1])}${x.note?" · "+esc(x.note):""} · ${esc(actTitle(x.aid))}</small></td></tr>`}).join("")+`</tbody>`).join("");
-  return `<div class="wrap ctw"><table class="ctab cbd"><thead><tr><th>Time</th><th>Student</th><th>Course</th><th>Task</th></tr></thead>${body}</table></div>`}
-function corrTable(L,empty){if(!L.length)return `<p class="muted">${empty}</p>`;if(S.corrSort!=="stu")return corrByDate(L);
+  W=(W||[]).slice().sort((p,q)=>(p.at||0)-(q.at||0));const nx=corrNext();
+  const top=W.length?`<tbody class="cdy cwait"><tr class="cdh"><th colspan="5">⏳ Waiting to be corrected <span class="muted">· ${plural(W.length,"piece")} · next correction ${nx?esc(nx.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})):"on the next weekday"}, about 17:43 · time = when it was handed in</span></th></tr>`+W.map(x=>corrRow(x,hm)).join("")+`</tbody>`:"";
+  const body=Object.entries(days).map(([d,is])=>`<tbody class="cdy"><tr class="cdh"><th colspan="5">${d?esc(corrDay(is[0].at)):"No date"} <span class="muted">· ${plural(is.length,"correction")}</span></th></tr>`
+    +is.map(x=>corrRow(x,hm)).join("")+`</tbody>`).join("");
+  return `<div class="wrap ctw"><table class="ctab cbd"><thead><tr><th>Time</th><th>Student</th><th>Course</th><th>Task</th><th>Status</th></tr></thead>${top}${body}</table></div>`}
+function corrTable(L,empty,W){W=W||[];if(!L.length&&!W.length)return `<p class="muted">${empty}</p>`;if(S.corrSort!=="stu")return corrByDate(L,W);L=W.map(x=>Object.assign({},x)).concat(L);
   const by={},ord=id=>{const n=cat.findIndex(x=>x.id===id);return n<0?1e4:n},hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   L.forEach(i=>{(by[i.u]=by[i.u]||[]).push(i)});
   const body=Object.values(by).sort((p,q)=>byName(S.P[p[0].u]||{},S.P[q[0].u]||{})).map(is=>{const s=S.P[is[0].u],g=GR.find(x=>x.id===is[0].gid),tk={};
@@ -3269,10 +3307,10 @@ function corrTable(L,empty){if(!L.length)return `<p class="muted">${empty}</p>`;
     return `<tbody data-cn="${esc(corrFold(s?fullName(s)+" "+name(s):""))}">`+ts.map((t,n)=>{t.sort((p,q)=>q.at-p.at);const i=t[0],ic=ckI(i.k);
       return `<tr>${n?"":`<td class="ctn" rowspan="${ts.length}"><b>${s?name(s):"?"}</b>${is.length>1?`<br><small class="muted">${plural(is.length,"correction")}</small>`:""}</td><td class="ctg" rowspan="${ts.length}">${esc(g?g.name:"")}</td>`}`
         +`<td>${ic[0]} <b>${esc(i.k==="answer"?"Comment on "+(i.name||""):i.name||ic[1])}</b><br><small class="muted">${esc(ic[1])}${i.note?" · "+esc(i.note):""} · ${esc(actTitle(i.aid))}</small></td>`
-        +`<td class="ctd">${t.map(x=>`<button class="chip mini cchip" data-do="corropen" data-u="${x.u}" data-a="${esc(x.aid)}" data-s="${esc(x.step)}" data-k="${x.k}" title="Open what the student got${x.est?" (💶 an estimate: this was before the cost was saved)":""}">${x.at?esc(new Date(x.at).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}))+(x.approx?"":" · "+hm(x.at)):"?"}${x.eur!=null?` · 💶 ${eurTx(x.eur,x.est)}`:""}</button>`).join("")}</td></tr>`}).join("")+`</tbody>`}).join("");
-  return `<div class="wrap ctw"><table class="ctab"><thead><tr><th>Student</th><th>Course</th><th>Task</th><th>Day</th></tr></thead>${body}</table></div>`}
-const corrHead=(t,L)=>{const E=L.filter(i=>i.eur!=null),sum=E.reduce((a,i)=>a+i.eur,0);
-  return `<div class="chead"><h2 style="margin:0">${t}</h2><span class="muted">${L.length?plural(new Set(L.map(i=>i.u)).size,"student")+" · "+plural(L.length,"correction"):""}${E.length?` · 💶 <b>${eurTx(sum,E.some(i=>i.est))}</b> in all`:""}</span></div>`};
+        +`<td class="ctd">${t.map(x=>{const cs=corrSt(x);return `<button class="chip mini cchip cs-${cs[0]}" data-do="corropen" data-u="${x.u}" data-a="${esc(x.aid)}" data-s="${esc(x.step)}" data-k="${x.k}" title="${esc(cs[1]+(cs[2]?" · "+cs[2]:""))}${x.est?" (💶 an estimate: this was before the cost was saved)":""}">${esc(cs[1].split(" ")[0])} ${x.wait?"handed in ":""}${x.at?esc(new Date(x.at).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}))+(x.approx?"":" · "+hm(x.at)):"?"}${x.eur!=null?` · 💶 ${eurTx(x.eur,x.est)}`:""}</button>`}).join("")}</td></tr>`}).join("")+`</tbody>`}).join("");
+  return `<div class="wrap ctw"><table class="ctab"><thead><tr><th>Student</th><th>Course</th><th>Task</th><th>Day and status</th></tr></thead>${body}</table></div>`}
+const corrHead=(t,L,W)=>{const E=L.filter(i=>i.eur!=null),sum=E.reduce((a,i)=>a+i.eur,0),n=(W||[]).length;
+  return `<div class="chead"><h2 style="margin:0">${t}</h2><span class="muted">${n?`<b class="cstat wait">⏳ ${plural(n,"piece")} waiting</b> · `:""}${L.length?plural(new Set(L.map(i=>i.u)).size,"student")+" · "+plural(L.length,"correction"):""}${E.length?` · 💶 <b>${eurTx(sum,E.some(i=>i.est))}</b> in all`:""}</span></div>`};
 // the next scheduled run: every weekday at 17:43 (Madrid time; Roger, 24 Nov 2026: "I want the corrections on weekdays at 17:33", then saved 17:43; it was 15:13)
 // what the asked card says: started at once by the school script (fd), or why not and what to do
 function corrAskMsg(st,RUN){const e=(CORR.start||{}).error||((S.D.mk||{}).request||{}).err,why=e==="no task token"?"the task's token is not in your school script yet"
@@ -3336,10 +3374,13 @@ function corrPage(){
     +(you.length?`<h3>⚠️ Waiting for you: ${you.length===1?"1 possible copy":you.length+" possible copies"}</h3><p class="muted">Beltran does not correct these: check each one (Accept or Redo). They are also in each group's To do and in <a href="#" data-do="tab" data-g="flg">🚩 Possible problems</a>.</p>${corrLines(you)}`:"")+`</div>`);
   // the two tables: Gemini's corrections and Claude's, by student › task › day
   const Gm=corrScan().gem.concat(corrFpGem()).filter(gf);setTimeout(corrFind);
-  const gemB=`<div class="box">${corrHead("🔷 Roig's corrections",Gm)}<p class="muted">Speaking recordings Roig transcribed, with its notes on the task and pronunciation, and final product videos it drafted on the rubric. 💶 is what each one cost (≈ an estimate for the older ones). Click a day to open it.</p>`
+  // ⏳ the pieces waiting for the next run go on top of Beltran's table, with the rest's status beside each row (Roger, 1 Dec 2026)
+  const Wt=chk?[]:now.map(i=>Object.assign({wait:true},i)),
+    corrKey=`<p class="ckey"><span class="cstat wait">⏳ Waiting</span> not corrected yet · <span class="cstat hold">🕗 Not sent yet</span> corrected, the student sees it at 17:00 · <span class="cstat sent">📨 Sent</span> the student can see it · <span class="cstat you">👉 Waiting for you</span></p>`;
+  const gemB=`<div class="box">${corrHead("🔷 Roig's corrections",Gm)}<p class="muted">Speaking recordings Roig transcribed, with its notes on the task and pronunciation, and final product videos it drafted on the rubric. 💶 is what each one cost (≈ an estimate for the older ones). Click a time to open it.</p>${corrKey}`
     +corrTable(Gm,`Nothing from Roig yet${S.corrG==="all"?"":" in this group"}.`)+`</div>`;
-  const claB=`<div class="box">${corrHead("✏️ Beltran's corrections",Dn)}<p class="muted">Writings, transcripts, reflections and marked steps corrected every weekday afternoon (or when you asked), comments answered, work sent back to redo and possible copies. Click a day to see the correction the student got. <a href="#" data-do="tab" data-g="flg">🚩 Possible problems</a> shows only what to keep an eye on.</p>`
-    +corrTable(Dn,`No corrections yet${S.corrG==="all"?"":" in this group"}.`)+`</div>`;
+  const claB=`<div class="box">${corrHead("✏️ Beltran's corrections",Dn,Wt)}<p class="muted">Writings, transcripts, reflections and marked steps corrected every weekday afternoon (or when you asked), comments answered, work sent back to redo and possible copies. Click a time to see the correction the student got. <a href="#" data-do="tab" data-g="flg">🚩 Possible problems</a> shows only what to keep an eye on.</p>${corrKey}`
+    +corrTable(Dn,`No corrections yet${S.corrG==="all"?"":" in this group"}.`,Wt)+`</div>`;
   const infoB=`<div class="box">${fold("corrinfo","ⓘ What runs on its own and what needs Beltran",`
     <h3>Works on its own</h3><p>The whole site: sign-in, saving answers, every activity that marks itself, checkpoints, games, class mode and full screen, this dashboard, marks and levels, announcements, homework and the calendar feed. The emails (problem alerts, your Saturday summary, the students' Sunday email) are sent by a free GitHub Action through your school's Apps Script.</p>
     <h3>Needs Beltran (scheduled tasks)</h3><ul>
@@ -4880,7 +4921,7 @@ const lvDue=(u,id,k,g)=>elHandInBy(lvStart(id,k,g),lvRedo(u,id,k),elIncDays(incU
 // the level of a step: Beltran's / Roig's / Roger's level (results.levels[step], the English criteria), else the level of its latest score
 function stepLv(u,id,k){const L=Object.entries((res(u,id).levels||{})[k]||{}).filter(([c,l])=>!isTransC(c)&&EL_DEGREE_MARK[l]!=null);
   if(L.length){const m=L.reduce((n,[,l])=>n+EL_DEGREE_MARK[l],0)/L.length;return {m,lv:L.length===1?L[0][1]:elDegree(m),src:"level"}}
-  const t=lastOf(u,id,k)||firstOf(u,id,k);if(t&&+t.max>0){const lv=elPctLevel(t.score/t.max*10);return {m:EL_DEGREE_MARK[lv],lv,src:"score"}}return null}
+  const a=byId(id),t=(a&&window.elCredOf&&elCredOf(pstate(u,a),k))||lastOf(u,id,k)||firstOf(u,id,k);if(t&&+t.max>0){const lv=elPctLevel(t.score/t.max*10);return {m:EL_DEGREE_MARK[lv],lv,src:"score"}}return null}
 // a step's value in a "levels" term: its level once handed in by the deadline (undefined while Beltran has not given it yet); not handed
 // in: left out until the deadline, then NA · not handed in (0, or left out with Missing work off); handed in after the deadline: 0
 function lvV(u,id,k,g){const by=lvDue(u,id,k,g);if(!by)return undefined;const d=doneAt(u,id,k);
@@ -4895,7 +4936,7 @@ function lvChip(u,id,k){const g=(S.P[u]||{}).group||S.g;if(stepMode(id,k,g)!=="l
   if(!d){if(today>by)return `<br><small class="deg" style="color:#dc2626" title="Not handed in by ${esc(dt)}: NA, counts 0">NA ✗</small>`;
     const left=Math.round((Date.parse(by)-Date.parse(today))/864e5);return `<br><small style="color:${left<=3?"#ea580c":"#64748b"}" title="To hand in by ${esc(dt)}">⏳ ${left<=0?"today":left+" d"}</small>`}
   if(d!==true&&ymd(d)>by)return `<br><small class="deg" style="color:#dc2626" title="Handed in on ${esc(ELWeek.date(ymd(d)))}, after the deadline (${esc(dt)}): NA, counts 0">NA · late</small>`;
-  const x=stepLv(u,id,k);return x?`<br><small class="deg" style="color:${LVCOL[x.lv]}" title="${x.src==="level"?"Level given with the correction":"Level of the latest score"}">${x.lv}</small>`:`<br><small class="muted" title="Handed in: the level comes with the next correction">⌛ level</small>`}
+  const x=stepLv(u,id,k);return x?`<br><small class="deg" style="color:${LVCOL[x.lv]}" title="${x.src==="level"?"Level given with the correction":"Level of the step: full credit at the first check, half after one wrong try"}">${x.lv}</small>`:`<br><small class="muted" title="Handed in: the level comes with the next correction">⌛ level</small>`}
 // ⚙ Term settings (Roger, 29 Nov 2026: the bars above 📋 Activities done in class, reorganized): the one place that changes how a term
 // counts. Two parts, each saying whom it changes: 📏 How daily work counts (every group: tformSet) and 🔒 Close the term (this group only:
 // tclosePanel). Nothing is saved until Roger confirms (tsAsk): the change in words, the groups, how many of the group's term marks change;
@@ -5512,8 +5553,18 @@ function yearView(grp,studs){
 // 1 an auto-checked step (its latest score; recall its first try). Not handed in once its day has passed (or handed in after the deadline in
 // a 📐 levels term) = NA, not 0. A step done with no score and no level (cards, a hand-in waiting for its correction) is no evidence: left out.
 // 🧰 Language tools: grammar and vocabulary are two lines apart (their steps, the recall warm-ups and checkpoints, the class games and the
-// exam's vocabulary and grammar sections, per topic then the plain average of the topics); the vocabulary line feeds 4.1 and both feed 5.1,
-// together at most a third of the criterion. trendCollect(grp, s, items) → {c: {criterion: [pieces]}, G: {topic}, V: {topic}} for the items given.
+// exam's vocabulary and grammar sections, per topic then the plain average of the topics); since 30 Nov 2026 they feed no criterion: they
+// count as their own line in the trial's term mark (trToolW below). trendCollect(grp, s, items) → {c: {criterion: [pieces]}, G: {topic}, V: {topic}} for the items given.
+// 🧰 Language tools as their own line, like a competence (Roger, 30 Nov 2026: "I suggested to count grammar and vocab like a competence";
+// it replaces feeding 4.1 and 5.1 up to a third): the vocabulary and grammar lines no longer go into a criterion. In the trial's term mark
+// they count beside the criteria with the weight grammar and vocabulary have in today's marks: an exam section of vocabulary or grammar
+// whole (trLine of its key), and of a daily work (gv) row the share of its grammar and vocabulary parts (checkpoints, warm-ups, practice,
+// class games: every part but "skills"), half to each line. trToolW(row of marksOf) → {V, G} weights moved off that row, or null.
+const trLine=k=>/^(vocab|vchoose|vcomplete)/i.test(k)?"V":/^(gramm|gchoose|gcomplete)/i.test(k)?"G":null;
+function trToolW(r){const g=r.it.g,b=r.it.b.id;
+  if(b==="exam"&&g.exam){const sec=g.exam.sections.find(x=>x[1]===r.n),l=sec&&trLine(sec[0]);return l?{[l]:r.w}:null}
+  if(b==="gv"&&g.gv){const tot=g.gv.parts.reduce((a,x)=>a+(+x.w||0),0),lt=g.gv.parts.reduce((a,x)=>a+(x.id==="skills"?0:+x.w||0),0);return tot&&lt?{V:r.w*lt/tot/2,G:r.w*lt/tot/2}:null}
+  return null}
 const TRV=l=>l?EL_DEGREE_MARK[l]:null,TRI={NA:0,AS:1,AN:2,AE:3},trSort=(a,b)=>String(a).localeCompare(String(b),"en",{numeric:true});
 function trendCollect(grp,s,items){const u=s.uid,gid=grp.id,today=ELWeek.today(),D={c:{},G:{},V:{}},seen=new Set();
   const tm=v=>window.ELCharts?ELCharts.tms(v):typeof v==="number"?v:Date.parse(v)||0,day=x=>{if(!x||x===true)return null;const t=tm(x);return t?elTrendDay(t):null};
@@ -5522,7 +5573,7 @@ function trendCollect(grp,s,items){const u=s.uid,gid=grp.id,today=ELWeek.today()
   items.forEach(it=>withLs(it.l.id,()=>{const l=it.l,g=it.g,ln=lsLabel(l).replace(/ · .*/,""),end=(EL_TERMS[it.term-1]||{}).end,le=window.ELCharts?ELCharts.lsEnd(l.id):0;
     const lsDay=it.date||(le?elTrendDay(le):null)||(end&&end<today?end:today),z=S.zero&&(it.date?it.date<today:((S.D.ls[l.id]||{}).status||"hidden")!=="hidden");
     if(it.b.id==="exam"){const e=g.exam,x=res(u,asId(l.id)).sections||{},f=exF(u,l.id),W={};
-      const one=(nm,key,sc,mx,cs,miss)=>{const lv=elDegree(miss?0:elBoosted(sc/mx*10,f)),p=P(lv,3,lsDay,`${ln} · 📝 Exam · ${esc(nm)}`,miss?"not done":""),line=/^(vocab|vchoose|vcomplete)/i.test(key)?"V":/^(gramm|gchoose|gcomplete)/i.test(key)?"G":null;
+      const one=(nm,key,sc,mx,cs,miss)=>{const lv=elDegree(miss?0:elBoosted(sc/mx*10,f)),p=P(lv,3,lsDay,`${ln} · 📝 Exam · ${esc(nm)}`,miss?"not done":""),line=trLine(key);
         if(line)topic(line,"exam|"+l.id+"|"+key,p);else cs.forEach(c=>add(c,p))};
       e.sections.forEach(([k,sn,,cs])=>{const y=x[k],has=y&&y.score!=null;if(!has&&!(z&&!(y&&y.excused)))return;
         if(!cs||!cs.length)cs=[...new Set(it.pcs.filter(p=>p.n===sn&&p.c).map(p=>p.c))];
@@ -5544,7 +5595,7 @@ function trendCollect(grp,s,items){const u=s.uid,gid=grp.id,today=ELWeek.today()
       engOther(g).forEach(c=>{if(!wait(c))crSteps(g,c).forEach(([id,k])=>put(id,k,c))})}
     M.forEach(({id,k,cs})=>{const a=byId(id);if(!a)return;const st=pstate(u,a),done=!!(st.done&&st.done[k]),cp=isCpStep(id,k),rec=k==="recall"||cp,sk=window.ELCharts?ELCharts.skillOf(a,k):null,nm=`${ln} · ${stepName(id,k)}`;
       const hd=day(((st.steps||{})[k]||{}).date)||(done?day((st.doneAt||{})[k]):null),by=!rec&&stepMode(id,k,gid)==="levels"?lvDue(u,id,k,gid):null,late=!!(by&&done&&hd&&hd>by);
-      const sc=rec?firstOf(u,id,k):((st.last||{})[k]||(st.tries||{})[k]),ok=!!(sc&&+sc.max>0),scLv=ok?elPctLevel(sc.score/sc.max*10):null,fb=stepDay(dm,id,k)||lsDay,when=hd||(ok?day(sc.date):null)||fb;
+      const sc=rec?firstOf(u,id,k):((window.elCredOf&&elCredOf(st,k))||(st.last||{})[k]||(st.tries||{})[k]),ok=!!(sc&&+sc.max>0),scLv=ok?elPctLevel(sc.score/sc.max*10):null,fb=stepDay(dm,id,k)||lsDay,when=hd||(ok?day(sc.date):null)||fb;
       let miss=null;   // the day a step not done started to count
       if(!done&&!ok&&S.zero&&!cp){if(stepMode(id,k,gid)==="levels"&&!rec){if(by&&today>by)miss=by}else if(withS("dueZero",gid,()=>withS("tickZ",null,()=>missZ(null,id,k)))===0)miss=dueStep(id,k,gid)||fb}
       if(sk==="Grammar"||sk==="Vocabulary"||rec){const key=id+"|"+k;if(seen.has(key))return;
@@ -5562,12 +5613,14 @@ function trendCollect(grp,s,items){const u=s.uid,gid=grp.id,today=ELWeek.today()
 // term mark (marksOf rows), tr = its trend (elTrend); the term's trend mark = the criteria's trends weighted as today (byComp)
 function trendTerm(grp,studs,n){const {R,items}=S.yR||{};if(!R)return null;const today=ELWeek.today(),now=termOf(today)||1,T=EL_TERMS[n-1]||{},ref=n<now&&T.end?T.end:today,its=items.filter(it=>it.term===n);
   return withS("pstC",new Map(),()=>{const by={};studs.filter(s=>s&&s.uid&&!s.away&&R[s.uid]).forEach(s=>{const rows=R[s.uid].filter(r=>r.it.term===n),D=trendCollect(grp,s,its),V=elTrendLine(D.V,ref),G1=elTrendLine(D.G,ref);
-    const tool=(L,nm,line)=>({v:L.mark,lv:L.level,s:1,tool:true,line,t:L.topics.map(x=>elTrendDay(x.last)).filter(Boolean).sort().pop()||ref,what:nm,note:"Language tools"}),crit={};
-    [...new Set(rows.map(r=>r.c))].forEach(c=>{const rc=rows.filter(r=>r.c===c),w=rc.reduce((a,r)=>a+r.w,0),sw=rc.reduce((a,r)=>a+(r.m==null?0:r.w),0),P=(D.c[c]||[]).slice();
-      if(V&&(c==="4.1"||c==="5.1"))P.push(tool(V,"🔤 Vocabulary line","V"));if(G1&&c==="5.1")P.push(tool(G1,"🧩 Grammar line","G"));
-      crit[c]={k:rc[0].k,w,today:sw?rc.reduce((a,r)=>a+(r.m==null?0:r.m*r.w),0)/sw:null,tr:elTrend(P,ref)}});
+    const crit={},tw={V:0,G:0},mv=r=>{const o=trToolW(r);if(!o)return 0;tw.V+=o.V||0;tw.G+=o.G||0;return (o.V||0)+(o.G||0)};
+    [...new Set(rows.map(r=>r.c))].forEach(c=>{const rc=rows.filter(r=>r.c===c),w=rc.reduce((a,r)=>a+r.w-mv(r),0),sw=rc.reduce((a,r)=>a+(r.m==null?0:r.w),0);
+      crit[c]={k:rc[0].k,w,today:sw?rc.reduce((a,r)=>a+(r.m==null?0:r.m*r.w),0)/sw:null,tr:elTrend(D.c[c]||[],ref)}});
     const eq=rows.some(r=>r.eq),ps=Object.values(crit).filter(x=>x.tr).map(x=>({k:x.k,w:x.w,m:x.tr.mark,eq}));
-    by[s.uid]={crit,V,G:G1,today:byComp(rows).mark,trend:ps.length?byComp(ps).mark:null}});return {n,ref,by}})}
+    // the two lines count as one more competence ("🧰"): each with the weight moved off the criteria
+    if(V&&tw.V)ps.push({k:"🧰",w:tw.V,m:V.mark,eq});if(G1&&tw.G)ps.push({k:"🧰",w:tw.G,m:G1.mark,eq});
+    const all=rows.reduce((a,r)=>a+r.w,0);
+    by[s.uid]={crit,V,G:G1,tw:{V:all?tw.V/all:0,G:all?tw.G/all:0},today:byComp(rows).mark,trend:ps.length?byComp(ps).mark:null}});return {n,ref,by}})}
 // the box under a term's table on 📆 Term and year marks: a button, then the comparison table (S.trOn = the term open)
 function trendBox(grp,studs,n){const T=EL_TERMS[n-1];
   if(S.trOn!==n)return `<p style="margin-top:12px"><button class="g" data-do="trshow" data-n="${n}">🧭 Compare with “tends to” (trial)</button> <small class="muted">Today's level beside the level the newest and biggest pieces of work point to, criterion by criterion. Only you see it, and no mark changes.</small></p>`;
@@ -5576,15 +5629,15 @@ function trendBox(grp,studs,n){const T=EL_TERMS[n-1];
   const dif=(a,b)=>!a||!b||a===b?"":TRI[b]>TRI[a]?"trup":"trdn";
   const cc=(s,c)=>{const x=D.by[s.uid].crit[c];if(!x)return `<td class="first muted">–</td><td class="muted">–</td>`;const a=elDegree(x.today),r=x.tr,b=r&&r.level;
     return `<td class="first" title="Today's marks: ${f1(x.today)}">${deg(a)}</td><td class="gr ${dif(a,b)}" data-do="trcell" data-u="${s.uid}" data-c="${esc(c)}" title="${r?`Trend ${f1(r.mark)} from ${r.pieces.length} piece${r.pieces.length===1?"":"s"}${r.first?" · first evidence (fewer than 3)":" · "+art[r.arrow]}. Click for the pieces`:"No piece with a level yet"}">${r?deg(b)+(r.first?` <small class="muted">1st</small>`:` <small>${ar[r.arrow]}</small>`):"–"}</td>`};
-  const lc=(s,k)=>{const L=D.by[s.uid][k];return `<td class="${k==="V"?"first ":""}${L?"gr":"muted"}" ${L?`data-do="trline" data-u="${s.uid}" data-v="${k}" title="${f1(L.mark)} from ${L.topics.length} topic${L.topics.length===1?"":"s"}. Click for the topics"`:""}>${L?deg(L.level):"–"}</td>`};
+  const lc=(s,k)=>{const L=D.by[s.uid][k],sh=Math.round((D.by[s.uid].tw[k]||0)*100);return `<td class="${k==="V"?"first ":""}${L?"gr":"muted"}" ${L?`data-do="trline" data-u="${s.uid}" data-v="${k}" title="${f1(L.mark)} from ${L.topics.length} topic${L.topics.length===1?"":"s"} · counts ${sh} % of the term mark in the trial. Click for the topics"`:""}>${L?deg(L.level):"–"}</td>`};
   const tc=s=>{const x=D.by[s.uid],a=elDegree(x.today),b=elDegree(x.trend),d=x.today!=null&&x.trend!=null?x.trend-x.today:null;
     return `<td class="first tot">${x.today==null?"–":`<b>${f1(x.today)}</b> ${deg(a)}`}</td><td class="tot ${dif(a,b)}">${x.trend==null?"–":`<b>${f1(x.trend)}</b> ${deg(b)}`}${d!=null&&Math.abs(d)>=0.05?` <small style="color:${d>0?"#15803d":"#b91c1c"}">${d>0?"▲":"▼"} ${f1(Math.abs(d))}</small>`:""}</td>`};
   const both=cnt.map(s=>D.by[s.uid]).filter(x=>x.today!=null&&x.trend!=null),lv=x=>[elDegree(x.today),elDegree(x.trend)],up=both.filter(x=>{const [a,b]=lv(x);return TRI[b]>TRI[a]}).length,dn=both.filter(x=>{const [a,b]=lv(x);return TRI[b]<TRI[a]}).length;
   const pass=f=>both.filter(x=>f(x)>=4.95).length,av=f=>both.length?both.reduce((a,x)=>a+f(x),0)/both.length:null;
   const sum=both.length?`<p><b>${both.length} students:</b> ${both.length-up-dn} keep the same level · <span style="color:#15803d"><b>${up}</b> go up</span> · <span style="color:#b91c1c"><b>${dn}</b> go down</span> with the trend. Passing: ${pass(x=>x.today)} today, ${pass(x=>x.trend)} with the trend. Group average: ${f1(av(x=>x.today))} today, ${f1(av(x=>x.trend))} with the trend.</p>`:"";
   return `<div class="trbox"><h3>🧭 ${esc(T.en)}: today's level and “tends to” <span class="tag">trial</span> <button class="g" data-do="trshow" data-n="${n}" style="float:right">✕ Hide</button></h3>${sum}`
-    +`<p class="muted"><b>Now</b> = the level from today's marks (exam, final product and daily work with their fixed weights). <b>Tends to</b> = the same term's pieces of work, each with its level, where newer and bigger pieces weigh more: a piece counts half after six school weeks; an auto-checked step counts 1, a hand-in with its own level or a recall checkpoint 2, an exam section or a final product row 3; no piece more than 40 %. <b>The level that holds most of the weight wins</b>, not the level of the average, so one old good exam can't lift several NA pieces; the number is the weighted average, kept inside that level. Not handed in = NA, not 0. <b>↗</b> improving · <b>↘</b> dropping · <b>→</b> steady · <b>1st</b> = first evidence, fewer than three pieces. <b>🧰 Language tools</b>: vocabulary and grammar apart; they feed 4.1 and 5.1 up to a third. Green = a higher level than today, red = lower. Term marks are before the points bonus. Missing work follows the switch at the top. Click a cell for the pieces behind it. Nothing here changes a mark or reaches a student.</p>`
-    +`<div class="wrap"><table class="trt"><thead><tr><th class="stu">Student</th>${cs.map(c=>`<th class="first" colspan="2">${pill(c)}<br><small class="muted">now · tends to</small></th>`).join("")}<th class="first" colspan="2" title="Vocabulary and grammar, apart: an internal line, not a criterion of the curriculum">🧰 Language tools<br><small class="muted">🔤 vocab. · 🧩 grammar</small></th><th class="first" colspan="2">${esc(T.en)} mark<br><small class="muted">now · trend</small></th></tr></thead><tbody>`
+    +`<p class="muted"><b>Now</b> = the level from today's marks (exam, final product and daily work with their fixed weights). <b>Tends to</b> = the same term's pieces of work, each with its level, where newer and bigger pieces weigh more: a piece counts half after six school weeks; an auto-checked step counts 1, a hand-in with its own level or a recall checkpoint 2, an exam section or a final product row 3; no piece more than 40 %. <b>The level that holds most of the weight wins</b>, not the level of the average, so one old good exam can't lift several NA pieces; the number is the weighted average, kept inside that level. Not handed in = NA, not 0. <b>↗</b> improving · <b>↘</b> dropping · <b>→</b> steady · <b>1st</b> = first evidence, fewer than three pieces. <b>🧰 Language tools</b>: vocabulary and grammar are two lines of their own, like a competence: they are not inside 4.1 or 5.1 (reading is only reading, writing only writing), and in the trend's term mark they weigh what grammar and vocabulary weigh today (the exam's vocabulary and grammar sections, recall, practice and class games). Green = a higher level than today, red = lower. Term marks are before the points bonus. Missing work follows the switch at the top. Click a cell for the pieces behind it. Nothing here changes a mark or reaches a student.</p>`
+    +`<div class="wrap"><table class="trt"><thead><tr><th class="stu">Student</th>${cs.map(c=>`<th class="first" colspan="2">${pill(c)}<br><small class="muted">now · tends to</small></th>`).join("")}<th class="first" colspan="2" title="Vocabulary and grammar, two lines of their own, counted like a competence in the trend's term mark. Internal lines: not criteria of the curriculum, so ESFERA has no place for them">🧰 Language tools<br><small class="muted">🔤 vocab. · 🧩 grammar</small></th><th class="first" colspan="2">${esc(T.en)} mark<br><small class="muted">now · trend</small></th></tr></thead><tbody>`
     +live.map(s=>`<tr><td class="stu"><a data-do="stu" data-u="${s.uid}">${name(s)}</a></td>${cs.map(c=>cc(s,c)).join("")}${lc(s,"V")}${lc(s,"G")}${tc(s)}</tr>`).join("")+`</tbody></table></div></div>`}
 // "NA 67 % · AE 22 % · AS 11 % of the weight": the share each level holds, biggest first
 const trBy=by=>Object.entries(by).filter(([,v])=>v>0.004).sort((a,b)=>b[1]-a[1]).map(([l,v])=>`${l} ${Math.round(v*100)} %`).join(" · ")+" of the weight";
@@ -5594,12 +5647,12 @@ function trendPanel(u,c){redraw=null;const D=S.trD,s=S.P[u],x=D&&D.by[u]&&D.by[u
   dlg(`<h3>${name(s)} · ${pill(c)} <small class="muted">${esc(T.en||"")} · trial</small></h3><p class="muted">${esc(elCriterion(COURSE,c)||"")}</p>`
     +`<p>Today's marks: <b>${f1(x.today)}</b> ${deg(elDegree(x.today))} &nbsp;·&nbsp; Tends to: ${r?`<b>${f1(r.mark)}</b> ${deg(r.level)} <small class="muted">${r.first?"first evidence: fewer than three pieces, so their plain average":({up:"↗ improving",down:"↘ dropping",flat:"→ steady"})[r.arrow]+(r.by?" · "+trBy(r.by)+" · weighted average "+f1(r.avg)+", plain average "+f1(r.plain):" · the plain average of these pieces is "+f1(r.plain))}</small>`:"–"}</p>`
     +(r?`<div class="wrap"><table><thead><tr><th>Day</th><th style="text-align:left">Piece of work</th><th>Level</th><th title="1 an auto-checked step · 2 a hand-in with its own level or a recall checkpoint · 3 an exam section or a final product row">Size</th><th title="School weeks before ${esc(ELWeek.date(D.ref))}; holidays and weekends are not counted">Weeks ago</th><th>Counts</th></tr></thead><tbody>${r.pieces.map(p=>trRow(p,D.ref)).join("")}</tbody></table></div>`
-      +`<p class="muted">Counted on ${esc(ELWeek.date(D.ref))}. A piece's weight is its size, halved every six school weeks; no piece counts more than 40 %, and the Language tools lines together never more than a third. <b>The level that holds most of the weight wins</b> (in order NA, AS, AN, AE: the level where half of the weight is reached), so one old good piece can't lift several NA ones; the number is the weighted average, kept inside that level.</p>`:`<p class="muted">No piece of work with a level for this criterion in ${esc(T.en||"this term")} yet.</p>`),true)}
+      +`<p class="muted">Counted on ${esc(ELWeek.date(D.ref))}. A piece's weight is its size, halved every six school weeks; no piece counts more than 40 %. Grammar and vocabulary are not in here: they are their own lines (🧰 Language tools). <b>The level that holds most of the weight wins</b> (in order NA, AS, AN, AE: the level where half of the weight is reached), so one old good piece can't lift several NA ones; the number is the weighted average, kept inside that level.</p>`:`<p class="muted">No piece of work with a level for this criterion in ${esc(T.en||"this term")} yet.</p>`),true)}
 function trendLinePanel(u,k){redraw=null;const D=S.trD,s=S.P[u],L=D&&D.by[u]&&D.by[u][k];if(!L||!s)return;const T=EL_TERMS[D.n-1]||{};
   dlg(`<h3>${name(s)} · 🧰 ${k==="V"?"🔤 Vocabulary":"🧩 Grammar"} <small class="muted">${esc(T.en||"")} · trial</small></h3>`
     +`<p>Tends to: <b>${f1(L.mark)}</b> ${deg(L.level)} <small class="muted">· the plain average of its ${L.topics.length} topic${L.topics.length===1?"":"s"}; inside a topic the newest try weighs more</small></p>`
     +`<div class="wrap"><table><thead><tr><th style="text-align:left">Topic <small class="muted">· weakest first</small></th><th>Level</th><th>Tries</th><th>Latest</th></tr></thead><tbody>${L.topics.map(x=>`<tr><td style="text-align:left">${x.name}</td><td>${deg(x.level)} <small class="muted">${f1(x.mark)}</small></td><td>${x.n}</td><td>${x.last?esc(ELWeek.date(elTrendDay(x.last))):"–"}</td></tr>`).join("")}</tbody></table></div>`
-    +`<p class="muted">An internal line: grammar and vocabulary are not criteria of the curriculum. ${k==="V"?"It feeds 4.1 and 5.1":"It feeds 5.1"} as one small piece (with the other line, at most a third of the criterion).</p>`,true)}
+    +`<p class="muted">An internal line: grammar and vocabulary are not criteria of the curriculum, so ESFERA has no place for it. In the trial it counts in the term mark as its own line, like a competence: <b>${Math.round(((D.by[u].tw||{})[k]||0)*100)} %</b> of this term for this student, what ${k==="V"?"vocabulary":"grammar"} weighs in today's marks (the exam's ${k==="V"?"vocabulary":"grammar"} section, and half of recall, practice and class games).</p>`,true)}
 // One competence of one student in a term ("t1"…) or the year ("y"): its criteria and the items they come from
 function compPanel(u,scope,k,tr){redraw=null;const {R,TR}=S.yR||{},s=S.P[u],src=tr?TR:R;if(!src||!src[u])return;
   const rows=src[u].filter(r=>r.k===k&&(scope==="y"||"t"+r.it.term===scope)),x=(scope==="y"?yearOf:byComp)(rows).c[k]||{},cs=[...new Set(rows.map(r=>r.c))];
@@ -8523,6 +8576,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
       if(on&&!confirm(`Drop “${a.title}” for ${(GR.find(g=>g.id===k.gid)||{}).name}?\n\nIt will not count in their LS grade, it has no due day (no late reminders) and it is marked “not in the exam”. Students can still open it. You can undo it.`))return;
       $("#dlg").open&&$("#dlg").close();quick(api.planEdit(x.ls,x.gid,"drop:"+a.id,on?{drop:true,at:Date.now()}:null))},
     cmstart:()=>{e.preventDefault();e.stopPropagation();cmStart(k.gid,k.href,k.ls,k.a,k.p)},
+    cmtry:()=>{e.preventDefault();e.stopPropagation();cmStart(k.gid,k.href,k.ls,k.a,k.p,true)},
     cmstop:()=>{e.preventDefault();cmStop(k.gid)},
     cmfinish:()=>{e.preventDefault();cmFinish(k.gid,k.d)},
     ttadd:()=>{e.preventDefault();const d=ttDraft(),l=d.groups[k.gid]=d.groups[k.gid]||[],last=l[l.length-1];l.push(last||"Mon 8:30");TTE.msg="";render()},

@@ -33,7 +33,13 @@ const SHD="note:🎬 Shadowing with the whole class";
 // 📚 Study time (Roger, 29 Nov 2026): the Time plan's items "note:📚 Study time: 🧠 Flashcards" (teacher.html STUDY): k = the place
 const STUDY=[["mistakes","🔁 Learn from your mistakes"],["practice","🎯 General practice"],["flash","🧠 Flashcards"],["mock","📝 Mock exams"]];
 const STD="note:📚 Study time: ",stdIt=k=>{const z=STUDY.find(y=>y[0]===k);return z?STD+z[1]:""},stdK=it=>{const z=STUDY.find(y=>STD+y[1]===it);return z?z[0]:""};
-const today=()=>window.ELWeek&&ELWeek.today?ELWeek.today():window.EL_TODAY||new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"});
+const today0=()=>window.ELWeek&&ELWeek.today?ELWeek.today():window.EL_TODAY||new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"});
+// 🧪 Try class mode (C.dry) after the group's class of the day has ended, or on a day with no class: "today" is the next class day, the one
+// the dashboard's 🧪 Try opens (Roger, 1 Dec 2026, trying 4ESO B's next class at night: "now I should see the self-assessment activity
+// ready for later and start the presentation", but 📋 Today showed the class that was over). Nothing is saved in a try.
+const today=()=>{const t=today0();if(!C||!C.dry||!window.elClassStart||!window.ELWeek||!ELWeek.classDays)return t;
+  const s=elClassStart(C.g,t),len=+((window.EL_TIMETABLE||{}).len)||60;if(s&&Date.now()<s+len*60e3)return t;
+  return ELWeek.classDays(C.g,ELWeek.add(t,1),ELWeek.add(t,70))[0]||t};
 const dLab=d=>{const x=new Date(d+"T12:00");return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()]+" "+x.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]};
 const isGame=p=>/^game:/.test(p||"");
 export const wanted=()=>{try{return sessionStorage.getItem(K)==="1"}catch(e){return false}};
@@ -347,7 +353,7 @@ function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dat
     window.open(new URL(elPrintDay(its,C.gname,dLab(D)),C.root).href,"_blank","noopener");return}
   // ✅ Correct together (Roger, 12 Nov 2026): the reading's correction over this tab (shared/correct/open.js); nothing moves for the students
   if(b.dataset.sl)return slOpen(b.dataset.sl);
-  if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c],r=y&&readingOf(y.a.path,y.p);if(r)openCorrect(C.root,Object.assign({tab:y.p,g:C.g},r));return}
+  if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c],r=y&&readingOf(y.a.path,y.p);if(r)openCorrect(C.root,Object.assign({tab:y.p,g:C.dry?"":C.g},r));return}
   if(b.dataset.add){ADD=true;MO=null;return draw()}
   if(b.dataset.back){ADD=false;return draw()}
   if(b.dataset.ad)return addStep((box._add||[])[+b.dataset.ad],b);

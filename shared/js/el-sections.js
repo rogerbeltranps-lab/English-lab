@@ -17,7 +17,7 @@ window.EL_SECTIONS={
   "4eso/ls2-research-it-right":[["recall","Recall"],["read","Reading"],["sources","Sources"],["respect","Respect"],["notes","Notes"],["credit","Credits"],["again","Listen to a source"],["shadow","Shadowing"],["talk","Talk"],["card","Card"]],
   "4eso/ls2-sample-exam":[["how","How it works"],["listen","Listening"],["chart","Listening chart"],["read","Reading"],["log","Reading log"],["vocab","Vocabulary"],["grammar","Grammar"],["write","Writing"],["score","My score"]],
   "4eso/ls2-celebration-day-proposal":[["task","The task"],["rubric","Rubric"],["prep","Step 0 · My pieces"],["source","Step 1 · My source"],["contribution","Step 2 · My contribution"],["part","Step 3 · My part"],["video","Video"],["email","Step 4 · My email"],["feedback","Feedback for another group"],["submit","Submit"],["team","Step 5 · Teamwork"]],
-  "4eso/ls2-party-project":[["day1","Day 1 · Our group work"],["letterDraft","✍️ Our group letter draft"]],
+  "4eso/ls2-party-project":[["day1","Day 1 · Our group work"],["letter","Day 2 · The formal letter"],["formal","Day 2 · Make it formal"],["letterDraft","✍️ Our group letter draft"]],
   "4eso/ls2-reflect":[["self","Self-assessment"],["scores","My checkpoints"],["reflect","Reflection"]],
   "2eso/ls2-getting-started":[["recall","Recall"],["vocab","Vocabulary"],["vocabEx","💬 Expressions"],["read","Reading"],["listen","Listening"],["speak","Speaking"]],
   "2eso/ls2-book":[["book","📖 The book"]],
