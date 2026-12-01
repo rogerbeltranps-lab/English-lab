@@ -45,4 +45,27 @@ export default [{
     t.ok(/Right!/.test(ok), `the right answer (${right.toUpperCase()}.) should turn over with "✓ Right!" (it shows: ${ok || 'nothing'})`);
     await p.click('[data-fd="ans"][data-v="3"]');
   },
+}, {
+  // ✍ every grammar and 💬 Expressions card is typed, not only the "Write…" ones (Roger, 1 Dec 2026, "yes go ahead", after a 4ESOA problem
+  // report on "Irish families (bring) Halloween…": "me gustaria escribir las respuestas")
+  name: 'Flashcards: every grammar and Expressions card has a box to type the answer, none turns over without writing',
+  async run(t) {
+    const { alex } = await school(t);
+    const cb = await t.device(alex, { now: NOW });
+    const p = await cb.open('lab/practice.html#deck');
+    await p.waitForSelector('[data-fd="ls"]', { timeout: 15000 });
+    await p.click('[data-fd="ls"] >> nth=0');
+    await p.click('.elfd-main[data-fd="study"]');
+    let g = 0, bad = '';
+    for (let i = 0; i < 25 && !bad; i++) {
+      if (!(await p.$('#elfdIn, [data-fd="show"], [data-fd="opt"]'))) break;   // the session is over
+      const kind = await p.$eval('.elfd-card .elfd-tag', (e) => e.className).catch(() => '');
+      if (/\b(g|e)\b/.test(kind)) { g++;
+        if (!(await p.$('#elfdIn')) || await p.$('[data-fd="show"]')) bad = await p.$eval('.elfd-card', (e) => e.innerText.slice(0, 120)).catch(() => '?'); }
+      if (await p.$('#elfdIn')) { await p.fill('#elfdIn', 'zzz'); await p.click('[data-fd="check"]'); } else await p.click('[data-fd="show"]');
+      await p.click('[data-fd="ans"][data-v="4"]');
+    }
+    t.ok(g > 0, 'no grammar or Expressions card came up in 25 cards of the 4 ESO deck');
+    t.ok(!bad, `a grammar or Expressions card still turns over without a box to type in: ${bad}`);
+  },
 }];
