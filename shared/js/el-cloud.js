@@ -2118,8 +2118,11 @@ const cmEnd=()=>{try{sessionStorage.removeItem(CM_K)}catch(e){}};
 // ?elcmtry=1 = 🧪 Try class mode (Roger, 1 Dec 2026: "Can I try class mode without pulling the students that might be connected now?"): the
 // same class tab, 📋 Today and slides, but nothing is written for the group: students are never moved, nothing goes on the Time plan
 (()=>{const sp=new URLSearchParams(location.search),v=sp.get("elcm");if(!v)return;const [g,u,from]=v.split("."),again=from==="g",tr=sp.get("elcmtry")==="1";
-  try{sessionStorage.setItem(CM_K,JSON.stringify({g,s:Date.now(),until:+u||Date.now()+LOCK_MS,tr}));sessionStorage.removeItem(CM_K+"_last");sessionStorage.setItem("el_cm_ag","1");if(!again){sessionStorage.setItem("el_cm_wu","1");sessionStorage.setItem("el_cm_mic","1");sessionStorage.removeItem("el_cm_mic_n")}}catch(e){}   // 📋 today's agenda (and 🎙️ who can't record) shows when class mode starts
-  sp.delete("elcm");sp.delete("elcmtry");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash)})();
+  // ?elcmback= the dashboard page class mode was started from: ⏹ Stop goes back there, never stays on the LS (Roger, 1 Dec 2026: "when I stop a
+  // class it should go back where I was not to the LS"); a restart after a class game keeps the one it had
+  let bk=sp.get("elcmback")||"";try{const b=new URL(bk,location.href);bk=b.origin===location.origin?b.href:""}catch(e){bk=""}if(!bk){const p=cmRead();if(p&&p.g===g&&p.bk)bk=p.bk}
+  try{sessionStorage.setItem(CM_K,JSON.stringify({g,s:Date.now(),until:+u||Date.now()+LOCK_MS,tr,bk}));sessionStorage.removeItem(CM_K+"_last");sessionStorage.setItem("el_cm_ag","1");if(!again){sessionStorage.setItem("el_cm_wu","1");sessionStorage.setItem("el_cm_mic","1");sessionStorage.removeItem("el_cm_mic_n")}}catch(e){}   // 📋 today's agenda (and 🎙️ who can't record) shows when class mode starts
+  sp.delete("elcm");sp.delete("elcmtry");sp.delete("elcmback");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash)})();
 let cmOn=false;
 function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=true;const TRY=!!o.tr,noW=async()=>{};
   const gn=((window.EL_GROUPS||[]).find(x=>x.id===o.g)||{}).name||o.g,hm=t=>new Date(t).toTimeString().slice(0,5);
@@ -2154,11 +2157,14 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   const FPc=fsPanel(()=>o.g,()=>FPc.float(),()=>cmOn);FPc.watch();
   function quit(why){clearInterval(iv);if(stop)stop();cmEnd();cmOn=false;FPc.stop();if(agM)agM.close();document.documentElement.classList.remove("elcmon");   // the class tab drops its left column (el-catalog.js)
   cmTabs(null);if(chip){chip.innerHTML="🎓 Class mode ended"+(why?" · "+why:"");setTimeout(()=>chip&&chip.remove(),4000)}}
+  // ⏹ Stop (or the end of a 🧪 try) takes Roger back where he was: the class tab closes, so the dashboard tab he started from is in front again;
+  // when the browser won't close it, the tab opens that dashboard page itself (Roger, 1 Dec 2026)
+  function back(){if(!o.bk)return;setTimeout(()=>{try{window.close()}catch(e){}setTimeout(()=>{location.href=o.bk},300)},900)}
   // ⏹ Stop: first the end-of-class window (✔ Finished / ⏭ Next class / 🏠 Homework for today's steps, el-cm-agenda.js wrapUp; Roger, 12 Nov
   // 2026), then the students are let go. ↩ Back to class keeps class mode on.
   let ending=false;
-  async function stopNow(){if(TRY)return quit("the try ended · nothing was sent or saved");if(ending)return;ending=true;let r="none";try{const m=await agLoad();r=await m.wrapUp(true)}catch(e){console.warn("class mode",e)}ending=false;
-    if(r==="back")return;setDoc(doc(db,"live",o.g),{go:null,fs:null},{merge:true}).then(()=>examEndIdle(o.g)).catch(x=>console.warn("class mode",x));quit(r==="saved"?"stopped · saved on your Time plan":"stopped")}
+  async function stopNow(){if(TRY){quit("the try ended · nothing was sent or saved");return back()}if(ending)return;ending=true;let r="none";try{const m=await agLoad();r=await m.wrapUp(true)}catch(e){console.warn("class mode",e)}ending=false;
+    if(r==="back")return;setDoc(doc(db,"live",o.g),{go:null,fs:null},{merge:true}).then(()=>examEndIdle(o.g)).catch(x=>console.warn("class mode",x));quit(r==="saved"?"stopped · saved on your Time plan":"stopped");back()}
   // class mode puts the group in full screen until it stops (Roger, 7 Nov 2026: "only when I go class mode outside my schedule … then I
   // press end class mode and I don't need that button"): the first move of this class mode also writes live/{group}.fs; Stop clears it
   // (the only way students go full screen in class: the timetable alone never does it, Roger 24 Nov 2026)

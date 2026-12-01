@@ -1444,11 +1444,11 @@ function cmTarget(gid){const c=nextClass(gid),y=sessOf(gid,c&&c.date);
   if(y){const a=((dayTabs(y.x,y.l)[0]||lineActs(y.x,y.l)[0])||[])[0];if(a)return {href:a.path,ls:y.x.ls,a:a.id}}
   const n=ELWeek.now(gid),l=n&&EL_LS.find(z=>z.id===n.ls);return {href:l?l.course+"/"+l.id.slice(l.course.length+1)+"/index.html":"index.html"}}
 function cmStart(gid,href,ls,aid,p,tr){const now=Date.now(),until=elClassEnd(gid,now)||now+70*60e3,t=href?{href,ls,a:aid}:cmTarget(gid),a=t.a&&byId(t.a);
-  if(tr){const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);u.searchParams.set("elcmtry","1");if(p)u.hash=p;window.open(u.href,"_blank","noopener");return}   // 🧪 Try: nothing opens or moves for the group
+  if(tr){const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);u.searchParams.set("elcmtry","1");u.searchParams.set("elcmback",location.href);if(p)u.hash=p;window.open(u.href,"_blank","noopener");return}   // 🧪 Try: nothing opens or moves for the group
   if(a&&t.ls&&!/-my-real-routine$/.test(t.ls)){const info=S.D.ls[t.ls]||{},ps=[];   // a locked learning path or tab opens for the group
     if(!elLpOpen(a,info,gid)){const ids=[...acts(t.ls).filter(x=>elLpOpen(x,info,gid)).map(x=>x.id),a.id];ps.push(api.lpOpen(t.ls,gid,ids))}
     if(p&&elSecLocked(a,info,gid).includes(p))ps.push(api.secLock(t.ls,gid,a.id,elSecLocked(a,info,gid).filter(x=>x!==p)));if(ps.length)quick(ps)}
-  const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);if(p)u.hash=p;
+  const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);u.searchParams.set("elcmback",location.href);if(p)u.hash=p;   // ⏹ Stop comes back to this page
   if(DEMO){FSW.g=gid;FSW.x=Object.assign({},FSW.x,{go:{cm:true,u:t.href,p:p||"",pn:p?((EL_SECTIONS[t.a]||[]).find(z=>z[0]===p)||[])[1]||p:"",t:a?elLpLabel(a):"LS home",at:now,s:now,lock:true,until}});fsDraw();render();return}
   if(!GR.some(x=>x.id===S.g))fsWatch(gid);   // from Home: watch that group, so its card and the top right show ⏹ Stop class mode
   window.open(u.href,"_blank","noopener")}
