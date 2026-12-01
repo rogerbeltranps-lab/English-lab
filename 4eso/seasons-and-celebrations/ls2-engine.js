@@ -1604,6 +1604,10 @@ var LS2 = (function () {
   // loaded by the Reflect page). Saved in state[p.id]; the dashboard's Self-assessment box reads it.
   R.self = p => window.ELSelf ? ELSelf.panel(p, { ca, tx, esc, pages: PAGES, level: () => level, state: () => state, save, done: k => { state.done[k] = true; stamp(k); save(); } })
     : { html: '<div class="section-card"><p>…</p></div>', bind() {} };
+  /* 👫 One shared writing box per group (Roger, 1 Dec 2026; shared/js/el-groupwork.js): everyone in the group edits the same draft live.
+     Done for each member once the group's draft has p.min words (40 by default). */
+  R.groupDraft = p => window.ELGroupWork ? ELGroupWork.panel(p, { ca, tx, level: () => level, state: () => state, complete })
+    : { html: '<div class="section-card"><p>…</p></div>', bind() {} };
 
   // Static content; html may be a function so it can read saved work. Not a step.
   R.info = p => ({ html: '<div class="section-card">' + (typeof p.html === 'function' ? p.html(level) : tx(p.html)) + '</div>', bind() { if (p.after) p.after(level); } });
