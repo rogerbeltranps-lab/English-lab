@@ -70,7 +70,20 @@
           { p: 'reg', q: '“We wanna sell roses.”', a: ['We would like to sell roses.'], opts: ['We would like to sell roses.', 'We want sell roses.', 'We gonna sell roses.'], ca: 'wanna → would like to.', en: 'wanna → would like to.' },
           { p: 'reg', q: '“Thanks a lot! Write back!”', a: ['Thank you for your time.'], opts: ['Thank you for your time.', 'Thanks a lot, bye!', 'Cheers for reading!'], ca: 'Formal: Thank you for your time.', en: 'Formal: Thank you for your time.' },
           { p: 'reg', q: '“See ya, Pau”', a: ['Yours sincerely, Pau Exemple'], opts: ['Yours sincerely, Pau Exemple', 'Bye bye, Pau', 'Love, Pau'], ca: 'Yours sincerely, + nom i cognom.', en: 'Yours sincerely, + full name.' }
-        ] }
+        ] },
+      /* 👫 The group's letter draft (Roger, 1 Dec 2026: "students will be able to write a draft, (as always without being able to copy etc...)
+         the idea is that all the members of the group will be able to edit that box"): one shared box per group (shared/js/el-groupwork.js),
+         the groups chosen on the dashboard (👥 Students › 👫 Groups). Not marked; done for every member once the draft has 40 words. */
+      { id: 'letterDraft', type: 'groupDraft', act: 'ls2Party4ESO-letter', words: [80, 150], min: 40,
+        tab: { ca: '✍️ L’esborrany de la carta del grup', en: '✍️ Our group letter draft' }, title: { ca: '✍️ L’esborrany de la carta del nostre grup', en: '✍️ Our group’s letter draft' },
+        intro: { ca: 'Tot el grup escriu junt l’esborrany d’una carta formal a la directora, Ms Puig: li demaneu permís per celebrar la vostra festa a l’escola i li expliqueu el que heu planificat.', en: 'Your whole group writes one draft together: a formal letter to the head teacher, Ms Puig, asking for permission to hold your celebration at school and explaining what you have planned.' },
+        html: level => level === 'beginners'
+          ? '<p><strong>Com ho fem:</strong> el 🧭 líder reparteix les parts; cadascú escriu la seva part a la caixa des del seu ordinador; el 🇬🇧 revisor d’anglès ho llegeix tot al final. Feu servir el pla del vostre dossier. Escriviu en anglès, 80–150 paraules.</p>'
+          : '<p><strong>How we do it:</strong> the 🧭 leader shares out the parts; each of you writes your part in the box on your own laptop; the 🇬🇧 English checker reads it all at the end. Use the plan in your group dossier. 80–150 words.</p>'
+            + (level === 'daring' || level === 'native' ? '<p>Plus and Pro: use at least three future forms (going to, will, Present Simple for the timetable) and one polite request with <em>Could you…?</em> or <em>Would it be possible…?</em></p>' : ''),
+        frame: level => level === 'beginners'
+          ? ['Salutació: <em>Dear Ms Puig,</em>', 'Per què escrivim: <em>We are writing to propose a ___ party.</em>', 'El pla: <em>The party is going to be on ___. It starts at ___. There will be ___.</em>', 'Què demanem: <em>We would need ___. Could you ___, please?</em>', 'Comiat: <em>I look forward to your reply. Yours sincerely,</em> + els vostres noms']
+          : ['Greeting: <em>Dear Ms Puig,</em>', 'Why we are writing: <em>We are writing to propose… / to ask for…</em>', 'The plan: <em>The party is going to be on… It starts at… There will be…</em>', 'What we ask for: <em>We would need… Could you…, please?</em>', 'Closing: <em>I look forward to your reply. Yours sincerely,</em> + your full names'] }
     ]
   };
 })();

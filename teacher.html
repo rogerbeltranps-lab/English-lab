@@ -459,7 +459,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script><script src="shared/js/el-groupwork.js?v=20261201a"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -1908,11 +1908,11 @@ const gtCenter=()=>document.querySelectorAll("#main .gtabs,#main .gsubs").forEac
 // 🗂 A group's 7 tabs and their sub-tabs (Roger, 28 Nov 2026, part 3 of the dashboard proposal): [id, icon, name, places]. Every sub-tab is
 // one of the old tiles' places, unchanged ("year" = 📆 Term and year marks, S.year; "games" = 🎮 Class games and theory, a new tab). A tab
 // opens the sub-tab last used in it (S.gsub), so another group in the menu keeps the same place, as before.
-const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att","lv1","inc"]],
+const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att","lv1","inc","wg"]],
   ["prog","📈","Progress",["students","prog","spk","fd","games"]],["mark","✅","Marking",["todo","fp","exams"]],["rep","🎓","Marks and reports",["marks","year","reports"]],["msg","📥","Inbox",["msgs"]]];
 const GSUB={home:["⭐","Overview","the alerts, the class briefing and the ⛵ class map with 🧭 Class steps"],voyage:["⛵","Class voyage","every student by steps done and LS mark so far: who needs a push"],
   plan:["📅","Time plan","your agenda: drag learning paths to class days"],paths:["📈","Learning paths","open and lock, assessment criteria"],cov:["🎯","Coverage","criteria, competences, grammar and lexicon worked, this LS and the year"],
-  roster:["👥","Class list","one line per student: how they work, activities done, level, term mark, attendance, streak; Open › for their own page"],lv1:["🧭","Levels and student list","the levels from the LS1 exam (every student's route) and the student list (import, add, edit)"],att:["🙋","Attendance","who was absent or late in each class: the register"],inc:["🤝","Inclusion","PSI, newcomers and other needs: what each student has and what the site does for them (only you)"],
+  roster:["👥","Class list","one line per student: how they work, activities done, level, term mark, attendance, streak; Open › for their own page"],lv1:["🧭","Levels and student list","the levels from the LS1 exam (every student's route) and the student list (import, add, edit)"],att:["🙋","Attendance","who was absent or late in each class: the register"],inc:["🤝","Inclusion","PSI, newcomers and other needs: what each student has and what the site does for them (only you)"],wg:["👫","Groups","groups for activities done in groups: make them (yours, random mixed levels or same level) and see each group's shared draft"],
   students:["📋","Activities done in class","every LS and term: progress, answers, exam, points, levels (it was 👥 Students' progress)"],prog:["🌱","Skills over time","skill mastery over time, skills radar, criteria: the group or one student"],
   spk:["🗣","Speaking","words said well and wrong, vocabulary, grammar, how they build the talk: only for you"],fd:["🧠","Flashcards","who studies them, and their decks as they see them"],
   games:["🎮","Class games and theory","the class games of this LS: % right, each student's answers and theory notes"],
@@ -2336,6 +2336,9 @@ function render0(){
     cov:()=>covPage(grp,ls),
     att:()=>attPage(grp),
     inc:()=>incStudents(grp.id),
+    // 👫 Groups for activities done in groups (Roger, 1 Dec 2026; shared/js/el-groupwork.js): the group sets and each group's shared draft
+    wg:()=>{const L=inG.filter(s=>!s.tester&&s.email).map(s=>{const n=nameOf(s)||{};return {email:String(s.email).toLowerCase(),first:n.first||String(s.name||s.email).split(/[ ,.]/)[0],full:fullName(s),level:s.away?((s.ro&&s.ro.route)||{}).level||null:level(s.uid,ls)}});
+      setTimeout(()=>{const r=document.getElementById("gwRoot");if(r&&window.ELGroupWork)ELGroupWork.teacher(r,grp,L)},0);return `<div id="gwRoot"><div class="box"><p class="muted">Loading the groups…</p></div></div>`},
     fp:()=>fpPage(grp,ls,list,inG.filter(s=>!s.away&&!s.tester)),
     exams:()=>examsPage(grp,ls,inG.filter(s=>!s.away&&!s.tester)),
     plan2:()=>tp2Page(grp,ls,studs,lpAll),
@@ -2362,7 +2365,7 @@ function render0(){
       return `<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
   if(S.year){$("#main").innerHTML=headOf(false)+tabs+`<div class="bar">${filters.slice(lsSel.length).replace("· Route:","Route:")}</div>`+yearView(grp,shown);return}
   if(S.reps){$("#main").innerHTML=headOf(false)+tabs+repView(grp,shown);return}
-  if(S.place!=="home"){const wide=["students","roster","lv1","one","att","inc","msgs","fd","reports","games"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
+  if(S.place!=="home"){const wide=["students","roster","lv1","one","att","inc","wg","msgs","fd","reports","games"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
   else{
     const al=lsWarn(ls,grp,mine(EL_LS.find(l=>l.id===ls)))
       +(nb?tAlert("plan","⏰",`${plural(nb,"earlier session")} not ticked`,"Tick them"):"")
