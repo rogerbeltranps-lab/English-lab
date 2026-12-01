@@ -25,7 +25,52 @@
           beginners: ['He fet la meva feina del grup', 'He llegit en veu alta i he entès la nostra celebració', 'He donat idees en anglès a la reunió', 'He ajudat a escriure el pla', 'He escoltat els meus companys'],
           insecure: ['I did my group job', 'I read aloud and understood our celebration', 'I gave ideas in English in the meeting', 'I helped to write the plan', 'I listened to my teammates'],
           safe: ['I did my group job', 'I read aloud and understood our celebration', 'I gave ideas in English in the meeting', 'I helped to write the plan', 'I listened to my teammates']
-        } }
+        } },
+      /* Day 2 · the formal letter (Roger, 1 Dec 2026): in class each group puts the model letter together from 8 paper strips and matches a card to
+         each part (party-letter-puzzle.html, data in data/party-letter.js). Here: a summary of what they did (the letter with its parts and cards)
+         and one activity to do together in the group (each student ticks the answers the group agrees on, on their own Chromebook). */
+      { id: 'letter', type: 'info', tab: { ca: 'Dia 2 · La carta formal', en: 'Day 2 · The formal letter' }, title: { ca: 'Dia 2 · La carta formal: què hem fet', en: 'Day 2 · The formal letter: what we did' },
+        html: level => {
+          const L = window.EL_PARTY_LETTER; if (!L) return '';
+          const ca = level === 'beginners', t = o => ca ? o.ca : o.en, C = L.colours;
+          const intro = ca
+            ? '<p>Avui el vostre grup ha <b>muntat una carta formal</b> a la directora, Ms Puig, a partir de 8 tires de paper, i ha posat al costat de cada part la seva targeta: 🧱 <b>estructura</b> (què fa la part), 🧩 <b>gramàtica</b> i 🔤 <b>vocabulari</b>. Aquí tens la carta ordenada. Demà escriuràs la teva sobre la festa del teu grup.</p>'
+            : '<p>Today your group <b>put a formal letter together</b> to the head teacher, Ms Puig, from 8 paper strips, and matched each part with its card: 🧱 <b>structure</b> (what the part does), 🧩 <b>grammar</b> and 🔤 <b>vocabulary</b>. Here is the letter in order. Next class you write your own letter about your group’s party.</p>';
+          const parts = L.parts.map((p, i) => { const c = C[p.colour];
+            return '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;align-items:stretch">' +
+              '<div style="flex:1 1 300px;min-width:0;border-left:6px solid ' + c[0] + ';background:#fff;border-radius:10px;padding:10px 14px;font-family:Georgia,serif;font-size:1.05em;line-height:1.55' + (p.right ? ';text-align:right' : '') + '">' + p.text + '</div>' +
+              '<div style="flex:1 1 300px;min-width:0;border:2px solid ' + c[0] + ';background:' + c[1] + ';border-radius:12px;padding:8px 12px;font-size:.93em">' +
+                '<div style="font-weight:800;color:' + c[2] + ';margin-bottom:3px">' + (i + 1) + ' · ' + t(p.name) + '</div>' +
+                '<div>🧱 ' + t(p.structure) + '</div><div>🧩 ' + t(p.grammar) + '</div><div>🔤 ' + t(p.vocab) + '</div></div></div>'; }).join('');
+          const formal = '<div style="margin:14px 0;padding:10px 14px;border-radius:12px;background:#fef2f2;border:1px solid #fca5a5"><div style="font-weight:800;color:#b91c1c;margin-bottom:4px">🎩 ' + (ca ? 'Formal, no informal' : 'Formal, not informal') + '</div>' +
+            L.formal.map(([bad, good]) => '<div style="margin:3px 0"><span style="color:#b91c1c;font-weight:700">✗ <del>' + bad + '</del></span> → <span style="color:#15803d;font-weight:700">✓ ' + good + '</span></div>').join('') +
+            '<div style="margin-top:6px;color:#475569">' + (ca ? 'Sense contraccions (I’m → I am) i sense paraules col·loquials (gonna, wanna, cool, guys).' : 'No contractions (I’m → I am) and no slang (gonna, wanna, cool, guys).') + '</div></div>';
+          const next = '<div style="margin:10px 0;padding:8px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d">💡 ' +
+            (ca ? '<b>Ara, en grup:</b> obriu la pestanya següent, <b>Dia 2 · Fes-la formal</b>. Decidiu cada resposta junts i cadascú la marca al seu ordinador.' : '<b>Now, in your group:</b> open the next tab, <b>Day 2 · Make it formal</b>. Decide each answer together, then each of you ticks it on your own Chromebook.') + '</div>';
+          return intro + parts + formal + next;
+        } },
+      { id: 'formal', type: 'typed', tab: { ca: 'Dia 2 · Fes-la formal', en: 'Day 2 · Make it formal' }, title: { ca: 'Dia 2 · En grup: fes-la formal', en: 'Day 2 · In your group: make it formal' }, pill: { ca: 'En grup', en: 'In your group' },
+        intro: { ca: 'Una altra carta a la direcció: una fira del llibre per Sant Jordi. Llegiu cada frase en grup, decidiu la resposta junts i cadascú la marca al seu ordinador.', en: 'Another letter to the head teacher: a book fair for Sant Jordi. Read each sentence in your group, decide the answer together, then each of you ticks it on your own Chromebook.' },
+        req: 4,
+        parts: [
+          { id: 'part', title: { ca: '🧱 Estructura: quina part de la carta és?', en: '🧱 Structure: which part of the letter is it?' } },
+          { id: 'gram', title: { ca: '🧩 Gramàtica: quina forma va aquí?', en: '🧩 Grammar: which form goes here?' } },
+          { id: 'reg', title: { ca: '🔤 Vocabulari: quina és la versió formal?', en: '🔤 Vocabulary: which is the formal version?' } }
+        ],
+        items: [
+          { p: 'part', q: '“Dear Mr Roca,”', a: ['Greeting'], opts: ['Greeting', 'Why I am writing', 'Goodbye and your name'], ca: 'Dear + nom = la salutació.', en: 'Dear + name = the greeting.' },
+          { p: 'part', q: '“I am writing to ask for permission to organise a book fair for Sant Jordi.”', a: ['Why I am writing'], opts: ['Why I am writing', 'The plan', 'What we ask for'], ca: 'I am writing to… = per què escrius (la primera frase).', en: 'I am writing to… = why you are writing (the first sentence).' },
+          { p: 'part', q: '“The fair is going to be on 23 April in the playground. It opens at 10 am.”', a: ['The plan'], opts: ['The plan', 'Greeting', 'What we ask for'], ca: 'El dia, el lloc i l’horari = el pla.', en: 'The day, the place and the timetable = the plan.' },
+          { p: 'part', q: '“Could you lend us six tables, please?”', a: ['What we ask for'], opts: ['What we ask for', 'The plan', 'Thanks'], ca: 'Could you…, please? = el que demanem.', en: 'Could you…, please? = what we ask for.' },
+          { p: 'gram', q: 'The fair ___ at 10 am. (It’s the timetable.)', a: ['opens'], opts: ['opens', 'is going to opening', 'would open'], ca: 'Horari → Present Simple: it opens.', en: 'Timetable → Present Simple: it opens.' },
+          { p: 'gram', q: 'We ___ sell books and roses. (It’s our plan.)', a: ['are going to'], opts: ['are going to', 'could', 'are going'], ca: 'Pla → are going to + verb.', en: 'Plan → are going to + verb.' },
+          { p: 'gram', q: '___ a poetry corner and live music.', a: ['There will be'], opts: ['There will be', 'It will be', 'There will'], ca: 'Hi haurà → There will be + nom.', en: 'There will be + noun.' },
+          { p: 'gram', q: 'I ___ to your reply.', a: ['look forward'], opts: ['look forward', 'wait forward', 'look forwards'], ca: 'I look forward to your reply = espero la seva resposta.', en: 'I look forward to + noun.' },
+          { p: 'reg', q: '“Hi Mr Roca!”', a: ['Dear Mr Roca,'], opts: ['Dear Mr Roca,', 'Hello Mr Roca!', 'Hey Roca,'], ca: 'En una carta formal: Dear + Mr / Ms + cognom.', en: 'In a formal letter: Dear + Mr / Ms + surname.' },
+          { p: 'reg', q: '“We wanna sell roses.”', a: ['We would like to sell roses.'], opts: ['We would like to sell roses.', 'We want sell roses.', 'We gonna sell roses.'], ca: 'wanna → would like to.', en: 'wanna → would like to.' },
+          { p: 'reg', q: '“Thanks a lot! Write back!”', a: ['Thank you for your time.'], opts: ['Thank you for your time.', 'Thanks a lot, bye!', 'Cheers for reading!'], ca: 'Formal: Thank you for your time.', en: 'Formal: Thank you for your time.' },
+          { p: 'reg', q: '“See ya, Pau”', a: ['Yours sincerely, Pau Exemple'], opts: ['Yours sincerely, Pau Exemple', 'Bye bye, Pau', 'Love, Pau'], ca: 'Yours sincerely, + nom i cognom.', en: 'Yours sincerely, + full name.' }
+        ] }
     ]
   };
 })();
