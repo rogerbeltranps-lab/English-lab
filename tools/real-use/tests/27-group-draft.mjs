@@ -81,5 +81,18 @@ export default [{
     const got = await pn.evaluate(async (id) => { const F = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
       try { const d = await F.getDoc(F.doc(window.ELCloud.db, 'groupDrafts', id)); return d.exists() ? 'READ' : 'empty'; } catch (e) { return 'denied'; } }, ACT + '__4ESOA__1');
     t.ok(got === 'denied', 'a student of another group could read the group\'s box: ' + got);
+
+    // 💬 Beltran's feedback (no mark): held until its time, then shown to the group with the mistakes and the corrected text
+    const cur = await t.read('groupDrafts/' + ACT + '__4ESOA__1');
+    const fb = { t: 'A clear, polite letter with a good plan.', ca: '', rows: [{ m: 'It starts at ten', c: 'It starts at ten o’clock', y: 'Say the time in full in a formal letter.' }], corr: 'Dear Ms Puig, … It starts at ten o’clock.', sig: 'x' };
+    await t.seed({ ['groupDrafts/' + ACT + '__4ESOA__1']: Object.assign({}, cur, { fb: Object.assign({ go: '2099-01-01T16:00:00.000Z' }, fb) }) });
+    const pb = await (await t.device(alex, { now: NOW })).open(PAGE);
+    await pb.evaluate(() => document.querySelector('.tab[data-panel="letterDraft"]').click());
+    await pb.waitForFunction(() => !document.getElementById('letterDraftText').disabled, null, { timeout: 15000 }).catch(() => {});
+    t.ok(await pb.locator('#letterDraftFb').isHidden(), 'the group saw Beltran\'s feedback before its time');
+    await t.seed({ ['groupDrafts/' + ACT + '__4ESOA__1']: Object.assign({}, cur, { fb: Object.assign({ go: '2020-01-01T16:00:00.000Z' }, fb) }) });
+    await pb.waitForFunction(() => { const e = document.getElementById('letterDraftFb'); return e && !e.hidden; }, null, { timeout: 15000 }).catch(() => {});
+    const fbText = await pb.locator('#letterDraftFb').innerText().catch(() => '');
+    t.ok(/Feedback on your draft/.test(fbText) && /ten o’clock/.test(fbText) && !/\b(NA|AS|AN|AE)\b|\/ ?10/.test(fbText), 'the group\'s feedback did not show (or showed a level): "' + fbText + '"');
   },
 }];

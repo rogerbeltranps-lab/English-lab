@@ -54,10 +54,25 @@
       + ' aria-label="' + esc(ca() ? 'L’esborrany del grup' : 'Our group draft') + '"></textarea>'
       + '<div class="gw-foot"><span id="' + id + 'Wc"></span><span id="' + id + 'St" class="gw-st"></span></div>'
       + '<p class="tiny">' + T('Tots els del grup escriviu en aquesta mateixa caixa, cadascú des del seu ordinador: el que escriu un company us apareix a tots.', 'Everyone in your group writes in this same box, each on their own laptop: what a teammate writes appears for all of you.') + '</p>'
+      + '<div class="gw-fb" id="' + id + 'Fb" hidden></div>'
       + '</div>';
     return { html, bind: () => bindPanel(p, X, min) };
   }
-  const CSS = '.gw-frame{background:#f6f9ff;border:1px solid #d6e3f5;border-radius:12px;padding:10px 14px;margin:10px 0}.gw-frame ol{margin:6px 0 0 18px;padding:0}.gw-frame li{margin:3px 0;color:#2b3a52}'
+  // 💬 Beltran's feedback on the group draft (Roger, 1 Dec 2026: "Feedback only, no mark"; tools/groupwork/feedback.mjs): a comment, the
+  // mistakes table and the whole text corrected. Students see it from fb.go (weekdays 17:00, as every correction); never a level or a mark.
+  const fbShown = fb => !!(fb && fb.t && (!fb.go || Date.parse(fb.go) <= Date.now()));
+  function fbHtml(fb, ca) {
+    const rows = fb.rows || [];
+    return '<h3>' + (ca ? '💬 El que et dic del vostre esborrany · Feedback on your draft' : '💬 Feedback on your draft') + '</h3>'
+      + (ca && fb.ca ? '<p>' + esc(fb.ca) + '</p>' : '') + '<p>' + esc(fb.t) + '</p>'
+      + (rows.length ? '<table class="gw-fbt"><tr><th>' + (ca ? 'Error · Mistake' : 'Mistake') + '</th><th>' + (ca ? 'Correcció · Correction' : 'Correction') + '</th><th>' + (ca ? 'Per què · Why' : 'Why') + '</th></tr>'
+        + rows.map(r => '<tr><td class="gw-m">' + esc(r.m) + '</td><td class="gw-c">' + esc(r.c) + '</td><td>' + esc(r.y || '') + '</td></tr>').join('') + '</table>' : '')
+      + (fb.corr ? '<details><summary>' + (ca ? '✅ El text corregit · The corrected text' : '✅ The corrected text') + '</summary><div class="gw-corr">' + esc(fb.corr) + '</div></details>' : '');
+  }
+  const CSS = '.gw-fb{margin-top:14px;background:#f3fbf6;border:1px solid #bfe3cd;border-radius:12px;padding:10px 14px}.gw-fb h3{margin:0 0 6px;font-size:1.02rem;color:#14532d}'
+    + '.gw-fbt{border-collapse:collapse;width:100%;margin:8px 0;font-size:.92rem}.gw-fbt th,.gw-fbt td{border:1px solid #d5e8dc;padding:5px 8px;text-align:left;vertical-align:top;color:#172033}.gw-fbt th{background:#e5f4ea}'
+    + '.gw-m{text-decoration:line-through;text-decoration-color:#b42318}.gw-c{font-weight:650;color:#14532d}.gw-corr{white-space:pre-wrap;line-height:1.6;padding:8px 0;color:#172033}'
+    + '.gw-frame{background:#f6f9ff;border:1px solid #d6e3f5;border-radius:12px;padding:10px 14px;margin:10px 0}.gw-frame ol{margin:6px 0 0 18px;padding:0}.gw-frame li{margin:3px 0;color:#2b3a52}'
     + '.gw-who{margin:10px 0 6px;font-weight:700;color:#234777}.gw-who .gw-n{display:inline-block;background:#edf4ff;border:1px solid #d6e3f5;border-radius:999px;padding:2px 9px;margin:2px 4px 0 0;font-weight:650;font-size:.9rem;color:#234777}'
     + '.gw-box{width:100%;box-sizing:border-box;min-height:300px;padding:12px 14px;border:2px solid #9fc0ea;border-radius:12px;font:inherit;line-height:1.6;background:#fff;color:#172033;resize:vertical}'
     + '.gw-box:disabled{background:#f4f6fa;color:#4b5567}.gw-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:.9rem;color:#4b5567}'
@@ -137,6 +152,7 @@
     let tries = 0;
     (function wait() { if (!alive) return; const C = window.ELCloud; if (C && C.onUser) return start(C);
       if (++tries > 150) { who.textContent = T('Inicia la sessió per escriure amb el teu grup.', 'Sign in to write with your group.'); return; } setTimeout(wait, 200); })();
+    function showFb(fb) { const el = document.getElementById(p.id + 'Fb'); if (!el) return; const on = fbShown(fb); el.hidden = !on; if (on) el.innerHTML = fbHtml(fb, ca()); }
     function start(C) { C.onUser(async u => {
       if (!alive) return;
       if (!u) { who.textContent = T('Inicia la sessió per escriure amb el teu grup.', 'Sign in to write with your group.'); return; }
@@ -158,8 +174,8 @@
         box.value = base; count();
         if (!readOnly) { box.disabled = false; if (keep && keep !== base && base === '' ) { box.value = keep; plan(); } }
         else say(T('👁 Només lectura', '👁 Read only'));
-        done();
-        const stop = f.onSnapshot(ref, s => { if (!s.exists()) return; const x = s.data(); remote(x.text || '', x.v || 0);
+        done(); showFb(d.fb);
+        const stop = f.onSnapshot(ref, s => { if (!s.exists()) return; const x = s.data(); remote(x.text || '', x.v || 0); showFb(x.fb);
           if (x.names) who.innerHTML = '👥 ' + esc(x.name || '') + ': ' + x.names.map(n => '<span class="gw-n">' + esc(n) + '</span>').join(''); }, () => say(T('⚠️ Sense connexió amb el grup', '⚠️ Not connected to your group'), 'bad'));
         bindPanel.stop[p.id] = () => { alive = false; stop(); };
       } catch (e) { who.textContent = T('No s’ha pogut obrir l’esborrany del grup. Torna-ho a provar.', 'Your group’s draft could not be opened. Try again.') + ' (' + (e && e.code || e && e.message || e) + ')'; }
@@ -253,12 +269,15 @@
       + (D.length ? ' <button class="g" data-gw="reload">🔄 Read the drafts again</button>' : '') + '</div>'
       + (D.length ? '<div class="gw-drafts">' + D.map(d => { const w = words(d.text), who = (d.w || []).map(e => (stuBy(e) || {}).first || e.split('.')[0]);
         return '<details class="gw-d"><summary><b>' + esc(d.name) + '</b> · ' + w + ' words · ' + (d.names || []).map(esc).join(', ') + (who.length ? ' · ✍️ wrote in it: ' + who.map(esc).join(', ') : ' · <span class="muted">nobody has written yet</span>') + '</summary>'
-          + '<div class="gw-txt">' + (d.text ? esc(d.text) : '<span class="muted">Empty</span>') + '</div></details>'; }).join('') + '</div>'
+          + '<div class="gw-txt">' + (d.text ? esc(d.text) : '<span class="muted">Empty</span>') + '</div>'
+          + (d.fb && d.fb.t ? '<div class="gw-fb">' + fbHtml(d.fb, false).replace('💬 Feedback on your draft', '💬 Beltran’s feedback' + (fbShown(d.fb) ? ' · 📨 sent' : ' · 🕗 students see it ' + (d.fb.go ? new Date(d.fb.go).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'soon'))) + '</div>'
+            : words(d.text) >= 40 ? '<p class="muted">⏳ Beltran corrects it in the next weekday run (17:43): feedback only, no mark.</p>' : '')
+          + '</details>'; }).join('') + '</div>'
         : use ? '<p class="muted">No group has a box yet: press ✅ Use these groups.</p>' : '<p class="muted">Not in groups yet: choose a set and press ✅ Use these groups. Students then see their group’s box on the activity.</p>') + '</div>';
   }
   function draw() {
     const r = T.root; if (!r || !document.body.contains(r)) return;
-    if (!document.getElementById('gw-tcss')) { const s = document.createElement('style'); s.id = 'gw-tcss'; s.textContent = '.gw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.gw-g{border:1px solid #dbe5f1;border-radius:12px;padding:10px 12px;background:#fbfdff}.gw-g ul{margin:6px 0 0;padding-left:18px}.gw-g li{margin:3px 0}.gw-g select{font:inherit;font-size:.85rem;max-width:130px}.gw-d{border:1px solid #dbe5f1;border-radius:10px;padding:8px 12px;margin:6px 0;background:#fff}.gw-d summary{cursor:pointer}.gw-txt{white-space:pre-wrap;margin-top:8px;line-height:1.6}.gw-new label{margin-right:12px}'; document.head.appendChild(s); }
+    style(); if (!document.getElementById('gw-tcss')) { const s = document.createElement('style'); s.id = 'gw-tcss'; s.textContent = '.gw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.gw-g{border:1px solid #dbe5f1;border-radius:12px;padding:10px 12px;background:#fbfdff}.gw-g ul{margin:6px 0 0;padding-left:18px}.gw-g li{margin:3px 0}.gw-g select{font:inherit;font-size:.85rem;max-width:130px}.gw-d{border:1px solid #dbe5f1;border-radius:10px;padding:8px 12px;margin:6px 0;background:#fff}.gw-d summary{cursor:pointer}.gw-txt{white-space:pre-wrap;margin-top:8px;line-height:1.6}.gw-new label{margin-right:12px}'; document.head.appendChild(s); }
     if (!T.wg) { r.innerHTML = '<div class="box"><p class="muted">Loading the groups…</p></div>'; return; }
     const acts = ACTS.filter(a => a.course === T.g.course), sets = Object.entries(T.wg.sets || {}).sort((a, b) => (b[1].made || 0) - (a[1].made || 0));
     const nw = T.edit && T.edit.sid === '' ? setCard('', { name: T.edit.name, how: T.edit.how, groups: T.edit.groups }) : '';
