@@ -373,6 +373,12 @@ Starter (Beginners) sits below Base, and Pro (Native, 4 ESO) above Plus; student
 - Study summaries work as a self-test: a cover-and-recall column in the vocabulary tables and a 10-item self-quiz per learning path.
 - Read and watch more (later): optional, never late, never graded; nothing added until Roger's Lexora app is ready.
 
+**👫 Group work** (Roger, 1 Dec 2026: "all the members of the group will be able to edit that box … the groups can be selected from a place where the teachers do them, or you can do random groups matching the same level or mixing levels so that the groups are heterogeneous")
+
+- **Any activity can be done in groups.** Roger makes the groups once on the dashboard, a group's **👥 Students › 👫 Groups**, and uses them for any group activity: **🎲 random, mixed levels** (dealt so every group gets one of the highest levels and one of the lowest), **🎯 random, same level**, **✋ empty, he places them**, or a set he already made (the final product groups). He can move any student before or after saving; the boxes follow, and no text already written is ever lost.
+- **A group writing box is shared**: every member writes in the same box at the same time, each on their own laptop, and sees the others' words appear. It is a writing box like any other: no pasting from outside, no dictation or swipe typing. Students see only their own group's box and their teammates' first names. Roger reads every group's draft (and who wrote in it) on 👫 Groups.
+- First case: **✍️ Our group letter draft** in 4 ESO LS2 *Our celebration party* (2 Dec 2026): the group's formal letter to Ms Puig, 80–150 words, done for every member once it has 40 words. Not marked and with no level (a draft); the letter each student writes on their own is.
+
 **Class games** (see the [class games guide](general/class-games-guide.md))
 
 - **One vocabulary game + one grammar game per LS** (16 Nov 2026), built from a vocabulary + grammar pair of decks per learning path; never a mixed deck. The board may play them together (📚🧩 Vocabulary + Grammar, 19 Nov 2026).

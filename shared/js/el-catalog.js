@@ -129,7 +129,7 @@ window.EL_CATALOG=(function(){
         L("research-it-right.html","Research it right",["4.2","6.1","1.2","CC3 3.2"],"ls2Research4ESO",10,{steps:[["card","Research card"],["talk","Talk"]]}),
         L("sample-exam.html","Sample exam 1",["2.2","4.1","5.1"],"ls2SampleExam4ESO",7,{graded:false,optional:true}),   // Roger 19 Nov 2026: practice for the first exam (LP1, LP2, LP3 vocab + grammar)
         L("celebration-day-proposal.html","Final product: Celebration Day Proposal",["1.1","1.2","3.2","4.2","5.1","6.1","CC1 1.3","CC3 3.2"],"ls2FinalProduct4ESO",0,{manual:true,video:true,steps:[["prep","0 · My pieces"],["source","1 · My source"],["contribution","2 · My contribution"],["part","3 · My part"],["email","4 · My email"],["feedback","Feedback to a group"],["team","5 · Teamwork"]],pieces:"ls2Products4ESO"}),
-        L("party-project.html","Final product: Our celebration party",["5.1"],"ls2Party4ESO",0,{steps:[["day1","Day 1 · Our group work"]]}),   // short final product in 4 classes (Roger, 30 Nov 2026), one tab per day
+        L("party-project.html","Final product: Our celebration party",["5.1"],"ls2Party4ESO",0,{steps:[["day1","Day 1 · Our group work"],["letterDraft","✍️ Our group letter draft"]]}),   // short final product in 4 classes (Roger, 30 Nov 2026), one tab per day
         L("reflect.html","Reflect",[],"ls2Reflect4ESO",2,{graded:false,self:"self"})
       ];
     })(),
@@ -713,7 +713,7 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "4eso/ls2-recall-checkpoint-1":["check"],"4eso/ls2-recall-checkpoint-2":["check"],"4eso/ls2-recall-checkpoint-3":["check"],"4eso/ls2-recall-checkpoint-4":["check"],
     "4eso/ls2-sample-exam":["listen","chart","read","log","vocab","grammar","write"],
     "4eso/ls2-celebration-day-proposal":["video","email","submit"],
-    "4eso/ls2-party-project":["day1"],
+    "4eso/ls2-party-project":["day1","letterDraft"],
     "2eso/ls2-live-show-project":["day1"],
     "4eso/ls2-reflect":["self","reflect"]
   });
@@ -732,7 +732,7 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "4eso/ls2-recall-checkpoint-1":ck,"4eso/ls2-recall-checkpoint-2":ck,"4eso/ls2-recall-checkpoint-3":ck,"4eso/ls2-recall-checkpoint-4":ck,
     "4eso/ls2-sample-exam":{listen:["2.2"],chart:["2.2"],read:["4.1"],log:["4.1"],write:["5.1"]},
     "4eso/ls2-celebration-day-proposal":{video:["3.2","1.1","1.2","CC3 3.2"],email:["5.1","CC1 1.3"],submit:[]},
-    "4eso/ls2-party-project":{day1:["5.1"]},
+    "4eso/ls2-party-project":{day1:["5.1"],letterDraft:["5.1"]},
     "2eso/ls2-live-show-project":{day1:["5.1"]},
     "4eso/ls2-reflect":{self:[],reflect:[]}
   };
