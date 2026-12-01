@@ -928,8 +928,13 @@ function bar(){
     else{if(isTeacher(u)){const mz=mzBar(false);if(mz)el.append(mz," ")}   // 🧑‍🎨 the teacher's own ⚡ streak too (Roger, 25 Nov 2026: "the mascot shoulb always visble here")
       if(!isTeacher(u))el.append(u.displayName||u.email," ");
       // no "My dashboard" / "Games" links here for students: the left menu already has both (Roger, 7 Nov 2026: "we don't need this
-      // mini menu on the bottom"); the teacher keeps the Dashboard link
-      if(isTeacher(u)){const a=document.createElement("a");a.textContent="Dashboard";a.href=dashHere;el.append(a," ")}
+      // mini menu on the bottom"); the teacher has 🏠 Home
+      // 🏠 Home: straight to the dashboard's Home, from any page (Roger, 1 Dec 2026: "I want a home button here"); on the dashboard itself
+      // it goes to Home in place (teacher.html's rfhome click), without reloading
+      if(isTeacher(u)){const h=document.createElement("a");h.id="el-home-btn";h.textContent="🏠 Home";h.href=new URL("teacher.html?g=plan",ROOT).href;
+        h.title="Go to the dashboard's Home";h.style.cssText="background:#0f172a;color:#fff;border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap";
+        if(onDash){h.dataset.do="rfhome";h.addEventListener("click",e=>{e.preventDefault();setTimeout(()=>scrollTo(0,0),0)})}
+        el.append(h," ")}   // it replaces the Dashboard link (Roger, 1 Dec 2026: "no need for dashboard")
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
       if(isStudent(u)){const p=b("⚠️ "+(repEn()?"Problem":"Problema"),()=>reportProblem(u));p.style.background="#b45309";p.title=repEn()?"Report a problem: something on the website does not work":"Avisa d'un problema: alguna cosa de la web no funciona";el.append(p," ")}
       else if(isTeacher(u)){const p=b("⚠️ Problem",()=>reportProblem(u));p.style.background="#b45309";p.title="Report a problem on this page: Beltran looks at it straight away (technical ones are fixed and you get an email)";el.append(p," ")}
