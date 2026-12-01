@@ -3537,7 +3537,7 @@ function matTab(){
 // what each group has done: ✓ (opened or taught), the class day it is planned for, or not planned yet. A button opens it over the dashboard
 // (shared/correct/open.js, no group: nothing goes to students' Chromebooks and no class results); ↗ opens it in a new tab; ✕ Close comes
 // back here. No Firestore reads.
-const PRZ_K={grammar:["📘","Grammar together"],expr:["💬","Expressions together"],read:["📖","Read together"],log:["📝","Reading log together"],slides:["🖥","Grammar slides"]};
+const PRZ_K={grammar:["📘","Grammar together"],expr:["💬","Expressions together"],read:["📖","Read together"],log:["📝","Reading log together"],slides:["🖥","Slides"]};
 // the button's words: the step's own title (Future forms, The autumn chat…), else the tab's name without "Grammar · "
 const przTop=it=>String(it.topic||"").replace(/^Expressions: (.)/,(m,c)=>c.toUpperCase())||String(it.name||"").replace(/^(💬 |Grammar · )/,"")||PRZ_K[it.kind][1];
 S.presC=(()=>{try{const v=localStorage.getItem("el_t_presc");return v==="2eso"||v==="4eso"?v:null}catch(e){return null}})();
@@ -3563,7 +3563,7 @@ function presPage(){
   return `<div class="ph"><h1 class="pt">📽 Presentations</h1><div class="sub">Every class presentation, to open without class mode. A presentation shows only the explanation for the whole class; each level's extra is on its own step and paper sheet.</div></div>`
     +`<div class="bar">${LSC.map(([k,n])=>`<button type="button" class="chip ${k===c?"on":""}" data-do="przc" data-c="${k}">${n}</button>`).join("")}</div>`
     +`<div class="box"><h2>📅 Coming up <small class="muted">· next two weeks, ${esc(LSC.find(x=>x[0]===c)[1])}</small></h2>${upList}</div>`
-    +`<div class="box"><h2>By LS and learning path</h2><div class="prz-key"><span>📘 Grammar together</span><span>💬 Expressions together</span><span>📖 Read together</span><span>📝 Reading log together</span><span>🖥 Grammar slides</span><span>Under each: what each group has done, ✓ done, the class day, or not planned yet</span></div>${boxes||`<p class="muted">No LS yet.</p>`}</div>`;
+    +`<div class="box"><h2>By LS and learning path</h2><div class="prz-key"><span>📘 Grammar together</span><span>💬 Expressions together</span><span>📖 Read together</span><span>📝 Reading log together</span><span>🖥 Slides (final product days, LS1 grammar)</span><span>Under each: what each group has done, ✓ done, the class day, or not planned yet</span></div>${boxes||`<p class="muted">No LS yet.</p>`}</div>`;
 }
 // open one over the dashboard: 📘 / 📖 together with shared/correct/open.js (its own ✕ Close), slides in a frame with ✕ Close
 document.addEventListener("click",e=>{const t=e.target.closest('[data-do="przopen"],[data-do="przc"]');if(!t)return;e.preventDefault();const k=t.dataset;

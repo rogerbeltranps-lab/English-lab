@@ -40,6 +40,12 @@ export const wanted=()=>{try{return sessionStorage.getItem(K)==="1"}catch(e){ret
 const want=v=>{try{sessionStorage.setItem(K,v?"1":"0")}catch(e){}document.documentElement.classList.toggle("elcmag",!!v)};   // closed: the class tab's menu comes back (el-catalog.js)
 
 let C=null,box=null,vid=null;
+// 📽 a class slide deck over the class tab (✕ Close or Esc comes back); the class mode bar stays under it
+function slOpen(href){const o=document.getElementById("el-cmsl");if(o)o.remove();const f=document.createElement("div");f.id="el-cmsl";
+  f.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0f2a3a";
+  f.innerHTML=`<iframe title="Presentation" style="width:100%;height:100%;border:0"></iframe><button type="button" style="position:absolute;top:8px;right:10px;font:700 15px system-ui,sans-serif;padding:7px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer;z-index:1">✕ Close</button>`;
+  const fr=f.querySelector("iframe");fr.src=new URL(href,C.root).href;fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};
+  const close=()=>{f.remove();removeEventListener("keydown",k)},k=e=>{if(e.key==="Escape")close()};f.querySelector("button").onclick=close;addEventListener("keydown",k);document.body.append(f)}
 function load(src,has){return has()?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=new URL(src,C.root).href;s.onload=s.onerror=r;document.head.append(s)})}
 const byId=id=>(window.EL_CATALOG||[]).find(a=>a.id===id);
 const secs=a=>((window.EL_SECTIONS||{})[a.id]||[]);
@@ -297,6 +303,9 @@ async function draw(){if(!box)return;
         body+=`<${sh?"button":"div"} class="it ${sh?"shd":"nt"}" ${sh?`data-i="${n}" title="Play the unit's shadowing video here (students stay where they are)"`:""}>${m?`<span class="m">${m} min</span>`:""}<span>${E(it.slice(5))}</span>${sh?'<span class="go">▶</span>':""}</${sh?"button":"div"}>`});return}
       const a=g.a,nos=g.its.length===1&&/#$/.test(g.its[0]),lt=g.its.reduce((s,it)=>s+mn(it),0);
       if(!nos)body+=`<div class="lp">${E(lpLab(x,a))}${lt?`<small>⏱ ${lt} min</small>`:""}</div>`;
+      // 📽 the path's class slides (EL_SLIDES: the final product decks, LS1 grammar slides; Roger, 1 Dec 2026: "assegura't que es pot accedir
+      // al class mode"): opens over the class tab, like 📽 Presentations on the dashboard; the students stay where they are
+      (window.EL_SLIDES||[]).filter(z=>z.a===a.id).forEach(z=>{body+=`<button class="crt sl" data-sl="${E(z.href)}" title="Show it on the projector, over this tab (✕ Close comes back; the students stay where they are)">📽 ${E(z.title)}</button>`});
       g.its.forEach(it=>{const p=it.slice(it.indexOf("#")+1),n=its.push({ls:x,it,a,p})-1,m=mn(it),gm=isGame(p),now=!gm&&hereIs(a,p);tot+=m;
         const hw=live&&p&&!gm&&hwNext(x,D,it);
         const cr=readingOf(a.path,p)?`<button class="crt" data-c="${n}" title="${(window.elIsGrammar?elIsGrammar(p):p==="grammar")?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence":"Work through this reading with the whole class on the projector: every level at once, question by question"} (the students stay where they are)">🙌 Work it out together</button>`:"";
@@ -337,6 +346,7 @@ function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dat
     if(!its.length)return say("Open a learning path tab first: 🖨 Print session prints the tab the class is on when today's plan has none.",true),draw();
     window.open(new URL(elPrintDay(its,C.gname,dLab(D)),C.root).href,"_blank","noopener");return}
   // ✅ Correct together (Roger, 12 Nov 2026): the reading's correction over this tab (shared/correct/open.js); nothing moves for the students
+  if(b.dataset.sl)return slOpen(b.dataset.sl);
   if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c],r=y&&readingOf(y.a.path,y.p);if(r)openCorrect(C.root,Object.assign({tab:y.p,g:C.g},r));return}
   if(b.dataset.add){ADD=true;MO=null;return draw()}
   if(b.dataset.back){ADD=false;return draw()}
