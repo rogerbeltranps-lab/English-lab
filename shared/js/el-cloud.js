@@ -2117,12 +2117,12 @@ const cmEnd=()=>{try{sessionStorage.removeItem(CM_K)}catch(e){}};
 // this class, so they do not open again (Roger, 18 Nov 2026, 4 ESO B, after a game: "the saying was the same")
 // ?elcmtry=1 = 🧪 Try class mode (Roger, 1 Dec 2026: "Can I try class mode without pulling the students that might be connected now?"): the
 // same class tab, 📋 Today and slides, but nothing is written for the group: students are never moved, nothing goes on the Time plan
-(()=>{const sp=new URLSearchParams(location.search),v=sp.get("elcm");if(!v)return;const [g,u,from]=v.split("."),again=from==="g",tr=sp.get("elcmtry")==="1";
+(()=>{const sp=new URLSearchParams(location.search),v=sp.get("elcm");if(!v)return;const [g,u,from]=v.split("."),again=from==="g",tr=sp.get("elcmtry")==="1",day=tr&&/^\d{4}-\d\d-\d\d$/.test(sp.get("elcmday")||"")?sp.get("elcmday"):"";   // 🧪 the class day Roger chose to try
   // ?elcmback= the dashboard page class mode was started from: ⏹ Stop goes back there, never stays on the LS (Roger, 1 Dec 2026: "when I stop a
   // class it should go back where I was not to the LS"); a restart after a class game keeps the one it had
   let bk=sp.get("elcmback")||"";try{const b=new URL(bk,location.href);bk=b.origin===location.origin?b.href:""}catch(e){bk=""}if(!bk){const p=cmRead();if(p&&p.g===g&&p.bk)bk=p.bk}
-  try{sessionStorage.setItem(CM_K,JSON.stringify({g,s:Date.now(),until:+u||Date.now()+LOCK_MS,tr,bk}));sessionStorage.removeItem(CM_K+"_last");sessionStorage.setItem("el_cm_ag","1");if(!again){sessionStorage.setItem("el_cm_wu","1");sessionStorage.setItem("el_cm_mic","1");sessionStorage.removeItem("el_cm_mic_n")}}catch(e){}   // 📋 today's agenda (and 🎙️ who can't record) shows when class mode starts
-  sp.delete("elcm");sp.delete("elcmtry");sp.delete("elcmback");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash)})();
+  try{sessionStorage.setItem(CM_K,JSON.stringify({g,s:Date.now(),until:+u||Date.now()+LOCK_MS,tr,bk,day}));sessionStorage.removeItem(CM_K+"_last");sessionStorage.setItem("el_cm_ag","1");if(!again){sessionStorage.setItem("el_cm_wu","1");sessionStorage.setItem("el_cm_mic","1");sessionStorage.removeItem("el_cm_mic_n")}}catch(e){}   // 📋 today's agenda (and 🎙️ who can't record) shows when class mode starts
+  sp.delete("elcm");sp.delete("elcmtry");sp.delete("elcmback");sp.delete("elcmday");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash)})();
 let cmOn=false;
 function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=true;const TRY=!!o.tr,noW=async()=>{};
   const gn=((window.EL_GROUPS||[]).find(x=>x.id===o.g)||{}).name||o.g,hm=t=>new Date(t).toTimeString().slice(0,5);
@@ -2134,7 +2134,7 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   try{last=JSON.parse(sessionStorage.getItem(CM_K+"_last")||"null")}catch(e){}
   // 📋 Today (el-cm-agenda.js): the group's class day from the Time plan agenda, clickable; open when class mode starts and on every next
   // page until it is closed (Roger, 7 Nov 2026: "in class mode, I should have the day of the agenda so that I can click it")
-  const agLoad=()=>agM?Promise.resolve(agM):import(new URL("shared/js/el-cm-agenda.js",ROOT).href).then(m=>{agM=m;m.setup({db,doc,setDoc:TRY?noW:setDoc,getDoc,getDocs,collection,query,where,deleteField:FBM[2].deleteField,serverTimestamp,lsInfo,root:ROOT,g:o.g,gname:gn,s:o.s,dry:TRY,token:()=>user.getIdToken(),tester:e=>TESTERS.includes(e)});return m});
+  const agLoad=()=>agM?Promise.resolve(agM):import(new URL("shared/js/el-cm-agenda.js",ROOT).href).then(m=>{agM=m;m.setup({db,doc,setDoc:TRY?noW:setDoc,getDoc,getDocs,collection,query,where,deleteField:FBM[2].deleteField,serverTimestamp,lsInfo,root:ROOT,g:o.g,gname:gn,s:o.s,dry:TRY,day:TRY&&o.day||"",token:()=>user.getIdToken(),tester:e=>TESTERS.includes(e)});return m});
   const agToggle=()=>agLoad().then(m=>m.isOpen()?m.close():m.open()).catch(e=>console.warn("agenda",e));
   // today's steps and the 👥 ones (el-cm-agenda.js plan) go with every move; the module loads at once, the panel shown or not
   agLoad().then(m=>m.init()).catch(e=>console.warn("agenda",e));
