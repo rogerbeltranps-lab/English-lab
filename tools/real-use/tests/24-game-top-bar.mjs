@@ -35,7 +35,10 @@ async function play(t, alex, size) {
   t.ok(!q, `${size.name}: on a question the game's top bar is not whole (${q})`);
   // the right answer, so the files open; then open one and look at the bar with ▶ Next question in focus
   const right = await p.evaluate(() => { const L = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, ''), card = L(document.querySelector('.qcard').textContent);
-    const q = (window.__ruPool || []).find((x) => L(x.q) === card); if (!q) return null;
+    // several questions share their text ("Which sentence is correct?"): the one on screen is the one whose options are the tiles shown
+    const tiles = [...document.querySelectorAll('.tile')].map((b) => L(b.textContent)).sort().join('|');
+    const same = (window.__ruPool || []).filter((x) => L(x.q) === card);
+    const q = same.find((x) => x.write ? !tiles : (x.options || []).map(L).sort().join('|') === tiles) || same[0]; if (!q) return null;
     return q.write ? { write: q.write[0] } : { tile: [...document.querySelectorAll('.tile')].findIndex((b) => L(b.textContent) === L(q.options[0])) }; });
   t.ok(right && (right.write || right.tile >= 0), `${size.name}: the robot could not find the right answer of the question on screen`);
   if (!right || !(right.write || right.tile >= 0)) return;

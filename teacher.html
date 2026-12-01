@@ -454,7 +454,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261128i"></script><script src="shared/js/el-inclusion.js?v=4"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -4877,7 +4877,7 @@ const lvDue=(u,id,k,g)=>elHandInBy(lvStart(id,k,g),lvRedo(u,id,k),elIncDays(incU
 // the level of a step: Beltran's / Roig's / Roger's level (results.levels[step], the English criteria), else the level of its latest score
 function stepLv(u,id,k){const L=Object.entries((res(u,id).levels||{})[k]||{}).filter(([c,l])=>!isTransC(c)&&EL_DEGREE_MARK[l]!=null);
   if(L.length){const m=L.reduce((n,[,l])=>n+EL_DEGREE_MARK[l],0)/L.length;return {m,lv:L.length===1?L[0][1]:elDegree(m),src:"level"}}
-  const t=lastOf(u,id,k)||firstOf(u,id,k);if(t&&+t.max>0){const lv=elPctLevel(t.score/t.max*10);return {m:EL_DEGREE_MARK[lv],lv,src:"score"}}return null}
+  const a=byId(id),t=(a&&window.elCredOf&&elCredOf(pstate(u,a),k))||lastOf(u,id,k)||firstOf(u,id,k);if(t&&+t.max>0){const lv=elPctLevel(t.score/t.max*10);return {m:EL_DEGREE_MARK[lv],lv,src:"score"}}return null}
 // a step's value in a "levels" term: its level once handed in by the deadline (undefined while Beltran has not given it yet); not handed
 // in: left out until the deadline, then NA · not handed in (0, or left out with Missing work off); handed in after the deadline: 0
 function lvV(u,id,k,g){const by=lvDue(u,id,k,g);if(!by)return undefined;const d=doneAt(u,id,k);
@@ -4892,7 +4892,7 @@ function lvChip(u,id,k){const g=(S.P[u]||{}).group||S.g;if(stepMode(id,k,g)!=="l
   if(!d){if(today>by)return `<br><small class="deg" style="color:#dc2626" title="Not handed in by ${esc(dt)}: NA, counts 0">NA ✗</small>`;
     const left=Math.round((Date.parse(by)-Date.parse(today))/864e5);return `<br><small style="color:${left<=3?"#ea580c":"#64748b"}" title="To hand in by ${esc(dt)}">⏳ ${left<=0?"today":left+" d"}</small>`}
   if(d!==true&&ymd(d)>by)return `<br><small class="deg" style="color:#dc2626" title="Handed in on ${esc(ELWeek.date(ymd(d)))}, after the deadline (${esc(dt)}): NA, counts 0">NA · late</small>`;
-  const x=stepLv(u,id,k);return x?`<br><small class="deg" style="color:${LVCOL[x.lv]}" title="${x.src==="level"?"Level given with the correction":"Level of the latest score"}">${x.lv}</small>`:`<br><small class="muted" title="Handed in: the level comes with the next correction">⌛ level</small>`}
+  const x=stepLv(u,id,k);return x?`<br><small class="deg" style="color:${LVCOL[x.lv]}" title="${x.src==="level"?"Level given with the correction":"Level of the step: full credit at the first check, half after one wrong try"}">${x.lv}</small>`:`<br><small class="muted" title="Handed in: the level comes with the next correction">⌛ level</small>`}
 // ⚙ Term settings (Roger, 29 Nov 2026: the bars above 📋 Activities done in class, reorganized): the one place that changes how a term
 // counts. Two parts, each saying whom it changes: 📏 How daily work counts (every group: tformSet) and 🔒 Close the term (this group only:
 // tclosePanel). Nothing is saved until Roger confirms (tsAsk): the change in words, the groups, how many of the group's term marks change;
@@ -5551,7 +5551,7 @@ function trendCollect(grp,s,items){const u=s.uid,gid=grp.id,today=ELWeek.today()
       engOther(g).forEach(c=>{if(!wait(c))crSteps(g,c).forEach(([id,k])=>put(id,k,c))})}
     M.forEach(({id,k,cs})=>{const a=byId(id);if(!a)return;const st=pstate(u,a),done=!!(st.done&&st.done[k]),cp=isCpStep(id,k),rec=k==="recall"||cp,sk=window.ELCharts?ELCharts.skillOf(a,k):null,nm=`${ln} · ${stepName(id,k)}`;
       const hd=day(((st.steps||{})[k]||{}).date)||(done?day((st.doneAt||{})[k]):null),by=!rec&&stepMode(id,k,gid)==="levels"?lvDue(u,id,k,gid):null,late=!!(by&&done&&hd&&hd>by);
-      const sc=rec?firstOf(u,id,k):((st.last||{})[k]||(st.tries||{})[k]),ok=!!(sc&&+sc.max>0),scLv=ok?elPctLevel(sc.score/sc.max*10):null,fb=stepDay(dm,id,k)||lsDay,when=hd||(ok?day(sc.date):null)||fb;
+      const sc=rec?firstOf(u,id,k):((window.elCredOf&&elCredOf(st,k))||(st.last||{})[k]||(st.tries||{})[k]),ok=!!(sc&&+sc.max>0),scLv=ok?elPctLevel(sc.score/sc.max*10):null,fb=stepDay(dm,id,k)||lsDay,when=hd||(ok?day(sc.date):null)||fb;
       let miss=null;   // the day a step not done started to count
       if(!done&&!ok&&S.zero&&!cp){if(stepMode(id,k,gid)==="levels"&&!rec){if(by&&today>by)miss=by}else if(withS("dueZero",gid,()=>withS("tickZ",null,()=>missZ(null,id,k)))===0)miss=dueStep(id,k,gid)||fb}
       if(sk==="Grammar"||sk==="Vocabulary"||rec){const key=id+"|"+k;if(seen.has(key))return;
