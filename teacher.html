@@ -212,6 +212,11 @@ a.flsum,a.flsum *{text-decoration:none}a.flsum b{font-size:1.25rem}a.flsum span{
 .cline{padding:7px 0;border-top:1px solid #eef2f7}.cwho{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}details.cgrp details.cgrp,details.cday details.cgrp{margin-left:14px}
 .chip.cchip{font-size:13px;padding:2px 10px;cursor:pointer}.chip.cchip:hover{border-color:#3157d5;color:#2443ad}.chip.cchip.late{border-color:#fca5a5;background:#fef2f2;color:#991b1b}
 /* ✏️ Corrections › 📅 Newest first (corrByDate) */
+.cstat{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:700;white-space:nowrap;border:1px solid #cbd5e1;background:#f8fafc;color:#334155}
+.cstat.wait{background:#fffbeb;border-color:#f59e0b;color:#92400e}.cstat.hold{background:#eff6ff;border-color:#93c5fd;color:#1e3a8a}.cstat.sent{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}.cstat.you{background:#fef2f2;border-color:#fca5a5;color:#991b1b}.cstat.ok{background:#f0fdf4;border-color:#86efac;color:#166534}.cstat.none{color:#475569}
+table.ctab td.cstt{min-width:190px;width:1%}table.ctab tr.cwr td{background:#fffdf5}table.ctab tbody.cwait tr.cdh th{background:#fef3c7;border-top-color:#f59e0b}
+.ckey{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;color:#475569;margin:4px 0 8px}
+.chip.cchip.cs-wait{border-color:#f59e0b;background:#fffbeb}.chip.cchip.cs-hold{border-color:#93c5fd;background:#eff6ff}.chip.cchip.cs-you{border-color:#fca5a5;background:#fef2f2}
 table.ctab tr.cdh th{background:#f1f5f9;font-size:13.5px;padding:6px 8px;border-top:2px solid #cbd5e1}table.cbd td.ctd .cchip{display:inline-block}.csort{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 6px}
 .cstu{padding:9px 0;border-top:1px solid #eef2f7}.cst{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.chead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 6px}.cst .cfix,.chead .cfix,.cst .cask,.chead .cask{margin-left:auto}
 button.cfix{background:#3157d5;color:#fff;border:0;border-radius:10px;padding:5px 12px;font-weight:700;cursor:pointer}button.cfix:hover{background:#2443ad}.cask{margin-left:auto;color:#15803d;font-weight:700;font-size:14px}
@@ -417,7 +422,7 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261129zd"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261201cs"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -3212,14 +3217,18 @@ function corrScan(){if(CORR.d===S.D&&Date.now()-CORR.t<4000)return CORR.v;
       // possible copies waiting for the teacher (Claude does not correct them again: Accept or Redo in the To do)
       Object.entries(fl).forEach(([step,f])=>{if(f&&f.why&&!f.done)wait.push(Object.assign({step,k:"copy",name:corrNm(a.id,step),ready:false,at:tms(f.at)},base))});
       // history
-      Object.entries(x.fbSig||{}).forEach(([step,v])=>{if(!v||v==="redo"||v==="kept")return;const at=(x.fbAt||{})[step];done.push(Object.assign({step,k:ckOf(step,items[step]),name:(items[step]||{}).title||corrNm(a.id,step),at:tms(at||x.updated),approx:!at},base))});
-      Object.entries(x.marked||{}).forEach(([step,at])=>{if(ms.some(m=>m.step===step))done.push(Object.assign({step,k:"level",name:corrNm(a.id,step),at:tms(at)},base))});
-      Object.entries(fl).forEach(([step,f])=>{if(!f||!f.at)return;if(f.auto&&f.done==="redo")done.push(Object.assign({step,k:"back",name:corrNm(a.id,step),at:tms(f.at)},base));
-        else if(f.why&&!f.back&&!f.auto)done.push(Object.assign({step,k:"copy",name:corrNm(a.id,step),at:tms(f.at)},base))});
-      Object.entries(x.answers||{}).forEach(([step,o])=>{if(o&&o.t&&o.at)done.push(Object.assign({step,k:"answer",name:((a.steps||[]).find(z=>z[0]===step)||[])[1]||corrNm(a.id,step),at:tms(o.at)},base))});
+      Object.entries(x.fbSig||{}).forEach(([step,v])=>{if(!v||v==="redo"||v==="kept")return;const at=(x.fbAt||{})[step];done.push(Object.assign({step,k:ckOf(step,items[step]),name:(items[step]||{}).title||corrNm(a.id,step),at:tms(at||x.updated),approx:!at,go:tms((x.fbGo||{})[step])},base))});
+      Object.entries(x.marked||{}).forEach(([step,at])=>{if(ms.some(m=>m.step===step))done.push(Object.assign({step,k:"level",name:corrNm(a.id,step),at:tms(at),go:tms((x.fbGo||{})[step])},base))});
+      Object.entries(fl).forEach(([step,f])=>{if(!f||!f.at)return;if(f.auto&&f.done==="redo")done.push(Object.assign({step,k:"back",name:corrNm(a.id,step),at:tms(f.at),go:tms((x.fbGo||{})[step])},base));
+        else if(f.why&&!f.back&&!f.auto)done.push(Object.assign({step,k:"copy",name:corrNm(a.id,step),at:tms(f.at),you:!f.done},base))});
+      Object.entries(x.answers||{}).forEach(([step,o])=>{if(o&&o.t&&o.at)done.push(Object.assign({step,k:"answer",name:((a.steps||[]).find(z=>z[0]===step)||[])[1]||corrNm(a.id,step),at:tms(o.at),go:tms(o.at)},base))});
       // Gemini: a recording it transcribed, with its notes on the task and pronunciation (the fields marked rec, el-mic.js upload)
       Object.entries(steps).forEach(([step,h])=>{const rec=((h&&h.f)||[]).filter(f=>f&&f.rec&&String(f.v||"").trim());if(!h||!h.audio||!rec.length)return;
-        gem.push(Object.assign({step,k:"gspeak",name:h.title||corrNm(a.id,step),at:tms(h.date),note:rec.some(f=>/^Notes/.test(f.l||""))?"transcript and notes":"transcript"},corrEur("audio",h.audio),base))})})});
+        const fs=(x.fbSig||{})[step],fixed=fs&&fs!=="redo"&&fs!=="kept";
+        gem.push(Object.assign({step,k:"gspeak",name:h.title||corrNm(a.id,step),at:tms(h.date),note:rec.some(f=>/^Notes/.test(f.l||""))?"transcript and notes":"transcript",
+          fixed:!!fixed,fixAt:fixed?tms((x.fbAt||{})[step]):0,go:fixed?tms((x.fbGo||{})[step]):0},corrEur("audio",h.audio),base))})})});
+  // a recording Roig transcribed that is still waiting for Beltran's correction says so (Roger, 1 Dec 2026)
+  const wk=new Set(wait.filter(i=>i.k!=="copy").map(i=>i.u+"|"+i.aid+"|"+i.step));gem.forEach(g=>{if(!g.fixed&&wk.has(g.u+"|"+g.aid+"|"+g.step))g.wt=1});
   done.sort((p,q)=>q.at-p.at);CORR.d=S.D;CORR.t=Date.now();CORR.v={wait,done,gem};return CORR.v}
 // ---- Last corrections by student (Roger, 14 Nov 2026: "To me the most important thing is the student, then the task and then the day.
 // On the other hand, I want a table with Gemini's corrections and a table with Claude's correction"; "The blue box is not needed … and add
@@ -3252,15 +3261,33 @@ document.addEventListener("input",e=>{if(e.target.id==="corrfind"){S.corrQ=e.tar
 // 📅 Newest first (Roger, 28 Nov 2026: "I need the corrections to be order by dates, not by students (but I could have a button to switch from
 // dates to students"): the default; one row per correction under its day (newest day first, newest time first), the time button opens it.
 // 👤 By student is the table above (14 Nov 2026). The choice stays on this computer (el_t_corrsort).
-function corrByDate(L){const hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),days={};
+// 🚦 Status of every row (Roger, 1 Dec 2026: "here I dont see if they are corrected or not, or if the corrections have been sent"):
+//  ⏳ Waiting (handed in, no correction yet: corrected in the next run) · 🕗 Corrected, not shown yet (fbGo / answers.at still to come:
+//  weekdays from 17:00) · 📨 Sent (the student sees it since …) · 👉 a possible copy waiting for you · ✅ dealt with / approved.
+//  Returns [css class, label, the line under it].
+function corrSt(x){const now=Date.now(),seen=t=>"student sees it since "+corrWhen(t),hold=t=>"student sees it at "+goWhen(t),nx=corrNext(),
+    nxt=nx?nx.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+" 17:43":"next weekday 17:43";
+  const sent=(lab,go,at,sl)=>go>now?["hold","🕗 "+lab+", not sent yet",hold(go)]:["sent","📨 "+(sl||lab+" and sent"),seen(go||at)];
+  if(x.wait)return x.k==="level"&&!x.ready?["wait","⏳ Not ready yet",x.from?"marked from "+ELWeek.date(x.from):"marked a week after its class"]:["wait","⏳ Waiting to be corrected","Beltran corrects it "+nxt];
+  if(x.k==="copy")return x.you?["you","👉 Waiting for you","possible copy: Accept or Redo"]:["ok","✅ Dealt with","possible copy, checked"];
+  if(x.k==="gfp")return /approved/.test(x.note||"")?["ok","✅ Approved","final product mark"]:["you","🟡 To approve","Roig's draft, the student sees nothing yet"];
+  if(x.k==="gspeak")return x.fixed?sent("Corrected by Beltran",x.go,x.fixAt||x.at):x.wt?["wait","⏳ Waiting for Beltran","Beltran corrects it "+nxt]:["none","🔷 Roig's notes only","for you · Beltran's correction comes once its class is done"];
+  if(x.k==="answer")return sent("Answered",x.go,x.at);
+  if(x.k==="back")return sent("Sent back to redo",x.go,x.at,"Sent back to redo");
+  return sent("Corrected",x.go,x.at)}
+const corrStTd=x=>{const [c,l,sub]=corrSt(x);return `<td class="cstt"><span class="cstat ${c}">${esc(l)}</span>${sub?`<br><small class="muted">${esc(sub)}</small>`:""}</td>`};
+const corrRow=(x,hm)=>{const s=S.P[x.u],g=GR.find(z=>z.id===x.gid),ic=ckI(x.k);
+  return `<tr data-cn="${esc(corrFold(s?fullName(s)+" "+name(s):""))}"${x.wait?' class="cwr"':""}><td class="ctd"><button class="chip mini cchip" data-do="corropen" data-u="${x.u}" data-a="${esc(x.aid)}" data-s="${esc(x.step)}" data-k="${x.k}" title="${x.wait?"Open what they handed in":"Open what the student got"}${x.est?" (💶 an estimate: this was before the cost was saved)":""}">${x.at&&!x.approx?esc(hm(x.at)):"Open"}${x.eur!=null?` · 💶 ${eurTx(x.eur,x.est)}`:""}</button></td>`
+    +`<td class="ctn"><b>${s?name(s):"?"}</b></td><td class="ctg">${esc(g?g.name:"")}</td>`
+    +`<td>${ic[0]} <b>${esc(x.k==="answer"?"Comment on "+(x.name||""):x.name||ic[1])}</b><br><small class="muted">${esc(x.wait?"Handed in "+(x.at?corrWhen(x.at):""):ic[1])}${x.note&&!x.wait&&x.k!=="gfp"?" · "+esc(x.note):x.k==="gfp"&&/watched/.test(x.note||"")?" · "+esc(x.note.replace(/^.*?· /,"")):""} · ${esc(actTitle(x.aid))}</small></td>${corrStTd(x)}</tr>`};
+function corrByDate(L,W){const hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),days={};
   L.slice().sort((p,q)=>(q.at||0)-(p.at||0)).forEach(i=>{const d=i.at?ymd(i.at):"";(days[d]=days[d]||[]).push(i)});
-  const body=Object.entries(days).map(([d,is])=>`<tbody class="cdy"><tr class="cdh"><th colspan="4">${d?esc(corrDay(is[0].at)):"No date"} <span class="muted">· ${plural(is.length,"correction")}</span></th></tr>`
-    +is.map(x=>{const s=S.P[x.u],g=GR.find(z=>z.id===x.gid),ic=ckI(x.k);
-      return `<tr data-cn="${esc(corrFold(s?fullName(s)+" "+name(s):""))}"><td class="ctd"><button class="chip mini cchip" data-do="corropen" data-u="${x.u}" data-a="${esc(x.aid)}" data-s="${esc(x.step)}" data-k="${x.k}" title="Open what the student got${x.est?" (💶 an estimate: this was before the cost was saved)":""}">${x.at&&!x.approx?esc(hm(x.at)):"Open"}${x.eur!=null?` · 💶 ${eurTx(x.eur,x.est)}`:""}</button></td>`
-        +`<td class="ctn"><b>${s?name(s):"?"}</b></td><td class="ctg">${esc(g?g.name:"")}</td>`
-        +`<td>${ic[0]} <b>${esc(x.k==="answer"?"Comment on "+(x.name||""):x.name||ic[1])}</b><br><small class="muted">${esc(ic[1])}${x.note?" · "+esc(x.note):""} · ${esc(actTitle(x.aid))}</small></td></tr>`}).join("")+`</tbody>`).join("");
-  return `<div class="wrap ctw"><table class="ctab cbd"><thead><tr><th>Time</th><th>Student</th><th>Course</th><th>Task</th></tr></thead>${body}</table></div>`}
-function corrTable(L,empty){if(!L.length)return `<p class="muted">${empty}</p>`;if(S.corrSort!=="stu")return corrByDate(L);
+  W=(W||[]).slice().sort((p,q)=>(p.at||0)-(q.at||0));const nx=corrNext();
+  const top=W.length?`<tbody class="cdy cwait"><tr class="cdh"><th colspan="5">⏳ Waiting to be corrected <span class="muted">· ${plural(W.length,"piece")} · next correction ${nx?esc(nx.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})):"on the next weekday"}, about 17:43 · time = when it was handed in</span></th></tr>`+W.map(x=>corrRow(x,hm)).join("")+`</tbody>`:"";
+  const body=Object.entries(days).map(([d,is])=>`<tbody class="cdy"><tr class="cdh"><th colspan="5">${d?esc(corrDay(is[0].at)):"No date"} <span class="muted">· ${plural(is.length,"correction")}</span></th></tr>`
+    +is.map(x=>corrRow(x,hm)).join("")+`</tbody>`).join("");
+  return `<div class="wrap ctw"><table class="ctab cbd"><thead><tr><th>Time</th><th>Student</th><th>Course</th><th>Task</th><th>Status</th></tr></thead>${top}${body}</table></div>`}
+function corrTable(L,empty,W){W=W||[];if(!L.length&&!W.length)return `<p class="muted">${empty}</p>`;if(S.corrSort!=="stu")return corrByDate(L,W);L=W.map(x=>Object.assign({},x)).concat(L);
   const by={},ord=id=>{const n=cat.findIndex(x=>x.id===id);return n<0?1e4:n},hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   L.forEach(i=>{(by[i.u]=by[i.u]||[]).push(i)});
   const body=Object.values(by).sort((p,q)=>byName(S.P[p[0].u]||{},S.P[q[0].u]||{})).map(is=>{const s=S.P[is[0].u],g=GR.find(x=>x.id===is[0].gid),tk={};
@@ -3269,10 +3296,10 @@ function corrTable(L,empty){if(!L.length)return `<p class="muted">${empty}</p>`;
     return `<tbody data-cn="${esc(corrFold(s?fullName(s)+" "+name(s):""))}">`+ts.map((t,n)=>{t.sort((p,q)=>q.at-p.at);const i=t[0],ic=ckI(i.k);
       return `<tr>${n?"":`<td class="ctn" rowspan="${ts.length}"><b>${s?name(s):"?"}</b>${is.length>1?`<br><small class="muted">${plural(is.length,"correction")}</small>`:""}</td><td class="ctg" rowspan="${ts.length}">${esc(g?g.name:"")}</td>`}`
         +`<td>${ic[0]} <b>${esc(i.k==="answer"?"Comment on "+(i.name||""):i.name||ic[1])}</b><br><small class="muted">${esc(ic[1])}${i.note?" · "+esc(i.note):""} · ${esc(actTitle(i.aid))}</small></td>`
-        +`<td class="ctd">${t.map(x=>`<button class="chip mini cchip" data-do="corropen" data-u="${x.u}" data-a="${esc(x.aid)}" data-s="${esc(x.step)}" data-k="${x.k}" title="Open what the student got${x.est?" (💶 an estimate: this was before the cost was saved)":""}">${x.at?esc(new Date(x.at).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}))+(x.approx?"":" · "+hm(x.at)):"?"}${x.eur!=null?` · 💶 ${eurTx(x.eur,x.est)}`:""}</button>`).join("")}</td></tr>`}).join("")+`</tbody>`}).join("");
-  return `<div class="wrap ctw"><table class="ctab"><thead><tr><th>Student</th><th>Course</th><th>Task</th><th>Day</th></tr></thead>${body}</table></div>`}
-const corrHead=(t,L)=>{const E=L.filter(i=>i.eur!=null),sum=E.reduce((a,i)=>a+i.eur,0);
-  return `<div class="chead"><h2 style="margin:0">${t}</h2><span class="muted">${L.length?plural(new Set(L.map(i=>i.u)).size,"student")+" · "+plural(L.length,"correction"):""}${E.length?` · 💶 <b>${eurTx(sum,E.some(i=>i.est))}</b> in all`:""}</span></div>`};
+        +`<td class="ctd">${t.map(x=>{const cs=corrSt(x);return `<button class="chip mini cchip cs-${cs[0]}" data-do="corropen" data-u="${x.u}" data-a="${esc(x.aid)}" data-s="${esc(x.step)}" data-k="${x.k}" title="${esc(cs[1]+(cs[2]?" · "+cs[2]:""))}${x.est?" (💶 an estimate: this was before the cost was saved)":""}">${esc(cs[1].split(" ")[0])} ${x.wait?"handed in ":""}${x.at?esc(new Date(x.at).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}))+(x.approx?"":" · "+hm(x.at)):"?"}${x.eur!=null?` · 💶 ${eurTx(x.eur,x.est)}`:""}</button>`}).join("")}</td></tr>`}).join("")+`</tbody>`}).join("");
+  return `<div class="wrap ctw"><table class="ctab"><thead><tr><th>Student</th><th>Course</th><th>Task</th><th>Day and status</th></tr></thead>${body}</table></div>`}
+const corrHead=(t,L,W)=>{const E=L.filter(i=>i.eur!=null),sum=E.reduce((a,i)=>a+i.eur,0),n=(W||[]).length;
+  return `<div class="chead"><h2 style="margin:0">${t}</h2><span class="muted">${n?`<b class="cstat wait">⏳ ${plural(n,"piece")} waiting</b> · `:""}${L.length?plural(new Set(L.map(i=>i.u)).size,"student")+" · "+plural(L.length,"correction"):""}${E.length?` · 💶 <b>${eurTx(sum,E.some(i=>i.est))}</b> in all`:""}</span></div>`};
 // the next scheduled run: every weekday at 17:43 (Madrid time; Roger, 24 Nov 2026: "I want the corrections on weekdays at 17:33", then saved 17:43; it was 15:13)
 // what the asked card says: started at once by the school script (fd), or why not and what to do
 function corrAskMsg(st,RUN){const e=(CORR.start||{}).error||((S.D.mk||{}).request||{}).err,why=e==="no task token"?"the task's token is not in your school script yet"
@@ -3336,10 +3363,13 @@ function corrPage(){
     +(you.length?`<h3>⚠️ Waiting for you: ${you.length===1?"1 possible copy":you.length+" possible copies"}</h3><p class="muted">Beltran does not correct these: check each one (Accept or Redo). They are also in each group's To do and in <a href="#" data-do="tab" data-g="flg">🚩 Possible problems</a>.</p>${corrLines(you)}`:"")+`</div>`);
   // the two tables: Gemini's corrections and Claude's, by student › task › day
   const Gm=corrScan().gem.concat(corrFpGem()).filter(gf);setTimeout(corrFind);
-  const gemB=`<div class="box">${corrHead("🔷 Roig's corrections",Gm)}<p class="muted">Speaking recordings Roig transcribed, with its notes on the task and pronunciation, and final product videos it drafted on the rubric. 💶 is what each one cost (≈ an estimate for the older ones). Click a day to open it.</p>`
+  // ⏳ the pieces waiting for the next run go on top of Beltran's table, with the rest's status beside each row (Roger, 1 Dec 2026)
+  const Wt=chk?[]:now.map(i=>Object.assign({wait:true},i)),
+    corrKey=`<p class="ckey"><span class="cstat wait">⏳ Waiting</span> not corrected yet · <span class="cstat hold">🕗 Not sent yet</span> corrected, the student sees it at 17:00 · <span class="cstat sent">📨 Sent</span> the student can see it · <span class="cstat you">👉 Waiting for you</span></p>`;
+  const gemB=`<div class="box">${corrHead("🔷 Roig's corrections",Gm)}<p class="muted">Speaking recordings Roig transcribed, with its notes on the task and pronunciation, and final product videos it drafted on the rubric. 💶 is what each one cost (≈ an estimate for the older ones). Click a time to open it.</p>${corrKey}`
     +corrTable(Gm,`Nothing from Roig yet${S.corrG==="all"?"":" in this group"}.`)+`</div>`;
-  const claB=`<div class="box">${corrHead("✏️ Beltran's corrections",Dn)}<p class="muted">Writings, transcripts, reflections and marked steps corrected every weekday afternoon (or when you asked), comments answered, work sent back to redo and possible copies. Click a day to see the correction the student got. <a href="#" data-do="tab" data-g="flg">🚩 Possible problems</a> shows only what to keep an eye on.</p>`
-    +corrTable(Dn,`No corrections yet${S.corrG==="all"?"":" in this group"}.`)+`</div>`;
+  const claB=`<div class="box">${corrHead("✏️ Beltran's corrections",Dn,Wt)}<p class="muted">Writings, transcripts, reflections and marked steps corrected every weekday afternoon (or when you asked), comments answered, work sent back to redo and possible copies. Click a time to see the correction the student got. <a href="#" data-do="tab" data-g="flg">🚩 Possible problems</a> shows only what to keep an eye on.</p>${corrKey}`
+    +corrTable(Dn,`No corrections yet${S.corrG==="all"?"":" in this group"}.`,Wt)+`</div>`;
   const infoB=`<div class="box">${fold("corrinfo","ⓘ What runs on its own and what needs Beltran",`
     <h3>Works on its own</h3><p>The whole site: sign-in, saving answers, every activity that marks itself, checkpoints, games, class mode and full screen, this dashboard, marks and levels, announcements, homework and the calendar feed. The emails (problem alerts, your Saturday summary, the students' Sunday email) are sent by a free GitHub Action through your school's Apps Script.</p>
     <h3>Needs Beltran (scheduled tasks)</h3><ul>
