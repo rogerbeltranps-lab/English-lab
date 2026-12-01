@@ -27,3 +27,5 @@ jobs:
       - run: node tools/hand-tick/check.mjs
       # 🧭 the teacher's menu on Practise and Flashcards, also in the class tab once class mode has stopped (Roger, 30 Nov 2026)
       - run: node tools/teacher-menu/check.mjs
+      # 🧭 the "tends to" trial: the level that holds most of the weight wins, not the level of the average (Roger, 30 Nov 2026)
+      - run: node tools/trend/check.mjs

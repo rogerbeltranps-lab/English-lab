@@ -145,8 +145,12 @@
         var soft = function (sl, tl) { return mm(q, sl, tl).catch(function () { return null; }); };
         if (M.m) return Promise.all([soft('en', 'ca'), MODE === 'en-ca' ? null : soft('ca', 'en')]).then(function (x) { return { dir: 'en', main: x[0] ? x[0].main : '', more: x[0] ? x[0].more : [], pos: '', m: M.m, alt: x[1] && norm(x[1].main) !== norm(x[0] ? x[0].main : '') ? x[1] : null }; });
         if (MODE === 'en-ca') { if (M.ok) return { none: true }; throw 'unreachable'; }
-        return mm(q, 'ca', 'en').then(function (x) { return x ? { dir: 'ca', main: x.main, more: x.more, pos: '' } : { none: true }; },
-          function () { if (M.ok) return { none: true }; throw 'unreachable'; });
+        // Catalan first; a word MyMemory gives back unchanged may be Spanish (Roger, 1 Dec 2026: "when I write sth in catalan or spanish it should translate it into English!")
+        var toEn = function (x) { return x ? { dir: 'ca', main: x.main, more: x.more, pos: '' } : null; };
+        return mm(q, 'ca', 'en').then(toEn, function () { return undefined; }).then(function (x) {
+          if (x) return x;
+          return mm(q, 'es', 'en').then(function (y) { return toEn(y) || { none: true }; }, function () { if (x === null || M.ok) return { none: true }; throw 'unreachable'; });
+        });
       });
     }).then(function (r) { r.mean = mean; return r; });
   }
@@ -403,7 +407,7 @@
   }
   function head() {
     return '<div class="eldict-h"><span>🔍 ' + t('Diccionari', 'Dictionary') + '</span><button type="button" class="eldict-x" aria-label="' + t('Tanca', 'Close') + '">✕</button></div>'
-      + '<form class="eldict-f" autocomplete="off"><input type="search" maxlength="60" spellcheck="false" placeholder="' + esc(MODE === 'en-ca' ? t('Escriu una paraula en anglès', 'Type an English word') : t('Paraula en anglès o en català', 'A word in English or Catalan')) + '"><button type="submit">' + t('Busca', 'Look up') + '</button></form>'
+      + '<form class="eldict-f" autocomplete="off"><input type="search" maxlength="' + (DECK ? 120 : 60) + '" spellcheck="false" placeholder="' + esc(MODE === 'en-ca' ? t('Escriu una paraula en anglès', 'Type an English word') : DECK ? t('Paraula o frase en anglès, català o castellà', 'A word or sentence in English, Catalan or Spanish') : t('Paraula en anglès o en català', 'A word in English or Catalan')) + '"><button type="submit">' + t('Busca', 'Look up') + '</button></form>'
       + '<div class="eldict-tip dbl">' + t('Consell: fes doble clic a qualsevol paraula de la pàgina.', 'Tip: double-click any word on the page.') + '</div><div class="eldict-b" aria-live="polite"></div>';
   }
   function open(q) {
@@ -438,7 +442,9 @@
     if (!q) { showRecent(); return; }
     // phrasal verbs and expressions (Roger, 12 Nov 2026): up to 4 words online; longer expressions only when they are on the LS's list
     var nw = q.split(' ').length, long = msg(t('Només paraules o expressions curtes (fins a 4 paraules). Per a frases senceres, busca-hi les paraules una a una.', 'Only words, phrasal verbs or short expressions (up to 4 words). For a whole sentence, look up its words one by one.'), true);
-    if (nw > 6 || q.length > 60) { out.innerHTML = long; return; }
+    // a class deck on the projector (Roger, 1 Dec 2026): a short sentence in Catalan or Spanish is translated into English too (up to 12 words)
+    if (DECK) { if (nw > 12 || q.length > 120) { out.innerHTML = msg(t('Fins a 12 paraules.', 'Up to 12 words.'), true); return; } }
+    else if (nw > 6 || q.length > 60) { out.innerHTML = long; return; }
     var my = ++seq; out.innerHTML = '<div class="eldict-tip" style="padding:10px 2px">' + t('Buscant…', 'Looking up…') + '</div>';
     loaded.then(function () {
       if (my !== seq) return;
@@ -451,7 +457,7 @@
       });
       if (hidden && !html) { out.innerHTML = tryIt(); wire(); return; }   // its English is an answer here: no online look-up either
       var exact = hits.some(function (h) { return h.s >= 4; });
-      if (nw > 4) { out.innerHTML = exact ? html : long; wire(); return; }
+      if (nw > 4 && !DECK) { out.innerHTML = exact ? html : long; wire(); return; }
       if (MODE === 'ls') { out.innerHTML = html || msg(t('Aquesta paraula no és al vocabulari d’aquesta LS.', 'This word isn’t in this LS’s vocabulary.')); wire(); return; }
       if (hidden) { out.innerHTML = html; wire(); return; }
       if (html && exact) { out.innerHTML = html + '<button type="button" class="eldict-more" data-q="' + esc(q) + '">🌐 ' + t('Més significats', 'More meanings') + '</button>'; wire(); return; }
