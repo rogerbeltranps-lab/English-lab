@@ -1442,10 +1442,18 @@ function lpBox(ls,grp){
 // is locked for the group opens it first. No release is needed after class: full screen and class mode both end with the class.
 const cmOf=gid=>{const x=FSW.g===gid&&FSW.x&&FSW.x.go;return elCmOn(x)?x:null};
 // where class mode starts: the page of the group's class session (its first learning path), else its current LS's home page
+// the first learning path tab on the Time plan agenda for that class day (the same list 📋 Today shows), before the older session lines:
+// a line such as "Final product …" matched the old final product page instead of the planned one (Roger, 1 Dec 2026, 🧪 Try, 4ESO B)
+function cmAgFirst(gid,d){const g=GR.find(x=>x.id===gid);if(!g||!d||!window.elAgendaOf)return null;
+  for(const l of EL_LS.filter(l=>l.course===g.course&&!/-my-real-routine$/.test(l.id))){const ag=elAgendaOf(S.D.ls[l.id],gid);
+    for(const it of ((ag&&ag.days)||{})[d]||[]){if(it==="self"||/^note:/.test(it))continue;const i=it.indexOf("#"),p=i<0?"":it.slice(i+1);if(/^game:/.test(p))continue;
+      const a=byId(i<0?it:it.slice(0,i));if(a&&a.path)return {href:a.path,ls:l.id,a:a.id}}}
+  return null}
 function cmTarget(gid){const c=nextClass(gid),y=sessOf(gid,c&&c.date);
   // 📝 the exam day on the Time plan of an LS with a web exam: class mode opens the exam (the class tab turns exam mode on there, every
   // student of the group is taken to it and waits for ▶ Start; Roger, 17 Nov 2026: "when I go class mode they should all go to the exam")
   {const n=ELWeek.now(gid),d=(c&&c.date)||ELWeek.today(),w=n&&n.p&&n.gi>=0&&ELWeek.exam(n.p,n.gi)===d&&(exOf(n.ls)||{}).web;if(w&&w.page)return {href:w.page,ls:n.ls}}
+  {const f=cmAgFirst(gid,(c&&c.date)||ELWeek.today());if(f)return f}
   if(y){const a=((dayTabs(y.x,y.l)[0]||lineActs(y.x,y.l)[0])||[])[0];if(a)return {href:a.path,ls:y.x.ls,a:a.id}}
   const n=ELWeek.now(gid),l=n&&EL_LS.find(z=>z.id===n.ls);return {href:l?l.course+"/"+l.id.slice(l.course.length+1)+"/index.html":"index.html"}}
 function cmStart(gid,href,ls,aid,p,tr){const now=Date.now(),until=elClassEnd(gid,now)||now+70*60e3,t=href?{href,ls,a:aid}:cmTarget(gid),a=t.a&&byId(t.a);
