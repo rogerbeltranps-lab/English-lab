@@ -42,10 +42,12 @@ const want=v=>{try{sessionStorage.setItem(K,v?"1":"0")}catch(e){}document.docume
 let C=null,box=null,vid=null;
 // 📽 a class slide deck over the class tab (✕ Close or Esc comes back); the class mode bar stays under it
 function slOpen(href){const o=document.getElementById("el-cmsl");if(o)o.remove();const f=document.createElement("div");f.id="el-cmsl";
-  f.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0f2a3a";
-  f.innerHTML=`<iframe title="Presentation" style="width:100%;height:100%;border:0"></iframe><button type="button" style="position:absolute;top:8px;right:10px;font:700 15px system-ui,sans-serif;padding:7px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer;z-index:1">✕ Close</button>`;
-  const fr=f.querySelector("iframe");fr.src=new URL(href,C.root).href;fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};
-  const close=()=>{f.remove();removeEventListener("keydown",k)},k=e=>{if(e.key==="Escape")close()};f.querySelector("button").onclick=close;addEventListener("keydown",k);document.body.append(f)}
+  // ✕ Close sits on its own bar above the deck, never over the deck's own buttons (Roger, 1 Dec 2026: "close is hiding full screen")
+  f.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0f2a3a;display:flex;flex-direction:column";
+  f.innerHTML=`<div style="flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px;font:600 14px system-ui,sans-serif;color:#fff">📽 Presentation · class mode goes on underneath<button type="button" style="font:700 14px system-ui,sans-serif;padding:5px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer">✕ Close</button></div><iframe title="Presentation" style="flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff"></iframe>`;
+  const close=()=>{f.remove();removeEventListener("keydown",k)},k=e=>{if(e.key==="Escape")close()};
+  // the deck's own ← (Back to Practise) comes back to class mode here (Roger, 1 Dec 2026: "it should be back to classmode")
+  const fr=f.querySelector("iframe");fr.src=new URL(href,C.root).href;fr.onload=()=>{try{fr.contentDocument.querySelectorAll("a.back-lab").forEach(a=>{a.title="Back to class mode";a.setAttribute("aria-label","Back to class mode");a.removeAttribute("href");a.style.cursor="pointer";a.onclick=e=>{e.preventDefault();close()}});fr.contentWindow.focus()}catch(e){}};f.querySelector("button").onclick=close;addEventListener("keydown",k);document.body.append(f)}
 function load(src,has){return has()?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=new URL(src,C.root).href;s.onload=s.onerror=r;document.head.append(s)})}
 const byId=id=>(window.EL_CATALOG||[]).find(a=>a.id===id);
 const secs=a=>((window.EL_SECTIONS||{})[a.id]||[]);
