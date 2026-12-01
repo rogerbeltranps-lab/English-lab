@@ -1197,6 +1197,11 @@ const wrCell=(u,a,k)=>{const w=wrState(u,a,k);return (w?`<br><small class="wr ${
 const EN=(c,e)=>e,corrBox='margin:8px 0;padding:12px 14px;border:2px solid #16a34a;border-radius:14px;background:#f0fdf4;color:#0f172a;font:15px/1.5 system-ui,sans-serif';
 // 🕗 a correction Beltran saved but students see only from fbGo[step] (weekdays from 17:00, Roger 24 Nov 2026), with 📨 Show it now
 const fbHold=(u,aid,step,x)=>{const g=tms(((x||{}).fbGo||{})[step]);return g>Date.now()?`<p class="pbhold">🕗 Not shown yet: the student sees it at ${goWhen(g)} (Beltran's corrections reach students on weekdays from 17:00).<button class="g" data-do="fbnow" data-u="${u}" data-a="${esc(aid)}" data-s="${esc(step)}">📨 Show it now</button></p>`:""};
+// 🤖 Correct with Beltran (Roger, 1 Dec 2026: "I need a button to say correct with beltran", in a hand-in with no correction yet): starts
+// Beltran's correction run now (the same as ✏️ Correct everything waiting now, settings/marking.request), so this piece, and everything
+// else waiting, is corrected within a few minutes instead of at 17:43. While the run is asked or running, the button says so.
+const bwBtn=()=>{const st=corrState();return st.s==="asked"||st.s==="running"?`<span class="cask">✓ ${st.s==="running"?"Beltran is correcting now":"Asked: Beltran starts within a few minutes"}</span>`
+  :`<button class="g" data-do="corrask1" title="Beltran corrects it now, with everything else waiting. It starts within a few minutes; then 📨 Show it now lets the student see it before 17:00">🤖 Correct with Beltran</button>`};
 function wrOpen(u,aid,step){const a=byId(aid),s=S.P[u];if(!a||!s)return;const x=res(u,aid),fl=(x.flags||{})[step];
   if(fl&&fl.why&&!fl.done)return cpOpen(u,aid,step);
   redraw=()=>wrOpen(u,aid,step);   // drawn again after Send answer / Update Claude's answer / No reply needed (cmtBox)
@@ -1224,10 +1229,10 @@ function wrOpen(u,aid,step){const a=byId(aid),s=S.P[u];if(!a||!s)return;const x=
     ${lv.length?`<p>${lv.map(([c,l])=>`${cpill(c)} <b style="color:${LVCOL[l]}">${l}</b>`).join(" ")}</p>`:""}
     ${t?(old?`<p><b>📨 New version</b> (not corrected yet)</p>${more(f)}<p><b>✏️ Correction of the previous version</b></p>`:`<p><b>${fs==="redo"?"↺ Message sent":(x.fbWho||{})[step]==="teacher"?"✏️ Your correction, sent":"✏️ Correction sent"}</b> <small class="muted">(the student sees it at the top of this step)</small></p>`)+fbHold(u,aid,step,x)+`<div id="wrfix" style="${corrBox}"></div>`+(old?"":more(rich?f.slice(1):f))
       :lv.length?`<p><b>Handed in</b> <small class="muted">(marked with a level, no written comment)</small></p>${more(f)}`
-      :`<p><b>Handed in</b> <small class="muted">(no correction yet: Beltran corrects it in the next afternoon run, weekdays)</small></p>${more(f)}`}
+      :`<p><b>Handed in</b> <small class="muted">(no correction yet: Beltran corrects it in the next afternoon run, weekdays, or now with 🤖 Correct with Beltran)</small></p>${more(f)}`}
     ${(h=>h&&(ELMark.q(h)||cmtCa(x,h,step))?`<div class="hand" style="border-left:4px solid #2563eb">${cmtBox(u,a,step,h,true)}</div>`:"")(((pstate(u,a)||{}).steps||{})[step])}
     ${canBack?backBox(u,aid,step,orig):""}
-    ${f.length&&!mo?`<div id="fxhost"></div><div class="row" id="fxrow" style="justify-content:flex-start"><button data-do="fixopen" data-u="${u}" data-a="${esc(aid)}" data-s="${esc(step)}" title="Underline the mistakes, change the corrections, the feedback and the level">✏️ Correct it${t?" (change the correction)":""}</button></div>`:""}
+    ${f.length&&!mo?`<div id="fxhost"></div><div class="row" id="fxrow" style="justify-content:flex-start"><button data-do="fixopen" data-u="${u}" data-a="${esc(aid)}" data-s="${esc(step)}" title="Underline the mistakes, change the corrections, the feedback and the level">✏️ Correct it${t?" (change the correction)":""}</button>${(!t&&!lv.length)||old?bwBtn():""}</div>`:""}
     <div class="row" style="justify-content:flex-start"><button class="g" data-do="cell" data-u="${u}" data-a="${esc(aid)}">All their work in this learning path</button></div>`,true);
   if(t)writing($("#wrfix"),t,EN,old||!rich?"":orig)}
 // ✏️ Correct it (Roger, 24 Nov 2026: "I underline the sentences that are wrong, and the system suggests a correction and why. I change
@@ -8516,7 +8521,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     incmap:()=>{const cur=incMapNow()[k.p]||[],nx=cur.includes(k.k)?cur.filter(x=>x!==k.k):EL_INC_ADAPT.map(a=>a[0]).filter(x=>x===k.k||cur.includes(x));quick(api.incMap(k.p,nx))},
     incmapreset:()=>{if(confirm("Go back to the suggested table? Your own changes to it are taken away. No student changes."))quick(api.incMap(null))},flgopen:()=>flgOpen(k),flgcp:()=>{const a=byId(k.a);if(a){S.ls=a.ls;cpDlg(k.u,a)}},flgex:()=>flgExOpen(k),flgexload:()=>flgExLoad(),
     flgjump:()=>{e.preventDefault();const x=document.getElementById(k.id);if(x){if(k.id==="fldone"){const d=x.querySelector("details");if(d)d.open=true}x.scrollIntoView({behavior:"smooth",block:"start"})}},corrv:()=>{S.corrV=k.v;render()},corrmore:()=>{S.corrN+=6;render()},corropen:()=>corrOpen(k),
-    corrask:()=>act(api.mkAsk(true)),corrcancel:()=>act(api.mkAsk(false)),
+    corrask:()=>act(api.mkAsk(true)),corrask1:()=>{t.disabled=true;t.textContent="⏳ Asking Beltran…";act(api.mkAsk(true)).then(()=>{if(redraw&&$("#dlg").open)redraw()})},corrcancel:()=>act(api.mkAsk(false)),
     corrsort:()=>{S.corrSort=k.v==="stu"?"stu":"date";try{localStorage.setItem("el_t_corrsort",S.corrSort)}catch(e){}render()},
     corrcheck:()=>{const r=api.mkRead();(r&&r.then?r:Promise.resolve()).then(render,e=>alert("Could not check: "+e.message))},   // one read, never a full load
     sethw:()=>{e.preventDefault();const x=planX(k.ls,k.gid),r=x.p.rows[+k.i];hwOpen(x,noCp(x,k.line.replace(/^\w{3} \d{1,2} · /,"").replace(/\s*· self-study\b/,"")),lineDate(r,k.line)||ELWeek.today(),origOf(x,k.line));
