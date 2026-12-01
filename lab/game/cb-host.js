@@ -214,14 +214,16 @@ async function afterGame(kind){const g=H.g;if(!g||cmBusy)return;
   try{await(kind==="cm"?CA.toClass(g):CA.endClass(g))}catch(e){cmBusy="";quiet=false;H.err="⚠ Not saved: "+e.message;draw()}}
 
 /* ---------- 🎓 back to class mode (as the class game board) ---------- */
-async function backToClass(){const g=cmt()&&cmt().g;if(!g)return;if(H.phase==="play")finish();await saveResults();
-  try{await S.setDoc(S.doc(db,"live",g),{cmBack:Date.now(),on:false,at:S.serverTimestamp()},{merge:true})}catch(e){H.err="⚠ The students were not sent back: "+e.message;draw();return}
+async function backToClass(){const g=cmt()&&cmt().g;if(!g)return;const playing=H.sid&&H.g===g;if(H.phase==="play")finish();await saveResults();
+  if(playing)try{await S.setDoc(S.doc(db,"live",g),{cmBack:Date.now(),on:false,at:S.serverTimestamp()},{merge:true})}catch(e){H.err="⚠ The students were not sent back: "+e.message;draw();return}
   let x=null;try{x=JSON.parse(sessionStorage.getItem("el_cm_last")||"null")}catch(e){}
   Object.assign(H,{g:"",sid:0,phase:"pick"});keep();
   const u=x&&x.u?new URL("../../"+x.u,location.href):new URL(BACK||"../../teacher.html",location.href);if(x&&x.p)u.hash=x.p;location.href=u.href}
 
 /* ---------- screens ---------- */
-const back=()=>cmt()&&cmt().g===H.g&&H.sid?`<button class="btn cm" data-do="cmback">🎓 Back to class mode</button> `:BACK?`<a class="btn ghost" href="${esc(BACK)}">← Learning Path</a> `:"";
+// also before a game starts (choose a game, choose the group): the class tab just goes back to its page (Roger, 1 Dec 2026: "Here I
+// should see go back to Class Mode", on Code Breakers' start screen)
+const back=()=>cmt()&&(!H.sid||cmt().g===H.g)?`<button class="btn cm" data-do="cmback">🎓 Back to class mode</button> `:BACK?`<a class="btn ghost" href="${esc(BACK)}">← Learning Path</a> `:"";
 function top(){return `<div class="top"><span class="pill">📡 ${esc(groupName(H.g))}</span><span class="pill">${EMO} ${Object.keys(H.players).length}</span><span class="pill lpn">${esc(gameName())}</span><span class="sp"></span>
   ${H.err?`<span class="pill" style="background:#b3261e">${esc(H.err)}</span>`:""}<button class="btn ghost" data-do="mute" title="Music and sounds (M)">${G.sound()?"🔊":"🔇"}</button>
   ${H.phase==="play"?`<button class="btn ghost" data-do="more" title="Two more minutes">${SR?"🫧 ":""}+2 min</button>`:""}${H.phase!=="end"?back():""}<button class="btn ghost" data-do="end">${Date.now()-endArm<3000?(H.phase==="play"?"Tap again: end now":"Tap again to close"):"■ End"}</button></div>`}
