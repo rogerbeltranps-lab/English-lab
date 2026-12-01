@@ -2115,11 +2115,13 @@ function cmRead(){try{const o=JSON.parse(sessionStorage.getItem(CM_K)||"null");r
 const cmEnd=()=>{try{sessionStorage.removeItem(CM_K)}catch(e){}};
 // ?elcm=<group>.<until>.g = class mode started again after a class game (lab/game/cm-after.js): the warm-up and 🎙️ card were already shown
 // this class, so they do not open again (Roger, 18 Nov 2026, 4 ESO B, after a game: "the saying was the same")
-(()=>{const sp=new URLSearchParams(location.search),v=sp.get("elcm");if(!v)return;const [g,u,from]=v.split("."),again=from==="g";
-  try{sessionStorage.setItem(CM_K,JSON.stringify({g,s:Date.now(),until:+u||Date.now()+LOCK_MS}));sessionStorage.removeItem(CM_K+"_last");sessionStorage.setItem("el_cm_ag","1");if(!again){sessionStorage.setItem("el_cm_wu","1");sessionStorage.setItem("el_cm_mic","1");sessionStorage.removeItem("el_cm_mic_n")}}catch(e){}   // 📋 today's agenda (and 🎙️ who can't record) shows when class mode starts
-  sp.delete("elcm");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash)})();
+// ?elcmtry=1 = 🧪 Try class mode (Roger, 1 Dec 2026: "Can I try class mode without pulling the students that might be connected now?"): the
+// same class tab, 📋 Today and slides, but nothing is written for the group: students are never moved, nothing goes on the Time plan
+(()=>{const sp=new URLSearchParams(location.search),v=sp.get("elcm");if(!v)return;const [g,u,from]=v.split("."),again=from==="g",tr=sp.get("elcmtry")==="1";
+  try{sessionStorage.setItem(CM_K,JSON.stringify({g,s:Date.now(),until:+u||Date.now()+LOCK_MS,tr}));sessionStorage.removeItem(CM_K+"_last");sessionStorage.setItem("el_cm_ag","1");if(!again){sessionStorage.setItem("el_cm_wu","1");sessionStorage.setItem("el_cm_mic","1");sessionStorage.removeItem("el_cm_mic_n")}}catch(e){}   // 📋 today's agenda (and 🎙️ who can't record) shows when class mode starts
+  sp.delete("elcm");sp.delete("elcmtry");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash)})();
 let cmOn=false;
-function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=true;
+function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=true;const TRY=!!o.tr,noW=async()=>{};
   const gn=((window.EL_GROUPS||[]).find(x=>x.id===o.g)||{}).name||o.g,hm=t=>new Date(t).toTimeString().slice(0,5);
   const rel=()=>location.pathname.slice(ROOT.pathname.length)||"index.html";
   const state=()=>{const t=document.querySelector(".tab.active[data-panel]"),a=(window.EL_CATALOG||[]).find(y=>y.id===actId);
@@ -2129,7 +2131,7 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   try{last=JSON.parse(sessionStorage.getItem(CM_K+"_last")||"null")}catch(e){}
   // 📋 Today (el-cm-agenda.js): the group's class day from the Time plan agenda, clickable; open when class mode starts and on every next
   // page until it is closed (Roger, 7 Nov 2026: "in class mode, I should have the day of the agenda so that I can click it")
-  const agLoad=()=>agM?Promise.resolve(agM):import(new URL("shared/js/el-cm-agenda.js",ROOT).href).then(m=>{agM=m;m.setup({db,doc,setDoc,getDoc,getDocs,collection,query,where,deleteField:FBM[2].deleteField,serverTimestamp,lsInfo,root:ROOT,g:o.g,gname:gn,s:o.s,token:()=>user.getIdToken(),tester:e=>TESTERS.includes(e)});return m});
+  const agLoad=()=>agM?Promise.resolve(agM):import(new URL("shared/js/el-cm-agenda.js",ROOT).href).then(m=>{agM=m;m.setup({db,doc,setDoc:TRY?noW:setDoc,getDoc,getDocs,collection,query,where,deleteField:FBM[2].deleteField,serverTimestamp,lsInfo,root:ROOT,g:o.g,gname:gn,s:o.s,dry:TRY,token:()=>user.getIdToken(),tester:e=>TESTERS.includes(e)});return m});
   const agToggle=()=>agLoad().then(m=>m.isOpen()?m.close():m.open()).catch(e=>console.warn("agenda",e));
   // today's steps and the 👥 ones (el-cm-agenda.js plan) go with every move; the module loads at once, the panel shown or not
   agLoad().then(m=>m.init()).catch(e=>console.warn("agenda",e));
@@ -2140,14 +2142,14 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   // someone pressed 🎙️ I can't record; the 🎙️ n button on the chip below opens it again
   const micN=()=>{try{return +sessionStorage.getItem("el_cm_mic_n")||0}catch(e){return 0}};
   const micShow=names=>import(new URL("shared/js/el-mic-help.js",ROOT).href).then(m=>m.show({db,collection,getDocs,doc,deleteDoc,g:o.g,gname:gn,onCount:()=>draw()},names)).catch(e=>console.warn("mic help",e));
-  try{if(sessionStorage.getItem("el_cm_mic")==="1"){sessionStorage.removeItem("el_cm_mic");micShow(false)}}catch(e){}
+  try{if(sessionStorage.getItem("el_cm_mic")==="1"){sessionStorage.removeItem("el_cm_mic");if(!TRY)micShow(false)}}catch(e){}
   const key=x=>x.u+"#"+x.p+"|"+JSON.stringify(x.ps||[])+"|"+(x.vis||[]).join(",")+"|"+(x.ff||[]).join(",");
   // ✅ Correct (Roger, 12 Nov 2026: correct the reading with the whole class, every level): on a Reading or Reading log tab of an LS2-on
   // learning path, shared/correct/ over this tab (shared/correct/open.js); the students stay on the tab, nothing is sent
   let crM=null;const crLoad=()=>crM?Promise.resolve(crM):import(new URL("shared/correct/open.js",ROOT).href).then(m=>crM=m);
   const crRe=/^[24]eso\/(?!my-real-routine\/)[a-z0-9-]+\/[a-z0-9-]+\.html$/;
   const crHere=()=>{const x=state();return crRe.test(x.u)&&(x.p==="read"||x.p==="log"||(window.elIsGrammar?elIsGrammar(x.p):x.p==="grammar")&&(window.EL_CORRECT_GRAMMAR||[]).includes(x.u.replace(/\.html$/,"")))};   // 📘 grammar: LS2 LP3 first
-  const crOpen=()=>crLoad().then(m=>{const x=state(),r=m.readingOf(x.u,x.p);if(r)m.openCorrect(ROOT,Object.assign({tab:x.p,g:o.g},r))}).catch(e=>console.warn("correct",e));
+  const crOpen=()=>crLoad().then(m=>{const x=state(),r=m.readingOf(x.u,x.p);if(r)m.openCorrect(ROOT,Object.assign({tab:x.p,g:TRY?"":o.g},r))}).catch(e=>console.warn("correct",e));
   // 👥 who is in the class, on every page this tab goes to and over ✅ Correct together (fsPanel; Roger, 13 Nov 2026)
   const FPc=fsPanel(()=>o.g,()=>FPc.float(),()=>cmOn);FPc.watch();
   function quit(why){clearInterval(iv);if(stop)stop();cmEnd();cmOn=false;FPc.stop();if(agM)agM.close();document.documentElement.classList.remove("elcmon");   // the class tab drops its left column (el-catalog.js)
@@ -2155,7 +2157,7 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   // ⏹ Stop: first the end-of-class window (✔ Finished / ⏭ Next class / 🏠 Homework for today's steps, el-cm-agenda.js wrapUp; Roger, 12 Nov
   // 2026), then the students are let go. ↩ Back to class keeps class mode on.
   let ending=false;
-  async function stopNow(){if(ending)return;ending=true;let r="none";try{const m=await agLoad();r=await m.wrapUp(true)}catch(e){console.warn("class mode",e)}ending=false;
+  async function stopNow(){if(TRY)return quit("the try ended · nothing was sent or saved");if(ending)return;ending=true;let r="none";try{const m=await agLoad();r=await m.wrapUp(true)}catch(e){console.warn("class mode",e)}ending=false;
     if(r==="back")return;setDoc(doc(db,"live",o.g),{go:null,fs:null},{merge:true}).then(()=>examEndIdle(o.g)).catch(x=>console.warn("class mode",x));quit(r==="saved"?"stopped · saved on your Time plan":"stopped")}
   // class mode puts the group in full screen until it stops (Roger, 7 Nov 2026: "only when I go class mode outside my schedule … then I
   // press end class mode and I don't need that button"): the first move of this class mode also writes live/{group}.fs; Stop clears it
@@ -2163,16 +2165,17 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   async function send(x){const now=Date.now(),go=Object.assign({cm:true,at:now,s:o.s,lock:true,until:o.until},x);last=x;
     let fsK=null;try{fsK=sessionStorage.getItem(CM_K+"_fs")}catch(e){}const w={go};if(fsK!==String(o.s))w.fs={on:true,at:now,until:o.until,cm:o.s};
     try{sessionStorage.setItem(CM_K+"_last",JSON.stringify(x))}catch(e){}
+    if(TRY){draw();if(agM)agM.refresh();return}   // 🧪 a try: students are never moved
     try{await setDoc(doc(db,"live",o.g),w,{merge:true});if(w.fs)try{sessionStorage.setItem(CM_K+"_fs",String(o.s))}catch(e){}draw();if(agM)agM.refresh()}catch(e){console.warn("class mode",e);last=null;draw("✗ Not sent: "+(e.code||e.message||e))}}
   function draw(err){if(!chip){chip=document.createElement("div");chip.id="el-cmchip";
       chip.style.cssText="position:fixed;left:12px;bottom:12px;z-index:2147481500;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px);padding:8px 10px 8px 14px;border-radius:999px;background:#4338ca;color:#fff;font:700 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)";
       chip.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ag)return agToggle();if(b.dataset.wu)return agLoad().then(m=>m.warmOpen()).catch(e=>console.warn("warm-up",e));if(b.dataset.mic)return micShow(true);if(b.dataset.cr)return crOpen();stopNow()};document.body.append(chip)}
-    chip.innerHTML='<span>🎓 Class mode · '+gn+' follows this tab · until '+hm(o.until)+(err?' · '+String(err).replace(/</g,"&lt;"):'')+'</span><button data-ag="1" title="Today\'s class on your Time plan: click a tab to go there with the class" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer">📋 Today</button>'+'<button data-wu="1" title="The warm-up game again (it goes on with the same game)" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer">🔥 Warm-up</button>'+(micN()?'<button data-mic="1" title="Students of '+gn+' who pressed I can\'t record on a speaking step" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#c2410c;color:#fff;font:800 13px system-ui;cursor:pointer">🎙️ '+micN()+'</button>':'')+(crHere()?'<button data-cr="1" title="'+(state().p==="grammar"?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence (the students stay here)":"Work through this reading with the whole class on the projector: every level at once, question by question (the students stay here)")+'" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer;white-space:nowrap">🙌 Work it out</button>':'')+'<button style="border:0;border-radius:999px;padding:5px 12px;background:#fff;color:#4338ca;font:800 13px system-ui;cursor:pointer">⏹ Stop</button>'}
+    chip.innerHTML='<span>'+(TRY?'🧪 Trying class mode · '+gn+' is NOT moved · nothing is saved':'🎓 Class mode · '+gn+' follows this tab · until '+hm(o.until))+(err?' · '+String(err).replace(/</g,"&lt;"):'')+'</span><button data-ag="1" title="Today\'s class on your Time plan: click a tab to go there with the class" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer">📋 Today</button>'+'<button data-wu="1" title="The warm-up game again (it goes on with the same game)" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer">🔥 Warm-up</button>'+(micN()?'<button data-mic="1" title="Students of '+gn+' who pressed I can\'t record on a speaking step" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#c2410c;color:#fff;font:800 13px system-ui;cursor:pointer">🎙️ '+micN()+'</button>':'')+(crHere()?'<button data-cr="1" title="'+(state().p==="grammar"?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence (the students stay here)":"Work through this reading with the whole class on the projector: every level at once, question by question (the students stay here)")+'" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer;white-space:nowrap">🙌 Work it out</button>':'')+'<button style="border:0;border-radius:999px;padding:5px 12px;background:#fff;color:#4338ca;font:800 13px system-ui;cursor:pointer">⏹ Stop</button>'}
   draw();
   try{if(sessionStorage.getItem("el_cm_ag")==="1")agToggle()}catch(e){}
   // stopped from the dashboard or another class tab started later
-  stop=onSnapshot(doc(db,"live",o.g),s=>{const g=s.exists()?s.data().go:null;if(s.metadata.hasPendingWrites||!last)return;if(!g||!g.cm||g.s!==o.s)quit(g&&g.cm?"another tab took over":"stopped")},e=>console.warn("class mode",e));
-  const iv=setInterval(()=>{if(!cmRead()){quit("the class is over");examEndIdle(o.g);if(agM&&!ending){ending=true;agM.wrapUp(false).catch(e=>console.warn("class mode",e))}return}
+  if(!TRY)stop=onSnapshot(doc(db,"live",o.g),s=>{const g=s.exists()?s.data().go:null;if(s.metadata.hasPendingWrites||!last)return;if(!g||!g.cm||g.s!==o.s)quit(g&&g.cm?"another tab took over":"stopped")},e=>console.warn("class mode",e));
+  const iv=setInterval(()=>{if(!cmRead()){quit("the class is over");if(TRY)return;examEndIdle(o.g);if(agM&&!ending){ending=true;agM.wrapUp(false).catch(e=>console.warn("class mode",e))}return}
     const pl=agM&&agM.plan?agM.plan():null;
     // only today's steps on this page for the class tab too: a tab now hidden goes to the first one shown
     if(pl&&cmTabs(pl.vis,[])){const at=document.querySelector(".tab.active[data-panel]");if(at&&at.classList.contains("el-cm-hide")){const f=[...document.querySelectorAll(".tab[data-panel]")].find(t=>!t.classList.contains("el-cm-hide")&&!t.classList.contains("el-sec-hide"));if(f)f.click()}}
