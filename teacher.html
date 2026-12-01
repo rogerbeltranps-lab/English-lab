@@ -1454,15 +1454,30 @@ function cmAgFirst(gid,d){const g=GR.find(x=>x.id===gid);if(!g||!d||!window.elAg
     for(const it of ((ag&&ag.days)||{})[d]||[]){if(it==="self"||/^note:/.test(it))continue;const i=it.indexOf("#"),p=i<0?"":it.slice(i+1);if(/^game:/.test(p))continue;
       const a=byId(i<0?it:it.slice(0,i));if(a&&a.path)return {href:a.path,ls:l.id,a:a.id}}}
   return null}
-function cmTarget(gid){const c=nextClass(gid),y=sessOf(gid,c&&c.date);
+// 🧪 Try: Roger chooses the class day it shows (Roger, 1 Dec 2026: "I want to be able to choose the day of classmode in the tester option"):
+// the group's class days from two weeks ago to four weeks ahead, each with what its Time plan agenda holds; the next class is marked
+function cmDayTabs(gid,d){const g=GR.find(x=>x.id===gid),out=[];if(!g||!window.elAgendaOf)return out;
+  for(const l of EL_LS.filter(l=>l.course===g.course&&!/-my-real-routine$/.test(l.id))){const ag=elAgendaOf(S.D.ls[l.id],gid);
+    for(const it of ((ag&&ag.days)||{})[d]||[]){if(it==="self")continue;if(/^note:/.test(it)){out.push(it.slice(5));continue}const i=it.indexOf("#"),p=i<0?"":it.slice(i+1),a=byId(i<0?it:it.slice(0,i));if(!a)continue;
+      out.push(/^game:/.test(p)?"🎮 Game":(p?(((EL_SECTIONS[a.id]||[]).find(z=>z[0]===p)||[])[1]||p):a.title))}}
+  return out}
+function cmTryPick(gid){const g=GR.find(x=>x.id===gid);if(!g)return;const t=ELWeek.today(),c=nextClass(gid),nx=(c&&c.date)||"";
+  const days=ELWeek.classDays?ELWeek.classDays(gid,ELWeek.add(t,-14),ELWeek.add(t,28)):[];
+  const row=d=>{const tb=cmDayTabs(gid,d),past=d<t,on=d===nx;
+    return `<button type="button" class="cmday${on?" on":""}${past?" past":""}" data-do="cmtryday" data-gid="${gid}" data-d="${d}"><b>${esc(ELWeek.date(d))}${d===t?" · today":""}${on?" · next class":""}</b><span>${tb.length?esc(tb.slice(0,4).join(" · "))+(tb.length>4?` · +${tb.length-4}`:""):"Nothing planned yet"}</span></button>`};
+  dlg(`<h3>🧪 Try class mode · ${esc(g.name)}</h3><p class="muted">Choose the class day to try. 📋 Today and the first activity show that day's Time plan. Nothing is sent to students or saved.</p>
+    <style>.cmdays{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.cmday{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;cursor:pointer;font:inherit}.cmday span{font-size:13px;color:#475569}.cmday.on{border:2px solid #2563eb;background:#eff6ff}.cmday.past{opacity:.75}.cmday:hover{background:#f1f5f9}</style>
+    <div class="cmdays">${days.length?days.map(row).join(""):`<p>No class days found on the timetable.</p>`}</div>`);
+  const on=$("#dlgc .cmday.on");if(on)on.scrollIntoView({block:"center"})}
+function cmTarget(gid,day){const c=day?{date:day}:nextClass(gid),y=sessOf(gid,c&&c.date);
   // 📝 the exam day on the Time plan of an LS with a web exam: class mode opens the exam (the class tab turns exam mode on there, every
   // student of the group is taken to it and waits for ▶ Start; Roger, 17 Nov 2026: "when I go class mode they should all go to the exam")
   {const n=ELWeek.now(gid),d=(c&&c.date)||ELWeek.today(),w=n&&n.p&&n.gi>=0&&ELWeek.exam(n.p,n.gi)===d&&(exOf(n.ls)||{}).web;if(w&&w.page)return {href:w.page,ls:n.ls}}
   {const f=cmAgFirst(gid,(c&&c.date)||ELWeek.today());if(f)return f}
   if(y){const a=((dayTabs(y.x,y.l)[0]||lineActs(y.x,y.l)[0])||[])[0];if(a)return {href:a.path,ls:y.x.ls,a:a.id}}
   const n=ELWeek.now(gid),l=n&&EL_LS.find(z=>z.id===n.ls);return {href:l?l.course+"/"+l.id.slice(l.course.length+1)+"/index.html":"index.html"}}
-function cmStart(gid,href,ls,aid,p,tr){const now=Date.now(),until=elClassEnd(gid,now)||now+70*60e3,t=href?{href,ls,a:aid}:cmTarget(gid),a=t.a&&byId(t.a);
-  if(tr){const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);u.searchParams.set("elcmtry","1");u.searchParams.set("elcmback",location.href);if(p)u.hash=p;window.open(u.href,"_blank","noopener");return}   // 🧪 Try: nothing opens or moves for the group
+function cmStart(gid,href,ls,aid,p,tr,day){const now=Date.now(),until=elClassEnd(gid,now)||now+70*60e3,t=href?{href,ls,a:aid}:cmTarget(gid,tr&&day),a=t.a&&byId(t.a);
+  if(tr){const u=new URL(t.href,location.href);u.searchParams.set("elcm",gid+"."+until);u.searchParams.set("elcmtry","1");if(day)u.searchParams.set("elcmday",day);u.searchParams.set("elcmback",location.href);if(p)u.hash=p;window.open(u.href,"_blank","noopener");return}   // 🧪 Try: nothing opens or moves for the group
   if(a&&t.ls&&!/-my-real-routine$/.test(t.ls)){const info=S.D.ls[t.ls]||{},ps=[];   // a locked learning path or tab opens for the group
     if(!elLpOpen(a,info,gid)){const ids=[...acts(t.ls).filter(x=>elLpOpen(x,info,gid)).map(x=>x.id),a.id];ps.push(api.lpOpen(t.ls,gid,ids))}
     if(p&&elSecLocked(a,info,gid).includes(p))ps.push(api.secLock(t.ls,gid,a.id,elSecLocked(a,info,gid).filter(x=>x!==p)));if(ps.length)quick(ps)}
@@ -8583,7 +8598,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
       if(on&&!confirm(`Drop “${a.title}” for ${(GR.find(g=>g.id===k.gid)||{}).name}?\n\nIt will not count in their LS grade, it has no due day (no late reminders) and it is marked “not in the exam”. Students can still open it. You can undo it.`))return;
       $("#dlg").open&&$("#dlg").close();quick(api.planEdit(x.ls,x.gid,"drop:"+a.id,on?{drop:true,at:Date.now()}:null))},
     cmstart:()=>{e.preventDefault();e.stopPropagation();cmStart(k.gid,k.href,k.ls,k.a,k.p)},
-    cmtry:()=>{e.preventDefault();e.stopPropagation();cmStart(k.gid,k.href,k.ls,k.a,k.p,true)},
+    cmtry:()=>{e.preventDefault();e.stopPropagation();if(k.href)return cmStart(k.gid,k.href,k.ls,k.a,k.p,true);cmTryPick(k.gid)},
+    cmtryday:()=>{e.preventDefault();$("#dlg").open&&$("#dlg").close();cmStart(k.gid,null,null,null,null,true,k.d)},
     cmstop:()=>{e.preventDefault();cmStop(k.gid)},
     cmfinish:()=>{e.preventDefault();cmFinish(k.gid,k.d)},
     ttadd:()=>{e.preventDefault();const d=ttDraft(),l=d.groups[k.gid]=d.groups[k.gid]||[],last=l[l.length-1];l.push(last||"Mon 8:30");TTE.msg="";render()},

@@ -37,7 +37,8 @@ const today0=()=>window.ELWeek&&ELWeek.today?ELWeek.today():window.EL_TODAY||new
 // 🧪 Try class mode (C.dry) after the group's class of the day has ended, or on a day with no class: "today" is the next class day, the one
 // the dashboard's 🧪 Try opens (Roger, 1 Dec 2026, trying 4ESO B's next class at night: "now I should see the self-assessment activity
 // ready for later and start the presentation", but 📋 Today showed the class that was over). Nothing is saved in a try.
-const today=()=>{const t=today0();if(!C||!C.dry||!window.elClassStart||!window.ELWeek||!ELWeek.classDays)return t;
+const today=()=>{const t=today0();if(C&&C.dry&&C.day)return C.day;   // 🧪 the day Roger chose in the try window
+  if(!C||!C.dry||!window.elClassStart||!window.ELWeek||!ELWeek.classDays)return t;
   const s=elClassStart(C.g,t),len=+((window.EL_TIMETABLE||{}).len)||60;if(s&&Date.now()<s+len*60e3)return t;
   return ELWeek.classDays(C.g,ELWeek.add(t,1),ELWeek.add(t,70))[0]||t};
 const dLab=d=>{const x=new Date(d+"T12:00");return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()]+" "+x.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]};
