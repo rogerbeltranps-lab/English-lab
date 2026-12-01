@@ -1526,7 +1526,7 @@ var LS2 = (function () {
       const key = p.id, draft = (state.stepDraft = state.stepDraft || {})[key] = state.stepDraft[key] || { f: p.product && state.form ? Object.assign({}, state.form) : {}, rate: [], peers: [] };
       const fields = forLevel(p.fields), stm = byLevel(p.rate) || [];
       let tm = 0; const keep = () => { save(); clearTimeout(tm); tm = setTimeout(() => hand(), 700); };
-      $('#' + key + 'Fields').innerHTML = fields.map(f => '<label class="field"><strong>' + tx(f.label) + '</strong><textarea data-f="' + f.id + '" rows="' + (f.rows || 3) + '" placeholder="' + esc(tx(f.ph) || '') + '"></textarea></label>').join('');
+      $('#' + key + 'Fields').innerHTML = fields.map(f => '<label class="field"><strong>' + tx(f.label) + '</strong>' + (tx(f.ph) ? '<span class="fframe" style="display:block;margin:2px 0 6px;color:#4b5d56;font-style:italic">✏️ ' + esc(tx(f.ph)) + '</span>' : '') + '<textarea data-f="' + f.id + '" rows="' + (f.rows || 3) + '" placeholder="' + esc(tx(f.ph) || '') + '"></textarea></label>').join('');
       $$('#' + key + 'Fields textarea').forEach(t => { t.value = draft.f[t.dataset.f] || ''; t.oninput = () => { draft.f[t.dataset.f] = t.value; keep(); }; });
       const scale = ca() ? SCALE.ca : SCALE.en;
       const radios = (name, val) => [1, 2, 3, 4].map(v => '<label class="option" style="display:inline-flex;margin:3px"><input type="radio" name="' + name + '" value="' + v + '"' + (val === v ? ' checked' : '') + '><span>' + v + ' · ' + scale[v - 1] + '</span></label>').join('');
@@ -2231,5 +2231,17 @@ var LS2 = (function () {
     render();
     learningSupport.apply(level);
   }
+  // ✏️ The frame or example stays visible above its box while the student writes (Roger, 30 Nov 2026: "when they start to write the letters go
+  // away and then they don't know what was there"): every writing box whose placeholder is a frame (___) or an example gets it as a line above.
+  (function keepFrames() {
+    const ok = s => /___|e\.g\.|^For example|^Per exemple/.test(s || '');
+    const run = () => document.querySelectorAll('textarea[placeholder], input.typed.own[placeholder]').forEach(t => {
+      const p = t.getAttribute('placeholder'); if (!ok(p)) return;
+      const prev = t.previousElementSibling; if (prev && prev.classList.contains('fframe')) return;
+      const s = document.createElement('span'); s.className = 'fframe'; s.style.cssText = 'display:block;margin:2px 0 6px;color:#4b5d56;font-style:italic';
+      s.textContent = '✏️ ' + p; t.parentNode.insertBefore(s, t);
+    });
+    let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  })();
   return { init, PAGES, PRODUCTS, get level() { return level; }, get state() { return state; } };
 })();

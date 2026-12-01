@@ -5993,7 +5993,8 @@ const nrm=s=>String(s).toLowerCase().replace(/[·:()\-–,.!?]/g," ").replace(/\
 const shortTi=a=>a.title.split(/[:(]/)[0].trim();
 const isLpA=a=>!a.optional&&!a.sq&&!/checkpoint|sample exam|first exam|final product|reflect/i.test(a.title);   // the optional practice exam ("Sample exam 1" since 21 Nov 2026; it was "First exam" 19–21 Nov) is never a learning path: no LP number
 // "LP3 Now or usually?" (its number in the plan, else its place among the LS's learning paths), "Final product", else the short title
-function agLab(x,a){if(/final product/i.test(a.title))return "Final product";
+function agLab(x,a){if(/final product/i.test(a.title)){   // two final products in one LS (the old one and a short group one, Roger 30 Nov 2026): name each
+    const fps=acts(x.ls).filter(b=>/final product/i.test(b.title));return fps.length>1?"Final product · "+(a.title.split(":").slice(1).join(":").trim()||a.title):"Final product"}
   if(a.sq)return "🎲 Surprise questions";   // 🎲 no LP number either (elSqSync in el-catalog.js)
   if(a.agendaDue)return "📖 "+a.title;   // the Book (Roger, 12 Nov 2026): no LP number, and it never shifts the others' numbers
   const n=(Object.entries(lpMap(x)).find(([,b])=>b===a)||[])[0]||(isLpA(a)?String(acts(x.ls).filter(b=>isLpA(b)&&!b.agendaDue).indexOf(a)+1):null);
