@@ -433,7 +433,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=5"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -501,8 +501,8 @@ async function load(u){
     AS?null:ELCloud.announcements().then(a=>{D.ann=a}).catch(e=>console.warn("announcements",e)),
     // 🤝 Inclusion: the student's adaptations (roster/{email}.inc; el-inclusion.js). Their own page has them from sign-in (ELCloud.inc, no
     // read); the teacher's student view reads the list entry once
-    AS&&mail?F.getDoc(F.doc(db,"roster",mail)).then(r=>{D.inc=r.exists()?r.data().inc||null:null}).catch(()=>{}):null]);
-  if(!AS&&ELCloud.inc)D.inc=ELCloud.inc();
+    AS&&mail?F.getDoc(F.doc(db,"roster",mail)).then(r=>{D.inc=r.exists()?r.data().inc||null:null;D.best=r.exists()?r.data().best||null:null}).catch(()=>{}):null]);
+  if(!AS&&ELCloud.inc)D.inc=ELCloud.inc();if(!AS&&ELCloud.best)D.best=ELCloud.best();   // 🧭 Tends to helps: each term's "tends to" mark, kept by the dashboard (bestSync)
   return D;
 }
 const all=()=>!DEMO&&!AS&&(ELCloud.isTeacher(U)||(ELCloud.isTester(U)&&!ELCloud.viewGroup()));   // teacher and testers see every LS (not in a group's student view)
@@ -1359,6 +1359,7 @@ const myBonus=id=>{const could=elBonus(+(D.pt||{})[id]||0,ptBestOf(id)),miss=cou
 // a term mark with my bonus, capped at 10 (n = 1, 2, 3; only a term that has started)
 // 🛟 the safety net (🤝 Inclusion, el-inclusion.js "net"): under 5 with every activity due in the term done = 5 (teacher.html termFinal)
 const withBonus=(m,n,ps)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIndex(x=>x.id===elTerm())+1<n)return {m,b:0};const x=myBonus(T.id);
+  if(INC().best&&D.best&&window.elIncBest)m=elIncBest(m,INC(),D.best[T.id]);   // 🧭 Tends to helps (🤝 Inclusion): the better of today and "tends to"
   if(INC().net&&m<5&&D.me.group)try{m=elIncNet(m,INC(),ptMissOf(T.id).length)}catch(e){}
   // 🤏 Almost there (el-inclusion.js elIncNearOk): 4.7 to 4.99, the term's final product handed in (ps = that term's pieces) and 3 in 4 done
   if(INC().near&&m<5&&D.me.group&&!all())try{const f=(ps||[]).filter(y=>y.fp),due=elDueWork(D.me.group,T.id,ls=>D.ls[ls]).length;

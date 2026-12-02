@@ -29,3 +29,5 @@ jobs:
       - run: node tools/teacher-menu/check.mjs
       # 🧭 the "tends to" trial: the level that holds most of the weight wins, not the level of the average (Roger, 30 Nov 2026)
       - run: node tools/trend/check.mjs
+      # 🤝 inclusion rules that change a term mark: 🧭 Tends to helps for every PSI, 🛟 safety net, 🤏 almost there (Roger, 2 Dec 2026)
+      - run: node tools/inclusion/check.mjs

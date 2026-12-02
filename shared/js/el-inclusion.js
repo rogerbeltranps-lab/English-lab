@@ -8,7 +8,7 @@
                        a student page, the repo, a marking sheet or a tool that corrects.
      EL_INC_ADAPT      what the site does for them: the adaptations. A student's adaptations are saved in roster/{email}.inc (written by
                        the teacher only; the student's own pages read it at sign-in, no extra read) as plain switches with no name of a
-                       plan or a need: {four, net, time, easy, spell, few, say, step, lang, exam, lvl}.
+                       plan or a need: {four, net, near, best, time, easy, spell, few, say, step, lang, exam, lvl}.
    how: "now" = the site does it today · "mark" = it reaches whoever corrects (the marking sheet) · "tpl" = a field every new activity
    must fill in (the activity template), saved now so the new activities find it.
 
@@ -16,9 +16,9 @@
 (function (root) {
   // [key, kind, name (Catalan, as the school's lists say it), name in English, adaptations it brings by default]
   root.EL_INC_PROFILES = [
-    ['cur', 'plan', 'PSI curricular', 'Curricular plan: assessed with the plan’s own criteria', ['four', 'net', 'time', 'few', 'step', 'exam']],
-    ['met', 'plan', 'PSI metodològic', 'Methodological plan: same criteria, other ways', ['time', 'step', 'near']],
-    ['nou', 'plan', 'Nouvingut/da (aula d’acollida)', 'Newcomer', ['four', 'net', 'time', 'few', 'lang', 'exam']],
+    ['cur', 'plan', 'PSI curricular', 'Curricular plan: assessed with the plan’s own criteria', ['four', 'net', 'best', 'time', 'few', 'step', 'exam']],
+    ['met', 'plan', 'PSI metodològic', 'Methodological plan: same criteria, other ways', ['time', 'step', 'near', 'best']],
+    ['nou', 'plan', 'Nouvingut/da (aula d’acollida)', 'Newcomer', ['four', 'net', 'best', 'time', 'few', 'lang', 'exam']],
     ['seg', 'plan', 'Seguiment (sense PI)', 'Follow-up, no plan', []],
     ['dis', 'need', 'Dislèxia', 'Dyslexia', ['spell', 'time', 'say']],
     ['dsg', 'need', 'Disgrafia / disortografia', 'Dysgraphia / spelling', ['spell', 'say', 'time']],
@@ -45,6 +45,7 @@
     ['four', '🎯', 'Only the four skills', 'Marks, competences and reports count only listening, speaking, reading and writing (CE2 to CE5), 25 % each. The integrated competences (CE1, CE6 to CE10) are left out, never 0.', 'now'],
     ['net', '🛟', 'Safety net', 'A term with every due activity done as a real try is never under 5.', 'now'],
     ['near', '🤏', 'Almost there', 'A term mark from 4.7 to 4.99 counts 5 when the term’s final product was handed in and at least 3 in 4 of the activities due in the term are done.', 'now'],
+    ['best', '🧭', 'Tends to helps', 'The term mark is the better of two: today’s mark, and the level the term’s work tends to (newer work and exams weigh more). Never lower than today’s.', 'now'],
     ['time', '⏳', 'More time', 'Three weeks to hand in each activity, not two.', 'now'],
     ['easy', 'Aa', 'Easy reading on', 'Reading texts open with Aa Easy reading on (bigger, more space, plain letters). The student can still turn it off. No profile turns it on by itself: it shows on the screen, so switch it on by hand only when the student is fine with it.', 'now'],
     ['lvl', '📐', 'Criteria level', 'Which indicators say what Satisfactory looks like for this student: the course’s Starter ones, 2 ESO Starter or basic A1.', 'mark'],
@@ -97,6 +98,10 @@
   // 3 in 4 of the activities due in the term are done (due = how many are due, missing = how many are not done)
   root.EL_INC_NEAR = { from: 4.7, share: 0.75 };
   root.elIncNearOk = (m, inc, due, missing, fp) => !!(inc && inc.near && m != null && m < 5 && m >= root.EL_INC_NEAR.from && fp !== false && due > 0 && (due - missing) / due >= root.EL_INC_NEAR.share);
+  // 🧭 tends to helps (Roger, 2 Dec 2026: "the tendency should help students with PSI"; he chose "Yes, every PSI student"): the term mark
+  // is the better of today's mark (m) and the mark the term's work tends to (tr: the 🧭 "tends to" of 📆 Term and year marks, elTrend),
+  // never lower than today's. The dashboard works tr out and keeps a copy in roster/{email}.best = {t1: 5.2, …} for the student's pages.
+  root.elIncBest = (m, inc, tr) => (inc && inc.best && m != null && tr != null && tr > m ? tr : m);
   // what whoever corrects needs to know, with no plan or need named (the marking sheets; tools/marking/marks.mjs)
   root.elIncMarkNote = inc => { if (!inc) return ''; const L = [];
     if (inc.lvl) L.push('judge the level with the ' + ({ s: 'Starter', '2s': '2 ESO Starter', a1: 'basic A1' })[inc.lvl] + ' indicators');
