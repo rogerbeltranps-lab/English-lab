@@ -263,7 +263,9 @@ function gCard(it, items, kind, part, lv, salt) {
   const opts = lvB === 'beginners' ? (it.opts || choices(it, items, salt)) : lvB === 'insecure' ? (it.opts || null) : null;
   // ✍ a card that asks to write ("Write the -ing form…", "Rewrite…", "Escriu…") is really typed before it turns over (Roger, 27 Nov 2026:
   // "pots fer que a les flashcards que diu escriu sigui de veritat que escriguin?"); Starter taps one of its options instead
-  const check = WRITE.test(plain(q)) ? val => fcCheck(it, items, q, val, spoken) : null;
+  // ✍ every grammar and 💬 Expressions card is typed too, not only the ones that say Write (Roger, 1 Dec 2026, "yes go ahead", after a
+  // 4ESOA problem report: "me gustaria escribir las respuestas"): the gap's words or the whole sentence, checked like the steps
+  const check = (WRITE.test(plain(q)) || norm(a)) ? val => fcCheck(it, items, q, val, spoken) : null;
   return { id: 'g:' + hash(plain(it.q) + '|' + a), kind, part, front: q.replace(G, '<span class="elfd-gap"></span>'), opts, check,
     say: spoken && (it.fq ? !/→/.test(plain(spoken)) : !/→|:/.test(plain(spoken))) ? (T === q && !it.fq ? plain(spoken) : plain(spoken).replace(/\s+([.,!?;:])/g, '$1')) : '',
     back: `<div class="elfd-ans">${clean || mk(a)}</div>${why ? `<div class="elfd-why">💡 ${esc(plain(why))}</div>` : ''}` };
