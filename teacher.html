@@ -313,7 +313,7 @@ table.inct td .chip,table.inct td:nth-child(2){white-space:nowrap}
 .gsubs a:hover{background:#e0e7ff;color:#1e3a8a}.gsubs a.on{background:#dbeafe;color:#1d4ed8;box-shadow:inset 0 0 0 1px #93c5fd}
 /* 👥 Class list + one page per student (part 5, 28 Nov 2026) */
 .clf{align-items:center;gap:8px}.clf .cfind{max-width:260px}
-.clterms{margin:0 0 8px}.tseg>button:disabled{color:#94a3b8;cursor:not-allowed;background:#f8fafc}
+.slv{border:0;background:none;padding:0;font:inherit;cursor:pointer;vertical-align:middle}.slv .slvp{font-size:.55em;opacity:.55}.slv:hover .slvp{opacity:1}.clterms{margin:0 0 8px}.tseg>button:disabled{color:#94a3b8;cursor:not-allowed;background:#f8fafc}
 .clnote{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;margin:0 0 10px;color:#334155;line-height:1.45}.clnote b{color:#0f172a}.clnote .chip{margin-left:6px}
 table.cltab td,table.cltab th{text-align:center;white-space:nowrap;padding-left:8px;padding-right:8px}table.cltab thead th{white-space:normal;font-size:13px;line-height:1.25;min-width:56px}table.cltab td.stu,table.cltab th.stu{text-align:left}
 table.cltab tbody tr:hover{background:#f8fafc}table.cltab .chip{padding:3px 10px}
@@ -7299,6 +7299,10 @@ function stuAtt(s,gid,tm){if(ATT.g!==gid||!ATT.list)return null;const e=String(s
   return {n:L.length,abs,late:list.length-abs,pct:Math.round((L.length-abs)/L.length*100),list}}
 const stuStreak=(s,grp)=>s.uid&&s.uid in FDT.d?fdtStats(FDT.d[s.uid],EL_LS.filter(l=>l.course===grp.course)):null;
 const stuAgo=d=>{if(!d)return "–";const t=ELWeek.today(),n=Math.round((Date.parse(t+"T12:00:00Z")-Date.parse(d+"T12:00:00Z"))/864e5);return n<=0?"today":n===1?"yesterday":n<7?n+" days ago":ELWeek.date(d)};
+// the level on a student's own page changes it too (Roger, 2 Dec 2026: "I want to be able to change the students level here too"): the same
+// window as the Route cell of 🧭 Levels and student list (rtPanel; rtListPanel for a student not signed in yet)
+const stuLvBtn=s=>{const u=s.uid,away=!u||String(u).startsWith("ro:"),rq=!away&&((S.D.lv[u]||{})[S.ls]||{}).request;
+  return `<button class="slv" data-do="${away?"rtlist":"rt"}" data-u="${esc(u||"")}" title="${rq?"Asks for "+esc(LV[rq]||rq)+" · click to answer":"Change their level (the same in every LS of the course)"}">${stuLvBadge(u,S.ls)} <span class="slvp">✏️</span>${rq?" 🔁":""}</button>`};
 const stuLvBadge=(u,ls)=>{const l=level(u,ls);return l?`<span class="route r-${l}">${LV[l]}</span>`:'<span class="muted">–</span>'};
 // the Term chips of 👥 Class list and a student's own page (Roger, 2 Dec 2026: "be able to select the term"; "I still dont see terms", on a
 // student's page): the same choice as 📋 Activities done in class (S.term); a term not started is greyed
@@ -7335,7 +7339,7 @@ const STU_TABS=[["ov","⭐","Overview"],["act","📋","Activities"],["ex","📝"
 function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"ov",CT=clTerm(),x=stuData(s,grp,CT.tm),H=x.H,lss=EL_LS.filter(l=>l.course===grp.course),mineLs=lss.filter(l=>elLsForGroup(l,S.D.ls[l.id],grp.id));
   const nw=msgSent(u).filter(msgWait).length,rq=((S.D.lv[u]||{})[S.ls]||{}).request;
   const info=[s.ro&&s.ro.tutor?"tutor: "+esc(s.ro.tutor):"",s.email?`✉️ ${esc(s.email)}`:"<b>no email yet</b>"].filter(Boolean).join(" · ");
-  const head=`<div class="ph sph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="roster">‹ ${esc(grp.name)} · Students</a></p><div class="sphr">${stuPic(s,"lg")}<div><h1>${name(s)} ${stuLvBadge(u,S.ls)}</h1>`
+  const head=`<div class="ph sph"><p class="crumb"><a class="back" href="#" data-do="place" data-p="roster">‹ ${esc(grp.name)} · Students</a></p><div class="sphr">${stuPic(s,"lg")}<div><h1>${name(s)} ${stuLvBtn(s)}</h1>`
     +`<div class="sub"><span class="muted">${info}</span></div><div class="bar sacts">${loginLine(u)?`<button class="chip" data-do="loginmail" data-u="${esc(u)}">🔑 Email their login</button>`:""}<button class="chip" data-do="msgnew" data-u="${esc(u)}">✉️ Send a message</button><button class="chip" data-do="ppopen" data-gid="${esc(grp.id)}" data-u="${esc(u)}" title="Their scheduled work on paper, at their level">🖨 Print their work</button>`
     +`<a class="chip" href="today.html?student=${encodeURIComponent(u)}" target="_blank" rel="noopener" title="Their board, as they see it (read-only)">👁 Student view ↗</a><button class="chip" data-do="stu" data-u="${esc(u)}" title="Group, level, the student list entry and the visit history">⚙️ Details</button></div></div></div></div>`;
   const tabs=`<nav class="gsubs stabs" aria-label="${esc(fullName(s))}">${STU_TABS.map(([k,ic,lb])=>`<a href="#" data-do="stutab" data-t="${k}"${k===t?' class="on" aria-current="true"':""}>${ic} ${lb}${k==="msg"&&nw?`<span class="tb late">${nw}</span>`:""}</a>`).join("")}</nav>`;
