@@ -313,6 +313,8 @@ table.inct td .chip,table.inct td:nth-child(2){white-space:nowrap}
 .gsubs a:hover{background:#e0e7ff;color:#1e3a8a}.gsubs a.on{background:#dbeafe;color:#1d4ed8;box-shadow:inset 0 0 0 1px #93c5fd}
 /* 👥 Class list + one page per student (part 5, 28 Nov 2026) */
 .clf{align-items:center;gap:8px}.clf .cfind{max-width:260px}
+.clterms{margin:0 0 8px}.tseg>button:disabled{color:#94a3b8;cursor:not-allowed;background:#f8fafc}
+.clnote{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;margin:0 0 10px;color:#334155;line-height:1.45}.clnote b{color:#0f172a}.clnote .chip{margin-left:6px}
 table.cltab td,table.cltab th{text-align:center;white-space:nowrap;padding-left:8px;padding-right:8px}table.cltab thead th{white-space:normal;font-size:13px;line-height:1.25;min-width:56px}table.cltab td.stu,table.cltab th.stu{text-align:left}
 table.cltab tbody tr:hover{background:#f8fafc}table.cltab .chip{padding:3px 10px}
 /* 📷 Class photos on the student cards (29 Nov 2026): teacher only */
@@ -2367,7 +2369,7 @@ function render0(){
     // 👥 Students › Class list: the levels from the LS1 exam (every student and their route) and the student list (part 3, 28 Nov 2026)
     // 👥 Students › Class list = one line per student, Open › = their own page (part 5, 28 Nov 2026); the levels from the LS1 exam and the
     // student list (import, add, edit; part 3's Class list) moved to the next sub-tab, 🧭 Levels and student list, unchanged
-    roster:()=>`<div class="bar stuf">${stuF}${showTBtn(studs)}</div>`+classList(grp,shown),
+    roster:()=>`<div class="bar stuf">${stuF}</div>`+classList(grp,shown),
     lv1:()=>(t=>t?`<div class="bar stuf">${t}</div>`:"")(showTBtn(studs))+routesBox(grp,inG.filter(s=>!s.tester))+rosterBox(shown),
     one:()=>{const s0=S.P[S.stuU];if(!s0||s0.group!==grp.id&&!s0.tester){S.place="roster";return place.roster()}return stuPage(grp,s0)},
     msgs:()=>msgsBoxes(),
@@ -7273,25 +7275,38 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-do^="pp"]'
 // tutor, email, 🔑 Email their login, ✉️ Send a message, 👁 Student view, ⚙️ Details = the old window) and eight tabs (S.stuT).
 const STU_PF={steady:["🟢","Steady"],behind:["🟡","Behind"],last:["🟠","Last minute"],none:["🔴","Nothing done"]};
 let STUC={d:null,t:0,m:new Map()};
-function stuData(s,grp){if(STUC.d!==S.D||Date.now()-STUC.t>5000)STUC={d:S.D,t:Date.now(),m:new Map()};const key=s.uid+"|"+grp.id;if(STUC.m.has(key))return STUC.m.get(key);
-  const tm=EL_TERMS.findIndex(x=>x.id===elTerm())+1,T=EL_TERMS[tm-1],today=ELWeek.today(),o={tm,tName:T?T.en:"",H:null,lvl:null,mark:null,last:""};
+// tm (1, 2, 3): the term the 👥 Class list shows (its Term chips, S.term; Roger, 2 Dec 2026: "here I should see the info of the students and
+// be able to select the term"); none = the term we are in (the student's own page, 🖨 Print). A past term is counted up to its last day.
+function stuData(s,grp,tm){if(STUC.d!==S.D||Date.now()-STUC.t>5000)STUC={d:S.D,t:Date.now(),m:new Map()};
+  tm=tm||EL_TERMS.findIndex(x=>x.id===elTerm())+1;const key=s.uid+"|"+grp.id+"|"+tm;if(STUC.m.has(key))return STUC.m.get(key);
+  const T=EL_TERMS[tm-1],today=ELWeek.today(),o={tm,tName:T?T.en:"",H:null,lvl:null,mark:null,last:stuLast(s.uid)};
   if(s.uid&&!s.away&&T&&window.elTrepTabs){const [from,to]=elTermSpan("t"+tm);
     if(!(from&&from>=today))try{o.H=elTrepTabs(EL_LS.filter(l=>l.course===grp.course).map(l=>l.id),{group:grp.id,pg:S.D.pg[s.uid]||{},infoOf:x=>S.D.ls[x]||{},term:{from,to:to<today?to:today}})}catch(e){console.warn("class list",e)}}
-  if(o.H){const v=[];o.H.rows.forEach(r=>{if(r.at&&r.at>o.last)o.last=r.at;(window.elSecSteps?elSecSteps(r.a,r.tab):[r.tab]).forEach(k=>{if((r.a.skip||[]).includes(k)||stepMode(r.a.id,k,grp.id)!=="levels")return;
+  if(o.H){const v=[];o.H.rows.forEach(r=>{(window.elSecSteps?elSecSteps(r.a,r.tab):[r.tab]).forEach(k=>{if((r.a.skip||[]).includes(k)||stepMode(r.a.id,k,grp.id)!=="levels")return;
       const x=k==="recall"||isCpStep(r.a.id,k)?firstV(s.uid,r.a.id,k,grp.id):lvV(s.uid,r.a.id,k,grp.id);if(x!=null)v.push(x)})});o.lvl=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
-  if(T&&s.uid){try{const TI=EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id)),bk="best|"+grp.id+"|"+tm;
-    if(!STUC.m.has(bk))STUC.m.set(bk,withS("term",T.id,()=>ptBestOk(grp.id)));
-    o.mark=(rw=>termFinal(byComp(rw).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)),incNet(s,T,rw)))(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm))}catch(e){console.warn("class list mark",e)}}
+  if(T&&s.uid)withS("term",T.id,()=>{try{const TI=EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id)),bk="best|"+grp.id+"|"+tm;
+    if(!STUC.m.has(bk))STUC.m.set(bk,ptBestOk(grp.id));
+    o.mark=(rw=>termFinal(byComp(rw).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)),incNet(s,T,rw)))(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm))}catch(e){console.warn("class list mark",e)}});
   STUC.m.set(key,o);return o}
+// the last day the student finished any step of any LS (whatever the term): their progress copy's doneAt
+function stuLast(u){if(!u)return "";const k="last|"+u;if(STUC.m.has(k))return STUC.m.get(k);let m="";
+  Object.values(S.D.pg[u]||{}).forEach(l=>Object.values(l||{}).forEach(v=>{if(typeof v!=="string"||v.indexOf("doneAt")<0)return;
+    try{Object.values(JSON.parse(v).doneAt||{}).forEach(d=>{d=String(d||"").slice(0,10);if(/^\d{4}-\d\d-\d\d$/.test(d)&&d>m)m=d})}catch(e){}}));
+  STUC.m.set(k,m);return m}
 // 🙋 attendance of one student: classes saved for the group, absences and late arrivals (null while the register is not read)
-function stuAtt(s,gid){if(ATT.g!==gid||!ATT.list)return null;const e=String(s.email||"").toLowerCase(),L=ATT.list;if(!L.length||!e)return {n:L.length,abs:0,late:0,pct:null,list:[]};
+function stuAtt(s,gid,tm){if(ATT.g!==gid||!ATT.list)return null;const e=String(s.email||"").toLowerCase(),[f0,t0]=tm?elTermSpan("t"+tm):["","9999"],L=ATT.list.filter(r=>!tm||(r.day||"")>f0&&(r.day||"")<=t0);if(!L.length||!e)return {n:L.length,abs:0,late:0,pct:null,list:[]};
   const list=L.filter(r=>attSt(r,e)!=="ok").map(r=>({r,st:attSt(r,e)})),abs=list.filter(x=>x.st==="abs").length;
   return {n:L.length,abs,late:list.length-abs,pct:Math.round((L.length-abs)/L.length*100),list}}
 const stuStreak=(s,grp)=>s.uid&&s.uid in FDT.d?fdtStats(FDT.d[s.uid],EL_LS.filter(l=>l.course===grp.course)):null;
 const stuAgo=d=>{if(!d)return "–";const t=ELWeek.today(),n=Math.round((Date.parse(t+"T12:00:00Z")-Date.parse(d+"T12:00:00Z"))/864e5);return n<=0?"today":n===1?"yesterday":n<7?n+" days ago":ELWeek.date(d)};
 const stuLvBadge=(u,ls)=>{const l=level(u,ls);return l?`<span class="route r-${l}">${LV[l]}</span>`:'<span class="muted">–</span>'};
 function classList(grp,studs){attLoad(grp.id);const q=norm(S.stuQ||""),lss=EL_LS.filter(l=>l.course===grp.course),noFd=studs.some(s=>s.uid&&!s.away&&!(s.uid in FDT.d));
-  const rows=studs.map(s=>{const x=stuData(s,grp),H=x.H,a=stuAtt(s,grp.id),f=stuStreak(s,grp),pf=H&&STU_PF[H.profile],lv=x.lvl!=null?elDegree(x.lvl):null;
+  // the Term chips (Roger, 2 Dec 2026: "be able to select the term"): the same choice as 📋 Activities done in class (S.term); a term not started is greyed
+  const today=ELWeek.today(),nowN=EL_TERMS.findIndex(x=>x.id===elTerm())+1,started=i=>{const f=elTermSpan("t"+i)[0];return !f||f<today};
+  const tm=(n=>n>=1&&started(n)?n:nowN)(+String(S.term||"").slice(1)),T=EL_TERMS[tm-1],past=!!(T&&T.end&&T.end<today);
+  const chips=`<span class="tbg"><span class="tbl">Term</span>${tSeg(EL_TERMS.map((t,i)=>started(i+1)?`<button class="${i+1===tm?"on":""}"${i+1===tm?"":` data-do="clterm" data-t="${t.id}"`}>${esc(t.en)}${i+1===nowN?" · now":""}</button>`
+    :`<button disabled title="${esc(t.en)} has not started yet">${esc(t.en)}</button>`))}</span>`;
+  const rows=studs.map(s=>{const x=stuData(s,grp,tm),H=x.H,a=stuAtt(s,grp.id,tm),f=stuStreak(s,grp),pf=H&&STU_PF[H.profile],lv=x.lvl!=null?elDegree(x.lvl):null;
     const open=s.uid?`data-do="stuopen" data-u="${esc(s.uid)}"`:`data-do="stu" data-u="${esc(s.uid||"")}"`;
     return `<tr class="cl-r" data-nm="${esc(norm(fullName(s)))}"${q&&!norm(fullName(s)).includes(q)?" hidden":""}><td class="stu">${stuPic(s)}<a href="#" ${open}>${name(s)}</a>${s.tester?' <span class="tag">tester</span>':""}</td>`
       +`<td>${s.away?'<span class="muted">not signed in yet</span>':stuLvBadge(s.uid,S.ls)}</td>`
@@ -7304,12 +7319,14 @@ function classList(grp,studs){attLoad(grp.id);const q=norm(S.stuQ||""),lss=EL_LS
       +`<td>${f?(f.streak?`⚡ ${f.streak}`:f.used?"⚡ 0":'<span class="muted">not used</span>'):'<span class="muted">–</span>'}</td>`
       +`<td class="muted">${s.away?"–":esc(stuAgo(x.last))}</td>`
       +`<td><button class="chip" ${open}>Open ›</button></td></tr>`}).join("");
-  const T=EL_TERMS.find(t=>t.id===elTerm());
-  return `<div class="box cl"><div class="bar clf"><input id="stufind" class="cfind" type="search" placeholder="🔍 Find a student" value="${esc(S.stuQ||"")}" autocomplete="off">`
+  // a term where the group has done nothing in class yet: say so, instead of a table of dashes that looks broken (2ESO B, 2 Dec 2026)
+  const live=studs.filter(s=>s.uid&&!s.away),none=live.length&&!live.some(s=>{const H=stuData(s,grp,tm).H;return H&&H.due}),attNone=ATT.g===grp.id&&ATT.list&&!ATT.list.length;
+  const note=none?`<p class="clnote">📭 <b>Nothing done in class in ${esc(T.en)} yet</b> in ${esc(grp.name)}: an activity counts here once you press <b>✔ Finished</b> for it when you stop 🎓 class mode, tick it as done on the 📅 Time plan, or set it as 🏠 homework. A final product day doesn't count here.${tm>1?` <button class="chip" data-do="clterm" data-t="t${tm-1}">See ${esc(EL_TERMS[tm-2].en)} ›</button>`:""}</p>`:"";
+  return `<div class="bar clterms">${chips}</div>${note}<div class="box cl"><div class="bar clf"><input id="stufind" class="cfind" type="search" placeholder="🔍 Find a student" value="${esc(S.stuQ||"")}" autocomplete="off">`
     +`<button class="chip" data-do="ppopen" data-gid="${esc(grp.id)}" title="Their scheduled work on paper, each at their own level, for students without a laptop">🖨 Print for students</button>`
     +(noFd?`<button class="chip" data-do="fdtall" data-g="${esc(grp.id)}" title="Reads each student's flashcards once (${studs.filter(s=>s.uid&&!s.away).length} reads), as 🧠 Flashcards does">⚡ Show streaks</button>`:"")+`</div>`
-    +`<div class="wrap clw"><table class="cltab"><thead><tr><th class="stu">Student</th><th>Level</th><th>How they work</th><th title="Activities done of the ones done in class or set as homework in ${esc(T?T.en:"the term")} so far">Activities done</th><th title="Done within a week of their class">Within a week</th><th title="📐 The level of their activities so far (from Mon 30 Nov 2026)">📐 Level</th><th>🗓 ${esc(T?T.en:"Term")} so far</th><th title="Classes they were here, of the classes saved in 🙋 Attendance">🙋 Attendance</th><th title="🧠 Flashcards: days in a row">⚡ Streak</th><th title="The last day they finished an activity of the term">Last activity</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-    +`<p class="muted" style="margin:8px 0 0">The same numbers each student sees in 🎓 My progress › 📋 How I'm working. Open › is the student's own page: their activities, exams, final products, reports, flashcards, attendance and messages, with 🔑 Email their login and the student view.</p></div>`}
+    +`<div class="wrap clw"><table class="cltab"><thead><tr><th class="stu">Student</th><th>Level</th><th>How they work</th><th title="Activities done of the ones done in class or set as homework in ${esc(T?T.en:"the term")}${past?"":" so far"}">Activities done</th><th title="Done within a week of their class">Within a week</th><th title="📐 The level of their activities so far (from Mon 30 Nov 2026)">📐 Level</th><th>🗓 ${esc(T?T.en:"Term")} ${past?"mark":"so far"}</th><th title="${attNone?"No attendance saved for this group yet: 🙋 Save attendance on the class panel during a class":"Classes they were here, of the classes saved in 🙋 Attendance in "+esc(T?T.en:"the term")}">🙋 Attendance</th><th title="🧠 Flashcards: days in a row">⚡ Streak</th><th title="The last day they finished any activity">Last activity</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    +`<p class="muted" style="margin:8px 0 0">${attNone?"🙋 No attendance saved for this group yet (🙋 Save attendance on the class panel during a class). ":""}The same numbers each student sees in 🎓 My progress › 📋 How I'm working. Open › is the student's own page: their activities, exams, final products, reports, flashcards, attendance and messages, with 🔑 Email their login and the student view.</p></div>`}
 document.addEventListener("input",e=>{if(e.target.id!=="stufind")return;S.stuQ=e.target.value;const q=norm(S.stuQ);document.querySelectorAll("#main tr.cl-r").forEach(r=>r.hidden=!!q&&!r.dataset.nm.includes(q))});
 const STU_TABS=[["ov","⭐","Overview"],["act","📋","Activities"],["ex","📝","Exams"],["fp","🎬","Final products"],["rep","📄","Reports"],["fd","🧠","Flashcards"],["att","🙋","Attendance"],["msg","💬","Messages"]];
 function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"ov",x=stuData(s,grp),H=x.H,lss=EL_LS.filter(l=>l.course===grp.course),mineLs=lss.filter(l=>elLsForGroup(l,S.D.ls[l.id],grp.id));
@@ -8750,7 +8767,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     tclose:()=>fresh(k.g).then(()=>tclosePanel(k.g,+k.n)),tcsave:()=>{const T=EL_TERMS[+k.n-1]||{},N=EL_TERMS[+k.n]||{},g=GR.find(x=>x.id===k.g);if(confirm(`🔒 Close ${T.en} for ${g?g.name:k.g} on ${ELWeek.date(k.d)}?\n\nThis changes the ${T.en} and ${N.en} marks of every student in ${g?g.name:k.g} (only this group).`+(T.end&&T.end<ELWeek.today()?`\n\n${T.en} has ended: its marks are already in the reports and the students see the change.`:"")))tcloseSet(k.g,+k.n,k.d)},tcopen:()=>{if(confirm("Reopen this term? Everything ticked goes back into its own term."))tcloseSet(k.g,+k.n,null)},
     tform:()=>tformSet(+k.n,k.v),tset:()=>tsPanel(k.g,+k.n),tsterm:()=>tsPanel(k.g,+k.n),tspick:()=>{const x=S.tsg;if(x)tsPanel(x.gid,x.n,k.v)},tsask:()=>tsAsk(),tsback:()=>{const x=S.tsg;if(x)tsPanel(x.gid,x.n,x.pick)},
     tsgo:()=>{const x=S.tsg;if(!x)return;$("#dlg").close();S.tsg=null;tformSet(x.n,x.pick||formMode(x.gid,x.n),true)},yearview:()=>{S.year=true;render();scrollTo(0,0)},repview:()=>{S.reps=true;render();scrollTo(0,0)},repclose:()=>{S.reps=false;render();scrollTo(0,0)},reprb:()=>repRebuild(k.g),esfopen:()=>esfOpen(k.g),replv:()=>repLvSet(k.g,k.v==="1"),rlabgo:()=>{S.g=k.g;S.tutor="all";S.year=S.reps=false;S.lsHand=false;S.ls=null;S.place="reports";render();scrollTo(0,0)},rlabopen:()=>{S.g="rlab";S.reps=false;render();scrollTo(0,0)},rlabtick:()=>{if(k.g==="all")RLAB.off.clear();else if(k.g==="none")GR.forEach(g=>RLAB.off.add(g.id));else RLAB.off.has(k.g)?RLAB.off.delete(k.g):RLAB.off.add(k.g);render()},rlabrb:()=>rlabRebuild(),rlabpub:()=>rlabPub(k.v==="1"),rlabfin:()=>rlabFin(k.v==="1"),rlablv:()=>{rlabSel().forEach(g=>repLvSet(g.id,k.v==="1"))},rlabpf:()=>{RLAB.pf=k.v;render()},esflang:()=>{ESF.lang=k.v;esfSave();esfOpen(k.g)},esfn4:()=>{esfN4(k.v);esfOpen(k.g)},esfgo:()=>esfMake(k.g),reprb1:()=>repRebuild(k.g,k.v),repbak:()=>repBakLoad(k.g),repbakx:()=>{REPS.bak=null;render()},repback:()=>repRestore(k.g,k.v),repfin:()=>repFinal(k.g,k.v==="1"),repterm:()=>{repTermSet(k.v);render()},reppub:()=>repPublish(k.g,k.v==="1"),
-    stuterm:()=>{S.term=k.t;const g=GR.find(x=>x.id===S.g),inT=g?termLss(EL_LS.filter(l=>l.course===g.course),k.t,g.id):[];
+    clterm:()=>{S.term=k.t;render()},stuterm:()=>{S.term=k.t;const g=GR.find(x=>x.id===S.g),inT=g?termLss(EL_LS.filter(l=>l.course===g.course),k.t,g.id):[];
       if(inT.length&&!inT.some(l=>l.id===S.ls)){const mine=l=>elLsForGroup(l,S.D.ls[l.id],S.g);S.ls=(inT.filter(l=>mine(l)&&(S.D.ls[l.id]||{}).status==="open").pop()||inT.filter(mine).pop()||inT[inT.length-1]).id}
       render()},
     exdlg:()=>exDlg(u,k.ls),ptmiss:()=>ptMissDlg(u),perf:()=>perfDlg(u),step:()=>{if(e.target.closest("a"))return;bothLs(k.a);stepPanel(u,k.a,+k.c)},ptcsv:()=>ptCsv(S.g),ptadd:()=>quick(pt.add(k.k,S.g,+k.d)),
