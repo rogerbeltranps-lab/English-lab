@@ -1413,7 +1413,7 @@ async function goLive(){
   // 📌 a learning path pulled up by the teacher shows at once: only the LS docs of the group's open LSs (one read each when the board opens)
   const pdraw=()=>{const n=$("#pull");if(n)n.innerHTML=pullBox()};setInterval(pdraw,30e3);   // gone when the class it was made in ends (until)
   EL_LS.filter(l=>{const i=D.ls[l.id];return i&&i.status==="open"&&elLsForGroup(l,i,g)}).forEach(l=>F.onSnapshot(F.doc(db,"ls",l.id),x=>{const d=x.exists()?x.data():{},i=D.ls[l.id];
-    i.push=d.push||{};if(window.elSqSync&&elSqAct(l.id))elSqSync(l.id,d.sq||{});if(d.open)i.open=d.open;if(d.done)i.done=d.done;if(d.planEdits)i.planEdits=d.planEdits;if(d.homework)i.homework=d.homework;if(d.exams)i.exams=d.exams;if(d.secLocked)i.secLocked=d.secLocked;if(d.cpShown)i.cpShown=d.cpShown;if(d.cpClosed)i.cpClosed=d.cpClosed;pdraw()},e=>console.warn("pull",e)));   // the agenda too, so a tab dragged to today opens on the board (elPlanLater)
+    i.push=d.push||{};if(window.elNoMarkSync)elNoMarkSync(l.id,d.noMark||{});if(window.elSqSync&&elSqAct(l.id))elSqSync(l.id,d.sq||{});if(d.open)i.open=d.open;if(d.done)i.done=d.done;if(d.planEdits)i.planEdits=d.planEdits;if(d.homework)i.homework=d.homework;if(d.exams)i.exams=d.exams;if(d.secLocked)i.secLocked=d.secLocked;if(d.cpShown)i.cpShown=d.cpShown;if(d.cpClosed)i.cpClosed=d.cpClosed;pdraw()},e=>console.warn("pull",e)));   // the agenda too, so a tab dragged to today opens on the board (elPlanLater)
   // my points and the teams' scores change during the class (✓ Right · +1): show them at once
   const ptDraw=()=>{const n=$("#ptbox");if(n)n.innerHTML=pointsLine()};
   F.onSnapshot(F.doc(db,"points",(U.email||"").toLowerCase()),x=>{D.pt=x.exists()?x.data():null;ptDraw()},e=>console.warn("points",e));
@@ -2700,12 +2700,12 @@ function todoItems(lss){if(!D.me.group)return [];
 // how many activities (tabs) a ✅ To do item holds: its open tabs not done, or 1 (a path with no tabs, or its checkpoint first); the To do
 // tile, the phone bar and the floating button count these, like 📋 My activities (Roger, 8 Nov 2026: the counts must match)
 const todoTabs=x=>x.tabs.length||1;
-const tabDone=(a,id,ds)=>{const st=elSecSteps(a,id);return st.length>0&&st.every(k=>ds.has(k))};
+const tabDone=(a,id,ds)=>{const st=elSecSteps(a,id);return st.length>0&&elSecCount(a,id).every(k=>ds.has(k))};   // 📏 the steps that don't count for marks aren't needed
 // the homework of an LS still ahead, only what the teacher set (ELWeek.studentHw): {x, acts: [[activity, [panel ids]]] (elHwTargets; [] = the whole path), done, href}
 function hwList(ls,info){const {p,gi}=planOf(ls);if(gi<0||only(ls.id)||!D.me.group)return [];
   return ELWeek.studentHw(p,gi,((info||{}).homework||{})[D.me.group]).map(x=>{const tg=elHwTargets(x,ls.id,p,gi)||{};
     const acts=Object.entries(tg).map(([id,ps])=>[EL_CATALOG.find(a=>a.id===id),ps||[]]).filter(([a])=>a);
-    const left=acts.flatMap(([a,ps])=>{const ds=doneSet(a),all=((window.EL_SECTIONS||{})[a.id]||[]).map(z=>z[0]).filter(id=>elSecSteps(a,id).length);
+    const left=acts.flatMap(([a,ps])=>{const ds=doneSet(a),all=((window.EL_SECTIONS||{})[a.id]||[]).map(z=>z[0]).filter(id=>elSecCount(a,id).length);
       return (ps.length?ps:all.length?all:[""]).filter(id=>id?!tabDone(a,id,ds):!isDone(a)).map(id=>[a,id])});
     return {x,acts,done:acts.length>0&&!left.length,href:left.length?tabHref(left[0][0],left[0][1]||undefined):acts.length?tabHref(acts[0][0]):null,can:acts.every(([a,ps])=>canDo(a,info)&&!ps.some(id=>secOff(a,info,id)))}})}   // a tab still locked: "not open yet"
 // 🎯 Test yourself (Roger, 9 Nov 2026: "the sample exam shouldn't be a to do list, it's optional. We could leave it here saying sth like
@@ -2876,7 +2876,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-do]");if(
 addEventListener("el-report",()=>{if(D){S.rep=undefined;render()}});   // 📄 the teacher showed or hid the draft reports (el-cloud.js cmReport)
 addEventListener("hashchange",()=>{if(!D)return;S.tab=null;S.hashUsed=false;render();scrollTo(0,0)});   // a place of the board (placeNow)
 addEventListener("el-ann-read",e=>{const a=D&&(D.ann||[]).find(x=>x.id===e.detail);if(a&&U){a.read=Object.assign({},a.read,{[U.uid]:Date.now()});render()}});
-if(DEMO){U={uid:"demo"};D=DEMO;AS=DEMO.as||null;Object.entries(DEMO.ls||{}).forEach(([id,i])=>{if(i&&i.planEdits&&window.ELWeek)ELWeek.applyEdits(id,i.planEdits);if(i&&i.sq&&window.elSqSync&&elSqAct(id))elSqSync(id,i.sq,true)});render();if(AS&&location.hash==="#exam")setTimeout(()=>document.querySelector(".tabbody")?.scrollIntoView({block:"start"}),0)}   // DEMO.as: preview the teacher's view of a student's board
+if(DEMO){U={uid:"demo"};D=DEMO;AS=DEMO.as||null;Object.entries(DEMO.ls||{}).forEach(([id,i])=>{if(i&&i.planEdits&&window.ELWeek)ELWeek.applyEdits(id,i.planEdits);if(i&&i.sq&&window.elSqSync&&elSqAct(id))elSqSync(id,i.sq,true);if(i&&window.elNoMarkSync)elNoMarkSync(id,i.noMark||{},true)});render();if(AS&&location.hash==="#exam")setTimeout(()=>document.querySelector(".tabbody")?.scrollIntoView({block:"start"}),0)}   // DEMO.as: preview the teacher's view of a student's board
 else ELCloud.onUser(async u=>{U=u;
   // signed out: the welcome page, where everyone signs in (Roger, 7 Nov 2026); el_who is already gone, so it does not send them back here
   if(!u){location.replace("index.html");return}

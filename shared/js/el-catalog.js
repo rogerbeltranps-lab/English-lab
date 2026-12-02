@@ -379,7 +379,7 @@ window.elSoonSteps=function(a,soon){return Object.keys(soon||{}).flatMap(id=>elS
 // Sections still to finish (the to-do list): only in a learning path where the teacher uses the section switches, a section that is open
 // or was opened before, holds steps and has some not done. Returns [[panel id, name]].
 window.elSecPending=function(a,info,gid,done){const lk=secOf(info,"secLocked",gid,a);if(!Array.isArray(lk)||a.optional)return [];const op=secOf(info,"secOpened",gid,a)||[],later=window.EL_RAW_OPEN?[]:laterTabs(a,info,gid);
-  return ((window.EL_SECTIONS||{})[a.id]||[]).filter(([id])=>(!lk.includes(id)||op.includes(id))&&!later.includes(id)&&elSecSteps(a,id).length&&!secDone(a,id,done))};
+  return ((window.EL_SECTIONS||{})[a.id]||[]).filter(([id])=>(!lk.includes(id)||op.includes(id))&&!later.includes(id)&&elSecCount(a,id).length&&!secDone(a,id,done))};
 // ✅ To do (Roger, 6 Nov 2026: "When I open a section it must be set as to do. So in each class I open a section or LP and they see it as
 // to do. They are only homework if I say so (I can say that a LP is homework or only a section)"): every learning path of an open LS that
 // the teacher has opened for the group (elLpOpen) and the student has not finished, with its tabs that are open for them (elSecLockedFor:
@@ -433,7 +433,7 @@ window.elTodoList=function(ls,info,gid,doneOf,isDone,p,gi){const st=info&&info.s
   return (window.EL_CATALOG||[]).filter(a=>a.ls===ls).map((a,i)=>({a,i,d:due(a)})).filter(({a})=>!a.manual&&!a.optional&&!dr.includes(a.id)&&elLpOpen(a,info,gid)&&!isDone(a)&&dueA(a))
     .sort((x,y)=>(x.d||"~")<(y.d||"~")?-1:(x.d||"~")>(y.d||"~")?1:x.i-y.i)
     .map(({a,d})=>{const done=doneOf(a),secs=(window.EL_SECTIONS||{})[a.id]||[],off=secs.length?elSecLockedFor(a,info,gid,done):[];
-      const tabs=secs.filter(([id])=>!off.includes(id)&&dueT(a,id)&&elSecSteps(a,id).length&&!secDone(a,id,done));
+      const tabs=secs.filter(([id])=>!off.includes(id)&&dueT(a,id)&&elSecCount(a,id).length&&!secDone(a,id,done));   // 📏 a tab that doesn't count for marks is never To do (elSecCount)
       if(secs.length&&!tabs.length)return null;   // what is open and due is done; the rest is still locked or for a later class
       return {a,tabs,due:d,late:!!(d&&d<today),cp:elCheckpointMissing(a,doneOf,y=>elLpOpen(y,info,gid))}}).filter(Boolean)};
 // A grammar step: "grammar", or one of the steps a Grammar tab was split into, "grammarRel"… (4 ESO LS2 LP3 in four steps: Roger, 14 Nov 2026:
@@ -1068,4 +1068,30 @@ window.elMiniRail=function(r){
   // the copy kept in this browser, at once
   (W.EL_CATALOG||[]).filter(a=>a.sq).forEach(a=>{try{if(typeof localStorage!=="undefined")W.EL_SQ[a.ls]=JSON.parse(localStorage.getItem(K(a.ls))||"{}")}catch(e){}});
   W.elSqApply();
+})();
+// 📏 Tabs that don't count for marks (Roger, 2 Dec 2026: "In the final project with 4 of ESO we didn't have time to finish the self
+// assessment activity. So I don't want to take it into account, we could have an option to establish which SLP count and have to be
+// assessed and which one not"). ls/{id}.noMark = {"<course>__<activity>": [panel id, …]} (resKey spelling, as secLocked), set on the
+// dashboard's 📅 Plan › 🔓 Learning paths (📏 Counts for marks), for every group of the course. A tab there is not scored: its steps join the
+// activity's skip (a.skip below is a getter: the catalog's own skip + these), so it is never ✅ To do, ⏰ late, missing work, in the ⭐ bonus
+// test, How I'm working or the 📄 Term report's daily work, and gets no level. Students still see the tab and can still do it; nothing they did
+// is deleted, and switching it back on counts it again. elNoMarkSync(ls, map) is called wherever ls/{id} is read (el-cloud.js lsRead, the
+// board's live copy, the dashboard's copy): no new reads. A copy stays in this browser (el_nomark_<ls>) so the next page load has it at once.
+(function(){
+  const W=window,K=ls=>"el_nomark_"+ls;
+  W.EL_NOMARK=W.EL_NOMARK||{};   // ls id → {"course__activity": [panel ids]}
+  // the tabs of one activity that don't count (panel ids), from every LS's setting
+  W.elNoMarkTabs=a=>{const id=a&&(a.id||a);if(!id)return [];const k=String(id).replace("/","__"),o=[];Object.values(W.EL_NOMARK).forEach(m=>{const v=m&&m[k];if(Array.isArray(v))v.forEach(p=>{if(!o.includes(p))o.push(p)})});return o};
+  W.elNoMark=(a,p)=>W.elNoMarkTabs(a).includes(p);
+  // the steps of one tab that count (elSecSteps without the steps that are not scored): every count of missing work uses this
+  W.elSecCount=(a,id)=>{const sk=(a&&a.skip)||[];return (W.elSecSteps?W.elSecSteps(a,id):[id]).filter(k=>!sk.includes(k))};
+  const stepsOf=(a,p)=>{const s=W.elSecSteps?W.elSecSteps(a,p):[];return s.length?s:[p]};
+  W.elNoMarkApply=function(){(W.EL_CATALOG||[]).forEach(a=>{if(!a||a.__nm)return;let base=a.skip;
+    try{Object.defineProperty(a,"__nm",{value:1});Object.defineProperty(a,"skip",{configurable:true,enumerable:true,
+      get(){const t=W.elNoMarkTabs(a);if(!t.length)return base;return [...new Set([...(base||[]),...t.flatMap(p=>stepsOf(a,p))])]},set(v){base=v}})}catch(e){}})};
+  W.elNoMarkSync=function(ls,map,quiet){if(!ls)return;const v=map&&typeof map==="object"?map:{},s=JSON.stringify(v),same=JSON.stringify(W.EL_NOMARK[ls]||{})===s;W.EL_NOMARK[ls]=v;
+    try{if(typeof localStorage!=="undefined")s==="{}"?localStorage.removeItem(K(ls)):localStorage.setItem(K(ls),s)}catch(e){}
+    W.elNoMarkApply();if(!same&&!quiet&&typeof dispatchEvent==="function")try{dispatchEvent(new CustomEvent("el-nomark",{detail:{ls}}))}catch(e){}};
+  (W.EL_LS||[]).forEach(l=>{try{if(typeof localStorage!=="undefined"){const x=localStorage.getItem(K(l.id));if(x)W.EL_NOMARK[l.id]=JSON.parse(x)}}catch(e){}});
+  W.elNoMarkApply();
 })();

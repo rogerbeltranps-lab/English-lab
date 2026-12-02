@@ -208,14 +208,15 @@ async function comments(){const out=[],names=Object.fromEntries((W.EL_LEVELS||[]
   return out}
 
 // sessions the teacher moved to another day on the dashboard (ls/{id}.planEdits): due days and session lines follow, as on the dashboard
-const PE={},LSDOC={};for(const ls of Object.keys(W.EL_PLAN||{})){const d=doc(await api("GET",DOCS+"ls/"+encodeURIComponent(ls)).catch(()=>null))||{};LSDOC[ls]=d;PE[ls]=d.planEdits||{};if(d.planEdits)W.ELWeek.applyEdits(ls,d.planEdits)}
+const PE={},LSDOC={};for(const ls of Object.keys(W.EL_PLAN||{})){const d=doc(await api("GET",DOCS+"ls/"+encodeURIComponent(ls)).catch(()=>null))||{};LSDOC[ls]=d;PE[ls]=d.planEdits||{};if(W.elNoMarkSync)W.elNoMarkSync(ls,d.noMark||{},true);if(d.planEdits)W.ELWeek.applyEdits(ls,d.planEdits)}
 // 🗓 Only what Roger put on the agenda is corrected (Roger, 26 Nov 2026: "when I plan a LS, only the SLP that I upload on the agenda are
 // corrected"; REQUIREMENTS § 8): a hand-in is corrected or levelled only when its tab is taught for the student's group: on a class day of
 // the group's Time plan agenda up to today, ticked as done in class, or set as homework (elDueBefore, the same test as ✅ To do, ⏰ late and
 // the daily work mark, elDueWork). A tab done ahead (a fast finisher) waits, and is corrected in the first run after its class.
 // A group with no agenda, a path planned whole and the optional sample exam stay as before (everything handed in is corrected).
 const TOMORROW=W.ELWeek.add(W.ELWeek.today(),1),DBS={};
-function taught(a,gid,step){if(a.optional)return true;const k=a.ls+"|"+gid;if(!(k in DBS))DBS[k]=W.elDueBefore(LSDOC[a.ls]||{},gid,TOMORROW);const db=DBS[k];
+function taught(a,gid,step){if(a.optional)return true;
+  if(W.elNoMarkTabs&&W.elNoMarkTabs(a).some(p=>p===step||(W.elSecSteps?W.elSecSteps(a,p):[]).includes(step)))return false;   // 📏 a tab that doesn't count for marks is not assessed (REQUIREMENTS § 8)const k=a.ls+"|"+gid;if(!(k in DBS))DBS[k]=W.elDueBefore(LSDOC[a.ls]||{},gid,TOMORROW);const db=DBS[k];
   if(!db||db.acts.has(a.id))return true;const all=W.elTabsOf(a);if(!all||!all.some(x=>x.includes(step)))return true;   // a step outside the tabs: not held back
   const ps=db.tabs[a.id];if(!ps||!ps.size)return false;const g=W.elTabsOf(a,new Set([...ps].map(x=>W.elTabOf(a.id,x))));return !!g&&g.some(x=>x.includes(step))}
 // a group's ticks, with the past class days of its agendas counted as done (ELWeek.autoTicks, as on the dashboard)
