@@ -17,8 +17,9 @@ import { nameWords, mask, unmask } from '../anon/anon.mjs';
 const require = createRequire(import.meta.url);
 const [CMD, FILE] = process.argv.slice(2), APPLY = process.argv.includes('--apply'), NOW = process.argv.includes('--now');
 const MAP = path.join(os.tmpdir(), 'el-groupdraft-feedback-map.json');
-const TASKS = { 'ls2Party4ESO-letter': 'A formal letter to the head teacher, Ms Puig, asking for permission to hold the group\'s celebration party at school and explaining what they have planned (greeting, why we are writing, the plan, what we ask for, closing). 80–150 words. A group draft: several students wrote it together.' };
-const LSOF = { 'ls2Party4ESO-letter': '4eso-seasons-and-celebrations' };
+const TASKS = { 'ls2Show2ESO-script': 'The script of a live vlog from a free-time place in our town (2 ESO, A1+ to A2): 6 parts (hello and where we are; live now with the Present Continuous; usually with the Present Simple; facts; likes with love / like / hate + -ing; tips with You should… / Don\'t… and goodbye). Each member writes the part they say, often starting with their name. A group draft: several students wrote it together.',
+  'ls2Party4ESO-letter': 'A formal letter to the head teacher, Ms Puig, asking for permission to hold the group\'s celebration party at school and explaining what they have planned (greeting, why we are writing, the plan, what we ask for, closing). 80–150 words. A group draft: several students wrote it together.' };
+const LSOF = { 'ls2Party4ESO-letter': '4eso-seasons-and-celebrations', 'ls2Show2ESO-script': '2eso-free-time-live' };
 const LVN = { native: 'Pro', daring: 'Plus', safe: 'Core', insecure: 'Base', beginners: 'Starter' };
 const words = (t) => (String(t || '').match(/[A-Za-zÀ-ÿ’']+/g) || []).length;
 const sigOf = (t) => { let h = 5381; for (const ch of String(t)) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
