@@ -51,5 +51,27 @@ window.EL_TREND={half:6,cap:0.4,min:3,arrow:0.4,third:1/3};
   // topics = {key: {name, pieces: [{v, t, s}]}} → {mark, level, topics: [{key, name, mark, level, n}]} (null with no topic)
   window.elTrendLine=function(topics,ref){const ts=Object.entries(topics||{}).map(([key,x])=>{const r=elTrend(x.pieces,ref,{min:2,cap:1,mean:true});return r?{key,name:x.name,mark:r.mark,level:r.level,n:r.n,last:r.pieces[0]&&r.pieces[0].t}:null}).filter(Boolean);
     if(!ts.length)return null;const mark=ts.reduce((a,x)=>a+x.mark,0)/ts.length;return {mark,level:window.elDegree?elDegree(mark):null,topics:ts.sort((a,b)=>a.mark-b.mark)}};
+  // 🔤 Vocabulary and 🧩 Grammar as two internal competences, each with its four indicators (Roger, 2 Dec 2026: "let me see the competence
+  // of grammar and vocabulary (2 competences and the indicators"). DRAFTS from "How we assess" for Roger to rewrite: what the student can
+  // do first, how many times in brackets (rule of 10 Nov). Internal: not competences or criteria of the curriculum, so never shown as official.
+  window.EL_TREND_LINES={
+    V:{ico:"🔤",name:"Vocabulary",nameCa:"Vocabulari",what:"The words and expressions of the LS: how many the student knows, and how well they use them.",whatCa:"Les paraules i expressions de la SA: quantes en coneix i com les fa servir.",
+      ind:{NA:"Recognises some of the words with options (fewer than half).",
+        AS:"Recognises the meaning of the core words when reading or listening (half or more) and uses the most frequent ones in learnt phrases.",
+        AN:"Recognises most core words (7 in 10) and uses them in own sentences with the right partner word or preposition.",
+        AE:"Recognises and uses nearly all the words (9 in 10), less common ones too, accurately in own writing and speaking."},
+      indCa:{NA:"Reconeix algunes de les paraules amb opcions (menys de la meitat).",
+        AS:"Reconeix el significat de les paraules clau quan llegeix o escolta (la meitat o més) i fa servir les més freqüents en frases apreses.",
+        AN:"Reconeix la majoria de les paraules clau (7 de cada 10) i les fa servir en frases pròpies amb la paraula o la preposició que les acompanya.",
+        AE:"Reconeix i fa servir gairebé totes les paraules (9 de cada 10), també les menys freqüents, amb precisió en els seus textos i quan parla."}},
+    G:{ico:"🧩",name:"Grammar",nameCa:"Gramàtica",what:"The grammar of the LS: how accurately the student forms and uses its structures.",whatCa:"La gramàtica de la SA: amb quina correcció forma i fa servir les estructures.",
+      ind:{NA:"Chooses the right form in some exercises (fewer than half).",
+        AS:"Forms the structures correctly in guided exercises (half or more), with a model at hand.",
+        AN:"Forms the structures correctly in most exercises (7 in 10) and uses them in own sentences; mistakes do not hide the message.",
+        AE:"Uses the structures accurately in exercises (9 in 10) and in own writing and speaking; mistakes are rare."},
+      indCa:{NA:"Tria la forma correcta en alguns exercicis (menys de la meitat).",
+        AS:"Forma les estructures correctament en exercicis guiats (la meitat o més), amb un model a la vista.",
+        AN:"Forma les estructures correctament en la majoria d'exercicis (7 de cada 10) i les fa servir en frases pròpies; els errors no impedeixen entendre el missatge.",
+        AE:"Fa servir les estructures amb precisió en els exercicis (9 de cada 10) i en els seus textos i quan parla; els errors són poc freqüents."}}};
   window.elSchoolWeeks=weeks;window.elTrendDay=dayOf;
 })();
