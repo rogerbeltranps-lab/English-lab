@@ -90,7 +90,8 @@ export default [{
     t.ok(/Alex\s*\d+ %/.test(look.who) && /Jana\s*\d+ %/.test(look.who), 'the legend does not show each student\'s share: ' + look.who);
     t.ok(/Alex is doing more than their share/.test(look.fair) && /Jana is writing less than their share/.test(look.fair), 'the fair-share lines did not show: "' + look.fair + '"');
     await pj.evaluate(() => document.getElementById('letterDraftTg').click());   // a new student's first card may sit over the page
-    t.ok(await pj.locator('#letterDraftHl').isHidden(), '🖍 Colours: off did not take the colours away');
+    // the box repaints on the next frame (requestAnimationFrame in el-groupwork.js), so wait for it instead of checking at once
+    t.ok(await pj.locator('#letterDraftHl').waitFor({ state: 'hidden', timeout: 3000 }).then(() => true, () => false), '🖍 Colours: off did not take the colours away');
     t.ok(await pj.evaluate(() => { try { return localStorage.getItem('el_gw_hl'); } catch (e) { return 'x'; } }) === '0', 'the colours choice was not kept on the device');
 
     // Nil (another group) can't read this box
