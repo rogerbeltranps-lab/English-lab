@@ -89,6 +89,13 @@ export default [{
     t.ok(look.spans === 2 && look.same, 'the box is not shaded in one colour per student: ' + JSON.stringify(look));
     t.ok(/Alex\s*\d+ %/.test(look.who) && /Jana\s*\d+ %/.test(look.who), 'the legend does not show each student\'s share: ' + look.who);
     t.ok(/Alex is doing more than their share/.test(look.fair) && /Jana is writing less than their share/.test(look.fair), 'the fair-share lines did not show: "' + look.fair + '"');
+    // the colours show in both looks: the course theme paints step boxes white, which hid them in 🖥 Normal page (problem report, 4ESOB, 2 Dec)
+    for (const nb of [true, false]) {
+      await pj.evaluate((nb) => { if (document.documentElement.classList.contains('el-lpnb') !== nb) document.querySelector('#letterDraftGw').closest('.panel').querySelector('.ellpnb').click(); }, nb);
+      await pj.waitForFunction((nb) => document.documentElement.classList.contains('el-lpnb') === nb, nb, { timeout: 5000 }).catch(() => {});
+      const bg = await pj.evaluate(() => getComputedStyle(document.getElementById('letterDraftText')).backgroundColor);
+      t.ok(/rgba\(0, 0, 0, 0\)|transparent|rgba\(\d+, \d+, \d+, 0?\.0\d*\)/.test(bg), 'in the ' + (nb ? 'notebook' : 'normal page') + ' look the box covers the colours (its background is ' + bg + ')');
+    }
     await pj.evaluate(() => document.getElementById('letterDraftTg').click());   // a new student's first card may sit over the page
     // the box repaints on the next frame (requestAnimationFrame in el-groupwork.js), so wait for it instead of checking at once
     t.ok(await pj.locator('#letterDraftHl').waitFor({ state: 'hidden', timeout: 3000 }).then(() => true, () => false), '🖍 Colours: off did not take the colours away');
