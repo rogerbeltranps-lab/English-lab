@@ -89,6 +89,20 @@ export default [{
     t.ok(look.spans === 2 && look.same, 'the box is not shaded in one colour per student: ' + JSON.stringify(look));
     t.ok(/Alex\s*\d+ %/.test(look.who) && /Jana\s*\d+ %/.test(look.who), 'the legend does not show each student\'s share: ' + look.who);
     t.ok(/Alex is doing more than their share/.test(look.fair) && /Jana is writing less than their share/.test(look.fair), 'the fair-share lines did not show: "' + look.fair + '"');
+    // ✋ a teammate's words can't be deleted, only moved: Jana's Backspace on Alex's "Holi" does nothing; cut + paste moves it and keeps it Alex's
+    const before = await boxJ.inputValue();
+    await boxJ.focus();
+    await pj.evaluate(() => { const b = document.getElementById('letterDraftText'), i = b.value.indexOf('Holi') + 4; b.setSelectionRange(i, i); });
+    await pj.keyboard.press('Backspace');
+    t.ok((await boxJ.inputValue()) === before, 'Jana could delete a letter Alex wrote');
+    t.ok(await pj.locator('#letterDraftNo').isVisible(), 'no message told Jana she can\'t delete a teammate\'s text');
+    await pj.evaluate(() => { const b = document.getElementById('letterDraftText'), i = b.value.indexOf('Holi '); b.setSelectionRange(i, i + 5); });
+    await pj.keyboard.press('Control+X');
+    await pj.evaluate(() => { const b = document.getElementById('letterDraftText'); b.setSelectionRange(b.value.length, b.value.length); });
+    await pj.keyboard.press('Control+V');
+    const moved = await t.until(() => t.read('groupDrafts/' + ACT + '__4ESOA__1'), (x) => x && /Holi\s*$/.test(x.text || '') && !/a Holi party/.test(x.text || ''), 20000);
+    const r2 = []; String((moved && moved.r) || '').split(',').forEach((x) => { const [k, l] = x.split(':').map(Number); for (let j = 0; j < l; j++) r2.push(k); });
+    t.ok(moved && moved.w[r2[moved.text.lastIndexOf('Holi')]] === alex.email, 'cut and paste did not move Alex\'s words with Alex as their writer: ' + JSON.stringify(moved && moved.text));
     await pj.evaluate(() => document.getElementById('letterDraftTg').click());   // a new student's first card may sit over the page
     // the box repaints on the next frame (requestAnimationFrame in el-groupwork.js), so wait for it instead of checking at once
     t.ok(await pj.locator('#letterDraftHl').waitFor({ state: 'hidden', timeout: 3000 }).then(() => true, () => false), '🖍 Colours: off did not take the colours away');

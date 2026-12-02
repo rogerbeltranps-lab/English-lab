@@ -98,8 +98,10 @@
       + '<div class="gw-wrap"><div class="gw-hl" id="' + id + 'Hl" aria-hidden="true"></div><textarea class="gw-box" id="' + id + 'Text" data-f="gw" rows="14" maxlength="4000" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" disabled'
       + ' aria-label="' + esc(ca() ? 'L’esborrany del grup' : 'Our group draft') + '"></textarea></div>'
       + '<div class="gw-foot"><span id="' + id + 'Wc"></span><span><button type="button" class="gw-tg" id="' + id + 'Tg" hidden></button> <span id="' + id + 'St" class="gw-st"></span></span></div>'
+      + '<div class="gw-no" id="' + id + 'No" role="status" hidden></div>'
       + '<div class="gw-fair" id="' + id + 'Fair" hidden></div>'
       + '<p class="tiny">' + T('Tots els del grup escriviu en aquesta mateixa caixa, cadascú des del seu ordinador: el que escriu un company us apareix a tots.', 'Everyone in your group writes in this same box, each on their own laptop: what a teammate writes appears for all of you.') + '</p>'
+      + '<p class="tiny gw-rule">' + T('✋ No pots esborrar el que ha escrit un company. Per moure-ho, retalla-ho (Ctrl+X) i enganxa-ho (Ctrl+V) on vagi: continua sent seu. Per canviar-ho, parla-ho amb qui ho ha escrit. · ', '') + '✋ You can’t delete what a teammate wrote. To move it, cut it (Ctrl+X) and paste it (Ctrl+V) where it goes: it stays theirs. To change it, talk to the teammate who wrote it.</p>'
       + '<div class="gw-fb" id="' + id + 'Fb" hidden></div>'
       + '</div>';
     return { html, bind: () => bindPanel(p, X, min) };
@@ -129,6 +131,7 @@
     + '.gw-hl span{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}'
     + '.gw-tg{font:inherit;font-size:.85rem;border:1px solid #c9d6e8;background:#fff;color:#234777;border-radius:999px;padding:2px 10px;cursor:pointer}'
     + '.gw-who .gw-n .gw-p{font-weight:600;color:#4b5567;margin-left:4px}.gw-fair{margin-top:8px;display:grid;gap:6px}.gw-fair p{margin:0;padding:7px 11px;border-radius:10px;font-size:.93rem;color:#172033}'
+    + '.gw-no{margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c98c;color:#5b3a00;font-weight:650}.gw-rule{color:#4b5567}'
     + '.gw-fair .up{background:#f0f8f2;border:1px solid #c6e5d0}.gw-fair .dn{background:#fff6ec;border:1px solid #f1d6b4}';
   function style() { if (document.getElementById('gw-css')) return; const s = document.createElement('style'); s.id = 'gw-css'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -226,11 +229,31 @@
         if (box.value !== base && !tIdle) plan();
       }
     }
-    box.addEventListener('input', () => {   // my letters: the changed stretch (placed where the cursor is when that fits) is mine
-      const v = box.value; let o = diff(prev, v);
+    // ✋ A teammate's words can't be deleted or typed over, only moved: cut (Ctrl+X) and paste (Ctrl+V) keeps who wrote them
+    // (Roger, 2 Dec 2026: "when they work in group, they cant delate what others did, only cut and paste it"). -1 = not known: free.
+    const mineK = k => k === -1 || k === -2 || (!!me && W[k] === me.email);
+    let clip = null, tNo = null;
+    const noEl = document.getElementById(id + 'No');
+    function refuse() {
+      if (!noEl) return; noEl.hidden = false;
+      noEl.textContent = T('✋ Això ho ha escrit un company: no ho pots esborrar. Per moure-ho, retalla-ho (Ctrl+X) i enganxa-ho (Ctrl+V) on vagi; per canviar-ho, parla-ho amb qui ho ha escrit. · ', '')
+        + '✋ A teammate wrote that: you can’t delete it. To move it, cut it (Ctrl+X) and paste it (Ctrl+V) where it goes; to change it, talk to the teammate who wrote it.';
+      clearTimeout(tNo); tNo = setTimeout(() => { noEl.hidden = true; }, 7000);
+    }
+    const keep = () => { const s0 = box.selectionStart, s1 = box.selectionEnd; if (s1 > s0) { const cur = own.length === box.value.length ? own : new Array(box.value.length).fill(-1); clip = { t: box.value.slice(s0, s1), r: cur.slice(s0, s1) }; } };
+    box.addEventListener('cut', keep); box.addEventListener('copy', keep); box.addEventListener('dragstart', keep);
+    box.addEventListener('input', ev => {   // my letters: the changed stretch (placed where the cursor is when that fits) is mine
+      const v = box.value, it = ev.inputType || ''; let o = diff(prev, v);
       const e = box.selectionEnd, q = e - o.i.length;
       if (o.d === 0 && o.i && q >= 0 && q !== o.p && v.slice(0, q) === prev.slice(0, q) && v.slice(e) === prev.slice(q)) o = { p: q, d: 0, i: v.slice(q, e) };
-      own = put(own.length === prev.length ? own : new Array(prev.length).fill(-1), o, new Array(o.i.length).fill(-2)); prev = v;
+      else if (o.d && !o.i && e !== o.p && v === prev.slice(0, e) + prev.slice(e + o.d)) o = { p: e, d: o.d, i: '' };   // a letter deleted among the same letters: the one at the cursor
+      const cur = own.length === prev.length ? own : new Array(prev.length).fill(-1);
+      const moving = it === 'deleteByCut' || it === 'deleteByDrag';
+      if (o.d && !moving && !readOnly && cur.slice(o.p, o.p + o.d).some(k => !mineK(k))) {   // a teammate's letters would go: put them back
+        box.value = prev; try { box.setSelectionRange(o.p, o.p); } catch (x) {} refuse(); return;
+      }
+      const ins = (it === 'insertFromPaste' || it === 'insertFromDrop') && clip && clip.t === o.i ? clip.r : new Array(o.i.length).fill(-2);
+      own = put(cur, o, ins); prev = v;
       count(); plan(); paint(); });
     box.addEventListener('scroll', () => { if (hl) hl.scrollTop = box.scrollTop; });
     if (window.ResizeObserver && hl) new ResizeObserver(() => paint()).observe(box);
