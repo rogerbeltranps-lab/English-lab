@@ -93,7 +93,7 @@
     const frame = typeof p.frame === 'function' ? p.frame(X.level()) : p.frame || [];
     const html = '<div class="section-card gw" id="' + id + 'Gw">'
       + (p.html ? '<div class="gw-task">' + (typeof p.html === 'function' ? p.html(X.level()) : X.tx(p.html)) + '</div>' : '')
-      + (frame.length ? '<div class="gw-frame"><strong>' + (ca() ? '🧩 Les parts de la carta' : '🧩 The parts of your letter') + '</strong><ol>' + frame.map(f => '<li>✏️ ' + X.tx(f) + '</li>').join('') + '</ol></div>' : '')
+      + (frame.length ? '<div class="gw-frame"><strong>' + (p.frameTitle ? X.tx(p.frameTitle) : ca() ? '🧩 Les parts de la carta' : '🧩 The parts of your letter') + '</strong><ol>' + frame.map(f => '<li>✏️ ' + X.tx(f) + '</li>').join('') + '</ol></div>' : '')
       + '<div class="gw-who" id="' + id + 'Who">' + T('Carregant el teu grup…', 'Loading your group…') + '</div>'
       + '<div class="gw-wrap"><div class="gw-hl" id="' + id + 'Hl" aria-hidden="true"></div><textarea class="gw-box" id="' + id + 'Text" data-f="gw" rows="14" maxlength="4000" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" disabled'
       + ' aria-label="' + esc(ca() ? 'L’esborrany del grup' : 'Our group draft') + '"></textarea></div>'
@@ -275,7 +275,8 @@
 
   /* ---- the teacher's 👥 Students › 👫 Groups (teacher.html place "wg") ---- */
   // the activities done in groups (a learning path panel of type groupDraft); act = the key of its boxes
-  const ACTS = [{ act: 'ls2Party4ESO-letter', course: '4eso', title: '✍️ Our group letter draft', where: 'LS2 · Final product: Our celebration party', href: '4eso/seasons-and-celebrations/party-project.html' }];
+  const ACTS = [{ act: 'ls2Party4ESO-letter', course: '4eso', title: '✍️ Our group letter draft', where: 'LS2 · Final product: Our celebration party', href: '4eso/seasons-and-celebrations/party-project.html' },
+    { act: 'ls2Show2ESO-script', course: '2eso', title: '✍️ Our vlog script', where: 'LS2 · Final product: Our Free Time Live! show', href: '2eso/free-time-live/live-show-project.html' }];
   const RANK = { native: 5, daring: 4, safe: 3, insecure: 2, beginners: 1 }, LVN = { native: 'Pro', daring: 'Plus', safe: 'Core', insecure: 'Base', beginners: 'Starter' };
   const rank = l => RANK[l] || 2;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
