@@ -7,13 +7,20 @@
    - workGroups/{class group} = {sets: {id: {name, how: "saved"|"mixed"|"same"|"hand", size, made, groups: [{name, m: [email]}]}}, use: {act: set id}}:
      the teacher's group sets for that class (👥 Students › 👫 Groups on the dashboard). Teacher only.
    - groupDrafts/{act}__{class group}__{n} = {act, group, n, name, members: [email], names: [first names], text, v, at, by, w: [emails who wrote]}:
-     one shared box per group of an activity, written by the dashboard when a set is used for the activity (the text is never wiped: a group that
+     one shared box per group of an activity (r = who wrote each letter of text, below), written by the dashboard when a set is used for the activity (the text is never wiped: a group that
      changes keeps its draft, a group that is gone keeps its text with members []). A student reads and edits only the box of their own group.
    Student side: a learning path panel {type: "groupDraft", act, words, frame} (ls2-engine.js R.groupDraft calls ELGroupWork.panel). Everyone in
    the group edits the same text at the same time: each change is merged into the latest text in a transaction (a 3-way merge of one changed
    stretch, so two students typing in different parts never lose each other's words) and comes back to the others live. Writes: one about every
    2 to 4 seconds while someone types (never per key), so the reads stay low. The box is an ordinary writing box of the page: el-nocopy.js blocks
-   pasting from outside and el-typing.js refuses dictation and swipe typing, as in every writing box. */
+   pasting from outside and el-typing.js refuses dictation and swipe typing, as in every writing box.
+   🖍 Who wrote what (Roger, 1 Dec 2026: "que quan treballin en grup a les tasques grupals surtin ombrejades les frases amb una llegenda. Que els
+   colors no siguin estridents. I q es pugui desactivar si volen (però q per defecte surti ombrejat)"): r = runs "k:len,k:len,…" over text, k = the
+   index in w of who wrote those letters (-1 = not known). Each save works it out in the same transaction as the text, so it always matches it.
+   The box shades each member's letters in a soft colour (a backdrop behind the transparent box), the names above are the legend, with each
+   one's share; 🖍 switches the colours off on that device. ⚖️ Fair share: the share = letters (not spaces) of the text as it is now that each
+   member wrote; fair = 100 / members; above fair × 1.2 or below fair × 0.8 the group sees a line about that member ("si un alumne fa més del
+   30% quan li tocava un 25… tal està treballant més i tindrà més bona nota en treball… si fa menys del 20 el mateix però al revés"). */
 (function () {
   'use strict';
   const FB = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -41,6 +48,44 @@
   const merge3 = (base, mine, theirs) => mine === base ? theirs : theirs === base ? mine : apply(theirs, transform(diff(base, mine), diff(base, theirs)));
   const mapPos = (x, o) => x <= o.p ? x : x >= o.p + o.d ? x + o.i.length - o.d : o.p + o.i.length;
 
+  /* ---- 🖍 who wrote each letter: an array of writer indexes (into w), -1 not known, -2 = me before my save gives me my index ---- */
+  const rDec = (r, n) => { const a = []; if (typeof r === 'string' && r) for (const x of r.split(',')) { const c = x.lastIndexOf(':'), k = parseInt(x.slice(0, c), 10), l = parseInt(x.slice(c + 1), 10); if (l > 0) for (let j = 0; j < l; j++) a.push(isFinite(k) ? k : -1); }
+    return a.length === n ? a : new Array(n).fill(-1); };
+  const rEnc = a => { const o = []; let c = null, l = 0; for (const k of a) { if (k === c) l++; else { if (l) o.push(c + ':' + l); c = k; l = 1; } } if (l) o.push(c + ':' + l); return o.join(','); };
+  const put = (a, o, ins) => { const b = a.slice(); b.splice(o.p, o.d, ...ins); return b; };
+  // the writers of merge3(base, mine, theirs): theirs as they are, with my changed stretch (and who wrote it on my side) put in
+  function mergeR(base, mine, mineR, theirs, theirsR) {
+    if (mine === base) return theirsR.slice();
+    if (theirs === base) return mineR.slice();
+    const o = diff(base, mine), t = transform(o, diff(base, theirs));
+    return put(theirsR, t, mineR.slice(o.p, o.p + o.i.length));
+  }
+  const PAL = ['#fde2e4', '#dbeafe', '#dcfce7', '#fef3c7', '#ede9fe', '#cffafe'], PAL2 = ['#f2b8bf', '#a9c6f2', '#9fdcb4', '#efd38b', '#c9bcf3', '#93dbe8'];
+  // each member's share: letters (not spaces) of the text that they wrote, in %; who = writer index → email
+  function shares(text, a, who, members) {
+    const n = {}; let tot = 0;
+    for (let j = 0; j < text.length; j++) { if (/\s/.test(text[j])) continue; const e = who(a[j]); if (e && members.includes(e)) { n[e] = (n[e] || 0) + 1; tot++; } }
+    return { tot, pct: members.map(e => tot ? Math.round(100 * (n[e] || 0) / tot) : 0) };
+  }
+  // ⚖️ fair = 100 / members; more than fair × 1.2 or less than fair × 0.8 gets a line (Roger, 1 Dec 2026)
+  function fairLines(S, names, ca) {
+    const k = names.length; if (k < 2 || S.tot < 80) return [];
+    const fair = 100 / k, fr = Math.round(fair), out = [];
+    S.pct.forEach((p, i) => { const nm = names[i] || '?';
+      if (p > fair * 1.2) out.push({ up: true, t: (ca ? '🌟 ' + nm + ' està escrivint més del que li toca (' + p + ' %; a cadascú li toca un ' + fr + ' %): tindrà més bona nota de treball en grup. · ' : '')
+        + '🌟 ' + nm + ' is doing more than their share of the writing (' + p + ' %; a fair share is ' + fr + ' %): ' + nm + ' will get a better teamwork mark.' });
+      else if (p < fair * 0.8) out.push({ up: false, t: (ca ? '⚠️ ' + nm + ' està escrivint menys del que li toca (' + p + ' %; a cadascú li toca un ' + fr + ' %): tindrà pitjor nota de treball en grup. · ' : '')
+        + '⚠️ ' + nm + ' is writing less than their share (' + p + ' %; a fair share is ' + fr + ' %): ' + nm + ' will get a lower teamwork mark.' }); });
+    return out;
+  }
+  // the text with each writer's letters shaded (colour = the writer's place among the members)
+  function shaded(text, a, col) {
+    let o = '', j = 0;
+    while (j < text.length) { const c = col(a[j]); let e = j + 1; while (e < text.length && col(a[e]) === c) e++;
+      const t = esc(text.slice(j, e)); o += c ? '<span style="background:' + c + '">' + t + '</span>' : t; j = e; }
+    return o;
+  }
+
   /* ---- the student's panel ---- */
   function panel(p, X) {
     const id = p.id, ca = () => !!X.ca(), T = (c, e) => ca() ? c + ' · ' + e : e;
@@ -50,9 +95,10 @@
       + (p.html ? '<div class="gw-task">' + (typeof p.html === 'function' ? p.html(X.level()) : X.tx(p.html)) + '</div>' : '')
       + (frame.length ? '<div class="gw-frame"><strong>' + (ca() ? '🧩 Les parts de la carta' : '🧩 The parts of your letter') + '</strong><ol>' + frame.map(f => '<li>✏️ ' + X.tx(f) + '</li>').join('') + '</ol></div>' : '')
       + '<div class="gw-who" id="' + id + 'Who">' + T('Carregant el teu grup…', 'Loading your group…') + '</div>'
-      + '<textarea class="gw-box" id="' + id + 'Text" data-f="gw" rows="14" maxlength="4000" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" disabled'
-      + ' aria-label="' + esc(ca() ? 'L’esborrany del grup' : 'Our group draft') + '"></textarea>'
-      + '<div class="gw-foot"><span id="' + id + 'Wc"></span><span id="' + id + 'St" class="gw-st"></span></div>'
+      + '<div class="gw-wrap"><div class="gw-hl" id="' + id + 'Hl" aria-hidden="true"></div><textarea class="gw-box" id="' + id + 'Text" data-f="gw" rows="14" maxlength="4000" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" disabled'
+      + ' aria-label="' + esc(ca() ? 'L’esborrany del grup' : 'Our group draft') + '"></textarea></div>'
+      + '<div class="gw-foot"><span id="' + id + 'Wc"></span><span><button type="button" class="gw-tg" id="' + id + 'Tg" hidden></button> <span id="' + id + 'St" class="gw-st"></span></span></div>'
+      + '<div class="gw-fair" id="' + id + 'Fair" hidden></div>'
       + '<p class="tiny">' + T('Tots els del grup escriviu en aquesta mateixa caixa, cadascú des del seu ordinador: el que escriu un company us apareix a tots.', 'Everyone in your group writes in this same box, each on their own laptop: what a teammate writes appears for all of you.') + '</p>'
       + '<div class="gw-fb" id="' + id + 'Fb" hidden></div>'
       + '</div>';
@@ -76,7 +122,14 @@
     + '.gw-who{margin:10px 0 6px;font-weight:700;color:#234777}.gw-who .gw-n{display:inline-block;background:#edf4ff;border:1px solid #d6e3f5;border-radius:999px;padding:2px 9px;margin:2px 4px 0 0;font-weight:650;font-size:.9rem;color:#234777}'
     + '.gw-box{width:100%;box-sizing:border-box;min-height:300px;padding:12px 14px;border:2px solid #9fc0ea;border-radius:12px;font:inherit;line-height:1.6;background:#fff;color:#172033;resize:vertical}'
     + '.gw-box:disabled{background:#f4f6fa;color:#4b5567}.gw-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:.9rem;color:#4b5567}'
-    + '.gw-st.ok{color:#1d7a46}.gw-st.bad{color:#b42318;font-weight:700}';
+    + '.gw-st.ok{color:#1d7a46}.gw-st.bad{color:#b42318;font-weight:700}'
+    + '.gw-wrap{position:relative;background:#fff;border-radius:12px}html.el-lpnb .gw-wrap{background:transparent}.gw-wrap .gw-box{position:relative;z-index:1;display:block;overflow-y:auto;scrollbar-gutter:stable}'
+    + '.gw-wrap .gw-box.gw-on{background-color:transparent}.gw-wrap .gw-box.gw-on:disabled{background-color:transparent}'
+    + '.gw-hl{position:absolute;left:0;top:0;right:0;bottom:0;margin:0;box-sizing:border-box;border-style:solid;border-color:transparent;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;overflow-y:auto;scrollbar-gutter:stable;color:transparent;pointer-events:none;user-select:none}'
+    + '.gw-hl span{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}'
+    + '.gw-tg{font:inherit;font-size:.85rem;border:1px solid #c9d6e8;background:#fff;color:#234777;border-radius:999px;padding:2px 10px;cursor:pointer}'
+    + '.gw-who .gw-n .gw-p{font-weight:600;color:#4b5567;margin-left:4px}.gw-fair{margin-top:8px;display:grid;gap:6px}.gw-fair p{margin:0;padding:7px 11px;border-radius:10px;font-size:.93rem;color:#172033}'
+    + '.gw-fair .up{background:#f0f8f2;border:1px solid #c6e5d0}.gw-fair .dn{background:#fff6ec;border:1px solid #f1d6b4}';
   function style() { if (document.getElementById('gw-css')) return; const s = document.createElement('style'); s.id = 'gw-css'; s.textContent = CSS; document.head.appendChild(s); }
 
   function bindPanel(p, X, min) {
@@ -89,6 +142,31 @@
     if (bindPanel.stop && bindPanel.stop[id]) { try { bindPanel.stop[id](); } catch (e) {} }
     (bindPanel.stop = bindPanel.stop || {})[id] = () => { alive = false; };
     let ref = null, base = '', baseV = 0, sending = false, queued = null, tIdle = null, tMax = null, me = null, readOnly = false, alive = true, retry = 0;
+    // 🖍 own = who wrote each letter of the box (see rDec), prev = the box's text own matches; W = the doc's w; M / NM = members and first names
+    let own = [], prev = '', W = [], M = [], NM = [], gName = '', raf = 0;
+    const hl = document.getElementById(id + 'Hl'), tg = document.getElementById(id + 'Tg'), fairEl = document.getElementById(id + 'Fair');
+    let hlOn = true; try { hlOn = localStorage.getItem('el_gw_hl') !== '0'; } catch (e) {}
+    const emailOf = k => k === -2 ? (me && me.email) : W[k];
+    const colOf = k => { if (!hlOn) return ''; const i = M.indexOf(emailOf(k)); return i >= 0 ? PAL[i % PAL.length] : ''; };
+    function setBox(v, runs) { show(v); own = runs.length === box.value.length ? runs : new Array(box.value.length).fill(-1); prev = box.value; paint(); }
+    function paint() { cancelAnimationFrame(raf); raf = requestAnimationFrame(paintNow); }
+    function paintNow() {
+      const text = box.value; if (own.length !== text.length) own = new Array(text.length).fill(-1);
+      box.classList.toggle('gw-on', hlOn);
+      if (hl) { hl.hidden = !hlOn;
+        if (hlOn) { const c = getComputedStyle(box);   // the backdrop must wrap exactly like the box (the notebook look changes its font and padding)
+          ['font', 'letterSpacing', 'wordSpacing', 'lineHeight', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'textIndent', 'tabSize'].forEach(k => { hl.style[k] = c[k]; });
+          hl.innerHTML = shaded(text, own, colOf) + '\n '; hl.scrollTop = box.scrollTop; } }
+      if (tg) { tg.hidden = M.length < 2; tg.textContent = hlOn ? (ca() ? '🖍 Colors: sí · on' : '🖍 Colours: on') : (ca() ? '🖍 Colors: no · off' : '🖍 Colours: off'); tg.setAttribute('aria-pressed', hlOn ? 'true' : 'false'); }
+      if (!M.length) return;
+      const S = shares(text, own, emailOf, M), showP = M.length > 1 && S.tot > 0;
+      who.innerHTML = '👥 ' + esc(gName || (ca() ? 'El teu grup' : 'Your group')) + ': ' + M.map((e, i) => '<span class="gw-n"' + (hlOn && M.length > 1 ? ' style="background:' + PAL[i % PAL.length] + ';border-color:' + PAL2[i % PAL2.length] + '"' : '') + '>' + esc(NM[i] || '?')
+        + (showP ? '<span class="gw-p">' + S.pct[i] + ' %</span>' : '') + '</span>').join('')
+        + (M.length > 1 ? ' <span class="tiny" style="font-weight:500;color:#4b5567">' + (ca() ? '(la part de cadascú · each one’s share)' : '(each one’s share of the writing)') + '</span>' : '');
+      const L = words(text) >= min ? fairLines(S, NM, ca()) : [];
+      if (fairEl) { fairEl.hidden = !L.length; fairEl.innerHTML = L.map(x => '<p class="' + (x.up ? 'up' : 'dn') + '">' + esc(x.t) + '</p>').join(''); }
+    }
+    if (tg) tg.addEventListener('click', () => { hlOn = !hlOn; try { localStorage.setItem('el_gw_hl', hlOn ? '1' : '0'); } catch (e) {} paint(); });
     const done = () => { if (!readOnly && words(base) >= min && X.complete && !(X.state().done || {})[id]) X.complete(id); };
     function show(v) {   // put the group's text in the box, keeping the student's place in it
       if (box.value === v) return;
@@ -97,11 +175,11 @@
       if (foc) try { box.setSelectionRange(mapPos(a, op), mapPos(b, op)); } catch (e) {}
       count();
     }
-    function remote(text, v) {
+    function remote(text, v, r) {
       if (v <= baseV) return;
-      if (sending) { if (!queued || v > queued.v) queued = { text, v }; return; }
-      const local = box.value, merged = merge3(base, local, text);
-      base = text; baseV = v; show(merged);
+      if (sending) { if (!queued || v > queued.v) queued = { text, v, r }; return; }
+      const local = box.value, merged = merge3(base, local, text), runs = mergeR(base, local, own, text, rDec(r, text.length));
+      base = text; baseV = v; setBox(merged, runs);
       if (merged !== base) plan(); else say(T('✓ Desat', '✓ Saved'), 'ok');
       done();
     }
@@ -116,20 +194,25 @@
       if (!ref || readOnly || !alive) return;
       if (sending) { plan(); return; }
       const sent = box.value; if (sent === base) { say(T('✓ Desat', '✓ Saved'), 'ok'); return; }
-      sending = true; const from = base;
+      sending = true; const from = base, sentR = own.slice();
       try {
         const f = await fs();
         const res = await f.runTransaction(ref.firestore, async tx => {
           const s = await tx.get(ref); if (!s.exists()) throw new Error('gone');
-          const d = s.data(), cur = d.text || '', v = (d.v || 0) + 1, text = merge3(from, sent, cur).slice(0, 4000), w = d.w || [];
-          const upd = { text, v, at: f.serverTimestamp(), by: me.first };
-          if (!w.includes(me.email) && w.length < 12) upd.w = w.concat(me.email);
+          const d = s.data(), cur = d.text || '', v = (d.v || 0) + 1, w = d.w || [];
+          let wi = w.indexOf(me.email);
+          const upd = { v, at: f.serverTimestamp(), by: me.first };
+          if (wi < 0 && w.length < 12) { wi = w.length; upd.w = w.concat(me.email); }
+          // the text and who wrote each letter, worked out together so they always match
+          const R = mergeR(from, sent, sentR, cur, rDec(d.r, cur.length)).map(k => k === -2 ? wi : k).slice(0, 4000);
+          upd.text = merge3(from, sent, cur).slice(0, 4000);
+          const enc = rEnc(R); if (R.length === upd.text.length && enc.length <= 20000) upd.r = enc;
           tx.update(ref, upd);
-          return { text, v };
+          return { text: upd.text, v, R, w: upd.w || w };
         });
         const now = box.value;
-        base = res.text; baseV = res.v; retry = 0;
-        show(now === sent ? res.text : merge3(sent, now, res.text));
+        base = res.text; baseV = res.v; retry = 0; W = res.w;
+        setBox(now === sent ? res.text : merge3(sent, now, res.text), now === sent ? res.R : mergeR(sent, now, own, res.text, res.R));
         say(T('✓ Desat', '✓ Saved'), 'ok');
         try { localStorage.setItem('el_gw_' + ref.id, box.value); } catch (e) {}
         done();
@@ -139,11 +222,18 @@
         setTimeout(() => { if (alive) send(); }, Math.min(20000, 3000 * retry));
       } finally {
         sending = false;
-        const q = queued; queued = null; if (q) remote(q.text, q.v);
+        const q = queued; queued = null; if (q) remote(q.text, q.v, q.r);
         if (box.value !== base && !tIdle) plan();
       }
     }
-    box.addEventListener('input', () => { count(); plan(); });
+    box.addEventListener('input', () => {   // my letters: the changed stretch (placed where the cursor is when that fits) is mine
+      const v = box.value; let o = diff(prev, v);
+      const e = box.selectionEnd, q = e - o.i.length;
+      if (o.d === 0 && o.i && q >= 0 && q !== o.p && v.slice(0, q) === prev.slice(0, q) && v.slice(e) === prev.slice(q)) o = { p: q, d: 0, i: v.slice(q, e) };
+      own = put(own.length === prev.length ? own : new Array(prev.length).fill(-1), o, new Array(o.i.length).fill(-2)); prev = v;
+      count(); plan(); paint(); });
+    box.addEventListener('scroll', () => { if (hl) hl.scrollTop = box.scrollTop; });
+    if (window.ResizeObserver && hl) new ResizeObserver(() => paint()).observe(box);
     box.addEventListener('blur', () => { if (box.value !== base) send(); });
     window.addEventListener('pagehide', () => { if (box.value !== base) send(); });
     count();
@@ -167,16 +257,17 @@
         const mine = q.docs.filter(d => d.data().act === p.act).sort((a, b) => ((b.data().made || 0) - (a.data().made || 0)))[0];
         if (!mine) { who.textContent = T('Encara no ets a cap grup per a aquesta activitat. Digues-ho al teu professor.', 'You aren’t in a group for this activity yet. Tell your teacher.'); return; }
         ref = mine.ref;
-        const d = mine.data(), names = (d.names || []);
-        who.innerHTML = '👥 ' + esc(d.name || (ca() ? 'El teu grup' : 'Your group')) + ': ' + names.map(n => '<span class="gw-n">' + esc(n) + '</span>').join('');
+        const d = mine.data();
+        M = d.members || []; NM = d.names || []; gName = d.name || ''; W = d.w || [];
         base = d.text || ''; baseV = d.v || 0;
         let keep = ''; try { keep = localStorage.getItem('el_gw_' + ref.id) || ''; } catch (e) {}
-        box.value = base; count();
-        if (!readOnly) { box.disabled = false; if (keep && keep !== base && base === '' ) { box.value = keep; plan(); } }
+        box.value = base; count(); setBox(base, rDec(d.r, base.length));
+        if (!readOnly) { box.disabled = false; if (keep && keep !== base && base === '' ) { setBox(keep, new Array(keep.length).fill(-2)); plan(); } }
         else say(T('👁 Només lectura', '👁 Read only'));
         done(); showFb(d.fb);
-        const stop = f.onSnapshot(ref, s => { if (!s.exists()) return; const x = s.data(); remote(x.text || '', x.v || 0); showFb(x.fb);
-          if (x.names) who.innerHTML = '👥 ' + esc(x.name || '') + ': ' + x.names.map(n => '<span class="gw-n">' + esc(n) + '</span>').join(''); }, () => say(T('⚠️ Sense connexió amb el grup', '⚠️ Not connected to your group'), 'bad'));
+        const stop = f.onSnapshot(ref, s => { if (!s.exists()) return; const x = s.data();
+          if (x.members) { M = x.members; NM = x.names || []; gName = x.name || gName; } if ((x.w || []).length >= W.length) W = x.w || W;
+          remote(x.text || '', x.v || 0, x.r); showFb(x.fb); paint(); }, () => say(T('⚠️ Sense connexió amb el grup', '⚠️ Not connected to your group'), 'bad'));
         bindPanel.stop[p.id] = () => { alive = false; stop(); };
       } catch (e) { who.textContent = T('No s’ha pogut obrir l’esborrany del grup. Torna-ho a provar.', 'Your group’s draft could not be opened. Try again.') + ' (' + (e && e.code || e && e.message || e) + ')'; }
     }); }
@@ -237,7 +328,7 @@
     set.groups.forEach((g, i) => {
       const n = i + 1, ex = old.find(d => d.n === n), m = g.m.filter(Boolean);
       const d = { act, group: gid, n, name: g.name, members: m, names: m.map(e => (stuBy(e) || {}).first || e.split('.')[0]), set: sid, made: now };
-      if (!ex) Object.assign(d, { text: '', v: 0, w: [] });
+      if (!ex) Object.assign(d, { text: '', v: 0, w: [], r: '' });
       b.set(f.doc(C.db, 'groupDrafts', docId(act, gid, n)), d, { merge: true });
     });
     old.filter(d => d.n > set.groups.length && (d.members || []).length).forEach(d => b.set(f.doc(C.db, 'groupDrafts', d.id), { members: [], names: [], made: now }, { merge: true }));
@@ -268,8 +359,14 @@
       + '<div class="bar">Groups: ' + sel + ' <button data-gw="use" data-a="' + esc(a.act) + '"' + (sets.length ? '' : ' disabled') + '>' + (use ? '🔄 Use these groups' : '✅ Use these groups') + '</button>'
       + (D.length ? ' <button class="g" data-gw="reload">🔄 Read the drafts again</button>' : '') + '</div>'
       + (D.length ? '<div class="gw-drafts">' + D.map(d => { const w = words(d.text), who = (d.w || []).map(e => (stuBy(e) || {}).first || e.split('.')[0]);
-        return '<details class="gw-d"><summary><b>' + esc(d.name) + '</b> · ' + w + ' words · ' + (d.names || []).map(esc).join(', ') + (who.length ? ' · ✍️ wrote in it: ' + who.map(esc).join(', ') : ' · <span class="muted">nobody has written yet</span>') + '</summary>'
-          + '<div class="gw-txt">' + (d.text ? esc(d.text) : '<span class="muted">Empty</span>') + '</div>'
+        // 🖍 who wrote what: each member's share (letters, not spaces, of the text as it is now) and the text shaded in their colours
+        const tx = d.text || '', M = d.members || [], R = rDec(d.r, tx.length), em = k => (d.w || [])[k], S = shares(tx, R, em, M), nm = M.map((e, i) => (d.names || [])[i] || (stuBy(e) || {}).first || e.split('.')[0]);
+        const fair = 100 / Math.max(1, M.length), mark = p => M.length < 2 ? '' : p > fair * 1.2 ? ' 🌟' : p < fair * 0.8 ? ' ⚠️' : '';
+        const leg = S.tot ? M.map((e, i) => '<span class="gw-n" style="background:' + PAL[i % PAL.length] + ';border-color:' + PAL2[i % PAL2.length] + '">' + esc(nm[i]) + ' ' + S.pct[i] + ' %' + mark(S.pct[i]) + '</span>').join('') : '';
+        return '<details class="gw-d"><summary><b>' + esc(d.name) + '</b> · ' + w + ' words · ' + (S.tot ? '✍️ ' + M.map((e, i) => esc(nm[i]) + ' ' + S.pct[i] + ' %' + mark(S.pct[i])).join(', ')
+            : (d.names || []).map(esc).join(', ') + (who.length ? ' · ✍️ wrote in it: ' + who.map(esc).join(', ') : ' · <span class="muted">nobody has written yet</span>')) + '</summary>'
+          + (leg ? '<div class="gw-who" style="margin:8px 0 0">' + leg + ' <span class="muted" style="font-weight:500">(share of the writing; fair = ' + Math.round(fair) + ' %, 🌟 above ' + Math.round(fair * 1.2) + ' %, ⚠️ below ' + Math.round(fair * 0.8) + ' %)</span></div>' : '')
+          + '<div class="gw-txt">' + (tx ? shaded(tx, R, k => { const i = M.indexOf(em(k)); return i >= 0 ? PAL[i % PAL.length] : ''; }) : '<span class="muted">Empty</span>') + '</div>'
           + (d.fb && d.fb.t ? '<div class="gw-fb">' + fbHtml(d.fb, false).replace('💬 Feedback on your draft', '💬 Beltran’s feedback' + (fbShown(d.fb) ? ' · 📨 sent' : ' · 🕗 students see it ' + (d.fb.go ? new Date(d.fb.go).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'soon'))) + '</div>'
             : words(d.text) >= 40 ? '<p class="muted">⏳ Beltran corrects it in the next weekday run (17:43): feedback only, no mark.</p>' : '')
           + '</details>'; }).join('') + '</div>'
@@ -277,7 +374,7 @@
   }
   function draw() {
     const r = T.root; if (!r || !document.body.contains(r)) return;
-    style(); if (!document.getElementById('gw-tcss')) { const s = document.createElement('style'); s.id = 'gw-tcss'; s.textContent = '.gw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.gw-g{border:1px solid #dbe5f1;border-radius:12px;padding:10px 12px;background:#fbfdff}.gw-g ul{margin:6px 0 0;padding-left:18px}.gw-g li{margin:3px 0}.gw-g select{font:inherit;font-size:.85rem;max-width:130px}.gw-d{border:1px solid #dbe5f1;border-radius:10px;padding:8px 12px;margin:6px 0;background:#fff}.gw-d summary{cursor:pointer}.gw-txt{white-space:pre-wrap;margin-top:8px;line-height:1.6}.gw-new label{margin-right:12px}'; document.head.appendChild(s); }
+    style(); if (!document.getElementById('gw-tcss')) { const s = document.createElement('style'); s.id = 'gw-tcss'; s.textContent = '.gw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.gw-g{border:1px solid #dbe5f1;border-radius:12px;padding:10px 12px;background:#fbfdff}.gw-g ul{margin:6px 0 0;padding-left:18px}.gw-g li{margin:3px 0}.gw-g select{font:inherit;font-size:.85rem;max-width:130px}.gw-d{border:1px solid #dbe5f1;border-radius:10px;padding:8px 12px;margin:6px 0;background:#fff}.gw-d summary{cursor:pointer}.gw-txt{white-space:pre-wrap;margin-top:8px;line-height:1.6}.gw-txt span{border-radius:3px}.gw-new label{margin-right:12px}'; document.head.appendChild(s); }
     if (!T.wg) { r.innerHTML = '<div class="box"><p class="muted">Loading the groups…</p></div>'; return; }
     const acts = ACTS.filter(a => a.course === T.g.course), sets = Object.entries(T.wg.sets || {}).sort((a, b) => (b[1].made || 0) - (a[1].made || 0));
     const nw = T.edit && T.edit.sid === '' ? setCard('', { name: T.edit.name, how: T.edit.how, groups: T.edit.groups }) : '';

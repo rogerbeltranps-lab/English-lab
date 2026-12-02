@@ -76,6 +76,23 @@ export default [{
     await pa.waitForFunction(() => document.querySelector('.tab[data-panel="letterDraft"]').classList.contains('done'), null, { timeout: 20000 }).catch(() => {});
     t.ok(await pa.locator('.tab[data-panel="letterDraft"].done').count(), 'the group letter draft did not count as done once it had 40 words');
 
+    // 🖍 who wrote what: saved with the text, shaded in soft colours with the names (and shares) as the legend; ⚖️ fair share lines
+    const wr = await t.until(() => t.read('groupDrafts/' + ACT + '__4ESOA__1'), (x) => x && /Holi/.test(x.text || '') && x.r, 20000);
+    const runs = []; String((wr && wr.r) || '').split(',').forEach((x) => { const [k, l] = x.split(':').map(Number); for (let j = 0; j < l; j++) runs.push(k); });
+    const at = (str) => { const i = (wr.text || '').indexOf(str); return i < 0 ? 'none' : wr.w[runs[i]]; };
+    t.ok(wr && runs.length === wr.text.length && at('Holi') === alex.email && at('Yours sincerely') === jana.email,
+      'who wrote each part was not saved with the text (Holi → ' + (wr && at('Holi')) + ', Yours sincerely → ' + (wr && at('Yours sincerely')) + ')');
+    await pj.waitForFunction(() => document.querySelectorAll('#letterDraftHl span').length >= 2 && /Holi/.test(document.getElementById('letterDraftHl').textContent), null, { timeout: 20000 }).catch(() => {});
+    const look = await pj.evaluate(() => { const h = document.getElementById('letterDraftHl'), b = document.getElementById('letterDraftText');
+      return { spans: [...new Set([...h.querySelectorAll('span')].map((x) => x.style.background))].length, same: h.textContent.replace(/\n $/, '') === b.value, who: document.getElementById('letterDraftWho').innerText,
+        fair: document.getElementById('letterDraftFair').hidden ? '' : document.getElementById('letterDraftFair').innerText }; });
+    t.ok(look.spans === 2 && look.same, 'the box is not shaded in one colour per student: ' + JSON.stringify(look));
+    t.ok(/Alex\s*\d+ %/.test(look.who) && /Jana\s*\d+ %/.test(look.who), 'the legend does not show each student\'s share: ' + look.who);
+    t.ok(/Alex is doing more than their share/.test(look.fair) && /Jana is writing less than their share/.test(look.fair), 'the fair-share lines did not show: "' + look.fair + '"');
+    await pj.evaluate(() => document.getElementById('letterDraftTg').click());   // a new student's first card may sit over the page
+    t.ok(await pj.locator('#letterDraftHl').isHidden(), '🖍 Colours: off did not take the colours away');
+    t.ok(await pj.evaluate(() => { try { return localStorage.getItem('el_gw_hl'); } catch (e) { return 'x'; } }) === '0', 'the colours choice was not kept on the device');
+
     // Nil (another group) can't read this box
     const pn = await (await t.device(nil, { now: NOW })).open(PAGE);
     const got = await pn.evaluate(async (id) => { const F = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');

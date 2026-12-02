@@ -164,7 +164,7 @@ service cloud.firestore {
     // of the class), teacher only. groupDrafts/{act}__{group}__{n} = one shared writing box per group of an activity: {act, group, n, name,
     // members: [emails], names: [first names], text, v, at, by, w}. Made by the teacher (dashboard 👥 Students › 👫 Groups). A student reads it
     // only when they are one of its members (the student's page asks with array-contains on members) and changes only the text: v one more
-    // each time (a transaction merges everyone's changes), at = now, by = a first name, w = the members who wrote in it.
+    // each time (a transaction merges everyone's changes), at = now, by = a first name, w = the members who wrote in it, r = who wrote each letter.
     match /workGroups/{group} {
       allow read, write: if isTeacher();
     }
@@ -172,13 +172,14 @@ service cloud.firestore {
       allow read, write: if isTeacher();
       allow get, list: if signedIn() && myEmail() in resource.data.members;
       allow update: if signedIn() && myEmail() in resource.data.members
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'v', 'at', 'by', 'w'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'v', 'at', 'by', 'w', 'r'])
         && request.resource.data.text is string && request.resource.data.text.size() <= 4000
         && request.resource.data.v == resource.data.get('v', 0) + 1
         && request.resource.data.at == request.time
         && request.resource.data.by is string && request.resource.data.by.size() <= 40
         && request.resource.data.get('w', []) is list && request.resource.data.get('w', []).size() <= 12
-        && request.resource.data.get('w', []).hasAll(resource.data.get('w', []));
+        && request.resource.data.get('w', []).hasAll(resource.data.get('w', []))
+        && request.resource.data.get('r', '') is string && request.resource.data.get('r', '').size() <= 20000;
     }
     match /teams/{group} {
       allow read: if isTeacher() || inGroup(group);
