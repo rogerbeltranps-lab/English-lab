@@ -24,13 +24,19 @@
   // a dictionary on the panel while groups work, looked up by the group's English checker).
   var DECK = typeof window.EL_DICT_LS === 'string' && /^(?:\.\.\/)*(?:2|4)eso\/[\w-]+\/$/.test(window.EL_DICT_LS);
   if (DECK) base = new URL(window.EL_DICT_LS, location.href).pathname;
-  else if (!FC) {
+  // 🔁 Learn from your mistakes on the student's board (Roger, 1 Dec 2026, a 4ESO A student's idea: "al dar doble click a la palabra podria
+  // salir el significado. ademàs no veo el dicionario"; Roger: "yes add it"): today.html sets window.EL_DICT_HOST = { base: the folder of the
+  // student's newest LS ('4eso/seasons-and-celebrations/'), on(): true while #mistakes is on screen, answers(): the right answers of every
+  // mistake of the list on screen (so a Catalan word whose English is one of them shows "Try it yourself first!"), ca(): Catalan or English }.
+  var HOST = !FC && window.EL_DICT_HOST && typeof window.EL_DICT_HOST.on === 'function' && /^(?:2|4)eso\/[\w-]+\/$/.test(window.EL_DICT_HOST.base || '') ? window.EL_DICT_HOST : null;
+  if (HOST) base = new URL(HOST.base, location.href).pathname;
+  else if (!DECK && !FC) {
     if (!/\/(?:2|4)eso\/[^/]+\/(?:[^/]+\.html)?$/.test(path) || /\/my-real-routine\//.test(path)) return;   // a learning path, or the LS page (📓 the notebook loads it)
     if (/^(recall-checkpoint-\d+|sample-exam|reflect)\.html$/.test(here)) return;
   }
   var ELD = window.ELDict = { words: [], answers: [], fc: { ans: [], front: [] } };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var ca = function () { return d.documentElement.classList.contains('el-ca'); };
+  var ca = function () { return HOST && HOST.ca ? !!HOST.ca() : d.documentElement.classList.contains('el-ca'); };
   var t = function (c, e) { return ca() ? c : e; };
   // lower case, straight apostrophes, no accents for matching, no punctuation at the ends
   var norm = function (s) { return String(s || '').toLowerCase().replace(/[’‘`´]/g, "'").normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9'·\- ]+/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -71,13 +77,13 @@
     var pages = [], re = /\['([\w-]+\.html)',\s*'(\d+)\s*·\s*([^']*)'\]/g, m;
     while ((m = re.exec(eng))) pages.push({ f: m[1], n: +m[2], fp: /final product/i.test(m[3]) });
     var me = pages.filter(function (p) { return p.f === here; })[0];
-    var home = here === 'index.html' || DECK;   // the LS page (or a class deck): 📓 the notebook (el-notebook.js loads this file there)
+    var home = here === 'index.html' || DECK || !!HOST;   // the LS page (or a class deck): 📓 the notebook (el-notebook.js loads this file there)
     if (!pages.length || (!me && !home) || (me && me.fp)) return false;   // not a learning path of an LS2-engine LS (or its final product)
     return Promise.all(pages.map(function (p) {
       return fetch(base + 'data/' + p.f.replace(/\.html$/, '.js')).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
     })).then(function (srcs) {   // in the LS's order, so a word is labelled with the first learning path that has it
       srcs.forEach(function (src, i) { if (!src) return; var x = run(src); harvest(x, pages[i].n); if (pages[i].f === here) answers(x); });
-      if (window.LP && !home) answers(window.LP); return true;
+      if (window.LP && !home && !HOST) answers(window.LP); return true;
     });
   });
 
@@ -97,10 +103,16 @@
   }
   // an answer of this page, or one inside it ("spend" in "spend time + -ing", "hot" in "It's hot"); short grammar words don't count inside
   var SMALL = ['is', 'are', 'am', 'was', 'were', 'be', 'do', 'does', 'did', 'has', 'have', 'had', 'can', 'not', "don't", "doesn't", "isn't", "aren't", 'and', 'the', 'a', 'an', 'to', 'of', 'in', 'on', 'at', 'it', "it's", 'you', 'he', 'she', 'we', 'they', 'i', 'my', 'your', 'his', 'her', 'our', 'their', 'for', 'with', 'or', 'but', 'so', 'yes', 'no'];
+  // on the board (HOST) the answers change with the mistakes on screen, so they are asked for at each look-up
+  var allAnswers = function () {
+    if (!HOST || typeof HOST.answers !== 'function') return ELD.answers;
+    var o = ELD.answers.slice(); try { (HOST.answers() || []).forEach(function (x) { var b = bare(x); if (b && o.indexOf(b) < 0) o.push(b); }); } catch (e) {}
+    return o;
+  };
   var isAnswer = function (en) {
     return forms(en).some(function (f) {
       var b = bare(f), w = ' ' + norm(f) + ' ';
-      return ELD.answers.concat(ELD.fc.ans).some(function (a) { return a === b || (a.length > 2 && SMALL.indexOf(a) < 0 && w.indexOf(' ' + a + ' ') >= 0); });
+      return allAnswers().concat(ELD.fc.ans).some(function (a) { return a === b || (a.length > 2 && SMALL.indexOf(a) < 0 && w.indexOf(' ' + a + ' ') >= 0); });
     });
   };
   // Online sources, all free, no key (Roger, 22 Nov 2026: "calque" showed "I can't reach the online dictionary"): Google's gtx endpoint
@@ -314,7 +326,7 @@
   function vis() {
     if (FC) { fab.hidden = true; return; }   // the flashcards open it from their own 🔍
     var p = activeStep(), noNotes = !!p && (p.id === 'recall' || p.type === 'recall');
-    var off = noNotes;
+    var off = noNotes || (!!HOST && !HOST.on());
     if (fab.hidden !== off) { fab.hidden = off; if (off) close(); }
     label();
     hint(!off);
@@ -488,7 +500,7 @@
     wire(); out.scrollTop = 0;
   }
   var msg = function (h, no) { return '<div class="eldict-msg' + (no ? ' no' : '') + '">' + h + '</div>'; };
-  var tryIt = function () { if (box && box.classList.contains('fc')) return msg('💪 ' + t('Aquesta paraula és la de la targeta. Prova de recordar-la tu primer! Quan giris la targeta, ja la pots buscar.', 'This word is on your flashcard. Try to remember it first! Once you turn the card over, you can look it up.')); return msg('💪 ' + t('Aquesta paraula és una resposta d’una activitat d’aquest learning path. Prova-ho tu primer!', 'This word is an answer in an activity of this learning path. Try it yourself first!')); };
+  var tryIt = function () { if (box && box.classList.contains('fc')) return msg('💪 ' + t('Aquesta paraula és la de la targeta. Prova de recordar-la tu primer! Quan giris la targeta, ja la pots buscar.', 'This word is on your flashcard. Try to remember it first! Once you turn the card over, you can look it up.')); return msg('💪 ' + (HOST ? t('Aquesta paraula és la resposta d’un dels teus errors. Prova-ho tu primer!', 'This word is the answer to one of your mistakes. Try it yourself first!') : t('Aquesta paraula és una resposta d’una activitat d’aquest learning path. Prova-ho tu primer!', 'This word is an answer in an activity of this learning path. Try it yourself first!'))); };
   var sayBtn = function (w) { return '<button type="button" class="eldict-say" data-say="' + esc(w) + '" aria-label="' + t('Escolta', 'Listen') + '">🔊</button>'; };
   function wire() {
     [].forEach.call(out.querySelectorAll('[data-say]'), function (b) { b.onclick = function () { say(b.getAttribute('data-say')); }; });

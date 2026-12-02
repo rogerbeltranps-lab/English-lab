@@ -2083,9 +2083,18 @@ const mxIco={g:"🎮",w:"✍️",a:"📝"};
 const mxPill=id=>{const n=mxN(id);return n>=2?`<span class="mxp p2">${t("après","learnt")} ✓</span>`:n?`<span class="mxp p1">${t("1 de 2","1 of 2")}</span>`:`<span class="mxp p0">${t("per corregir","to fix")}</span>`};
 // what a mistake looks like in My list and on its card: a question as it is asked; a writing mistake as its sentence with the mistake crossed out
 const mxLine=x=>x.src==="w"?(x.sent?esc(x.sent).replace(esc(x.w),`<s>${esc(x.w)}</s>`):`<s>${esc(x.w)}</s>`):esc(x.q);
+// 🔍 the Dictionary here too (Roger, 1 Dec 2026, a 4ESO A student's idea: "al dar doble click a la palabra podria salir el significado.
+// ademàs no veo el dicionario"; Roger: "yes add it"): shared/js/el-dict.js, as on the learning path steps (type a word or double-click one),
+// with the word list of the student's newest LS. It shows only on this page, and a Catalan word whose English is the answer to one of the
+// mistakes on screen says "Try it yourself first!" instead.
+function mxDict(ord){if(window.ELDict||document.getElementById("el-dict-js"))return;const l=ord.find(x=>!x.personal&&!/-my-real-routine$/.test(x.id));if(!l)return;
+  window.EL_DICT_HOST={base:l.id.replace(/^(2eso|4eso)-/,"$1/")+"/",on:()=>placeNow()==="mistakes",ca:()=>!EN,
+    answers:()=>{const R=mxAll(S.mx_||[]),o=[];[...R.g,...R.w,...R.a].forEach(x=>{o.push(mxRight(x));if(x.src==="a")(x.it.a||[]).forEach(k=>o.push(mxPlain(k)))});return o.filter(Boolean)}};
+  const sc=document.createElement("script");sc.id="el-dict-js";sc.src="shared/js/el-dict.js?v=9";document.head.appendChild(sc)}
 function mistakesPlace(lss){if(!window.EL_GAME_THEORY&&!S.thLoading){S.thLoading=1;const sc=document.createElement("script");sc.src="lab/game/decks/theory.js";sc.onload=()=>render();document.head.appendChild(sc)}
   const n=l=>EL_LS.indexOf(l),ord=[...lss].filter(l=>l.course!=="2btx").sort((a,b)=>n(b)-n(a));
   if(!ord.some(l=>l.id===S.mls)&&S.mls!=="all")S.mls=(ord[0]||{}).id||"all";
+  mxDict(ord);
   const cur=S.mx_=S.mls==="all"?ord:ord.filter(l=>l.id===S.mls),R=mxAll(cur),its=[...R.g,...R.w,...R.a],left=xs=>xs.filter(x=>mxN(x.id)<2).length,lrn=its.length-left(its);
   const c=S.mls==="all"?"mix":(cur[0]||{}).course||"";
   const num=v=>R.wait&&v==null?"…":v;

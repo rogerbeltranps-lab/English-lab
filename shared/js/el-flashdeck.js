@@ -206,7 +206,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
       if (root.ELDict && root.ELDict.toggle) { dictBlock(); root.ELDict.toggle(); return; }
       if (dictLoading || !ME) return;
       root.EL_DICT_FC = true;
-      dictLoading = new Promise(res => { const sc = document.createElement('script'); sc.id = 'el-dict-js'; sc.src = new URL('el-dict.js?v=8', ME).href; sc.onload = res; sc.onerror = res; document.head.append(sc); })
+      dictLoading = new Promise(res => { const sc = document.createElement('script'); sc.id = 'el-dict-js'; sc.src = new URL('el-dict.js?v=9', ME).href; sc.onload = res; sc.onerror = res; document.head.append(sc); })
         .then(() => { dictLoading = null; if (root.ELDict && root.ELDict.toggle) { dictBlock(); root.ELDict.toggle(); } });
     }
     const plain = h => { const x = document.createElement('div'); x.innerHTML = String(h || ''); return (x.textContent || '').replace(/\s+/g, ' ').trim(); };
