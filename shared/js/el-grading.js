@@ -340,3 +340,4 @@ window.EL_GRADING={
     return [...s].sort((a,b)=>parseFloat(a)-parseFloat(b)||a.localeCompare(b,"en",{numeric:true}))};
   window.elIndicatorGaps=function(ls){return window.elLsCriteria(ls).map(c=>{const I=window.elIndicators(ls,c),miss=[];if(!I.en)miss.push("ind");if(!I.ca)miss.push("indCa");return {c,miss}}).filter(x=>x.miss.length)};
 })();
+if(window.elNoMarkGrade)window.elNoMarkGrade();   // 📏 the mark lists without the tabs that are not assessed (el-catalog.js)

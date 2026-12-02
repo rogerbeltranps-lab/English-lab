@@ -47,8 +47,8 @@ async function start0({db,user,group,root,lsId,seesAll,results,levels,lsInfo}){
   // ✅ what the teacher has opened and I haven't finished (elTodoList), and 📝 only the homework the teacher set (ELWeek.studentHw)
   const todo=()=>seesAll?[]:window.elTodoList(ls,info,group,doneOf,isDone,p,gi);
   const hws=()=>W.studentHw(p,gi,((info||{}).homework||{})[group]).map(x=>{const tg=window.elHwTargets?elHwTargets(x,ls,p,gi)||{}:{};
-    const left=Object.entries(tg).flatMap(([id,ps])=>{const a=acts.find(y=>y.id===id);if(!a)return [];const d=doneOf(a),all=((window.EL_SECTIONS||{})[a.id]||[]).map(z=>z[0]).filter(k=>elSecSteps(a,k).length);
-      return ((ps&&ps.length)?ps:all.length?all:[""]).filter(k=>k?!elSecSteps(a,k).every(z=>d.has(z)):!isDone(a)).map(k=>[a,k])});
+    const left=Object.entries(tg).flatMap(([id,ps])=>{const a=acts.find(y=>y.id===id);if(!a)return [];const d=doneOf(a),all=((window.EL_SECTIONS||{})[a.id]||[]).map(z=>z[0]).filter(k=>elSecCount(a,k).length);
+      return ((ps&&ps.length)?ps:all.length?all:[""]).filter(k=>k?!elSecCount(a,k).every(z=>d.has(z)):!isDone(a)).map(k=>[a,k])});
     return {x,left,done:Object.keys(tg).length>0&&!left.length,href:left.length?href(left[0][0],left[0][1]):null}});
   // the homework (set by the teacher) a learning path belongs to, for its 📝 homework by … tag; no blue 🏫 "from class" tag (Roger, 20 Nov 2026: "this shouldnt appear")
   const hwOf=a=>{const xs=W.studentHw(p,gi,((info||{}).homework||{})[group]);for(const x of xs){const tg=window.elHwTargets?elHwTargets(x,ls,p,gi)||{}:{};if(tg[a.id])return x}return null};
@@ -109,7 +109,7 @@ async function start0({db,user,group,root,lsId,seesAll,results,levels,lsInfo}){
     const dueA=a=>!db||db.acts.has(a.id)||!!db.tabs[a.id],dueT=(a,id)=>!db||db.acts.has(a.id)||!!(db.tabs[a.id]&&db.tabs[a.id].has(id));
     const td=todo(),left=new Map(td.map(x=>[x.a.id,x]));
     const lps=seesAll?[]:acts.filter(a=>!a.manual&&!a.optional&&!a.checkpoint&&!dr.includes(a.id)&&canDo(a)&&dueA(a)).map(a=>{const d=doneOf(a),ss=secOf(a);let ks;
-      if(ss.length){const off=window.elSecLockedFor(a,info,group,d);ks=[...new Set(ss.filter(([id])=>!off.includes(id)&&dueT(a,id)).flatMap(([id])=>elSecSteps(a,id)))]}
+      if(ss.length){const off=window.elSecLockedFor(a,info,group,d);ks=[...new Set(ss.filter(([id])=>!off.includes(id)&&dueT(a,id)).flatMap(([id])=>elSecCount(a,id)))]}
       else ks=((window.EL_ACTIONS||{})[a.id]||[]).filter(k=>!(a.skip||[]).includes(k));
       const all=isDone(a),n=all?ks.length:ks.filter(k=>d.has(k)).length,x=left.get(a.id);
       return {a,lab:num(a)+a.title.split(/[:(]/)[0].trim(),n,of:ks.length,pc:all||!ks.length?(all?100:0):Math.round(n/ks.length*100),x}}).filter(z=>z.of||z.x);
