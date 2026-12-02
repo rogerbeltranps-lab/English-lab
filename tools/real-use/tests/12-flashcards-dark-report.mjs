@@ -11,7 +11,10 @@ async function openStudy(p) {
 }
 // the card on screen: a vocabulary card turns over, a grammar card has its box to type in (11-typed-flashcards.mjs)
 const CARD = '.elfd-full [data-fd="show"], .elfd-full #elfdIn';
-const darkNow = (p) => p.$eval('.elfd-full', (l) => l.classList.contains('elfd-dark') && /invert/.test(getComputedStyle(l).filter)).catch(() => false);
+// since 2 Dec 2026 a student page's 🌙 is the whole-site dark mode (html.el-dark, el-nocopy.js); the study-screen-only .elfd-dark is kept
+// for pages without it
+const darkNow = (p) => p.$eval('.elfd-full', (l) => (l.classList.contains('elfd-dark') && /invert/.test(getComputedStyle(l).filter))
+  || (document.documentElement.classList.contains('el-dark') && /invert/.test(getComputedStyle(document.documentElement).filter))).catch(() => false);
 
 export default [{
   name: 'Flashcards: the study screen has 🌙 dark mode (kept on the device) and ⚠️ Report a problem that saves the deck and card',

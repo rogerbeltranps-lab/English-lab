@@ -179,7 +179,8 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     // so there the button switches that one (window.TNNight) and the screen follows the page. Everywhere else it darkens only the study
     // screen, by hand, the choice kept on that device (localStorage el_fd_theme); off by default. Like TN, the screen is inverted
     // (pictures inverted back), so every text keeps its daytime contrast (REQUIREMENTS §3) and the cards' own colours need no dark rules.
-    const TNN = () => root.TNNight && typeof root.TNNight.toggle === 'function' ? root.TNNight : null;
+    // the students' whole-site 🌙 (window.ELDark, el-nocopy.js; Roger, 2 Dec 2026) works the same way: the button switches the whole page
+    const TNN = () => root.TNNight && typeof root.TNNight.toggle === 'function' ? root.TNNight : (root.ELDark && typeof root.ELDark.toggle === 'function' ? root.ELDark : null);
     let fdDark = (() => { try { return localStorage.getItem('el_fd_theme') === 'dark'; } catch (e) { return false; } })();
     const isDark = () => { const n = TNN(); return n ? !!n.dark() : fdDark; };
     const darkBtn = () => { const d = isDark(), l = d ? t('Mode clar', 'Light mode') : t('Mode fosc', 'Dark mode');

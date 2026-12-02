@@ -100,3 +100,32 @@
   }).observe(h, { childList: true, subtree: true, attributes: true, attributeFilter: ['contenteditable', 'spellcheck', 'type'] });
   scan(h);
 })();
+
+/* 🌙 Dark mode for students (Roger, 2 Dec 2026: "make a darkmode avaliable for students so that they see the color better than using
+   their chromebooks to do that"). The Chromebook's own forced dark mode repaints every colour (the soft shading of each student's part
+   in a 👫 group writing box, the levels' colours…), so the site has its own: 🌙 / ☀️ in the student's bottom-right bar (el-cloud.js)
+   and on the 🧠 Flashcards study screen (el-flashdeck.js uses window.ELDark). Off by default; the choice stays on that device
+   (localStorage el_theme). It works like Towards Nativeness's night mode (tn-night.js): the whole page is inverted with its hues kept
+   (html.el-dark), and pictures, videos and drawn art are inverted back, so every text keeps its daytime contrast (REQUIREMENTS §3) and
+   each colour stays the same colour, only darker. Here in <head>, so the page is never painted light first. Not on Towards Nativeness
+   (it has its own), and teacher.html never loads this file. No Firestore reads. */
+(function () {
+  if (window.ELDark || /\/towards-nativeness\//.test(location.pathname)) return;
+  var KEY = 'el_theme', root = document.documentElement;
+  function dark() { try { return localStorage.getItem(KEY) === 'dark'; } catch (e) { return false; } }
+  var css = document.createElement('style'); css.id = 'el-dark-css';
+  css.textContent =
+    'html.el-dark{background:#fff;filter:invert(.9) hue-rotate(180deg)}' +
+    'html.el-dark :is(img,video,iframe,canvas,picture,[style*="url("]){filter:invert(1) hue-rotate(180deg)}' +
+    'html.el-dark :is(img,video,iframe,canvas,picture,[style*="url("]) :is(img,video,iframe,canvas,picture){filter:none}' +
+    /* the button's own emoji keeps its real colours */
+    'html.el-dark .el-dark-ic{display:inline-block;filter:invert(1) hue-rotate(180deg)}';
+  (document.head || root).appendChild(css);
+  var listeners = [];
+  function apply() { var d = dark(); root.classList.toggle('el-dark', d); listeners.forEach(function (f) { try { f(d); } catch (e) {} }); }
+  function toggle() { try { dark() ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, 'dark'); } catch (e) {} apply(); }
+  window.ELDark = { toggle: toggle, dark: dark, on: function (f) { listeners.push(f); } };
+  apply();
+  /* another tab of the site changed it: follow */
+  addEventListener('storage', function (e) { if (e.key === KEY) apply(); });
+})();
