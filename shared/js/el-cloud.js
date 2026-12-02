@@ -904,6 +904,12 @@ function bar(){
     // only on a page without one) and the bar shows only icons, each with its name on hover (and as its label for screen readers)
     const ic=(i,tip,f,bg)=>{const x=b(i,f);x.className="elcb-i";x.dataset.tip=tip;x.setAttribute("aria-label",tip);x.style.background=bg||"#0f766e";x.style.padding="4px 9px";return x};
     tipCss();
+    // 🌙 / ☀️ Dark mode (Roger, 2 Dec 2026: "make a darkmode avaliable for students"): window.ELDark comes from el-nocopy.js (every
+    // student page's <head>); the button sits after 💡, its icon and name follow the mode
+    const darkIc=ca=>{const D=window.ELDark;if(!D)return null;const lab=()=>D.dark()?(ca?"Mode clar":"Light mode"):(ca?"Mode fosc":"Dark mode");
+      const x=ic("🌙",lab(),()=>{D.toggle();set()},"#334155");x.id="el-dark-btn";
+      const set=()=>{x.innerHTML='<span class="el-dark-ic">'+(D.dark()?"☀️":"🌙")+'</span>';x.dataset.tip=lab();x.setAttribute("aria-label",lab())};set();
+      if(!window.__elDarkOn){window.__elDarkOn=1;D.on(()=>{const b=document.getElementById("el-dark-btn");if(b&&b.__set)b.__set()})}x.__set=set;return x};
     if(AS||u&&isStudent(u)&&!isTeacher(u)){const nm=AS?(AS.name||AS.email||""):(u.displayName||u.email||"");window.EL_WHO_NAME=nm;if(!elWhoPlace()){const sp=document.createElement("span");sp.className="elcb-nm";sp.textContent=nm;el.append(sp," ")}}
     // the teacher's own name too, under "Teacher dashboard" in the side menu, no longer in the bar (Roger, 25 Nov 2026: "this name should
     // appear below teachers dashboar"); in the bar only on a page without a side menu (a phone, a game board)
@@ -914,6 +920,7 @@ function bar(){
       const mz=mzBar(ca);if(mz)el.append(mz," ");
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
       el.append(ic("⚠️",ca?"Avisa d'un problema":"Report a problem",no,"#b45309")," ",ic("💡",ca?"Suggereix una idea":"Suggest an idea",no)," ");
+      {const dk=darkIc(ca);if(dk)el.append(dk," ")}   // 🌙 works in the student view too (it is only this device's look)
       if(nbellEl)el.append(nbellEl," ");   // the student's own 📬, as they see it (shared/js/el-notify.js)
       if(isTeacher(u)&&bellEl)el.append(bellEl," ");   // the teacher's 🔔 here too (Roger, 25 Nov 2026: "notifications should also appear here")
       if(asPage())el.append(ic("⇄","See this page as another student",()=>asPick(),"#991b1b")," ");
@@ -922,6 +929,7 @@ function bar(){
       const mz=mzBar(!repEn());if(mz)el.append(mz," ");
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
       el.append(ic("⚠️",repEn()?"Report a problem":"Avisa d'un problema",()=>reportProblem(u),"#b45309")," ",ic("💡",repEn()?"Suggest an idea":"Suggereix una idea",()=>suggest(u))," ");
+      {const dk=darkIc(!repEn());if(dk)el.append(dk," ")}   // 🌙 Dark mode
       if(nbellEl)el.append(nbellEl," ");   // 📬 their notifications (shared/js/el-notify.js)
       if(isTester(u))testerSel(u,el);
       el.append(ic("🚪",repEn()?"Sign out":"Tanca la sessió",logout,"#475569"))}

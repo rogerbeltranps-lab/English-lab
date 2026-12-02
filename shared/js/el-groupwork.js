@@ -60,6 +60,7 @@
     const o = diff(base, mine), t = transform(o, diff(base, theirs));
     return put(theirsR, t, mineR.slice(o.p, o.p + o.i.length));
   }
+  const HERE_MS = 9 * 60e3, BEAT_MS = 4 * 60e3;   // 💻 connected = the box said "I'm here" in the last 9 minutes
   const PAL = ['#fde2e4', '#dbeafe', '#dcfce7', '#fef3c7', '#ede9fe', '#cffafe'], PAL2 = ['#f2b8bf', '#a9c6f2', '#9fdcb4', '#efd38b', '#c9bcf3', '#93dbe8'];
   // each member's share: letters (not spaces) of the text that they wrote, in %; who = writer index → email
   function shares(text, a, who, members) {
@@ -95,11 +96,14 @@
       + (p.html ? '<div class="gw-task">' + (typeof p.html === 'function' ? p.html(X.level()) : X.tx(p.html)) + '</div>' : '')
       + (frame.length ? '<div class="gw-frame"><strong>' + (p.frameTitle ? X.tx(p.frameTitle) : ca() ? '🧩 Les parts de la carta' : '🧩 The parts of your letter') + '</strong><ol>' + frame.map(f => '<li>✏️ ' + X.tx(f) + '</li>').join('') + '</ol></div>' : '')
       + '<div class="gw-who" id="' + id + 'Who">' + T('Carregant el teu grup…', 'Loading your group…') + '</div>'
+      + '<div class="gw-away" id="' + id + 'Aw" hidden></div>'
       + '<div class="gw-wrap"><div class="gw-hl" id="' + id + 'Hl" aria-hidden="true"></div><textarea class="gw-box" id="' + id + 'Text" data-f="gw" rows="14" maxlength="4000" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" disabled'
       + ' aria-label="' + esc(ca() ? 'L’esborrany del grup' : 'Our group draft') + '"></textarea></div>'
       + '<div class="gw-foot"><span id="' + id + 'Wc"></span><span><button type="button" class="gw-tg" id="' + id + 'Tg" hidden></button> <span id="' + id + 'St" class="gw-st"></span></span></div>'
+      + '<div class="gw-no" id="' + id + 'No" role="status" hidden></div>'
       + '<div class="gw-fair" id="' + id + 'Fair" hidden></div>'
       + '<p class="tiny">' + T('Tots els del grup escriviu en aquesta mateixa caixa, cadascú des del seu ordinador: el que escriu un company us apareix a tots.', 'Everyone in your group writes in this same box, each on their own laptop: what a teammate writes appears for all of you.') + '</p>'
+      + '<p class="tiny gw-rule">' + T('✋ No pots esborrar el que ha escrit un company. Per moure-ho, retalla-ho (Ctrl+X) i enganxa-ho (Ctrl+V) on vagi: continua sent seu. Per canviar-ho, parla-ho amb qui ho ha escrit. · ', '') + '✋ You can’t delete what a teammate wrote. To move it, cut it (Ctrl+X) and paste it (Ctrl+V) where it goes: it stays theirs. To change it, talk to the teammate who wrote it.</p>'
       + '<div class="gw-fb" id="' + id + 'Fb" hidden></div>'
       + '</div>';
     return { html, bind: () => bindPanel(p, X, min) };
@@ -129,6 +133,8 @@
     + '.gw-hl span{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}'
     + '.gw-tg{font:inherit;font-size:.85rem;border:1px solid #c9d6e8;background:#fff;color:#234777;border-radius:999px;padding:2px 10px;cursor:pointer}'
     + '.gw-who .gw-n .gw-p{font-weight:600;color:#4b5567;margin-left:4px}.gw-fair{margin-top:8px;display:grid;gap:6px}.gw-fair p{margin:0;padding:7px 11px;border-radius:10px;font-size:.93rem;color:#172033}'
+    + '.gw-away{margin:4px 0 8px;display:grid;gap:6px}.gw-aw{padding:6px 10px;border-radius:10px;background:#f4f6fa;border:1px solid #dbe2ec;color:#172033}.gw-aw.on{background:#eef6ff;border-color:#a9c6f2}.gw-aw0{color:#4b5567}'
+    + '.gw-no{margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c98c;color:#5b3a00;font-weight:650}.gw-rule{color:#4b5567}'
     + '.gw-fair .up{background:#f0f8f2;border:1px solid #c6e5d0}.gw-fair .dn{background:#fff6ec;border:1px solid #f1d6b4}';
   function style() { if (document.getElementById('gw-css')) return; const s = document.createElement('style'); s.id = 'gw-css'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -144,9 +150,18 @@
     let ref = null, base = '', baseV = 0, sending = false, queued = null, tIdle = null, tMax = null, me = null, readOnly = false, alive = true, retry = 0;
     // 🖍 own = who wrote each letter of the box (see rDec), prev = the box's text own matches; W = the doc's w; M / NM = members and first names
     let own = [], prev = '', W = [], M = [], NM = [], gName = '', raf = 0;
+    // 💻 No laptop today (Roger, 2 Dec 2026: "if a student dosent have a laptop when working in group, members of the group should be able to say
+    // that they don't have a laptop to work with so they can write in his name (obvisuly if the student is connected that dosent work)").
+    // ON = when each member's box last said "I'm here" (on.<key>: on opening, with every save, every 4 min on screen), AW = the members marked
+    // without a laptop (away.<key> = {by, at}); asE = the member I write for now. Letters I write for them: -10 - (their place in PX) until saved.
+    let ON = {}, AW = {}, asE = null, lastBeat = 0; const PX = [];
+    const kOf = e => String(e || '').replace(/[^a-z0-9]/gi, '_'), msOf = t => t && t.toMillis ? t.toMillis() : typeof t === 'number' ? t : 0;
+    const online = e => Date.now() - msOf(ON[kOf(e)]) < HERE_MS;
+    const pxCode = e => { let i = PX.indexOf(e); if (i < 0) { i = PX.length; PX.push(e); } return -10 - i; };
+    const awEl = document.getElementById(id + 'Aw');
     const hl = document.getElementById(id + 'Hl'), tg = document.getElementById(id + 'Tg'), fairEl = document.getElementById(id + 'Fair');
     let hlOn = true; try { hlOn = localStorage.getItem('el_gw_hl') !== '0'; } catch (e) {}
-    const emailOf = k => k === -2 ? (me && me.email) : W[k];
+    const emailOf = k => k === -2 ? (me && me.email) : k <= -10 ? PX[-10 - k] : W[k];
     const colOf = k => { if (!hlOn) return ''; const i = M.indexOf(emailOf(k)); return i >= 0 ? PAL[i % PAL.length] : ''; };
     function setBox(v, runs) { show(v); own = runs.length === box.value.length ? runs : new Array(box.value.length).fill(-1); prev = box.value; paint(); }
     function paint() { cancelAnimationFrame(raf); raf = requestAnimationFrame(paintNow); }
@@ -159,6 +174,7 @@
           hl.innerHTML = shaded(text, own, colOf) + '\n '; hl.scrollTop = box.scrollTop; } }
       if (tg) { tg.hidden = M.length < 2; tg.textContent = hlOn ? (ca() ? '🖍 Colors: sí · on' : '🖍 Colours: on') : (ca() ? '🖍 Colors: no · off' : '🖍 Colours: off'); tg.setAttribute('aria-pressed', hlOn ? 'true' : 'false'); }
       if (!M.length) return;
+      drawAway();
       const S = shares(text, own, emailOf, M), showP = M.length > 1 && S.tot > 0;
       who.innerHTML = '👥 ' + esc(gName || (ca() ? 'El teu grup' : 'Your group')) + ': ' + M.map((e, i) => '<span class="gw-n"' + (hlOn && M.length > 1 ? ' style="background:' + PAL[i % PAL.length] + ';border-color:' + PAL2[i % PAL2.length] + '"' : '') + '>' + esc(NM[i] || '?')
         + (showP ? '<span class="gw-p">' + S.pct[i] + ' %</span>' : '') + '</span>').join('')
@@ -200,18 +216,19 @@
         const res = await f.runTransaction(ref.firestore, async tx => {
           const s = await tx.get(ref); if (!s.exists()) throw new Error('gone');
           const d = s.data(), cur = d.text || '', v = (d.v || 0) + 1, w = d.w || [];
-          let wi = w.indexOf(me.email);
-          const upd = { v, at: f.serverTimestamp(), by: me.first };
-          if (wi < 0 && w.length < 12) { wi = w.length; upd.w = w.concat(me.email); }
-          // the text and who wrote each letter, worked out together so they always match
-          const R = mergeR(from, sent, sentR, cur, rDec(d.r, cur.length)).map(k => k === -2 ? wi : k).slice(0, 4000);
+          const wl = w.slice(), wIdx = e => { let i = wl.indexOf(e); if (i < 0 && e && wl.length < 12) { i = wl.length; wl.push(e); } return i; };
+          const wi = wIdx(me.email);
+          const upd = { v, at: f.serverTimestamp(), by: me.first, ['on.' + kOf(me.email)]: f.serverTimestamp() };
+          // the text and who wrote each letter, worked out together so they always match (-10…: written for a member with no laptop)
+          const R = mergeR(from, sent, sentR, cur, rDec(d.r, cur.length)).map(k => k === -2 ? wi : k <= -10 ? wIdx(PX[-10 - k]) : k).slice(0, 4000);
+          if (wl.length > w.length) upd.w = wl;
           upd.text = merge3(from, sent, cur).slice(0, 4000);
           const enc = rEnc(R); if (R.length === upd.text.length && enc.length <= 20000) upd.r = enc;
           tx.update(ref, upd);
-          return { text: upd.text, v, R, w: upd.w || w };
+          return { text: upd.text, v, R, w: wl };
         });
         const now = box.value;
-        base = res.text; baseV = res.v; retry = 0; W = res.w;
+        base = res.text; baseV = res.v; retry = 0; W = res.w; lastBeat = Date.now();
         setBox(now === sent ? res.text : merge3(sent, now, res.text), now === sent ? res.R : mergeR(sent, now, own, res.text, res.R));
         say(T('✓ Desat', '✓ Saved'), 'ok');
         try { localStorage.setItem('el_gw_' + ref.id, box.value); } catch (e) {}
@@ -226,12 +243,65 @@
         if (box.value !== base && !tIdle) plan();
       }
     }
-    box.addEventListener('input', () => {   // my letters: the changed stretch (placed where the cursor is when that fits) is mine
-      const v = box.value; let o = diff(prev, v);
+    // ✋ A teammate's words can't be deleted or typed over, only moved: cut (Ctrl+X) and paste (Ctrl+V) keeps who wrote them
+    // (Roger, 2 Dec 2026: "when they work in group, they cant delate what others did, only cut and paste it"). -1 = not known: free.
+    // letters I write for a teammate with no laptop are theirs, and I may change them while I write for them
+    const mineK = k => k === -1 || k === -2 || k <= -10 || (!!me && W[k] === me.email) || (!!asE && W[k] === asE);
+    let clip = null, tNo = null;
+    const noEl = document.getElementById(id + 'No');
+    function refuse() {
+      if (!noEl) return; noEl.hidden = false;
+      noEl.textContent = T('✋ Això ho ha escrit un company: no ho pots esborrar. Per moure-ho, retalla-ho (Ctrl+X) i enganxa-ho (Ctrl+V) on vagi; per canviar-ho, parla-ho amb qui ho ha escrit. · ', '')
+        + '✋ A teammate wrote that: you can’t delete it. To move it, cut it (Ctrl+X) and paste it (Ctrl+V) where it goes; to change it, talk to the teammate who wrote it.';
+      clearTimeout(tNo); tNo = setTimeout(() => { noEl.hidden = true; }, 7000);
+    }
+    const keep = () => { const s0 = box.selectionStart, s1 = box.selectionEnd; if (s1 > s0) { const cur = own.length === box.value.length ? own : new Array(box.value.length).fill(-1); clip = { t: box.value.slice(s0, s1), r: cur.slice(s0, s1) }; } };
+    box.addEventListener('cut', keep); box.addEventListener('copy', keep); box.addEventListener('dragstart', keep);
+    box.addEventListener('input', ev => {   // my letters: the changed stretch (placed where the cursor is when that fits) is mine
+      const v = box.value, it = ev.inputType || ''; let o = diff(prev, v);
       const e = box.selectionEnd, q = e - o.i.length;
       if (o.d === 0 && o.i && q >= 0 && q !== o.p && v.slice(0, q) === prev.slice(0, q) && v.slice(e) === prev.slice(q)) o = { p: q, d: 0, i: v.slice(q, e) };
-      own = put(own.length === prev.length ? own : new Array(prev.length).fill(-1), o, new Array(o.i.length).fill(-2)); prev = v;
+      else if (o.d && !o.i && e !== o.p && v === prev.slice(0, e) + prev.slice(e + o.d)) o = { p: e, d: o.d, i: '' };   // a letter deleted among the same letters: the one at the cursor
+      const cur = own.length === prev.length ? own : new Array(prev.length).fill(-1);
+      const moving = it === 'deleteByCut' || it === 'deleteByDrag';
+      if (o.d && !moving && !readOnly && cur.slice(o.p, o.p + o.d).some(k => !mineK(k))) {   // a teammate's letters would go: put them back
+        box.value = prev; try { box.setSelectionRange(o.p, o.p); } catch (x) {} refuse(); return;
+      }
+      const ins = (it === 'insertFromPaste' || it === 'insertFromDrop') && clip && clip.t === o.i ? clip.r : new Array(o.i.length).fill(asE ? pxCode(asE) : -2);
+      own = put(cur, o, ins); prev = v;
       count(); plan(); paint(); });
+    function drawAway() {
+      if (!awEl) return;
+      const others = me && !readOnly ? M.filter(e => e !== me.email) : [], nm = e => NM[M.indexOf(e)] || '?';
+      if (asE && (!AW[kOf(asE)] || online(asE) || !M.includes(asE))) asE = null;   // they are here now (or moved): I write as myself again
+      const away = others.filter(e => AW[kOf(e)]), can = others.filter(e => !AW[kOf(e)] && !online(e));
+      awEl.hidden = !away.length && !can.length;
+      awEl.innerHTML = away.map(e => '<div class="gw-aw' + (asE === e ? ' on' : '') + '">💻 ' + esc(ca() ? nm(e) + ' no té ordinador avui · has no laptop today' : nm(e) + ' has no laptop today')
+          + (asE === e ? ' · <b>' + esc(ca() ? '✍️ Escrius en nom seu · You’re writing for ' + nm(e) : '✍️ You’re writing for ' + nm(e)) + '</b> <button type="button" class="gw-tg" data-aw="me">' + esc(ca() ? '↩ Torna a escriure com tu · Write as me' : '↩ Write as me') + '</button>'
+            : ' <button type="button" class="gw-tg" data-aw="as" data-e="' + esc(e) + '">' + esc(ca() ? '✍️ Escriu en nom seu · Write for ' + nm(e) : '✍️ Write for ' + nm(e)) + '</button>')
+          + ' <button type="button" class="gw-tg" data-aw="back" data-e="' + esc(e) + '" title="' + esc(ca() ? 'Ja té ordinador · They have a laptop now' : 'They have a laptop now') + '">✕</button></div>').join('')
+        + (can.length ? '<div class="gw-aw0">' + can.map(e => '<button type="button" class="gw-tg" data-aw="mark" data-e="' + esc(e) + '">' + esc(ca() ? '💻 ' + nm(e) + ' no té ordinador · has no laptop' : '💻 ' + nm(e) + ' has no laptop') + '</button>').join(' ')
+          + ' <span class="tiny">' + esc(ca() ? 'Si un company no té ordinador avui, podeu escriure en nom seu. No funciona si està connectat. · If a teammate has no laptop today, you can write for them. It doesn’t work while they are connected.' : 'If a teammate has no laptop today, you can write for them. It doesn’t work while they are connected.') + '</span></div>' : '');
+    }
+    async function setAway(e, on) {
+      if (!ref || readOnly) return;
+      try { const f = await fs(); await f.updateDoc(ref, { ['away.' + kOf(e)]: on ? { by: me.email, at: f.serverTimestamp() } : f.deleteField() }); }
+      catch (x) { say(T('⚠️ No s’ha pogut desar: torna-ho a provar.', '⚠️ Not saved: try again.'), 'bad'); return; }
+      if (on) { AW[kOf(e)] = { by: me.email }; asE = e; } else { delete AW[kOf(e)]; if (asE === e) asE = null; }
+      paint(); box.focus();
+    }
+    if (awEl) awEl.addEventListener('click', ev => { const b = ev.target.closest('button[data-aw]'); if (!b) return; const a = b.dataset.aw, e = b.dataset.e;
+      if (a === 'mark') { if (online(e)) { paint(); return; } setAway(e, true); }
+      else if (a === 'back') setAway(e, false);
+      else if (a === 'as') { if (!online(e)) { asE = e; paint(); box.focus(); } else paint(); }
+      else if (a === 'me') { asE = null; paint(); box.focus(); } });
+    // "I'm here": on opening (it also takes away my own 💻 mark), and every 4 minutes while the page is on screen with nothing saved meanwhile
+    async function beat(clear) {
+      if (!ref || readOnly || !me || !alive) return; lastBeat = Date.now();
+      try { const f = await fs(), u = { ['on.' + kOf(me.email)]: f.serverTimestamp() }; if (clear) u['away.' + kOf(me.email)] = f.deleteField(); await f.updateDoc(ref, u); } catch (e) {}
+    }
+    setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - lastBeat > BEAT_MS) beat(); }, 30e3);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastBeat > BEAT_MS) beat(); });
     box.addEventListener('scroll', () => { if (hl) hl.scrollTop = box.scrollTop; });
     if (window.ResizeObserver && hl) new ResizeObserver(() => paint()).observe(box);
     box.addEventListener('blur', () => { if (box.value !== base) send(); });
@@ -258,7 +328,8 @@
         if (!mine) { who.textContent = T('Encara no ets a cap grup per a aquesta activitat. Digues-ho al teu professor.', 'You aren’t in a group for this activity yet. Tell your teacher.'); return; }
         ref = mine.ref;
         const d = mine.data();
-        M = d.members || []; NM = d.names || []; gName = d.name || ''; W = d.w || [];
+        M = d.members || []; NM = d.names || []; gName = d.name || ''; W = d.w || []; ON = d.on || {}; AW = d.away || {};
+        if (!readOnly) { delete AW[kOf(email)]; beat(true); }
         base = d.text || ''; baseV = d.v || 0;
         let keep = ''; try { keep = localStorage.getItem('el_gw_' + ref.id) || ''; } catch (e) {}
         box.value = base; count(); setBox(base, rDec(d.r, base.length));
@@ -267,6 +338,7 @@
         done(); showFb(d.fb);
         const stop = f.onSnapshot(ref, s => { if (!s.exists()) return; const x = s.data();
           if (x.members) { M = x.members; NM = x.names || []; gName = x.name || gName; } if ((x.w || []).length >= W.length) W = x.w || W;
+          ON = x.on || {}; AW = x.away || {};
           remote(x.text || '', x.v || 0, x.r); showFb(x.fb); paint(); }, () => say(T('⚠️ Sense connexió amb el grup', '⚠️ Not connected to your group'), 'bad'));
         bindPanel.stop[p.id] = () => { alive = false; stop(); };
       } catch (e) { who.textContent = T('No s’ha pogut obrir l’esborrany del grup. Torna-ho a provar.', 'Your group’s draft could not be opened. Try again.') + ' (' + (e && e.code || e && e.message || e) + ')'; }
@@ -367,6 +439,7 @@
         return '<details class="gw-d"><summary><b>' + esc(d.name) + '</b> · ' + w + ' words · ' + (S.tot ? '✍️ ' + M.map((e, i) => esc(nm[i]) + ' ' + S.pct[i] + ' %' + mark(S.pct[i])).join(', ')
             : (d.names || []).map(esc).join(', ') + (who.length ? ' · ✍️ wrote in it: ' + who.map(esc).join(', ') : ' · <span class="muted">nobody has written yet</span>')) + '</summary>'
           + (leg ? '<div class="gw-who" style="margin:8px 0 0">' + leg + ' <span class="muted" style="font-weight:500">(share of the writing; fair = ' + Math.round(fair) + ' %, 🌟 above ' + Math.round(fair * 1.2) + ' %, ⚠️ below ' + Math.round(fair * 0.8) + ' %)</span></div>' : '')
+          + (Object.keys(d.away || {}).length ? '<p class="muted" style="margin:6px 0 0">💻 No laptop today: ' + M.filter(e => (d.away || {})[e.replace(/[^a-z0-9]/gi, '_')]).map(e => esc(nm[M.indexOf(e)]) + ' (marked by ' + esc((stuBy((d.away || {})[e.replace(/[^a-z0-9]/gi, '_')].by) || {}).first || '?') + '; what teammates wrote for them counts as theirs)').join(', ') + '</p>' : '')
           + '<div class="gw-txt">' + (tx ? shaded(tx, R, k => { const i = M.indexOf(em(k)); return i >= 0 ? PAL[i % PAL.length] : ''; }) : '<span class="muted">Empty</span>') + '</div>'
           + (d.fb && d.fb.t ? '<div class="gw-fb">' + fbHtml(d.fb, false).replace('💬 Feedback on your draft', '💬 Beltran’s feedback' + (fbShown(d.fb) ? ' · 📨 sent' : ' · 🕗 students see it ' + (d.fb.go ? new Date(d.fb.go).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'soon'))) + '</div>'
             : words(d.text) >= 40 ? '<p class="muted">⏳ Beltran corrects it in the next weekday run (17:43): feedback only, no mark.</p>' : '')
