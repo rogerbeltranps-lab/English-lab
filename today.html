@@ -1817,7 +1817,7 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
       .flatMap(y=>seg.other&&seg.other[y.c]?seg.other[y.c].map(e=>Object.assign({},y,{w:y.w*e.f,m:y.m==null?null:e.m,tt:e.t})):[y]);
     pcs.forEach(y=>{if(!/^\d+\.\d/.test(String(y.c))||!(y.w>0))return;   // English criteria only ("5.1"); transversals and process/teamwork out
       if(INC().four&&!elIncComm(y.c))y.out=true   // 🤝 only the four communicative competences count (termMark); the other cards still show, as for everyone
-      y.term=y.tt||term;if(INC().four&&elIncComm(y.c)&&elIncFourEq(y.term))y.eq=true;   // Term 1: 25 % each; from Term 2 by how much each was workedif(fin[y.c])y.m=elLvMark(fin[y.c],y.term)??y.m;y.ls=l;if(b.id==="fp")y.fp=true;out.push(y)})});
+      y.term=y.tt||term;if(INC().four&&elIncComm(y.c)&&elIncFourEq(y.term))y.eq=true;if(fin[y.c])y.m=elLvMark(fin[y.c],y.term)??y.m;y.ls=l;if(b.id==="fp")y.fp=true;out.push(y)})});   // eq: Term 1 four skills 25 % each; from Term 2 by how much each was worked
   // "by how much it is worked", as the dashboard (teacher.html lsWork/byWork): each competence's share of the LS is how many steps of the LS
   // activities work on its criteria (a step with two criteria counts half for each); the pieces keep their proportions inside their competence.
   // It moves weight between competences and between LSs, exactly as on the dashboard, so the marks here match its whole-year view.
