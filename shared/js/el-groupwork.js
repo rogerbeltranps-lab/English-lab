@@ -128,7 +128,7 @@
     + '.gw-box:disabled{background:#f4f6fa;color:#4b5567}.gw-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:.9rem;color:#4b5567}'
     + '.gw-st.ok{color:#1d7a46}.gw-st.bad{color:#b42318;font-weight:700}'
     + '.gw-wrap{position:relative;background:#fff;border-radius:12px}html.el-lpnb .gw-wrap{background:transparent}.gw-wrap .gw-box{position:relative;z-index:1;display:block;overflow-y:auto;scrollbar-gutter:stable}'
-    + '.gw-wrap .gw-box.gw-on{background-color:transparent}.gw-wrap .gw-box.gw-on:disabled{background-color:transparent}'
+    + '.gw-wrap .gw-box.gw-on,.gw-wrap .gw-box.gw-on:disabled{background-color:transparent!important}'   // !important: the course theme paints every step box white (lp-theme-*.css), which hid the colours in the normal page look (problem report, 4ESOB, 2 Dec)
     + '.gw-hl{position:absolute;left:0;top:0;right:0;bottom:0;margin:0;box-sizing:border-box;border-style:solid;border-color:transparent;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;overflow-y:auto;scrollbar-gutter:stable;color:transparent;pointer-events:none;user-select:none}'
     + '.gw-hl span{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}'
     + '.gw-tg{font:inherit;font-size:.85rem;border:1px solid #c9d6e8;background:#fff;color:#234777;border-radius:999px;padding:2px 10px;cursor:pointer}'

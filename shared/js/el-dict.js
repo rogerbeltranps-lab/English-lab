@@ -78,7 +78,10 @@
     while ((m = re.exec(eng))) pages.push({ f: m[1], n: +m[2], fp: /final product/i.test(m[3]) });
     var me = pages.filter(function (p) { return p.f === here; })[0];
     var home = here === 'index.html' || DECK || !!HOST;   // the LS page (or a class deck): 📓 the notebook (el-notebook.js loads this file there)
-    if (!pages.length || (!me && !home) || (me && me.fp)) return false;   // not a learning path of an LS2-engine LS (or its final product)
+    // A short group final product (party-project.html, live-show-project.html) is not in PAGES but has the dictionary too (Roger, 2 Dec 2026,
+    // problem report 4ESOB: "falta el diccionari"; "students dont see the dictionary, solve it"); its own answers stay blocked (window.LP below).
+    var proj = !me && /^[\w-]+-project\.html$/.test(here);
+    if (!pages.length || (!me && !home && !proj) || (me && me.fp)) return false;   // not a learning path of an LS2-engine LS (or its final product)
     return Promise.all(pages.map(function (p) {
       return fetch(base + 'data/' + p.f.replace(/\.html$/, '.js')).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
     })).then(function (srcs) {   // in the LS's order, so a word is labelled with the first learning path that has it

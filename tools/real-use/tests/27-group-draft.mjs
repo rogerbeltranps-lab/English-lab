@@ -103,6 +103,13 @@ export default [{
     const moved = await t.until(() => t.read('groupDrafts/' + ACT + '__4ESOA__1'), (x) => x && /Holi\s*$/.test(x.text || '') && !/a Holi party/.test(x.text || ''), 20000);
     const r2 = []; String((moved && moved.r) || '').split(',').forEach((x) => { const [k, l] = x.split(':').map(Number); for (let j = 0; j < l; j++) r2.push(k); });
     t.ok(moved && moved.w[r2[moved.text.lastIndexOf('Holi')]] === alex.email, 'cut and paste did not move Alex\'s words with Alex as their writer: ' + JSON.stringify(moved && moved.text));
+    // the colours show in both looks: the course theme paints step boxes white, which hid them in 🖥 Normal page (problem report, 4ESOB, 2 Dec)
+    for (const nb of [true, false]) {
+      await pj.evaluate((nb) => { if (document.documentElement.classList.contains('el-lpnb') !== nb) document.querySelector('#letterDraftGw').closest('.panel').querySelector('.ellpnb').click(); }, nb);
+      await pj.waitForFunction((nb) => document.documentElement.classList.contains('el-lpnb') === nb, nb, { timeout: 5000 }).catch(() => {});
+      const bg = await pj.evaluate(() => getComputedStyle(document.getElementById('letterDraftText')).backgroundColor);
+      t.ok(/rgba\(0, 0, 0, 0\)|transparent|rgba\(\d+, \d+, \d+, 0?\.0\d*\)/.test(bg), 'in the ' + (nb ? 'notebook' : 'normal page') + ' look the box covers the colours (its background is ' + bg + ')');
+    }
     await pj.evaluate(() => document.getElementById('letterDraftTg').click());   // a new student's first card may sit over the page
     // the box repaints on the next frame (requestAnimationFrame in el-groupwork.js), so wait for it instead of checking at once
     t.ok(await pj.locator('#letterDraftHl').waitFor({ state: 'hidden', timeout: 3000 }).then(() => true, () => false), '🖍 Colours: off did not take the colours away');
