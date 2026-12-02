@@ -429,7 +429,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-comp-map.js"></script>
 <script src="shared/js/el-fp-rubrics.js?v=20261127b"></script>
 <script src="shared/js/el-plan.js"></script>
-<script src="shared/js/el-flashdeck.js?v=20261130c"></script><script src="shared/js/el-mascot.js?v=20261126b"></script>
+<script src="shared/js/el-flashdeck.js?v=20261202a"></script><script src="shared/js/el-mascot.js?v=20261126b"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
@@ -2090,7 +2090,7 @@ const mxLine=x=>x.src==="w"?(x.sent?esc(x.sent).replace(esc(x.w),`<s>${esc(x.w)}
 function mxDict(ord){if(window.ELDict||document.getElementById("el-dict-js"))return;const l=ord.find(x=>!x.personal&&!/-my-real-routine$/.test(x.id));if(!l)return;
   window.EL_DICT_HOST={base:l.id.replace(/^(2eso|4eso)-/,"$1/")+"/",on:()=>placeNow()==="mistakes",ca:()=>!EN,
     answers:()=>{const R=mxAll(S.mx_||[]),o=[];[...R.g,...R.w,...R.a].forEach(x=>{o.push(mxRight(x));if(x.src==="a")(x.it.a||[]).forEach(k=>o.push(mxPlain(k)))});return o.filter(Boolean)}};
-  const sc=document.createElement("script");sc.id="el-dict-js";sc.src="shared/js/el-dict.js?v=8";document.head.appendChild(sc)}
+  const sc=document.createElement("script");sc.id="el-dict-js";sc.src="shared/js/el-dict.js?v=9";document.head.appendChild(sc)}
 function mistakesPlace(lss){if(!window.EL_GAME_THEORY&&!S.thLoading){S.thLoading=1;const sc=document.createElement("script");sc.src="lab/game/decks/theory.js";sc.onload=()=>render();document.head.appendChild(sc)}
   const n=l=>EL_LS.indexOf(l),ord=[...lss].filter(l=>l.course!=="2btx").sort((a,b)=>n(b)-n(a));
   if(!ord.some(l=>l.id===S.mls)&&S.mls!=="all")S.mls=(ord[0]||{}).id||"all";

@@ -30,6 +30,7 @@
    their own route. */
 (function (root) {
   if (root.ELFlashDeck) return;
+  const ME = document.currentScript && document.currentScript.src;   // to load el-dict.js from the same folder
   const NEW_PER_DAY = 15, LEARN = [1, 10], RELEARN = [10], AHEAD = 20, START_EASE = 2500, MIN_EASE = 1300, MAX_IVL = 365, MATURE = 21;
   const MIN = 60e3, DAY = 864e5;
   // a day starts at 4:00, local time
@@ -187,6 +188,27 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     // same problem reports (el-cloud.js window.elReport, as the 📓 notebook does), told which deck and card. Only where the page's bar would
     // have it (a signed-in student or the teacher; never in the 👁 student view, where elReport is null).
     const repBtn = () => typeof root.elReport === 'function' ? `<button class="elfd-ib" data-fd="report" title="${esc(t("Avisa d'un problema", 'Report a problem'))}" aria-label="${esc(t("Avisa d'un problema", 'Report a problem'))}"><span aria-hidden="true">⚠️</span></button>` : '';
+    /* 🔍 Dictionary on the study screen (Roger, 2 Dec 2026: "dictionary should be there when doing flashcards"): the study screen covers
+       the page, so it has its own 🔍 in the top bar, beside 🌙 and ⚠️. It opens the site's dictionary (el-dict.js, loaded the first time,
+       with no Firestore reads) above the study screen. The card on screen is never given away: until it is turned over, looking up its
+       word or its answer says "Try to remember it first" (ELDict.fcBlock, kept up to date on every render). */
+    const dictBtn = () => `<button class="elfd-ib" data-fd="dict" title="${esc(t('Diccionari', 'Dictionary'))}" aria-label="${esc(t('Diccionari', 'Dictionary'))}"><span aria-hidden="true">🔍</span></button>`;
+    let dictLoading = null;
+    function dictBlock() {
+      const D2 = root.ELDict; if (!D2 || !D2.fcBlock) return;
+      const c = ses && view.k === 'study' && !ses.shown ? ses.cur : null;
+      if (!c) { D2.fcBlock([], []); return; }
+      if (c.kind === 'v') { D2.fcBlock(caFirst(c) ? [c.ca] : [c.en], [c.en]); return; }
+      const x = document.createElement('div'); x.innerHTML = String(c.back || ''); const a = x.querySelector('.elfd-ans');
+      D2.fcBlock([], a ? [(a.textContent || '').trim()] : []);
+    }
+    function openDict() {
+      if (root.ELDict && root.ELDict.toggle) { dictBlock(); root.ELDict.toggle(); return; }
+      if (dictLoading || !ME) return;
+      root.EL_DICT_FC = true;
+      dictLoading = new Promise(res => { const sc = document.createElement('script'); sc.id = 'el-dict-js'; sc.src = new URL('el-dict.js?v=9', ME).href; sc.onload = res; sc.onerror = res; document.head.append(sc); })
+        .then(() => { dictLoading = null; if (root.ELDict && root.ELDict.toggle) { dictBlock(); root.ELDict.toggle(); } });
+    }
     const plain = h => { const x = document.createElement('div'); x.innerHTML = String(h || ''); return (x.textContent || '').replace(/\s+/g, ' ').trim(); };
     function reportCard() {
       if (typeof root.elReport !== 'function') return;
@@ -342,7 +364,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     }
     function unlock() { if (!lock) return; lock = null; if (ses && ses.lock) close(); else { if (layer && layer.isConnected && !ses) { layer.remove(); document.documentElement.classList.remove('elfd-on'); } render(); } }
     function lockHtml() {
-      return `<div class="elfd-top"><span class="nm">📣 ${t('Targetes del professor', 'Your teacher’s cards')}${lock.nm ? ': ' + esc(lock.nm) : ''}</span><span class="grow"></span>${darkBtn()}${repBtn()}</div>
+      return `<div class="elfd-top"><span class="nm">📣 ${t('Targetes del professor', 'Your teacher’s cards')}${lock.nm ? ': ' + esc(lock.nm) : ''}</span><span class="grow"></span>${dictBtn()}${darkBtn()}${repBtn()}</div>
         <div class="elfd-card"><div class="elfd-done">⏳</div><p>${t('Aquestes targetes encara no són al teu nivell.', 'These cards are not at your level.')}</p><p class="elfd-tag">${t('Espera les instruccions del professor.', 'Wait for your teacher’s instructions.')}</p></div>`;
     }
     function pushHtml() {
@@ -399,7 +421,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
       const d = ses.d, c = ses.cur, now = Date.now(), st = x => D(deckOfCard(d, x)).c[x.id];
       const nN = ses.fresh.length, nL = ses.lrn.filter(x => st(x)[1] - now <= AHEAD * MIN).length, nR = ses.due.length + ses.extra.length;
       const kindOf = x => !x ? '' : !st(x) ? 'new' : st(x)[0] === S_REV ? 'due' : 'lrn';
-      const top = `<div class="elfd-top">${ses.lock ? '' : `<button class="elfd-x" data-fd="close">✕ ${t('Tanca', 'Close')}</button>`}<span class="nm">${esc(d.name)}${ses.part ? ' · ' + esc(ses.part) : ''}</span><span class="grow"></span>${darkBtn()}${repBtn()}<button class="b g sm elfd-dir" data-fd="dir" title="${esc(t('Automàtic: les expressions de més d’una paraula surten primer en català, i les paraules soles en anglès. Toca per canviar-ho.', 'Automatic: expressions of more than one word show the Catalan first, single words the English first. Tap to change it.'))}">⇄ ${dirLbl()}</button>
+      const top = `<div class="elfd-top">${ses.lock ? '' : `<button class="elfd-x" data-fd="close">✕ ${t('Tanca', 'Close')}</button>`}<span class="nm">${esc(d.name)}${ses.part ? ' · ' + esc(ses.part) : ''}</span><span class="grow"></span>${dictBtn()}${darkBtn()}${repBtn()}<button class="b g sm elfd-dir" data-fd="dir" title="${esc(t('Automàtic: les expressions de més d’una paraula surten primer en català, i les paraules soles en anglès. Toca per canviar-ho.', 'Automatic: expressions of more than one word show the Catalan first, single words the English first. Tap to change it.'))}">⇄ ${dirLbl()}</button>
         <span class="elfd-cnt"><span class="new">${kindOf(c) === 'new' && !ses.shown ? '<u>' + (nN + 1) + '</u>' : nN}</span><span class="lrn">${kindOf(c) === 'lrn' && !ses.shown ? '<u>' + nL + '</u>' : nL}</span><span class="due">${kindOf(c) === 'due' && !ses.shown ? '<u>' + (nR + 1) + '</u>' : nR}</span></span></div>`;
       if (!c) {
         const later = ses.lrn.length ? Math.min(...ses.lrn.map(x => st(x)[1])) - now : 0;
@@ -436,12 +458,12 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
     }
 
     function open() { document.documentElement.classList.add('elfd-on'); if (!layer) { layer = document.createElement('div'); layer.className = 'elfd elfd-full'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.addEventListener('click', click); } if (!layer.isConnected) document.body.appendChild(layer); }
-    function close() { if (layer && layer.isConnected) layer.remove(); document.documentElement.classList.remove('elfd-on'); if (ses) saveSoon(true); const id = ses && ses.d.id, back = ses && ses.back; ses = null; if (view.k === 'study') view = back && back.k !== 'study' ? back : id && id !== '*' ? { k: 'ls', id } : { k: 'list' }; render(); }
+    function close() { if (root.ELDict && root.ELDict.close) root.ELDict.close(); if (layer && layer.isConnected) layer.remove(); document.documentElement.classList.remove('elfd-on'); if (ses) saveSoon(true); const id = ses && ses.d.id, back = ses && ses.back; ses = null; if (view.k === 'study') view = back && back.k !== 'study' ? back : id && id !== '*' ? { k: 'ls', id } : { k: 'list' }; render(); }
     function render() {
       host.classList.add('elfd');
       if (lock && !(view.k === 'study' && ses) && setCards(lock.sets).length) { studySets(lock.sets, lock.nm); return; }   // the cards came in after the send
       if (lock && !(view.k === 'study' && ses)) { open(); layer.classList.toggle('elfd-dark', !TNN() && fdDark); layer.innerHTML = lockHtml(); host.innerHTML = ''; return; }
-      if (view.k === 'study' && ses) { open(); layer.classList.toggle('elfd-dark', !TNN() && fdDark); layer.innerHTML = studyHtml();
+      if (view.k === 'study' && ses) { open(); layer.classList.toggle('elfd-dark', !TNN() && fdDark); layer.innerHTML = studyHtml(); dictBlock();
         const box = layer.querySelector('#elfdIn'); if (box) { box.addEventListener('input', () => { ses.val = box.value; });
           if (!matchMedia('(pointer:coarse)').matches || ses.fb) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }
         return; }
@@ -479,6 +501,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
       else if (k === 'say') say(ses.cur.say);
       else if (k === 'theme') { const n = TNN(); if (n) n.toggle(); else { fdDark = !fdDark; try { fdDark ? localStorage.setItem('el_fd_theme', 'dark') : localStorage.removeItem('el_fd_theme'); } catch (e) {} } render(); }
       else if (k === 'report') reportCard();
+      else if (k === 'dict') openDict();
       else if (k === 'dir') { dir = DIRS[(DIRS.indexOf(dir) + 1) % DIRS.length]; try { localStorage.setItem('el_fd_dir', dir); } catch (e) {} render(); }
     }
     host.addEventListener('click', click);
