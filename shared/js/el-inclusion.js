@@ -42,7 +42,7 @@
   ];
   // [key, icon, name, what the site does, how]
   root.EL_INC_ADAPT = [
-    ['four', '🎯', 'Only the four skills', 'Marks, competences and reports count only listening, speaking, reading and writing (CE2 to CE5), 25 % each. The integrated competences (CE1, CE6 to CE10) are left out, never 0.', 'now'],
+    ['four', '🎯', 'Only the four skills', 'Marks, competences and reports count only listening, speaking, reading and writing (CE2 to CE5), each by how much it was worked, as for classmates. The integrated competences (CE1, CE6 to CE10) are left out, never 0.', 'now'],
     ['net', '🛟', 'Safety net', 'A term with every due activity done as a real try is never under 5.', 'now'],
     ['near', '🤏', 'Almost there', 'A term mark from 4.7 to 4.99 counts 5 when the term’s final product was handed in and at least 3 in 4 of the activities due in the term are done.', 'now'],
     ['time', '⏳', 'More time', 'Three weeks to hand in each activity, not two.', 'now'],
