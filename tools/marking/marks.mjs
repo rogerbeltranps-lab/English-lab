@@ -216,7 +216,9 @@ const PE={},LSDOC={};for(const ls of Object.keys(W.EL_PLAN||{})){const d=doc(awa
 // A group with no agenda, a path planned whole and the optional sample exam stay as before (everything handed in is corrected).
 const TOMORROW=W.ELWeek.add(W.ELWeek.today(),1),DBS={};
 function taught(a,gid,step){if(a.optional)return true;
-  if(W.elNoMarkTabs&&W.elNoMarkTabs(a).some(p=>p===step||(W.elSecSteps?W.elSecSteps(a,p):[]).includes(step)))return false;   // 📏 a tab that doesn't count for marks is not assessed (REQUIREMENTS § 8)const k=a.ls+"|"+gid;if(!(k in DBS))DBS[k]=W.elDueBefore(LSDOC[a.ls]||{},gid,TOMORROW);const db=DBS[k];
+  // 📏 a tab that is not assessed (red or orange in Counts for marks, REQUIREMENTS § 8) gets no correction and no level
+  if(W.elNoLvStep&&W.elNoLvStep(a,step))return false;
+  const k=a.ls+"|"+gid;if(!(k in DBS))DBS[k]=W.elDueBefore(LSDOC[a.ls]||{},gid,TOMORROW);const db=DBS[k];
   if(!db||db.acts.has(a.id))return true;const all=W.elTabsOf(a);if(!all||!all.some(x=>x.includes(step)))return true;   // a step outside the tabs: not held back
   const ps=db.tabs[a.id];if(!ps||!ps.size)return false;const g=W.elTabsOf(a,new Set([...ps].map(x=>W.elTabOf(a.id,x))));return !!g&&g.some(x=>x.includes(step))}
 // a group's ticks, with the past class days of its agendas counted as done (ELWeek.autoTicks, as on the dashboard)

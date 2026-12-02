@@ -457,7 +457,7 @@ const route=l=>l?`<span class="route r-${l}">${LV[l]||l}</span>`:"–";
 // what the student reads as their level: course, route and CEFR, e.g. "2ESO Starter (A1)" (Roger, 31 Oct 2026; elLevelLabel in el-catalog.js)
 const levelTag=(c,l)=>l?`<span class="route r-${l}" title="${esc(elCefr(c,l,true))}">${esc(elLevelLabel(c,l))}</span>`:"–";
 const steps=a=>EL_ACTIONS[a.id]||[];
-const stepCrit=(a,k)=>(a.skip||[]).includes(k)?`<small class="muted">${t("no puntua","no points")}</small>`:((((window.EL_STEP_CRITERIA||{})[a.id]||{})[k]||EL_EVIDENCE[k]||[]).map(pill).join("")||`<small class="muted" title="${t("Pràctica de llengua: sense criteri","Language practice: no criterion")}">–</small>`);
+const stepCrit=(a,k)=>(a.skip||[]).includes(k)||window.elNoLvStep&&elNoLvStep(a,k)?`<small class="muted">${t("no puntua","no points")}</small>`:((((window.EL_STEP_CRITERIA||{})[a.id]||{})[k]||EL_EVIDENCE[k]||[]).map(pill).join("")||`<small class="muted" title="${t("Pràctica de llengua: sense criteri","Language practice: no criterion")}">–</small>`);
 const pts=a=>a.graded?(a.manual?t("nota del professor","teacher's mark"):a.points+(a.points===1?t(" punt"," point"):t(" punts"," points"))):t("no avalua","not assessed");
 const col=p=>elPctCol(p);   // the site's colour rule (el-catalog.js elPctCol, Roger 20 Nov 2026)
 const S={ls:null,view:"lp",pend:[]};let U=null,D=null;   // view: lp = one grid per learning path · sum = summary of my criteria
@@ -2361,9 +2361,9 @@ function howCalc(tm,course){
   const id="t"+tm,[,to]=elTermSpan(id),today=ELWeek.today();
   const inf=x=>D.ls[x]||{},R=howData(tm,course);if(!R||!R.due)return null;
   const lvOn=lvFm()[id]==="levels",addD=(d,n)=>ELWeek.add(d,n),starts={};
-  const by=x=>{if(!lvOn)return null;const f=starts[x.ls]||(starts[x.ls]=elHandInStarts(inf(x.ls),D.me.group)),st=f(x.a.id,x.tab)||x.day;if(!st||st<lvFrom())return null;
+  const by=x=>{if(!lvOn||window.elNoLvStep&&elNoLvStep(x.a,x.tab))return null;const f=starts[x.ls]||(starts[x.ls]=elHandInStarts(inf(x.ls),D.me.group)),st=f(x.a.id,x.tab)||x.day;if(!st||st<lvFrom())return null;
     const fl=(((D.rs[x.a.id]||{}).flags)||{})[x.tab];return elHandInBy(st,fl&&fl.done==="redo"?fl.at:null,elIncDays(INC()))};
-  const rows=R.rows.slice().sort((x,y)=>x.day<y.day?-1:x.day>y.day?1:0).map(x=>{const b=by(x);return Object.assign({},x,{by:b,lv:x.done&&!(b&&x.at&&x.at>b)?hwLevel(x.a,x.tab):null,
+  const rows=R.rows.slice().sort((x,y)=>x.day<y.day?-1:x.day>y.day?1:0).map(x=>{const b=by(x);return Object.assign({},x,{by:b,lv:x.done&&!(b&&x.at&&x.at>b)&&!(window.elNoLvStep&&elNoLvStep(x.a,x.tab))?hwLevel(x.a,x.tab):null,
     late:!!(b&&(x.done?x.at&&x.at>b:today>b))})});
   const VD={steady:["ok",t("🟢 Feina constant","🟢 Steady work"),t("Fas la majoria d'activitats durant la setmana després de la classe.","You do most activities within a week of the class.")],
     behind:["late",t("🟡 Vas endarrerit","🟡 Falling behind"),t("Fes cada activitat durant la setmana després de la classe.","Do each activity within a week of the class.")],
@@ -2690,7 +2690,8 @@ function hwBox(p,gi,info){const xs=ELWeek.studentHw(p,gi,((info||{}).homework||{
 // lvBy(ls, a, tab): the last day to hand in that tab, when it started on or after `from` (else null: the term 1 rule)
 const lvFm=()=>(D.tm&&D.tm.formative)||{},lvFrom=()=>lvFm().from||window.EL_LV_FROM||"2026-11-30";
 const lvTerm=d=>lvFm()[elTerm(d)]==="levels";
-function lvBy(ls,a,tab){if(!D.me.group||!window.elHandInStarts)return null;const k=ls+"|"+D.me.group;S.lvs=S.lvs||{};
+function lvBy(ls,a,tab){if(!D.me.group||!window.elHandInStarts||window.elNoLvStep&&elNoLvStep(a,tab))return null;   // 📏 a tab not assessed: no deadline or NA
+  const k=ls+"|"+D.me.group;S.lvs=S.lvs||{};
   const f=S.lvs[k]||(S.lvs[k]=elHandInStarts(D.ls[ls]||{},D.me.group)),st=f(a.id,tab);if(!st||st<lvFrom()||!lvTerm(st))return null;
   const fl=((((D.rs||{})[a.id]||{}).flags)||{})[tab];return elHandInBy(st,fl&&fl.done==="redo"?fl.at:null,elIncDays(INC()))}
 const lvTag=by=>!by?"":ELWeek.today()>by?` <small class="lvby na">${t("No assoliment · no entregada a temps","Not satisfactory · not handed in on time")}</small>`

@@ -1071,24 +1071,45 @@ window.elMiniRail=function(r){
 })();
 // 📏 Tabs that don't count for marks (Roger, 2 Dec 2026: "In the final project with 4 of ESO we didn't have time to finish the self
 // assessment activity. So I don't want to take it into account, we could have an option to establish which SLP count and have to be
-// assessed and which one not"). ls/{id}.noMark = {"<course>__<activity>": [panel id, …]} (resKey spelling, as secLocked), set on the
-// dashboard's 📅 Plan › 🔓 Learning paths (📏 Counts for marks), for every group of the course. A tab there is not scored: its steps join the
-// activity's skip (a.skip below is a getter: the catalog's own skip + these), so it is never ✅ To do, ⏰ late, missing work, in the ⭐ bonus
-// test, How I'm working or the 📄 Term report's daily work, and gets no level. Students still see the tab and can still do it; nothing they did
-// is deleted, and switching it back on counts it again. elNoMarkSync(ls, map) is called wherever ls/{id} is read (el-cloud.js lsRead, the
-// board's live copy, the dashboard's copy): no new reads. A copy stays in this browser (el_nomark_<ls>) so the next page load has it at once.
+// assessed and which one not"; then "orange (no assessed, to do) red (not assessed, not to do"). ls/{id}.noMark = {"<course>__<activity>":
+// {out: [panel id, …], todo: [panel id, …]}} (resKey spelling, as secLocked; a bare array = out), set on the dashboard's 📅 Plan › 🔓 Learning
+// paths (📏 Counts for marks), for every group of the course.
+//   out  (🟥 red: not assessed, not To do): its steps join the activity's skip (a.skip below is a getter: the catalog's own skip + these), so
+//        it is never ✅ To do, ⏰ late, missing work, in the ⭐ bonus test, How I'm working or the 📄 Term report's daily work.
+//   todo (🟧 orange: To do, not assessed): it stays ✅ To do, ⏰ late and in the ⭐ bonus test like any tab done in class, but it is never
+//        marked: no level, no NA, no correction run, and its steps leave every mark list of EL_GRADING (elNoMarkGrade: gv, auto, teacher,
+//        evidence), so no daily work mark, criterion or report evidence comes from it.
+// Students still see the tab and can still do it; nothing they did is deleted, and switching it back counts it again. elNoMarkSync(ls, map)
+// is called wherever ls/{id} is read (el-cloud.js lsRead, the board's live copy, the dashboard's copy): no new reads. A copy stays in this
+// browser (el_nomark_<ls>) so the next page load has it at once.
 (function(){
   const W=window,K=ls=>"el_nomark_"+ls;
-  W.EL_NOMARK=W.EL_NOMARK||{};   // ls id → {"course__activity": [panel ids]}
-  // the tabs of one activity that don't count (panel ids), from every LS's setting
-  W.elNoMarkTabs=a=>{const id=a&&(a.id||a);if(!id)return [];const k=String(id).replace("/","__"),o=[];Object.values(W.EL_NOMARK).forEach(m=>{const v=m&&m[k];if(Array.isArray(v))v.forEach(p=>{if(!o.includes(p))o.push(p)})});return o};
+  W.EL_NOMARK=W.EL_NOMARK||{};   // ls id → {"course__activity": {out: [panel ids], todo: [panel ids]}}
+  const kind=(a,w)=>{const id=a&&(a.id||a);if(!id)return [];const k=String(id).replace("/","__"),o=[];
+    Object.values(W.EL_NOMARK).forEach(m=>{const v=m&&m[k],l=Array.isArray(v)?(w==="out"?v:[]):v&&Array.isArray(v[w])?v[w]:[];l.forEach(p=>{if(!o.includes(p))o.push(p)})});return o};
+  W.elNoMarkTabs=a=>kind(a,"out");   // 🟥 not assessed, not To do
+  W.elNoLvTabs=a=>kind(a,"todo");    // 🟧 To do, not assessed
+  W.elNoMarkState=(a,p)=>W.elNoMarkTabs(a).includes(p)?"out":W.elNoLvTabs(a).includes(p)?"todo":null;
   W.elNoMark=(a,p)=>W.elNoMarkTabs(a).includes(p);
   // the steps of one tab that count (elSecSteps without the steps that are not scored): every count of missing work uses this
   W.elSecCount=(a,id)=>{const sk=(a&&a.skip)||[];return (W.elSecSteps?W.elSecSteps(a,id):[id]).filter(k=>!sk.includes(k))};
   const stepsOf=(a,p)=>{const s=W.elSecSteps?W.elSecSteps(a,p):[];return s.length?s:[p]};
+  // is this step (or tab) left out of the marks? (red or orange)
+  W.elNoLvStep=(a,k)=>{a=typeof a==="string"?(W.EL_CATALOG||[]).find(x=>x.id===a):a;if(!a)return false;
+    return [...W.elNoMarkTabs(a),...W.elNoLvTabs(a)].some(p=>p===k||stepsOf(a,p).includes(k))};
   W.elNoMarkApply=function(){(W.EL_CATALOG||[]).forEach(a=>{if(!a||a.__nm)return;let base=a.skip;
     try{Object.defineProperty(a,"__nm",{value:1});Object.defineProperty(a,"skip",{configurable:true,enumerable:true,
-      get(){const t=W.elNoMarkTabs(a);if(!t.length)return base;return [...new Set([...(base||[]),...t.flatMap(p=>stepsOf(a,p))])]},set(v){base=v}})}catch(e){}})};
+      get(){const t=W.elNoMarkTabs(a);if(!t.length)return base;return [...new Set([...(base||[]),...t.flatMap(p=>stepsOf(a,p))])]},set(v){base=v}})}catch(e){}});
+    W.elNoMarkGrade()};
+  // the mark lists of EL_GRADING without the steps of red and orange tabs; the lists as written are kept apart (__nm0) and the filtered
+  // copies rebuilt from them on every change, so switching a tab back puts its steps back
+  const keep=x=>!(Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="string"&&W.elNoLvStep(x[0],x[1]));
+  W.elNoMarkGrade=function(){const G=W.EL_GRADING;if(!G)return;Object.values(G).forEach(g=>{if(!g||typeof g!=="object")return;
+    try{if(!g.__nm0)Object.defineProperty(g,"__nm0",{value:{parts:((g.gv&&g.gv.parts)||[]).map(p=>({first:p.first,time:p.time})),
+        auto:g.auto?{...g.auto}:null,teacher:g.teacher?{...g.teacher}:null,ev:g.evidence?Object.fromEntries(Object.entries(g.evidence).map(([c,v])=>[c,v&&v.e])):null}});
+      const o=g.__nm0;((g.gv&&g.gv.parts)||[]).forEach((p,i)=>{const z=o.parts[i]||{};if(z.first)p.first=z.first.filter(keep);if(z.time)p.time=z.time.filter(keep)});
+      ["auto","teacher"].forEach(f=>{if(o[f])Object.keys(o[f]).forEach(c=>{if(Array.isArray(o[f][c]))g[f][c]=o[f][c].filter(keep)})});
+      if(o.ev)Object.keys(o.ev).forEach(c=>{if(Array.isArray(o.ev[c])&&g.evidence[c])g.evidence[c].e=o.ev[c].filter(keep)})}catch(e){}})};
   W.elNoMarkSync=function(ls,map,quiet){if(!ls)return;const v=map&&typeof map==="object"?map:{},s=JSON.stringify(v),same=JSON.stringify(W.EL_NOMARK[ls]||{})===s;W.EL_NOMARK[ls]=v;
     try{if(typeof localStorage!=="undefined")s==="{}"?localStorage.removeItem(K(ls)):localStorage.setItem(K(ls),s)}catch(e){}
     W.elNoMarkApply();if(!same&&!quiet&&typeof dispatchEvent==="function")try{dispatchEvent(new CustomEvent("el-nomark",{detail:{ls}}))}catch(e){}};
