@@ -33,7 +33,14 @@ const SHD="note:🎬 Shadowing with the whole class";
 // 📚 Study time (Roger, 29 Nov 2026): the Time plan's items "note:📚 Study time: 🧠 Flashcards" (teacher.html STUDY): k = the place
 const STUDY=[["mistakes","🔁 Learn from your mistakes"],["practice","🎯 General practice"],["flash","🧠 Flashcards"],["mock","📝 Mock exams"]];
 const STD="note:📚 Study time: ",stdIt=k=>{const z=STUDY.find(y=>y[0]===k);return z?STD+z[1]:""},stdK=it=>{const z=STUDY.find(y=>STD+y[1]===it);return z?z[0]:""};
-const today=()=>window.ELWeek&&ELWeek.today?ELWeek.today():window.EL_TODAY||new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"});
+const today0=()=>window.ELWeek&&ELWeek.today?ELWeek.today():window.EL_TODAY||new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"});
+// 🧪 Try class mode (C.dry) after the group's class of the day has ended, or on a day with no class: "today" is the next class day, the one
+// the dashboard's 🧪 Try opens (Roger, 1 Dec 2026, trying 4ESO B's next class at night: "now I should see the self-assessment activity
+// ready for later and start the presentation", but 📋 Today showed the class that was over). Nothing is saved in a try.
+const today=()=>{const t=today0();if(C&&C.dry&&C.day)return C.day;   // 🧪 the day Roger chose in the try window
+  if(!C||!C.dry||!window.elClassStart||!window.ELWeek||!ELWeek.classDays)return t;
+  const s=elClassStart(C.g,t),len=+((window.EL_TIMETABLE||{}).len)||60;if(s&&Date.now()<s+len*60e3)return t;
+  return ELWeek.classDays(C.g,ELWeek.add(t,1),ELWeek.add(t,70))[0]||t};
 const dLab=d=>{const x=new Date(d+"T12:00");return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()]+" "+x.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]};
 const isGame=p=>/^game:/.test(p||"");
 export const wanted=()=>{try{return sessionStorage.getItem(K)==="1"}catch(e){return false}};
@@ -42,10 +49,12 @@ const want=v=>{try{sessionStorage.setItem(K,v?"1":"0")}catch(e){}document.docume
 let C=null,box=null,vid=null;
 // 📽 a class slide deck over the class tab (✕ Close or Esc comes back); the class mode bar stays under it
 function slOpen(href){const o=document.getElementById("el-cmsl");if(o)o.remove();const f=document.createElement("div");f.id="el-cmsl";
-  f.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0f2a3a";
-  f.innerHTML=`<iframe title="Presentation" style="width:100%;height:100%;border:0"></iframe><button type="button" style="position:absolute;top:8px;right:10px;font:700 15px system-ui,sans-serif;padding:7px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer;z-index:1">✕ Close</button>`;
-  const fr=f.querySelector("iframe");fr.src=new URL(href,C.root).href;fr.onload=()=>{try{fr.contentWindow.focus()}catch(e){}};
-  const close=()=>{f.remove();removeEventListener("keydown",k)},k=e=>{if(e.key==="Escape")close()};f.querySelector("button").onclick=close;addEventListener("keydown",k);document.body.append(f)}
+  // ✕ Close sits on its own bar above the deck, never over the deck's own buttons (Roger, 1 Dec 2026: "close is hiding full screen")
+  f.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0f2a3a;display:flex;flex-direction:column";
+  f.innerHTML=`<div style="flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px;font:600 14px system-ui,sans-serif;color:#fff">📽 Presentation · class mode goes on underneath<button type="button" style="font:700 14px system-ui,sans-serif;padding:5px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer">✕ Close</button></div><iframe title="Presentation" style="flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff"></iframe>`;
+  const close=()=>{f.remove();removeEventListener("keydown",k)},k=e=>{if(e.key==="Escape")close()};
+  // the deck's own ← (Back to Practise) comes back to class mode here (Roger, 1 Dec 2026: "it should be back to classmode")
+  const fr=f.querySelector("iframe");fr.src=new URL(href,C.root).href;fr.onload=()=>{try{fr.contentDocument.querySelectorAll("a.back-lab").forEach(a=>{a.title="Back to class mode";a.setAttribute("aria-label","Back to class mode");a.removeAttribute("href");a.style.cursor="pointer";a.onclick=e=>{e.preventDefault();close()}});fr.contentWindow.focus()}catch(e){}};f.querySelector("button").onclick=close;addEventListener("keydown",k);document.body.append(f)}
 function load(src,has){return has()?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=new URL(src,C.root).href;s.onload=s.onerror=r;document.head.append(s)})}
 const byId=id=>(window.EL_CATALOG||[]).find(a=>a.id===id);
 const secs=a=>((window.EL_SECTIONS||{})[a.id]||[]);

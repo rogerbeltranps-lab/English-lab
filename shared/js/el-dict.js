@@ -196,11 +196,14 @@
       return wikt(lw).then(function (x) { return x || (lw !== w ? wikt(w).catch(function () { return null; }) : null); }, function () { if (m === null) return null; throw 'unreachable'; });
     });
   }
+  // 🇬🇧 / 🇺🇸 the accent the dictionary speaks with (Roger, 2 Dec 2026: "en american English o british, que es pugui triar"); this device only
+  function accent() { try { return localStorage.getItem('el_dict_accent') === 'us' ? 'us' : 'gb'; } catch (e) { return 'gb'; } }
   function say(text) {
     try {
       var s = window.speechSynthesis; if (!s) return; s.cancel();
-      var u = new SpeechSynthesisUtterance(text), v = s.getVoices().filter(function (x) { return /^en[-_]GB/i.test(x.lang); })[0] || s.getVoices().filter(function (x) { return /^en/i.test(x.lang); })[0];
-      u.lang = 'en-GB'; if (v) u.voice = v; u.rate = .9; s.speak(u);
+      var L = accent() === 'us' ? 'US' : 'GB', re = new RegExp('^en[-_]' + L, 'i');
+      var u = new SpeechSynthesisUtterance(text), v = s.getVoices().filter(function (x) { return re.test(x.lang); })[0] || s.getVoices().filter(function (x) { return /^en/i.test(x.lang); })[0];
+      u.lang = 'en-' + L; if (v) u.voice = v; u.rate = .9; s.speak(u);
     } catch (e) {}
   }
 
@@ -236,6 +239,11 @@
     + '@media (max-width:640px){.eldict-tipbox{right:10px;bottom:146px}.eldict-tipbox::after{right:28px}}'
     + '@media (max-width:640px){.eldict-fab{right:12px;bottom:84px;padding:12px 13px}.eldict-fab b{display:none}.eldict{left:8px;right:8px;width:auto;bottom:140px;max-height:calc(100vh - 160px)}}@media (pointer:coarse){.eldict-tip.dbl{display:none}}'
     + '@media (max-width:640px){body.eldict-kb .eldict-fab,body.eldict-kb .eldict-tipbox,body.eldict-kb #el-todo-btn,body.eldict-kb #el-cloud-bar,body.eldict-kb .elslpbar,body.eldict-kb .elptabs,body.eldict-kb .panel.active>.section-next{visibility:hidden!important}}'
+    + '.eldict-tools{padding:0 14px 6px}.eldict-irr{border:1px solid #d8e6df;background:#fff;border-radius:999px;padding:5px 12px;font:750 .88rem inherit;font-family:inherit;cursor:pointer;color:var(--dark,#174d3d)}.eldict-irr:hover{background:var(--soft,#e9f5ef)}'
+    + '.eldict-irrh{position:sticky;top:-4px;z-index:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;padding:8px 0 6px}.eldict-irrh b{flex:1;font-size:1rem}.eldict-irrh input{width:130px;border:2px solid #d8e6df;border-radius:10px;padding:6px 9px;font:600 .92rem inherit;font-family:inherit;color:#20312b;-webkit-user-select:text;user-select:text}.eldict-irrh input:focus{outline:0;border-color:var(--accent,#1f6b52)}'
+    + '.eldict-irrt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.88rem}.eldict-irrt th:nth-child(-n+3){width:20%}.eldict-irrt th:last-child{width:30px}.eldict-irrt th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.03em;color:#66766f;padding:4px 4px;border-bottom:2px solid #d8e6df}.eldict-irrt td{padding:5px 4px;border-bottom:1px solid #edf3f0;vertical-align:top}.eldict-irrt td.ca{color:#4b5b55;font-size:.82rem}.eldict-irrt td.none{color:#66766f;font-style:italic}.eldict-irrt tbody tr:nth-child(even){background:#f6fbf8}.eldict-irrt .eldict-say{padding:2px 5px;font-size:.85rem}.eldict-irrt td:last-child{padding:3px 0;text-align:right}.eldict-irrt td,.eldict-irrt th{overflow-wrap:break-word}.eldict-irrt td.ca{word-break:normal}'
+    + '.eldict-vf{border:0;background:none;padding:0 1px;margin:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dashed #9fbfb2;border-radius:0}.eldict-vf:hover{color:var(--accent,#1f6b52);border-bottom-style:solid}.eldict-irrt .ppca{font-size:.76rem;color:#66766f;margin-top:1px}'
+    + '.eldict-irrsub{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8rem;color:#66766f}.eldict-acc{display:inline-flex;border:1px solid #d8e6df;border-radius:999px;overflow:hidden}.eldict-acc button{border:0;background:#fff;padding:3px 9px;font:700 .78rem inherit;font-family:inherit;cursor:pointer;color:#20312b}.eldict-acc button.on{background:var(--accent,#1f6b52);color:#fff}'
     + '@media print{.eldict-fab,.eldict,.eldict-tipbox{display:none!important}}';
   var fab, box, inp, out, last = '', dragging = false, dragged = false;
   function recent() { try { return JSON.parse(localStorage.getItem('el_dict_recent') || '[]') || []; } catch (e) { return []; } }
@@ -420,6 +428,7 @@
   function head() {
     return '<div class="eldict-h"><span>🔍 ' + t('Diccionari', 'Dictionary') + '</span><button type="button" class="eldict-x" aria-label="' + t('Tanca', 'Close') + '">✕</button></div>'
       + '<form class="eldict-f" autocomplete="off"><input type="search" maxlength="' + (DECK ? 120 : 60) + '" spellcheck="false" placeholder="' + esc(MODE === 'en-ca' ? t('Escriu una paraula en anglès', 'Type an English word') : DECK ? t('Paraula o frase en anglès, català o castellà', 'A word or sentence in English, Catalan or Spanish') : t('Paraula en anglès o en català', 'A word in English or Catalan')) + '"><button type="submit">' + t('Busca', 'Look up') + '</button></form>'
+      + '<div class="eldict-tools"><button type="button" class="eldict-irr">📋 ' + t('Verbs irregulars', 'Irregular verbs') + '</button></div>'
       + '<div class="eldict-tip dbl">' + t('Consell: fes doble clic a qualsevol paraula de la pàgina.', 'Tip: double-click any word on the page.') + '</div><div class="eldict-b" aria-live="polite"></div>';
   }
   function open(q) {
@@ -427,6 +436,8 @@
       box.innerHTML = head(); box.dataset.ca = String(ca());
       inp = box.querySelector('input'); out = box.querySelector('.eldict-b');
       box.querySelector('.eldict-x').onclick = close;
+      var ib = box.querySelector('.eldict-irr'); ib.onclick = function () { showIrr(''); if (onPhone()) inp.blur(); };
+      ib.addEventListener('mousedown', function (e) { e.preventDefault(); });   // a tap while typing doesn't move the window under the finger first (phone keyboard)
       box.querySelector('form').onsubmit = function (e) { e.preventDefault(); look(inp.value); if (onPhone()) inp.blur(); };   // on a phone, Look up closes the keyboard so the results have room
       inp.addEventListener('focus', function () { if (onPhone()) { d.body.classList.add('eldict-kb'); fit(); } });
       inp.addEventListener('blur', function () { d.body.classList.remove('eldict-kb'); fit(); });
@@ -441,12 +452,46 @@
     var r = recent(); out.innerHTML = r.length ? '<div class="eldict-rec"><span>' + t('Darreres paraules', 'Recent words') + '</span>' + r.map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>' : '';
     [].forEach.call(out.querySelectorAll('.eldict-rec button'), function (b) { b.onclick = function () { inp.value = b.textContent; look(b.textContent); }; });
   }
+  /* 📋 Irregular verbs (Roger, 2 Dec 2026: "in the dictionary, there could be a button to open a list with the irregular verbs"; a 4ESO A
+     student's idea): a button under the search box opens the common irregular verbs (base · past · past participle · Catalan), with a
+     filter and 🔊; looking up any of their forms (went, gone) also shows the verb's three forms. Static list, no reads. */
+  var IRR = "be|was / were|been|ser, estar|estat;beat|beat|beaten|guanyar, colpejar|guanyat, colpejat;become|became|become|tornar-se, esdevenir|tornat, esdevingut;begin|began|begun|començar|començat;bite|bit|bitten|mossegar|mossegat;blow|blew|blown|bufar|bufat;break|broke|broken|trencar|trencat;bring|brought|brought|portar (cap aquí)|portat;build|built|built|construir|construït;buy|bought|bought|comprar|comprat;catch|caught|caught|agafar, atrapar|agafat, atrapat;choose|chose|chosen|triar, escollir|triat, escollit;come|came|come|venir|vingut;cost|cost|cost|costar|costat;cut|cut|cut|tallar|tallat;do|did|done|fer|fet;draw|drew|drawn|dibuixar|dibuixat;dream|dreamed / dreamt|dreamed / dreamt|somiar|somiat;drink|drank|drunk|beure|begut;drive|drove|driven|conduir|conduït;eat|ate|eaten|menjar|menjat;fall|fell|fallen|caure|caigut;feed|fed|fed|donar menjar, alimentar|alimentat;feel|felt|felt|sentir-se, notar|sentit, notat;fight|fought|fought|lluitar, barallar-se|lluitat, barallat;find|found|found|trobar|trobat;fly|flew|flown|volar|volat;forget|forgot|forgotten|oblidar|oblidat;forgive|forgave|forgiven|perdonar|perdonat;freeze|froze|frozen|glaçar-se, congelar|glaçat, congelat;get|got|got / gotten|aconseguir, obtenir, arribar|aconseguit, obtingut, arribat;give|gave|given|donar|donat;go|went|gone|anar|anat;grow|grew|grown|créixer, cultivar|crescut, cultivat;hang|hung|hung|penjar|penjat;have|had|had|tenir, haver|tingut, hagut;hear|heard|heard|sentir, escoltar|sentit, escoltat;hide|hid|hidden|amagar(-se)|amagat;hit|hit|hit|colpejar, picar|colpejat, picat;hold|held|held|aguantar, sostenir, celebrar|aguantat, sostingut, celebrat;hurt|hurt|hurt|fer mal|fet mal;keep|kept|kept|guardar, mantenir|guardat, mantingut;know|knew|known|saber, conèixer|sabut, conegut;lay|laid|laid|posar, parar (la taula)|posat, parat;lead|led|led|guiar, portar|guiat, portat;learn|learned / learnt|learned / learnt|aprendre|après;leave|left|left|marxar, deixar|marxat, deixat;lend|lent|lent|deixar (prestar)|deixat (prestat);let|let|let|deixar, permetre|deixat, permès;lie|lay|lain|estar estirat|estat estirat;light|lit|lit|encendre|encès;lose|lost|lost|perdre|perdut;make|made|made|fer, fabricar|fet, fabricat;mean|meant|meant|voler dir, significar|volgut dir, significat;meet|met|met|quedar, trobar-se, conèixer|quedat, trobat, conegut;pay|paid|paid|pagar|pagat;put|put|put|posar|posat;read|read|read|llegir|llegit;ride|rode|ridden|anar (en bici, a cavall)|anat (en bici, a cavall);ring|rang|rung|sonar, trucar|sonat, trucat;rise|rose|risen|pujar, sortir (el sol)|pujat, sortit;run|ran|run|córrer|corregut;say|said|said|dir|dit;see|saw|seen|veure|vist;sell|sold|sold|vendre|venut;send|sent|sent|enviar|enviat;set|set|set|posar, establir|posat, establert;shake|shook|shaken|sacsejar, remenar|sacsejat, remenat;shine|shone|shone|brillar|brillat;shoot|shot|shot|disparar, filmar|disparat, filmat;show|showed|shown|ensenyar, mostrar|ensenyat, mostrat;shut|shut|shut|tancar|tancat;sing|sang|sung|cantar|cantat;sink|sank|sunk|enfonsar-se|enfonsat;sit|sat|sat|seure|segut;sleep|slept|slept|dormir|dormit;smell|smelled / smelt|smelled / smelt|fer olor, olorar|fet olor, olorat;speak|spoke|spoken|parlar|parlat;spend|spent|spent|gastar, passar (temps)|gastat, passat;stand|stood|stood|estar dret|estat dret;steal|stole|stolen|robar|robat;stick|stuck|stuck|enganxar|enganxat;swim|swam|swum|nedar|nedat;take|took|taken|agafar, portar (cap allà)|agafat, portat;teach|taught|taught|ensenyar (una matèria)|ensenyat;tear|tore|torn|esquinçar|esquinçat;tell|told|told|dir, explicar|dit, explicat;think|thought|thought|pensar|pensat;throw|threw|thrown|llançar|llançat;understand|understood|understood|entendre|entès;wake|woke|woken|despertar-se|despertat;wear|wore|worn|portar (roba), dur|portat, dut;win|won|won|guanyar|guanyat;write|wrote|written|escriure|escrit".split(';').map(function (l) { var a = l.split('|'); return { b: a[0], p: a[1], pp: a[2], ca: a[3], ppca: a[4] }; });
+  var irrForms = function (v) { return [v.b].concat(v.p.split(' / '), v.pp.split(' / ')); };
+  function irrHit(q) { var n = norm(q).replace(/^to /, ''); return IRR.filter(function (v) { return irrForms(v).indexOf(n) >= 0; })[0] || null; }
+  // each form can be tapped to hear it (Roger, 2 Dec 2026: "vull que es pugui tocar la forma verbal i soni")
+  var irrF = function (f) { return f.split(' / ').map(function (x) { return '<button type="button" class="eldict-vf" data-say="' + esc(x) + '">' + esc(x) + '</button>'; }).join(' / '); };
+  var accBtns = function () { var a = accent(); return '<span class="eldict-acc" role="group" aria-label="' + t('Accent', 'Accent') + '"><button type="button" data-acc="gb"' + (a === 'gb' ? ' class="on"' : '') + '>🇬🇧 ' + t('Britànic', 'British') + '</button><button type="button" data-acc="us"' + (a === 'us' ? ' class="on"' : '') + '>🇺🇸 ' + t('Americà', 'American') + '</button></span>'; };
+  var irrSay = function (v) { return [v.b, v.p.split(' / ')[0], v.pp.split(' / ')[0]].join(', '); };
+  function irrCard(v) {
+    return '<div class="eldict-r ls"><div class="eldict-src">📋 ' + t('Verb irregular', 'Irregular verb') + '</div>'
+      + '<div class="eldict-w"><b>' + irrF(v.b) + ' · ' + irrF(v.p) + ' · ' + irrF(v.pp) + '</b>' + sayBtn(irrSay(v)) + '</div><div class="eldict-tr">' + esc(v.ca) + ' <em>· ' + t('participi', 'past participle') + ': ' + esc(v.ppca) + '</em></div>'
+      + '<div style="margin-top:6px">' + accBtns() + '</div>'
+      + '<button type="button" class="eldict-more" data-irr="1">📋 ' + t('Tots els verbs irregulars', 'All the irregular verbs') + '</button></div>';
+  }
+  function showIrr(f) {
+    seq++;
+    var rows = function (q) {
+      var n = norm(q), list = IRR.filter(function (v) { return !n || irrForms(v).some(function (x) { return x.indexOf(n) === 0; }) || norm(v.ca).indexOf(n) >= 0 || norm(v.ppca).indexOf(n) >= 0; });
+      return list.length ? list.map(function (v) { return '<tr><td><b>' + irrF(v.b) + '</b></td><td>' + irrF(v.p) + '</td><td>' + irrF(v.pp) + '<div class="ppca">' + esc(v.ppca) + '</div></td><td class="ca">' + esc(v.ca) + '</td><td>' + sayBtn(irrSay(v)) + '</td></tr>'; }).join('')
+        : '<tr><td colspan="5" class="none">' + t('Cap verb irregular amb aquesta forma.', 'No irregular verb with that form.') + '</td></tr>';
+    };
+    out.innerHTML = '<div class="eldict-irrbox"><div class="eldict-irrh"><b>📋 ' + t('Verbs irregulars', 'Irregular verbs') + '</b><input type="search" spellcheck="false" placeholder="' + t('Busca un verb', 'Find a verb') + '"><div class="eldict-irrsub">' + t('Toca una forma per escoltar-la.', 'Tap a form to hear it.') + ' ' + accBtns() + '</div></div>'
+      + '<table class="eldict-irrt"><thead><tr><th>' + t('Verb', 'Verb') + '</th><th>' + t('Passat', 'Past') + '</th><th>' + t('Participi', 'Past participle') + '</th><th>' + t('Català', 'Catalan') + '</th><th></th></tr></thead><tbody>' + rows(f || '') + '</tbody></table></div>';
+    var fi = out.querySelector('.eldict-irrh input'), tb = out.querySelector('tbody');
+    fi.value = f || '';
+    fi.oninput = function () { tb.innerHTML = rows(fi.value); wire(); };
+    fi.addEventListener('focus', function () { if (onPhone()) { d.body.classList.add('eldict-kb'); fit(); } });
+    fi.addEventListener('blur', function () { d.body.classList.remove('eldict-kb'); fit(); });
+    wire(); out.scrollTop = 0;
+  }
   var msg = function (h, no) { return '<div class="eldict-msg' + (no ? ' no' : '') + '">' + h + '</div>'; };
   var tryIt = function () { return msg('💪 ' + (HOST ? t('Aquesta paraula és la resposta d’un dels teus errors. Prova-ho tu primer!', 'This word is the answer to one of your mistakes. Try it yourself first!') : t('Aquesta paraula és una resposta d’una activitat d’aquest learning path. Prova-ho tu primer!', 'This word is an answer in an activity of this learning path. Try it yourself first!'))); };
   var sayBtn = function (w) { return '<button type="button" class="eldict-say" data-say="' + esc(w) + '" aria-label="' + t('Escolta', 'Listen') + '">🔊</button>'; };
   function wire() {
     [].forEach.call(out.querySelectorAll('[data-say]'), function (b) { b.onclick = function () { say(b.getAttribute('data-say')); }; });
-    var m = out.querySelector('.eldict-more'); if (m) m.onclick = function () { m.remove(); web(m.getAttribute('data-q'), true); };
+    [].forEach.call(out.querySelectorAll('[data-acc]'), function (b) { b.onclick = function () { try { localStorage.setItem('el_dict_accent', b.getAttribute('data-acc')); } catch (e) {} [].forEach.call(out.querySelectorAll('[data-acc]'), function (x) { x.classList.toggle('on', x.getAttribute('data-acc') === b.getAttribute('data-acc')); }); say(b.getAttribute('data-acc') === 'us' ? 'American English' : 'British English'); }; });
+    [].forEach.call(out.querySelectorAll('[data-irr]'), function (b) { b.onclick = function () { showIrr(''); }; });
+    var m = out.querySelector('.eldict-more:not([data-irr])'); if (m) m.onclick = function () { m.remove(); web(m.getAttribute('data-q'), true); };
   }
   var seq = 0;
   function look(q) {
@@ -467,7 +512,8 @@
         html += '<div class="eldict-r ls"><div class="eldict-src">' + t('Vocabulari d’aquesta LS', 'This LS’s vocabulary') + (h.w.lp ? ' · LP' + h.w.lp : '') + '</div>'
           + '<div class="eldict-w"><b>' + esc(h.w.en) + '</b>' + sayBtn(h.w.en) + '</div><div class="eldict-tr">' + esc(h.w.ca) + '</div>' + (h.w.ex ? '<div class="eldict-ex">' + esc(h.w.ex) + '</div>' : '') + '</div>';
       });
-      if (hidden && !html) { out.innerHTML = tryIt(); wire(); return; }   // its English is an answer here: no online look-up either
+      if (hidden && !html) { out.innerHTML = tryIt(); wire(); return; }
+      var iv = irrHit(q); if (iv) html = irrCard(iv) + html;   // went, gone… → the verb's three forms   // its English is an answer here: no online look-up either
       var exact = hits.some(function (h) { return h.s >= 4; });
       if (nw > 4 && !DECK) { out.innerHTML = exact ? html : long; wire(); return; }
       if (MODE === 'ls') { out.innerHTML = html || msg(t('Aquesta paraula no és al vocabulari d’aquesta LS.', 'This word isn’t in this LS’s vocabulary.')); wire(); return; }
