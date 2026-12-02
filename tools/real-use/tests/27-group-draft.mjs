@@ -89,6 +89,20 @@ export default [{
     t.ok(look.spans === 2 && look.same, 'the box is not shaded in one colour per student: ' + JSON.stringify(look));
     t.ok(/Alex\s*\d+ %/.test(look.who) && /Jana\s*\d+ %/.test(look.who), 'the legend does not show each student\'s share: ' + look.who);
     t.ok(/Alex is doing more than their share/.test(look.fair) && /Jana is writing less than their share/.test(look.fair), 'the fair-share lines did not show: "' + look.fair + '"');
+    // ✋ a teammate's words can't be deleted, only moved: Jana's Backspace on Alex's "Holi" does nothing; cut + paste moves it and keeps it Alex's
+    const before = await boxJ.inputValue();
+    await boxJ.focus();
+    await pj.evaluate(() => { const b = document.getElementById('letterDraftText'), i = b.value.indexOf('Holi') + 4; b.setSelectionRange(i, i); });
+    await pj.keyboard.press('Backspace');
+    t.ok((await boxJ.inputValue()) === before, 'Jana could delete a letter Alex wrote');
+    t.ok(await pj.locator('#letterDraftNo').isVisible(), 'no message told Jana she can\'t delete a teammate\'s text');
+    await pj.evaluate(() => { const b = document.getElementById('letterDraftText'), i = b.value.indexOf('Holi '); b.setSelectionRange(i, i + 5); });
+    await pj.keyboard.press('Control+X');
+    await pj.evaluate(() => { const b = document.getElementById('letterDraftText'); b.setSelectionRange(b.value.length, b.value.length); });
+    await pj.keyboard.press('Control+V');
+    const moved = await t.until(() => t.read('groupDrafts/' + ACT + '__4ESOA__1'), (x) => x && /Holi\s*$/.test(x.text || '') && !/a Holi party/.test(x.text || ''), 20000);
+    const r2 = []; String((moved && moved.r) || '').split(',').forEach((x) => { const [k, l] = x.split(':').map(Number); for (let j = 0; j < l; j++) r2.push(k); });
+    t.ok(moved && moved.w[r2[moved.text.lastIndexOf('Holi')]] === alex.email, 'cut and paste did not move Alex\'s words with Alex as their writer: ' + JSON.stringify(moved && moved.text));
     // the colours show in both looks: the course theme paints step boxes white, which hid them in 🖥 Normal page (problem report, 4ESOB, 2 Dec)
     for (const nb of [true, false]) {
       await pj.evaluate((nb) => { if (document.documentElement.classList.contains('el-lpnb') !== nb) document.querySelector('#letterDraftGw').closest('.panel').querySelector('.ellpnb').click(); }, nb);
@@ -106,6 +120,31 @@ export default [{
     const got = await pn.evaluate(async (id) => { const F = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
       try { const d = await F.getDoc(F.doc(window.ELCloud.db, 'groupDrafts', id)); return d.exists() ? 'READ' : 'empty'; } catch (e) { return 'denied'; } }, ACT + '__4ESOA__1');
     t.ok(got === 'denied', 'a student of another group could read the group\'s box: ' + got);
+
+    // 💻 No laptop today (Roger, 2 Dec 2026): a teammate who is connected can't be marked; one who isn't can, and a member writes for them
+    await pj.waitForFunction(() => document.getElementById('letterDraftWho').innerText.includes('Alex'), null, { timeout: 5000 }).catch(() => {});
+    t.ok(!/Alex has no laptop/.test(await pj.locator('#letterDraftAw').innerText().catch(() => '')), 'Jana could mark Alex as having no laptop while Alex is connected');
+    const pol = await t.user({ uid: 'u-pol', email: 'pol.absent@ietramuntana.cat', name: 'Pol Absent' });
+    await t.seed({ 'roster/pol.absent@ietramuntana.cat': { group: '4ESOA', first: 'Pol', surname1: 'Absent' }, 'students/u-pol': { group: '4ESOA', name: 'Pol Absent', email: pol.email },
+      ['groupDrafts/' + ACT + '__4ESOA__2']: { act: ACT, group: '4ESOA', n: 2, name: 'Group 2', members: [nil.email, pol.email], names: ['Nil', 'Pol'], text: '', v: 0, w: [] } });
+    const pn2 = await (await t.device(nil, { now: NOW })).open(PAGE);
+    await pn2.evaluate(() => document.querySelector('.tab[data-panel="letterDraft"]').click());
+    await pn2.waitForFunction(() => !!document.querySelector('#letterDraftAw button[data-aw="mark"]'), null, { timeout: 15000 }).catch(() => {});
+    t.ok(/Pol has no laptop/.test(await pn2.locator('#letterDraftAw').innerText().catch(() => '')), 'Nil was not offered "💻 Pol has no laptop" for a teammate who isn\'t connected');
+    await pn2.evaluate(() => document.querySelector('#letterDraftAw button[data-aw="mark"]').click());
+    await pn2.waitForFunction(() => /writing for Pol/.test(document.getElementById('letterDraftAw').innerText), null, { timeout: 10000 }).catch(() => {});
+    t.ok(/writing for Pol/.test(await pn2.locator('#letterDraftAw').innerText()), 'marking Pol did not let Nil write for Pol');
+    await pn2.locator('#letterDraftText').focus(); await pn2.keyboard.type('Pol thinks we need a DJ.');
+    const pd = await t.until(() => t.read('groupDrafts/' + ACT + '__4ESOA__2'), (x) => x && /DJ/.test(x.text || '') && x.r, 20000);
+    const r3 = []; String((pd && pd.r) || '').split(',').forEach((x) => { const [k, l] = x.split(':').map(Number); for (let j = 0; j < l; j++) r3.push(k); });
+    t.ok(pd && pd.w[r3[pd.text.indexOf('DJ')]] === pol.email && pd.away && pd.away['pol_absent_ietramuntana_cat'], 'what Nil wrote for Pol was not saved as Pol\'s: ' + JSON.stringify(pd));
+    // Pol connects: the mark goes, and Nil writes as Nil again
+    const pp = await (await t.device(pol, { now: NOW })).open(PAGE);
+    await pp.evaluate(() => document.querySelector('.tab[data-panel="letterDraft"]').click());
+    const back = await t.until(() => t.read('groupDrafts/' + ACT + '__4ESOA__2'), (x) => x && !(x.away || {})['pol_absent_ietramuntana_cat'], 20000);
+    t.ok(back && !(back.away || {})['pol_absent_ietramuntana_cat'], 'Pol connected but was still marked as having no laptop');
+    await pn2.waitForFunction(() => !/writing for Pol|Pol has no laptop/.test(document.getElementById('letterDraftAw').innerText), null, { timeout: 15000 }).catch(() => {});
+    t.ok(!/writing for Pol|Pol has no laptop/.test(await pn2.locator('#letterDraftAw').innerText().catch(() => '')), 'Nil could still write for Pol after Pol connected');
 
     // 💬 Beltran's feedback (no mark): held until its time, then shown to the group with the mistakes and the corrected text
     const cur = await t.read('groupDrafts/' + ACT + '__4ESOA__1');

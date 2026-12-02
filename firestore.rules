@@ -172,14 +172,21 @@ service cloud.firestore {
       allow read, write: if isTeacher();
       allow get, list: if signedIn() && myEmail() in resource.data.members;
       allow update: if signedIn() && myEmail() in resource.data.members
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'v', 'at', 'by', 'w', 'r'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'v', 'at', 'by', 'w', 'r', 'on'])
         && request.resource.data.text is string && request.resource.data.text.size() <= 4000
         && request.resource.data.v == resource.data.get('v', 0) + 1
         && request.resource.data.at == request.time
         && request.resource.data.by is string && request.resource.data.by.size() <= 40
         && request.resource.data.get('w', []) is list && request.resource.data.get('w', []).size() <= 12
         && request.resource.data.get('w', []).hasAll(resource.data.get('w', []))
-        && request.resource.data.get('r', '') is string && request.resource.data.get('r', '').size() <= 20000;
+        && request.resource.data.get('r', '') is string && request.resource.data.get('r', '').size() <= 20000
+        && request.resource.data.get('on', {}) is map && request.resource.data.get('on', {}).size() <= 12;
+      // 💻 No laptop today (Roger, 2 Dec 2026): on = when each member's box last said "I'm here", away = the members marked without a laptop
+      // (a teammate then writes for them). Members change only these two, without touching the text.
+      allow update: if signedIn() && myEmail() in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['on', 'away'])
+        && request.resource.data.get('on', {}) is map && request.resource.data.get('on', {}).size() <= 12
+        && request.resource.data.get('away', {}) is map && request.resource.data.get('away', {}).size() <= 12;
     }
     match /teams/{group} {
       allow read: if isTeacher() || inGroup(group);
