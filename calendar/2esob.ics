@@ -52,4 +52,20 @@ DESCRIPTION:Free Time\, Live!: https://rogerbeltranps-lab.github.io/English
 URL:https://rogerbeltranps-lab.github.io/English-lab/today.html
 TRANSP:TRANSPARENT
 END:VEVENT
+BEGIN:VEVENT
+UID:2esob-2eso-free-time-live-hw-2026-12-04-14a9owh@english-lab
+DTSTAMP:20261031T000000Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:🏠 English homework for Fri 4 Dec: Final product: Day 2 · ✍️
+  Our vlog script
+DESCRIPTION:Final product: Day 2 · ✍️ Our vlog script\nFor the English
+  class on Fri 4 Dec · Per a la classe d'anglès del dv. 4 des..\nFree Tim
+ e\, Live!: https://rogerbeltranps-lab.github.io/English-lab/2eso/free-time
+ -live/index.html\nMy board / El meu tauler: https://rogerbeltranps-lab.git
+ hub.io/English-lab/today.html
+URL:https://rogerbeltranps-lab.github.io/English-lab/2eso/free-time-live/in
+ dex.html
+TRANSP:TRANSPARENT
+END:VEVENT
 END:VCALENDAR
