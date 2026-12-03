@@ -159,7 +159,15 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 
 // ctx: {db, doc, setDoc, getDoc, getDocs, collection, query, where, deleteField, serverTimestamp, lsInfo, root, g (group id), gname,
 //   s (when this class mode started), token() (the teacher's idToken, for the school mail script), tester(email)}
-export function setup(ctx){C=ctx;enLoad()}
+export function setup(ctx){C=ctx;enLoad();liveSync()}
+// 🧑‍🎓 / 📚 what the students are really in (problem: 2ESO B, 3 Dec 2026, "my students aren't being pulled in": Self study had been switched
+// on 7 s after class mode started, and a class tab that no longer had it in its sessionStorage showed 🧑‍🎓 Self study, not ✕ End self study,
+// so nothing on screen said the students were let go). The class tab reads live/{group}.go once and its buttons follow it. One read.
+function liveSync(){if(!C||!C.s||!C.db||!C.getDoc)return;const s=String(C.s);
+  C.getDoc(C.doc(C.db,"live",C.g)).then(d=>{const g=(d&&d.exists&&d.exists()&&d.data().go)||{};
+    try{if(g.self&&String(g.self.s)===s)sessionStorage.setItem(SELF_K,s);else if(sessionStorage.getItem(SELF_K)===s)sessionStorage.removeItem(SELF_K);
+      if(g.study&&String(g.study.s)===s&&g.study.k)sessionStorage.setItem(STUDY_K,s+"|"+g.study.k)}catch(e){}
+    if(box)draw()}).catch(e=>console.warn("class mode state",e))}
 export function isOpen(){return !!box}
 export function close(){if(box){box.remove();box=null}clearInterval(placeT);want(false)}
 // the scripts and the agendas, also with the panel closed: the class tab needs today's steps for live/{group}.go (plan)
@@ -402,6 +410,7 @@ function toNext(z,b){const x=z.ls,nd=nextDay(D);if(!nd)return;return busy(b,asyn
 // tab goes there (same page: only the tab changes) and cmTeacher sends it to the students
 async function go(x,b){const a=x.a,p=x.p||"";b.disabled=true;
   if(studyIs())await studySet(null);   // 📚 a step of the class ends study time: the students follow the class tab again
+  else await selfSet(false);   // 🧑‍🎓 and self study too (3 Dec 2026), written even when this tab lost track of it: the students follow the step
   try{await ensureOpen(x.ls,a,p)}
   catch(err){b.disabled=false;const m=document.createElement("p");m.className="msg err";m.textContent="✗ Could not open it for "+C.gname+": "+(err.code||err.message||err);b.after(m);return}
   // docked, it stays (the class tab has no menu to show in its place, el-catalog.js) and its "now" mark moves; floating, it closes
