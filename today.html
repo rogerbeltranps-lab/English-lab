@@ -2137,8 +2137,13 @@ function mxOpts(x){let o=null;if(x.src==="g")o=x.m.opts||(x.m.a&&fxNorm(x.m.a)!=
   if(!o||o.length<2)return null;const r=mxSig(x.id).charCodeAt(0)%o.length;return o.slice(r).concat(o.slice(0,r))}
 const mxRight=x=>x.src==="g"?x.ok:x.src==="w"?x.fix:x.it.o?mxPlain(x.it.o[0]):mxPlain((x.it.a||[])[0]);
 const mxWhy=x=>x.src==="w"?x.why:x.src==="a"?(EN?x.it.en:x.it.ca||x.it.en)||"":"";
+// the other right versions a writing's "why" names in quotes ("We say “the match is over” or “the match finishes”"), never one after "not" (problem report, 2ESOB, 3 Dec 2026)
+function mxAlts(x){const out=[x.fix],why=String(x.why||""),re=/[“"]([^”"]{2,80})[”"]/g;let m;
+  while((m=re.exec(why))){const q=m[1].trim(),pre=why.slice(Math.max(0,m.index-6),m.index).toLowerCase();
+    if(!q||q.length<3||/^-/.test(q)||/\b(not|no|never)\s*$/.test(pre)||fxNorm(q)===fxNorm(x.w)||out.some(o=>fxNorm(o)===fxNorm(q)))continue;out.push(q)}
+  return out}
 function mxCheck(x,v){const a=fxNorm(v);if(!a)return false;
-  if(x.src==="w"){const f=fxNorm(x.fix);if(a===f)return true;if(!x.sent)return false;const s=fxNorm(x.sent.replace(x.w,x.fix));return a===s||a===fxNorm(mxFull(x))||(a.length>=s.length*.6&&a.includes(f)&&!a.includes(fxNorm(x.w)))}
+  if(x.src==="w")return mxAlts(x).some(fix=>{const y=Object.assign({},x,{fix}),f=fxNorm(fix);if(a===f)return true;if(!x.sent)return false;const s=fxNorm(x.sent.replace(x.w,fix));return a===s||a===fxNorm(mxFull(y))||(a.length>=s.length*.6&&a.includes(f)&&!a.includes(fxNorm(x.w)))});
   const q=x.src==="g"?x.q:x.it.q,ks=x.src==="g"?[x.ok]:(x.it.a||[]);
   return ks.some(k=>{const f=fxNorm(mxPlain(k)),s=fxNorm(mxPlain(q).replace(/_{2,}/,mxPlain(k)));return a===f||a===s||a===fxNorm(mxPlain(q).replace(/_{2,}/,mxPlain(k)).replace(/\s*\([^)]*\)/g,""))})}
 function mxDraw(){const M=S.mx,el=$("#mxq");if(!M||!el)return;const n=M.xs.length;
