@@ -132,7 +132,7 @@
     + '.gw-hl{position:absolute;left:0;top:0;right:0;bottom:0;margin:0;box-sizing:border-box;border-style:solid;border-color:transparent;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;overflow-y:auto;scrollbar-gutter:stable;color:transparent;pointer-events:none;user-select:none}'
     + '.gw-hl span{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}'
     + '.gw-tg{font:inherit;font-size:.85rem;border:1px solid #c9d6e8;background:#fff;color:#234777;border-radius:999px;padding:2px 10px;cursor:pointer}'
-    + '.gw-who .gw-n .gw-p{font-weight:600;color:#4b5567;margin-left:4px}.gw-fair{margin-top:8px;display:grid;gap:6px}.gw-fair p{margin:0;padding:7px 11px;border-radius:10px;font-size:.93rem;color:#172033}'
+    + '.gw-who .gw-n .gw-p{font-weight:600;color:#4b5567;margin-left:4px}.gw-prop{margin-top:4px;font-weight:600;font-size:.93rem;color:#234777}.gw-fair{margin-top:8px;display:grid;gap:6px}.gw-fair p{margin:0;padding:7px 11px;border-radius:10px;font-size:.93rem;color:#172033}'
     + '.gw-away{margin:4px 0 8px;display:grid;gap:6px}.gw-aw{padding:6px 10px;border-radius:10px;background:#f4f6fa;border:1px solid #dbe2ec;color:#172033}.gw-aw.on{background:#eef6ff;border-color:#a9c6f2}.gw-aw0{color:#4b5567}'
     + '.gw-no{margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c98c;color:#5b3a00;font-weight:650}.gw-rule{color:#4b5567}'
     + '.gw-fair .up{background:#f0f8f2;border:1px solid #c6e5d0}.gw-fair .dn{background:#fff6ec;border:1px solid #f1d6b4}';
@@ -143,7 +143,9 @@
     const id = p.id, box = document.getElementById(id + 'Text'), who = document.getElementById(id + 'Who'), wc = document.getElementById(id + 'Wc'), st = document.getElementById(id + 'St');
     if (!box) return;
     const ca = () => !!X.ca(), T = (c, e) => ca() ? c + ' · ' + e : e;
-    const count = () => { const n = words(box.value), lo = p.words ? p.words[0] : 0, hi = p.words ? p.words[1] : 0; wc.textContent = (ca() ? n + ' paraules' : n + (n === 1 ? ' word' : ' words')) + (hi ? ' (' + lo + '–' + hi + ')' : ''); };
+    // ⚖️ No word count target on screen (Roger, 3 Dec 2026: "dont tell them the minimum of words… only that they have to work proportionally"):
+    // only the words so far; p.words / p.min stay internal (done, Beltran's feedback, fair-share lines).
+    const count = () => { const n = words(box.value); wc.textContent = ca() ? n + ' paraules' : n + (n === 1 ? ' word' : ' words'); };
     const say = (t, k) => { st.textContent = t; st.className = 'gw-st' + (k ? ' ' + k : ''); };
     if (bindPanel.stop && bindPanel.stop[id]) { try { bindPanel.stop[id](); } catch (e) {} }
     (bindPanel.stop = bindPanel.stop || {})[id] = () => { alive = false; };
@@ -178,7 +180,9 @@
       const S = shares(text, own, emailOf, M), showP = M.length > 1 && S.tot > 0;
       who.innerHTML = '👥 ' + esc(gName || (ca() ? 'El teu grup' : 'Your group')) + ': ' + M.map((e, i) => '<span class="gw-n"' + (hlOn && M.length > 1 ? ' style="background:' + PAL[i % PAL.length] + ';border-color:' + PAL2[i % PAL2.length] + '"' : '') + '>' + esc(NM[i] || '?')
         + (showP ? '<span class="gw-p">' + S.pct[i] + ' %</span>' : '') + '</span>').join('')
-        + (M.length > 1 ? ' <span class="tiny" style="font-weight:500;color:#4b5567">' + (ca() ? '(la part de cadascú · each one’s share)' : '(each one’s share of the writing)') + '</span>' : '');
+        + (M.length > 1 ? ' <span class="tiny" style="font-weight:500;color:#4b5567">' + (ca() ? '(la part de cadascú · each one’s share)' : '(each one’s share of the writing)') + '</span>'
+          + '<div class="gw-prop">⚖️ ' + (ca() ? 'Sou ' + M.length + ': cadascú escriu més o menys la mateixa part, un ' + Math.round(100 / M.length) + ' % del text. · ' : '')
+          + 'There are ' + M.length + ' of you: each of you writes about the same share, ' + Math.round(100 / M.length) + ' % of the text.</div>' : '');
       const L = words(text) >= min ? fairLines(S, NM, ca()) : [];
       if (fairEl) { fairEl.hidden = !L.length; fairEl.innerHTML = L.map(x => '<p class="' + (x.up ? 'up' : 'dn') + '">' + esc(x.t) + '</p>').join(''); }
     }
