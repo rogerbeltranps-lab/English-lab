@@ -465,7 +465,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script><script src="shared/js/el-groupwork.js?v=20261202t"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -1515,7 +1515,7 @@ function cmStart(gid,href,ls,aid,p,tr,day){const now=Date.now(),until=elClassEnd
 // ↩ Back to class keeps class mode on; nothing planned today stops at once.
 let cmStopping=false;
 async function cmWrap(gid,o){const g=GR.find(x=>x.id===gid)||{},c=cmOf(gid)||{};
-  const m=await import("./shared/js/el-cm-agenda.js?v=20261130b");
+  const m=await import("./shared/js/el-cm-agenda.js?v=20261203a");
   const no=async()=>{},Z=DEMO?{doc:(...a)=>a,setDoc:no,getDoc:async()=>({exists:()=>false,data:()=>({})}),getDocs:async()=>({docs:[],size:0,forEach(){}}),collection:(...a)=>a,
     query:(...a)=>a,where:(...a)=>a,deleteField:()=>null,serverTimestamp:()=>Date.now()}:F;   // the demo saves nothing
   m.setup({db:DEMO?null:db(),doc:Z.doc,setDoc:Z.setDoc,getDoc:Z.getDoc,getDocs:Z.getDocs,collection:Z.collection,query:Z.query,where:Z.where,deleteField:Z.deleteField,
