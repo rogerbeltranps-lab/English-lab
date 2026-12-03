@@ -465,7 +465,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=5"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -1660,7 +1660,7 @@ function render(){
   const inTop={};document.querySelectorAll("#main .tp2s .agl+.agr").forEach(n=>{inTop["r|"+aglKey(n.previousElementSibling)]=[n.scrollTop,0]});
   {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w)inTop.w=[w.scrollTop,w.scrollLeft]}
   try{autoTicks();render0()}catch(e){renderFail(e)}document.querySelectorAll("#main aside.agl").forEach(n=>{const v=aglTop[aglKey(n)];if(v)n.scrollTop=v;const r=n.nextElementSibling,q=inTop["r|"+aglKey(n)];if(q&&r&&r.classList.contains("agr"))r.scrollTop=q[0]});
-  {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));[tp2Foc,navSync,keepLast,annDue,ptSync,progSync,doneLater,()=>setTimeout(wxAuto,2500),loadBar,()=>setTimeout(()=>autoDay().then(autoGroup),1500),gtCenter,()=>fsWatch(fsGroup()),fsDraw,
+  {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));[tp2Foc,navSync,keepLast,annDue,ptSync,progSync,bestSync,doneLater,()=>setTimeout(wxAuto,2500),loadBar,()=>setTimeout(()=>autoDay().then(autoGroup),1500),gtCenter,()=>fsWatch(fsGroup()),fsDraw,
     ()=>{if(CLS.ready)classCheck()},()=>{if(CLS.ready&&liveOn()&&LIVE.gid!==S.g)setTimeout(()=>liveTick(),0)},phoneBar].forEach(f=>{try{f()}catch(e){console.error("after render",e);(window.EL_ERRS||[]).push((f.name||"after render")+": "+(e&&e.message||e))}});   // 🛟 one that fails never stops the rest (the phone's tab bar last)
 
   if(VIEW.hold){if(Date.now()<VIEW.hold.until)viewPin(VIEW.hold.a);else VIEW.hold=null}}
@@ -1877,6 +1877,16 @@ function progSync(){const g=G();if(!g||g.only||S.year||!S.g||!(DEMO||FRESH.has(S
     if(K.every(k=>(cur[k]??null)===p[k])&&Object.entries(parts).every(([k,o])=>Object.entries(o).every(([c,v])=>(((cur.parts||{})[k]||{})[c]??null)===v))&&JSON.stringify(cur.seg??null)===JSON.stringify(p.seg))return;p.at=ymd(Date.now());
     const w=patch(s.uid,id,{progress:p});if(w&&w.catch)w.catch(e=>console.warn("progress",e))})}
   finally{S.zero=z;S.dueZero=null;S.tickZ=null}}
+// 🧭 Tends to helps on the student's own pages (🎓 My progress, 📄 Term report, My marks): they can't work the trend out, so once the
+// group's work is fresh the dashboard keeps each started term's "tends to" mark of a student with inc.best in roster/{email}.best =
+// {t1: 5.2, t2: …} (the student reads it with their list entry at sign-in, no extra read; el-inclusion.js elIncBest). One write per
+// student, only when a number changed; missing work counts 0, as in the term marks.
+const BSY=new Map();
+function bestSync(){if(DEMO||!S.g||!FRESH.has(S.g)||!S.D||S.D.copy||BSY.get(S.g)===S.D)return;const grp=GR.find(g=>g.id===S.g);if(!grp)return;BSY.set(S.g,S.D);
+  const now=termOf(ELWeek.today())||1,TI=EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id));
+  Object.values(S.P||{}).filter(s=>s&&s.uid&&!s.away&&s.group===S.g&&s.rid&&s.ro&&incOf(s).best).forEach(s=>{const o={};
+    EL_TERMS.slice(0,now).forEach((T,i)=>{try{withS("zero",true,()=>withS("term",T.id,()=>{const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1),v=incBest(s,grp,rw,TI,i+1);if(v!=null)o[T.id]=v}))}catch(e){console.warn("🧭 best",e)}});
+    if(JSON.stringify(s.ro.best||{})===JSON.stringify(o))return;s.ro.best=o;const w=put(["roster",s.rid],{best:o});if(w&&w.catch)w.catch(e=>console.warn("🧭 best",e))})}
 // 🔒 Close term on the student board (🎓 My progress): progress.seg = {gv: [{t, f, m}], other: {criterion: [{t, f, m}]}} (null when no term
 // of this LS's daily work is closed): for each side of the close day, its term, its share of the block (f, 0–1) and the mark of its steps only.
 // Both keys are always written, so a reopened term leaves nothing behind (the write merges).
@@ -4718,7 +4728,7 @@ function progress(studs,list,stu,ids){
     openE=e=>!fpIds.has(e.a.id)&&S.unf.has(e.a.id)&&e.cols.length>0,any=row.some(e=>!e.mark&&openE(e))||multi,rs=any?' rowspan="2"':"",
     firstE=new Set(ids.map(id=>row.find(e=>!e.mark&&e.a.ls===id)).filter(Boolean)),lsbE=e=>multi&&firstE.has(e)?" lsb":"",
     tBest=TN&&EL_TERMS[TN-1]?withS("term",EL_TERMS[TN-1].id,()=>ptBestOk(S.g)):0,
-    tMark=s=>{const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===TN);return termFinal(byComp(rw).mark,TN&&EL_TERMS[TN-1]?termBonus(s,EL_TERMS[TN-1],tBest):0,TN&&incNet(s,EL_TERMS[TN-1],rw))},
+    tMark=s=>{const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===TN);return termFinal(byComp(rw).mark,TN&&EL_TERMS[TN-1]?termBonus(s,EL_TERMS[TN-1],tBest):0,TN&&incNet(s,EL_TERMS[TN-1],rw),TN&&incBest(s,GR.find(g=>g.id===S.g),rw,TI,TN))},
     markTh=`<th class="first cx-lvl"${rs} title="📐 The level of the activities done in ${esc(tName(TN))} so far, from the levels NA · AS · AN · AE (from Mon 30 Nov 2026: a tab not handed in two weeks after its class counts NA). The average of every step with a level">📐 Level of<br>activities</th><th class="first lsb tmk"${rs} title="${esc(tName(TN))} mark so far: every assessed item of ${esc(tName(TN))} by competence (the same mark as 📆 Term and year marks). On its left what counts in ${esc(tName(TN))}; on its right what goes in a later term.">🗓 ${esc(tName(TN))}<br>mark<br><small class="muted">so far</small></th>`,
     markTd=s=>{const x=s.away?termFinal(null):tMark(s);return lvlTd(s)+`<td class="first lsb tmk">${x.m==null?"–":`${tfCell(x)}<br><small>${deg(elDegree(x.m))}</small>`}</td>`};
   // 🧩 📚 class game circles: in Students a column of their own after the points (Roger, 9 Nov 2026: "I want the circles of percentage of
@@ -5153,13 +5163,23 @@ const termBonus=(s,t,best)=>withS("term",t.id,()=>s.away||!pkey(s)?null:ptGets(s
 // 🛟 net (🤝 Inclusion "Safety net", incNet below): a mark under 5 with every activity due in the term done counts 5 (before the bonus)
 // 🤏 near (🤝 Inclusion "Almost there", el-inclusion.js elIncNearOk): 4.7 to 4.99 with the term's final product handed in and 3 in 4 of the
 // activities due done counts 5 too. net = "net", "near" or false; the cell says which (🛟 or 🤏)
-const termFinal=(base,b,net)=>{const up=!!net&&base!=null&&base<5&&(net!=="near"||base>=EL_INC_NEAR.from);return {base,b:b||0,net:up?(net==="near"?"near":"net"):false,m:base==null?null:Math.min(10,(up?5:base)+(b||0))}};
+// 🧭 tr = the mark the term's work tends to, for a student with "Tends to helps" (🤝 Inclusion, incBest): the better of the two is the base
+const termFinal=(base,b,net,tr)=>{const today=base,bt=typeof tr==="number"&&base!=null&&tr>base;if(bt)base=tr;const up=!!net&&base!=null&&base<5&&(net!=="near"||base>=EL_INC_NEAR.from);
+  return {base,today,best:bt,b:b||0,net:up?(net==="near"?"near":"net"):false,m:base==null?null:Math.min(10,(up?5:base)+(b||0))}};
+// 🧭 Tends to helps (Roger, 2 Dec 2026: "the tendency should help students with PSI"; he chose "Yes, every PSI student"): the mark the
+// term's work tends to (trendOne, the same as the 🧭 trial table) for a student with inc.best; null otherwise. rows = their marksOf rows of
+// term n (no transferred rows), items = every item of the course (lsItems). Kept 5 seconds per data copy, as STUC.
+let BESTC={d:null,t:0,m:new Map()};
+const incBest=(s,grp,rows,items,n)=>{if(!s||!s.uid||s.away||!grp||!n||!items||!incOf(s).best)return null;
+  if(BESTC.d!==S.D||Date.now()-BESTC.t>5000)BESTC={d:S.D,t:Date.now(),m:new Map()};const k=s.uid+"|"+grp.id+"|"+n+"|"+(S.zero?1:0);if(BESTC.m.has(k))return BESTC.m.get(k);
+  let v=null;try{const o=withS("pstC",new Map(),()=>trendOne(grp,s,rows||[],items,n));v=o&&o.trend!=null?Math.round(o.trend*100)/100:null}catch(e){console.warn("🧭 tends to",e)}
+  BESTC.m.set(k,v);return v};
 // rows = the student's pieces of that term (marksOf), for the final product of "Almost there": false = it has one with no mark (or 0), null = none
 const fpGiven=rows=>{const f=(rows||[]).filter(r=>r.it&&r.it.b&&r.it.b.id==="fp");return f.length?f.some(r=>r.m!=null&&r.m>0):null};
 const incNet=(s,t,rows)=>{const I=incOf(s);if(!(I.net||I.near)||!s.uid||s.away||!t)return false;
   return withS("term",t.id,()=>{const m=ptMiss(s);if(!m)return false;if(I.net&&!m.length)return "net";if(!I.near)return false;
     const due=elDueWork(s.group,S.term,ls=>S.D.ls[ls]).length,base=byComp(rows||[]).mark;return elIncNearOk(base,I,due,m.length,rows?fpGiven(rows):null)?"near":false})};
-const tfCell=x=>x.m==null?"–":`<b>${f1(x.m)}</b>${x.net==="near"?` <small title="🤏 Almost there (🤝 Inclusion): ${esc(f1(x.base))} by competence, the final product handed in and at least 3 in 4 of the activities due done, so the term counts 5">🤏</small>`:x.net?` <small title="🛟 Safety net (🤝 Inclusion): ${esc(f1(x.base))} by competence, every activity due in the term done, so the term counts 5">🛟</small>`:""}${x.b?` <small class="muted" title="${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} points bonus (class games, every activity due in the term done)">${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} ⭐</small>`:""}`;
+const tfCell=x=>x.m==null?"–":`<b>${f1(x.m)}</b>${x.best?` <small title="🧭 Tends to helps (🤝 Inclusion): today ${esc(f1(x.today))} by competence; the term's work tends to ${esc(f1(x.base))}, so the better one counts">🧭</small>`:""}${x.net==="near"?` <small title="🤏 Almost there (🤝 Inclusion): ${esc(f1(x.base))} by competence, the final product handed in and at least 3 in 4 of the activities due done, so the term counts 5">🤏</small>`:x.net?` <small title="🛟 Safety net (🤝 Inclusion): ${esc(f1(x.base))} by competence, every activity due in the term done, so the term counts 5">🛟</small>`:""}${x.b?` <small class="muted" title="${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} points bonus (class games, every activity due in the term done)">${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} ⭐</small>`:""}`;
 // Map of the integrated competences per LS (Roger, 31 Oct 2026: "we should also have this map in the year distribution"): one row per
 // competence (CE1, CE6–CE10), one column per LS of the course. ● = assessed, with its criteria: from the LS's grading plan once the LS is on
 // the site (its items' pieces), else from the programme (EL_COMP_MAP prog). ○ worked implicitly, ◇ planned, — not worked: EL_COMP_MAP work
@@ -5488,7 +5508,7 @@ function esfData(grp,studs,K){const lss=EL_LS.filter(l=>l.course===grp.course),i
       crits:[...new Set(rw.filter(r=>r.k===k).map(r=>r.c))].sort(num).map(c=>{const rc=rw.filter(r=>r.k===k&&r.c===c);
         // the indicators used: for each LS that assessed the criterion, the level reached there and that level's indicator (esfInd)
         return {c,m:(agg(rc).c[k]||{}).m,by:[...new Set(rc.map(r=>r.it.l))].sort((a,b)=>EL_LS.indexOf(a)-EL_LS.indexOf(b)).map(l=>({l,m:(agg(rc.filter(r=>r.it.l===l)).c[k]||{}).m})).filter(x=>x.m!=null)}}).filter(x=>x.m!=null)}));
-    const mark=n?termFinal(byComp(rw).mark,n<=now?termBonus(s,t,best):0,n<=now&&incNet(s,t,rw)):(y=>({m:y,base:yearOf(all).mark,b:0,net:false}))(Y.yMark(s,all));
+    const mark=n?termFinal(byComp(rw).mark,n<=now?termBonus(s,t,best):0,n<=now&&incNet(s,t,rw),n<=now&&incBest(s,grp,rw,items,n)):(y=>({m:y,base:yearOf(all).mark,b:0,net:false}))(Y.yMark(s,all));
     return {s,comps,mark}})}
 function esfOpen(gid){const g=gid==="all"?{name:rlabSel().map(x=>x.name).join(", ")}:GR.find(x=>x.id===gid);if(!g||!g.name)return;const K=repTerm(),ch=(d,v,on,l)=>`<button class="chip${on?" on":""}" data-do="${d}" data-g="${gid}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
   dlg(`<h3>🖨 PDF for ESFERA · ${esc(g.name)} · ${esc(K==="y"?"Whole year":(REP_TS.find(([k])=>k===K)||[,""])[1])}</h3>`
@@ -5562,9 +5582,10 @@ tr.avg td{background:#eff6ff;border-top:2px solid #1d4ed8;font-size:13px}.cm{mar
 // (termFinal), and the year = each competence's term marks × 1, 2, 3 (yearOf) plus each term's bonus with the same weights. rows = marksOf.
 function yearCalc(grp,items){const now=termOf(ELWeek.today()),tn=EL_TERMS.map((t,i)=>i+1).filter(n=>items.some(it=>it.term===n));
   const yBest=tn.map(n=>n<=now?withS("term",EL_TERMS[n-1].id,()=>ptBestOk(grp.id)):0),
-    yTerm=(s,rows,n,j)=>{const rw=rows.filter(r=>r.it.term===n);return termFinal(byComp(rw).mark,n<=now?termBonus(s,EL_TERMS[n-1],yBest[j]):0,n<=now&&incNet(s,EL_TERMS[n-1],rw))},
+    yTerm=(s,rows,n,j)=>{const rw=rows.filter(r=>r.it.term===n);return termFinal(byComp(rw).mark,n<=now?termBonus(s,EL_TERMS[n-1],yBest[j]):0,n<=now&&incNet(s,EL_TERMS[n-1],rw),n<=now&&incBest(s,grp,rw,items,n))},
     yMark=(s,rows)=>{const y=yearOf(rows).mark;if(y==null)return null;const ts=tn.map((n,j)=>[n,yTerm(s,rows,n,j)]).filter(([,x])=>x.m!=null),w=ts.reduce((a,[n])=>a+n,0);
-      const yy=Math.min(10,y+(w?ts.reduce((a,[n,x])=>a+n*x.b,0)/w:0));
+      let yy=Math.min(10,y+(w?ts.reduce((a,[n,x])=>a+n*x.b,0)/w:0));
+      if(w&&ts.some(([,x])=>x.best))yy=Math.max(yy,Math.min(10,ts.reduce((a,[n,x])=>a+n*x.m,0)/w));   // 🧭 a term raised by Tends to helps: the year is never under its terms × 1, 2, 3
       return (incOf(s).net||incOf(s).near)&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy};   // 🛟🤏 every term passed (with the safety net or Almost there) = the year is not under 5
   return {tn,yTerm,yMark}}
 function yearView(grp,studs){
@@ -5595,7 +5616,7 @@ function yearView(grp,studs){
           :`<p class="muted">No assessed items yet: they appear here when its grading plan is added.</p>`)+`</div>`};
     const cards=mine.map(card).join("")+free.map(k=>`<div class="ycard yfree"><b>LS${k}</b><p class="muted">Not created yet: it appears here when it is added.</p></div>`).join("")
       +(from.length?`<div class="ycard"><b>From earlier LSs</b><ul>${from.map(it=>`<li>${lsLabel(it.l).replace(/ · .*/,"")} · ${esc(it.b.name)} <b>${it.b.w} %</b> <small class="muted">${when(it)}</small></li>`).join("")}</ul></div>`:"");
-    const best=withS("term",t.id,()=>ptBestOk(grp.id)),pts=n<=now,TF=s=>{const rw=R[s.uid].filter(f);return termFinal(byComp(rw).mark,pts?termBonus(s,t,best):0,pts&&incNet(s,t,rw))},ga=avg(live.map(s=>TF(s).m).filter(v=>v!=null));
+    const best=withS("term",t.id,()=>ptBestOk(grp.id)),pts=n<=now,TF=s=>{const rw=R[s.uid].filter(f);return termFinal(byComp(rw).mark,pts?termBonus(s,t,best):0,pts&&incNet(s,t,rw),pts&&incBest(s,grp,rw,items,n))},ga=avg(live.map(s=>TF(s).m).filter(v=>v!=null));
     const extra={n:pts?2:1,head:`<th class="first" title="By competence, plus the points bonus when every activity due in the term is done">${esc(t.en)} mark</th>${pts?`<th title="Points bonus of this term (Points box), already in the mark: only with every activity due in the term done">⭐ Bonus</th>`:""}`,
       row:s=>{const x=TF(s),b=pts?termBonus(s,t,best):null;return `<td class="first tot">${tfCell(x)} ${deg(elDegree(x.m))}</td>${pts?`<td>${b?"+"+elNum(b,"en"):b===0?"0":"–"}</td>`:""}`}};
     const cd=closeDay(grp.id,n),head=`${esc(t.en)} <small class="muted">· ${span}${n===now?" · now":n<now?" · ended":""}${cd?" · 🔒 closed on "+esc(ELWeek.date(cd)):""}${ga==null?"":" · group average "+f1(ga)}</small>`
@@ -5680,8 +5701,12 @@ function trendCollect(grp,s,items){const u=s.uid,gid=grp.id,today=ELWeek.today()
   return D}
 // one term for some students: {n, ref, by: {uid: {crit: {c: {k, w, today, tr}}, V, G, today, trend}}}; today = the criterion's mark in today's
 // term mark (marksOf rows), tr = its trend (elTrend); the term's trend mark = the criteria's trends weighted as today (byComp)
-function trendTerm(grp,studs,n){const {R,items}=S.yR||{};if(!R)return null;const today=ELWeek.today(),now=termOf(today)||1,T=EL_TERMS[n-1]||{},ref=n<now&&T.end?T.end:today,its=items.filter(it=>it.term===n);
-  return withS("pstC",new Map(),()=>{const by={};studs.filter(s=>s&&s.uid&&!s.away&&R[s.uid]).forEach(s=>{const rows=R[s.uid].filter(r=>r.it.term===n),D=trendCollect(grp,s,its),V=elTrendLine(D.V,ref),G1=elTrendLine(D.G,ref);
+function trendTerm(grp,studs,n){const {R,items}=S.yR||{};if(!R)return null;const today=ELWeek.today(),now=termOf(today)||1,T=EL_TERMS[n-1]||{},ref=n<now&&T.end?T.end:today;
+  return withS("pstC",new Map(),()=>{const by={};studs.filter(s=>s&&s.uid&&!s.away&&R[s.uid]).forEach(s=>{by[s.uid]=trendOne(grp,s,R[s.uid].filter(r=>r.it.term===n),items,n)});return {n,ref,by}})}
+// one student's "tends to" for term n: rows = their marksOf rows of that term (no transferred rows), items = every item of the course.
+// Used by the trial table (trendTerm) and by 🧭 Tends to helps (incBest), so the two always agree.
+function trendOne(grp,s,rows,items,n){const today=ELWeek.today(),now=termOf(today)||1,T=EL_TERMS[n-1]||{},ref=n<now&&T.end?T.end:today,its=items.filter(it=>it.term===n);
+  const D=trendCollect(grp,s,its),V=elTrendLine(D.V,ref),G1=elTrendLine(D.G,ref);
     const crit={},tw={V:0,G:0},mv=r=>{const o=trToolW(r);if(!o)return 0;tw.V+=o.V||0;tw.G+=o.G||0;return (o.V||0)+(o.G||0)};
     [...new Set(rows.map(r=>r.c))].forEach(c=>{const rc=rows.filter(r=>r.c===c),w=rc.reduce((a,r)=>a+r.w-mv(r),0),sw=rc.reduce((a,r)=>a+(r.m==null?0:r.w),0);
       crit[c]={k:rc[0].k,w,today:sw?rc.reduce((a,r)=>a+(r.m==null?0:r.m*r.w),0)/sw:null,tr:elTrend(D.c[c]||[],ref)}});
@@ -5689,7 +5714,7 @@ function trendTerm(grp,studs,n){const {R,items}=S.yR||{};if(!R)return null;const
     // the two lines count as one more competence ("🧰"): each with the weight moved off the criteria
     if(V&&tw.V)ps.push({k:"🧰",w:tw.V,m:V.mark,eq});if(G1&&tw.G)ps.push({k:"🧰",w:tw.G,m:G1.mark,eq});
     const all=rows.reduce((a,r)=>a+r.w,0);
-    by[s.uid]={crit,V,G:G1,tw:{V:all?tw.V/all:0,G:all?tw.G/all:0},today:byComp(rows).mark,trend:ps.length?byComp(ps).mark:null}});return {n,ref,by}})}
+    return {crit,V,G:G1,tw:{V:all?tw.V/all:0,G:all?tw.G/all:0},today:byComp(rows).mark,trend:ps.length?byComp(ps).mark:null}}
 // the box under a term's table on 📆 Term and year marks: a button, then the comparison table (S.trOn = the term open)
 function trendBox(grp,studs,n){const T=EL_TERMS[n-1];
   if(S.trOn!==n)return `<p style="margin-top:12px"><button class="g" data-do="trshow" data-n="${n}">🧭 Compare with “tends to” (trial)</button> <small class="muted">Today's level beside the level the newest and biggest pieces of work point to, criterion by criterion. Only you see it, and no mark changes.</small></p>`;
@@ -7312,7 +7337,7 @@ function stuData(s,grp,tm){if(STUC.d!==S.D||Date.now()-STUC.t>5000)STUC={d:S.D,t
       const x=k==="recall"||isCpStep(r.a.id,k)?firstV(s.uid,r.a.id,k,grp.id):lvV(s.uid,r.a.id,k,grp.id);if(x!=null)v.push(x)})});o.lvl=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
   if(T&&s.uid)withS("term",T.id,()=>{try{const TI=EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id)),bk="best|"+grp.id+"|"+tm;
     if(!STUC.m.has(bk))STUC.m.set(bk,ptBestOk(grp.id));
-    o.mark=(rw=>termFinal(byComp(rw).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)),incNet(s,T,rw)))(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm))}catch(e){console.warn("class list mark",e)}});
+    o.mark=(rw=>termFinal(byComp(rw).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)),incNet(s,T,rw),incBest(s,grp,rw,TI,tm)))(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm))}catch(e){console.warn("class list mark",e)}});
   STUC.m.set(key,o);return o}
 // the last day the student finished any step of any LS (whatever the term): their progress copy's doneAt
 function stuLast(u){if(!u)return "";const k="last|"+u;if(STUC.m.has(k))return STUC.m.get(k);let m="";
@@ -7367,7 +7392,7 @@ function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"
     ov:()=>{const pr=prStu(u),sk=PR_K.map(k=>{const v=mineLs.map(l=>(pr.act[l.id]||{})[k]).filter(z=>z&&z.n),z=v.reduce((o,y)=>({s:o.s+y.s,n:o.n+y.n}),{s:0,n:0});return [k,z.n?Math.round(z.s/z.n*100):null]});
       let need=[];try{need=corrScan().wait.filter(i=>i.u===u&&i.k==="copy")}catch(e){}
       const marks=lss.filter(l=>mineLs.includes(l)).map(l=>{const r=lsPtsOf(s,l.id);return r&&r.m!=null?`${esc(lsLabel(l).split(" · ")[0])} <b>${f1(r.m)}</b> ${deg(elDegree(r.m))}`:r&&r.pt?`${esc(lsLabel(l).split(" · ")[0])} <span class="muted">${esc(f1(r.pt.sum??0))} points so far</span>`:""}).filter(Boolean);
-      const terms=EL_TERMS.slice(0,x.tm).map((T0,i)=>{const m=stuData(s,grp).tm===i+1?x.mark:withS("term",T0.id,()=>{try{const TI=lss.flatMap(l=>lsItems(l,grp.id));const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1);return termFinal(byComp(rw).mark,termBonus(s,T0,ptBestOk(grp.id)),incNet(s,T0,rw))}catch(e){return null}});
+      const terms=EL_TERMS.slice(0,x.tm).map((T0,i)=>{const m=stuData(s,grp).tm===i+1?x.mark:withS("term",T0.id,()=>{try{const TI=lss.flatMap(l=>lsItems(l,grp.id));const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1);return termFinal(byComp(rw).mark,termBonus(s,T0,ptBestOk(grp.id)),incNet(s,T0,rw),incBest(s,grp,rw,TI,i+1))}catch(e){return null}});
         return m&&m.m!=null?`${esc(T0.en)}${i+1===x.tm?" so far":""}: ${tfCell(m)} ${deg(elDegree(m.m))}`:""}).filter(Boolean);
       return `<div class="scards">${card(x.mark&&x.mark.m!=null?f1(x.mark.m):"–",`🗓 ${esc(x.tName)} so far${x.mark&&x.mark.m!=null?" ("+elDegree(x.mark.m)+")":""}`)}`
         +card(H&&H.due?`${H.done}/${H.due}`:"–",`activities done in class${H&&H.due?` · ${H.inWeek} % within a week`:""}`,H&&H.due?elPctCol(H.done/H.due*100):"")

@@ -22,6 +22,7 @@ export default [{
     const ro = await t.until(() => t.read(RO), (x) => x && x.inc && x.inc.four, 15000);
     const inc = (ro && ro.inc) || {};
     t.ok(inc.four && inc.net && inc.time && inc.easy && inc.lvl === 's', 'the adaptations of a curricular plan (and Easy reading by hand) were not saved on the student-list entry: ' + JSON.stringify(inc));
+    t.ok(inc.best, 'a curricular plan did not bring 🧭 Tends to helps (every PSI brings it, 2 Dec 2026): ' + JSON.stringify(inc));
     t.ok(!/cur|PSI|plan/i.test(JSON.stringify(inc)), 'the student-list entry (which the student reads) names the plan: ' + JSON.stringify(inc));
     t.ok(ro && ro.group === '4ESOA' && ro.first === 'Alex', 'saving the adaptations damaged the student-list entry: ' + JSON.stringify(ro));
     const st = await t.until(() => t.read('settings/inclusion'), (x) => x && x.p && x.p[EMAIL], 15000);
