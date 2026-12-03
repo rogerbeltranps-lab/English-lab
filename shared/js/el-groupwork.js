@@ -45,7 +45,68 @@
     if (op.p < other.p) return { p: op.p, d: other.p - op.p, i: op.i };
     return { p: other.p + other.i.length, d: Math.max(0, op.p + op.d - (other.p + other.d)), i: op.i };
   }
-  const merge3 = (base, mine, theirs) => mine === base ? theirs : theirs === base ? mine : apply(theirs, transform(diff(base, mine), diff(base, theirs)));
+  /* Several students change the box at once, in different places (problem: 2ESO B, 3 Dec 2026, "hi ha com un tope i quan escriuen més
+     es borra tot"): one stretch from the first change to the last made a student's save write back the old text between their two
+     changes, over what a teammate had just written there, and moved the cursor to the end of that stretch. hunks() is a real diff
+     (Myers): every changed place on its own, {p: where in a, d: removed, i: put in, q: where in b}; a merge puts each of mine into
+     theirs, so nothing a teammate wrote is ever written over. */
+  function hunks(a, b) {
+    if (a === b) return [];
+    let p = 0; const n0 = Math.min(a.length, b.length);
+    while (p < n0 && a.charCodeAt(p) === b.charCodeAt(p)) p++;
+    let s = 0; while (s < n0 - p && a.charCodeAt(a.length - 1 - s) === b.charCodeAt(b.length - 1 - s)) s++;
+    const A = a.slice(p, a.length - s), B = b.slice(p, b.length - s), N = A.length, M = B.length;
+    if (!N || !M) return [{ p, d: N, i: B, q: p }];
+    const MAXD = Math.min(N + M, 600), off = MAXD + 1, trace = []; let V = new Int32Array(2 * MAXD + 3), found = -1;
+    for (let D = 0; D <= MAXD && found < 0; D++) {
+      trace.push(V.slice());
+      for (let k = -D; k <= D; k += 2) {
+        let x = (k === -D || (k !== D && V[off + k - 1] < V[off + k + 1])) ? V[off + k + 1] : V[off + k - 1] + 1, y = x - k;
+        while (x < N && y < M && A.charCodeAt(x) === B.charCodeAt(y)) { x++; y++; }
+        V[off + k] = x; if (x >= N && y >= M) { found = D; break; }
+      }
+    }
+    if (found < 0) return [{ p, d: N, i: B, q: p }];   // too different: one stretch, as before
+    const ed = []; let x = N, y = M;   // the edit script, backwards: 'd' a letter of A removed, 'i' a letter of B put in
+    for (let D = found; D > 0; D--) {
+      const W = trace[D], k = x - y;
+      const pk = (k === -D || (k !== D && W[off + k - 1] < W[off + k + 1])) ? k + 1 : k - 1, px = W[off + pk], py = px - pk;
+      while (x > px && y > py) { x--; y--; ed.push(null); }
+      if (x === px) { y--; ed.push(['i', x, y]); } else { x--; ed.push(['d', x, y]); }
+    }
+    ed.reverse();
+    const out = []; let cur = null;
+    for (const e of ed) {
+      if (!e) { cur = null; continue; }
+      if (!cur) { cur = { p: p + e[1], d: 0, i: '', q: p + e[2] }; out.push(cur); }
+      if (e[0] === 'd') cur.d++; else cur.i += B[e[2]];
+    }
+    return out;
+  }
+  // where a place x of a goes in b
+  const mapH = (x, H) => { let sh = 0; for (const h of H) { if (x <= h.p) break; if (x >= h.p + h.d) sh += h.i.length - h.d; else return h.p + sh + h.i.length; } return x + sh; };
+  // theirs with each of my changes put in (theirs wins where both touch the same letters); R: who wrote each letter, when given
+  function mergeTR(base, mine, mineR, theirs, theirsR) {
+    if (mine === base) return { t: theirs, r: theirsR && theirsR.slice() };
+    if (theirs === base) return { t: mine, r: mineR && mineR.slice() };
+    const HM = hunks(base, mine), HT = hunks(base, theirs), ops = [];
+    // after = true: a place right where a change of theirs starts goes after what they put in (the end of a gap I remove)
+    const mapX = (x, after) => { let sh = 0; for (const h of HT) { if (x < h.p || (x === h.p && !(after && !h.d))) break; if (x >= h.p + h.d) sh += h.i.length - h.d; else return h.p + sh + h.i.length; } return x + sh; };
+    for (const h of HM) {
+      let seg = h.d ? [[h.p, h.p + h.d]] : [];   // what I removed, minus every place they changed (theirs wins there)
+      for (const t of HT) { const te = t.p + t.d, nx = [];
+        for (const [a, b] of seg) { if (te <= a && t.d || t.p >= b || (!t.d && (t.p <= a))) { nx.push([a, b]); continue; }
+          if (a < t.p) nx.push([a, t.p]); if (te < b) nx.push([Math.max(te, a), b]); else if (!t.d && t.p < b && t.p > a) nx.push([t.p, b]); }
+        seg = nx; }
+      for (const [a, b] of seg) { const P = mapX(a, true), Q = mapX(b, false); if (Q > P) ops.push({ p: P, d: Q - P, i: '', q: 0 }); }
+      if (h.i) ops.push({ p: mapX(h.p, false), d: 0, i: h.i, q: h.q, ins: 1 });
+    }
+    ops.sort((x, y) => y.p - x.p || (x.ins ? 1 : 0) - (y.ins ? 1 : 0));   // right to left; at one place, a removal before the insert
+    let t = theirs, r = theirsR ? theirsR.slice() : null;
+    for (const o of ops) { t = t.slice(0, o.p) + o.i + t.slice(o.p + o.d); if (r) r.splice(o.p, o.d, ...(mineR ? mineR.slice(o.q, o.q + o.i.length) : new Array(o.i.length).fill(-1))); }
+    return { t, r };
+  }
+  const merge3 = (base, mine, theirs) => mergeTR(base, mine, null, theirs, null).t;
   const mapPos = (x, o) => x <= o.p ? x : x >= o.p + o.d ? x + o.i.length - o.d : o.p + o.i.length;
 
   /* ---- 🖍 who wrote each letter: an array of writer indexes (into w), -1 not known, -2 = me before my save gives me my index ---- */
@@ -54,12 +115,7 @@
   const rEnc = a => { const o = []; let c = null, l = 0; for (const k of a) { if (k === c) l++; else { if (l) o.push(c + ':' + l); c = k; l = 1; } } if (l) o.push(c + ':' + l); return o.join(','); };
   const put = (a, o, ins) => { const b = a.slice(); b.splice(o.p, o.d, ...ins); return b; };
   // the writers of merge3(base, mine, theirs): theirs as they are, with my changed stretch (and who wrote it on my side) put in
-  function mergeR(base, mine, mineR, theirs, theirsR) {
-    if (mine === base) return theirsR.slice();
-    if (theirs === base) return mineR.slice();
-    const o = diff(base, mine), t = transform(o, diff(base, theirs));
-    return put(theirsR, t, mineR.slice(o.p, o.p + o.i.length));
-  }
+  const mergeR = (base, mine, mineR, theirs, theirsR) => mergeTR(base, mine, mineR, theirs, theirsR).r;
   const HERE_MS = 9 * 60e3, BEAT_MS = 4 * 60e3;   // 💻 connected = the box said "I'm here" in the last 9 minutes
   const PAL = ['#fde2e4', '#dbeafe', '#dcfce7', '#fef3c7', '#ede9fe', '#cffafe'], PAL2 = ['#f2b8bf', '#a9c6f2', '#9fdcb4', '#efd38b', '#c9bcf3', '#93dbe8'];
   // each member's share: letters (not spaces) of the text that they wrote, in %; who = writer index → email
@@ -190,9 +246,9 @@
     const done = () => { if (!readOnly && words(base) >= min && X.complete && !(X.state().done || {})[id]) X.complete(id); };
     function show(v) {   // put the group's text in the box, keeping the student's place in it
       if (box.value === v) return;
-      const op = diff(box.value, v), a = box.selectionStart, b = box.selectionEnd, foc = document.activeElement === box;
+      const H = hunks(box.value, v), a = box.selectionStart, b = box.selectionEnd, foc = document.activeElement === box;
       box.value = v;
-      if (foc) try { box.setSelectionRange(mapPos(a, op), mapPos(b, op)); } catch (e) {}
+      if (foc) try { box.setSelectionRange(mapH(a, H), mapH(b, H)); } catch (e) {}   // the cursor stays where I was writing
       count();
     }
     function remote(text, v, r) {
