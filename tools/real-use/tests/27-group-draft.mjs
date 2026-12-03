@@ -51,6 +51,10 @@ export default [{
     await pj.waitForFunction(() => !document.getElementById('letterDraftText').disabled, null, { timeout: 15000 }).catch(() => {});
     t.ok(!(await pj.locator('#letterDraftText').isDisabled()), 'the group\'s box did not open for writing: ' + await pj.innerText('#letterDraftWho'));
     t.ok(/Jana/.test(await pa.innerText('#letterDraftWho')) && /Alex/.test(await pa.innerText('#letterDraftWho')), 'Alex does not see who is in the group');
+    // ⚖️ No word count to reach in group work, only a fair share (Roger, 3 Dec 2026)
+    const gwTxt = await pa.innerText('#letterDraftGw');
+    t.ok(!/\d+\s*[–-]\s*\d+\s*(words|paraules)|\(\d+\s*[–-]\s*\d+\)/.test(gwTxt), 'the group task shows students a number of words to write: ' + (gwTxt.match(/.{0,30}\d+\s*[–-]\s*\d+.{0,20}/) || [''])[0]);
+    t.ok(/each of you writes about the same share/.test(gwTxt), 'the group task does not tell students to write a fair share');
 
     // dictation is refused here too
     await boxA.focus();

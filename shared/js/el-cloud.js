@@ -171,8 +171,9 @@ const lsSt=s=>s==="public"?"open":s||"hidden";
 const lsInfo=id=>once("ls:"+id,()=>lsRead(id));
 async function lsRead(id){try{const s=await getDoc(doc(db,"ls",id));if(!s.exists())return {status:"hidden",enabled:[],groups:null,open:{}};const d=s.data();
   if(d.planEdits&&window.ELWeek&&ELWeek.applyEdits)ELWeek.applyEdits(id,d.planEdits);
+  if(window.elNoMarkSync)elNoMarkSync(id,d.noMark||{});   // 📏 tabs that don't count for marks (el-catalog.js)
   if(window.elSqSync&&window.elSqAct&&elSqAct(id))elSqSync(id,d.sq||{});   // 🎲 the Surprise questions activities of this LS become its tabs (el-catalog.js)
-  const o={status:lsSt(d.status),enabled:d.enabled||[],groups:d.groups||null,open:d.open||{},secLocked:d.secLocked||{},secOpened:d.secOpened||{},homework:d.homework||{},planEdits:d.planEdits||{},push:d.push||{},done:d.done||{},played:d.played||{},cpShown:d.cpShown||{},cpClosed:d.cpClosed||{},webExam:d.webExam||{},exams:d.exams||{}};
+  const o={status:lsSt(d.status),enabled:d.enabled||[],groups:d.groups||null,open:d.open||{},secLocked:d.secLocked||{},secOpened:d.secOpened||{},homework:d.homework||{},planEdits:d.planEdits||{},push:d.push||{},done:d.done||{},played:d.played||{},cpShown:d.cpShown||{},cpClosed:d.cpClosed||{},webExam:d.webExam||{},exams:d.exams||{},noMark:d.noMark||{}};
   lsKeep(id,o);return o}catch(e){return {status:"hidden",enabled:[],open:{}}}}
 // The last LS state read in this browser (el_ls_<id>: status, groups, open learning paths), only for a page's first drawing before the
 // sign-in is known (the LS home's learning paths, All Learning Situations). The page draws again with the state it reads now.
@@ -1820,7 +1821,7 @@ function cmStudentTabs(){const g=LOCK&&LOCK.cm?LOCK:null;if(!g){if(!document.doc
 // cover back and writes live/{group}/fsLeft/{email} = {name, at, pull: fs.at, n}: the dashboard and the teacher bar list who left. Moving
 // to another page of the site (a link, the pull-up, a reload: beforeunload/pagehide) does not count as leaving, and inside class.html
 // it needs no new tap either (🖥 below). When it is switched off or
-// the class ends, the page leaves full screen. Never on a recall checkpoint or the sample exam (they have their own full screen: leaving
+// the class ends, the page leaves full screen and the student stays where they are (inside class.html, no reload). Never on a recall checkpoint or the sample exam (they have their own full screen: leaving
 // it sends the checkpoint), nor in the teacher's student view; not on iPhones (no full screen for pages there).
 let fsBye=false;addEventListener("beforeunload",()=>{fsBye=true});addEventListener("pagehide",()=>{fsBye=true});   // going to another page: not leaving
 // 🖥 Full screen that stays on from page to page (Roger, 16 Nov 2026: "whenever they change from one page of the website to another they
@@ -1828,7 +1829,7 @@ let fsBye=false;addEventListener("beforeunload",()=>{fsBye=true});addEventListen
 // the class full screen is on, a student's page opens itself inside class.html (one frame the size of the window, EL_SHELL; no sign-in, no
 // reads), and from then on that frame is what moves from page to page: links, the pull-up, the game and back. The one tap puts class.html
 // in full screen, and it stays until the student holds Esc or the teacher turns it off. FW = the window whose full screen counts (class.html
-// in the frame). When the group's full screen ends, the page leaves the frame (one reload). Recall checkpoints and the sample exam leave it
+// in the frame). When the group's full screen ends, the page stays in the frame and only leaves full screen (3 Dec 2026). Recall checkpoints and the sample exam leave it
 // too (their own full screen sends the checkpoint when it is left). Other tabs, PDFs opened in a new tab and a reload of class.html still need the tap.
 const inShell=(()=>{try{return window.parent!==window&&!!window.frameElement&&window.frameElement.id==="el-shell"&&window.parent.EL_SHELL===true}catch(e){return false}})();
 const FW=inShell?window.parent:window,SHELL=new URL("class.html",ROOT);
@@ -1859,7 +1860,11 @@ function fsGo(){try{const K=FW.navigator.keyboard,lk=()=>{try{if(K&&K.lock)K.loc
   r=(FE.requestFullscreen||FE.webkitRequestFullscreen).call(FE);if(r&&r.then)r.then(()=>{lk();fsCheck()},()=>{});else{lk();fsCheck()}}catch(e){}}
 function fsCheck(){let c=document.getElementById("el-fs");
   if(shellGo)return;
-  if(inShell&&(ownFs()||SELF_ON||authKnown&&!isStudent(user)||fsKnown&&!fsOnG())){shellLeave();return}   // 🖥 the full screen is over (or this page has its own)
+  // 🖥 a page with its own full screen (or the teacher) leaves class.html; when the class full screen is over (the class ended, ⏹ Stop, self
+  // study) the student stays in it, on the same page and tab: only the full screen ends below (Roger, 3 Dec 2026: "quan és la hora vull que
+  // els alumnes es quedin on estaven i si volen, només si volen, poden anar a un altre lloc"; leaving the frame reloaded the page, so they
+  // lost their tab, their place and what they had just typed)
+  if(inShell&&(ownFs()||authKnown&&!isStudent(user))){shellLeave();return}
   if(!fsWanted()){if(c)c.remove();if(fsWas){fsWas=false;try{const K=FW.navigator.keyboard;if(K&&K.unlock)K.unlock()}catch(e){}
     try{if(fsIs())(FD.exitFullscreen||FD.webkitExitFullscreen).call(FD)}catch(e){}}return}
   if(fsIs()){if(c)c.remove();fsWas=true;return}
