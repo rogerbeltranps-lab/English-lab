@@ -98,10 +98,11 @@ body.locked #gate{display:block}
   const copyStyle = d => { if (styled) return; d.querySelectorAll('style').forEach(s => { const st = document.createElement('style'); st.textContent = s.textContent.replace(/body\.locked[^}]*}/g, ''); document.head.prepend(st); }); styled = true; };
   const parse = str => String(str || '').split('|').filter(Boolean).map(s => { const i = s.indexOf(':'), p = i < 0 ? s : s.slice(0, i), t = i < 0 ? '' : s.slice(i + 1); const k = p.lastIndexOf('/'); return { ls: p.slice(0, k), lp: p.slice(k + 1), tabs: t.split('.').filter(Boolean) }; });
   const trBox = trs => trs.length ? '<section class="step transcripts"><h2>' + T('Transcripcions (només si no pots escoltar l’àudio)', 'Transcripts (only if you cannot listen)') + '</h2>' + trs.join('') + '</section>' : '';
-  /* A block kept whole on paper (a How it works box, a reading) that is taller than about half an A4 page may break across pages:
+  /* A block kept whole on paper (a How it works box, a reading) that is taller than about half an A4 page may break across pages, only between its cards and lines (each card under half a page stays whole, a short title stays
+     with what follows):
      kept whole, the browser moved it, with the headings glued to it, to the next page and left the first page almost empty
      (Roger, 3 Dec 2026, 2ESO A pack: page 1 only had "The class of Fri 4 Dec" and the learning path's title). */
-  const unglue = root => root.querySelectorAll('.box,.reading,.chat,.listen,.model,.field,.items li,.study .question').forEach(e => { if (e.offsetHeight > 450) e.style.breakInside = 'auto'; });
+  const unglue = root => root.querySelectorAll('.box,.reading,.chat,.listen,.model,.field,.items li,.study .question').forEach(e => { if (e.offsetHeight > 450) (function cut(e) { e.style.breakInside = 'auto'; e.style.webkitBoxDecorationBreak = e.style.boxDecorationBreak = 'clone'; for (const c of e.children) { const h = c.offsetHeight; if (!h) continue; if (h > 450) cut(c); else { c.style.breakInside = 'avoid'; if (h < 40 && c.nextElementSibling) c.style.breakAfter = 'avoid'; } } })(e); });
   const numberGames = out => out.querySelectorAll('.game').forEach(g => { let k = 0; g.querySelectorAll('ol.items').forEach(o => { if (o.getAttribute('start') === '__') o.setAttribute('start', k + 1); k += o.querySelectorAll(':scope>li').length; if (!o.children.length) o.remove(); }); });
 
   /* 🖨 Print for students (Roger, 30 Nov 2026: "print what is scheduled for a certain student or students taking into account their levels in
