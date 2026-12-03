@@ -296,6 +296,8 @@
     out.querySelectorAll('button, iframe, video, audio, input, textarea, script, .btn, .actions').forEach(e => e.remove());
     out.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
     if (key) out.classList.add('is-key');
+    // A block kept whole that is taller than about half a page may break: kept whole, it left a page almost empty (Roger, 3 Dec 2026).
+    out.querySelectorAll('.box,.reading,.chat,.listen,.model,.field,.items li,.study .question').forEach(e => { if (e.offsetHeight > 450) e.style.breakInside = 'auto'; });
     document.body.dataset.ready = '1';
   }
   run().catch(e => { document.getElementById('sheet').textContent = 'Could not load ' + base + 'data/' + lp + '.js'; document.body.dataset.ready = 'error'; console.error(e); });

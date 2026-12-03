@@ -98,6 +98,10 @@ body.locked #gate{display:block}
   const copyStyle = d => { if (styled) return; d.querySelectorAll('style').forEach(s => { const st = document.createElement('style'); st.textContent = s.textContent.replace(/body\.locked[^}]*}/g, ''); document.head.prepend(st); }); styled = true; };
   const parse = str => String(str || '').split('|').filter(Boolean).map(s => { const i = s.indexOf(':'), p = i < 0 ? s : s.slice(0, i), t = i < 0 ? '' : s.slice(i + 1); const k = p.lastIndexOf('/'); return { ls: p.slice(0, k), lp: p.slice(k + 1), tabs: t.split('.').filter(Boolean) }; });
   const trBox = trs => trs.length ? '<section class="step transcripts"><h2>' + T('Transcripcions (només si no pots escoltar l’àudio)', 'Transcripts (only if you cannot listen)') + '</h2>' + trs.join('') + '</section>' : '';
+  /* A block kept whole on paper (a How it works box, a reading) that is taller than about half an A4 page may break across pages:
+     kept whole, the browser moved it, with the headings glued to it, to the next page and left the first page almost empty
+     (Roger, 3 Dec 2026, 2ESO A pack: page 1 only had "The class of Fri 4 Dec" and the learning path's title). */
+  const unglue = root => root.querySelectorAll('.box,.reading,.chat,.listen,.model,.field,.items li,.study .question').forEach(e => { if (e.offsetHeight > 450) e.style.breakInside = 'auto'; });
   const numberGames = out => out.querySelectorAll('.game').forEach(g => { let k = 0; g.querySelectorAll('ol.items').forEach(o => { if (o.getAttribute('start') === '__') o.setAttribute('start', k + 1); k += o.querySelectorAll(':scope>li').length; if (!o.children.length) o.remove(); }); });
 
   /* 🖨 Print for students (Roger, 30 Nov 2026: "print what is scheduled for a certain student or students taking into account their levels in
@@ -134,7 +138,7 @@ body.locked #gate{display:block}
     out.innerHTML = done.join('') || '<p class="missing">' + (th ? 'Nothing to print: the tabs chosen have no theory (How it works or word lists).' : 'Nothing to print: the students chosen have nothing left to do.') + '</p>';
     bar.innerHTML = '<b>🖨 ' + done.length + ' student' + (done.length === 1 ? '' : 's') + '</b>' + (none.length ? '<span class="muted">· Nothing ' + (th ? 'of theory ' : '') + 'to print for ' + none.map(esc).join(', ') + '</span>' : '') +
       '<span class="sp"></span><button type="button" class="pr" onclick="print()">🖨 Print</button>';
-    numberGames(out);
+    numberGames(out); unglue(out);
     document.body.dataset.ready = '1';
   }
   async function run() {
@@ -148,7 +152,7 @@ body.locked #gate{display:block}
       (parts.join('') || '<p class="missing">' + T('Avui no hi ha res per imprimir.', 'Nothing to print today.') + '</p>') +
       (trs.length ? '<section class="step transcripts"><h2>' + T('Transcripcions (només si no pots escoltar l’àudio)', 'Transcripts (only if you cannot listen)') + '</h2>' + trs.join('') + '</section>' : '');
     // numbering of a game's questions carries on after each "Remember" box
-    numberGames(out);
+    numberGames(out); unglue(out);
     if (key) out.classList.add('is-key');
     document.body.dataset.ready = '1';
   }
