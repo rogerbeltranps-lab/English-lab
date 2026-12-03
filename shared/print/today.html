@@ -22,7 +22,8 @@ body{margin:0;background:#eef1f4;color:#1d2830;font:10.5pt/1.45 Arial,Helvetica,
 .toolbar button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid #9aa7b1;background:#fff;cursor:pointer}
 .toolbar button.on{background:#1d2830;color:#fff;border-color:#1d2830}.toolbar button.pr{background:#1f5f8b;color:#fff;border-color:#1f5f8b}
 @media print{body{background:#fff}#sheet{margin:0;padding:0;max-width:none;box-shadow:none}.toolbar{display:none}}
-.part{margin-top:18px}.part .part-head{border-bottom:1.5px solid #1d2830;padding-bottom:4px;margin-bottom:6px}.part .part-head h1{font-size:14pt;margin:0}
+.part{margin-top:18px}.part .part-head{border-bottom:1.5px solid #1d2830;padding-bottom:4px;margin-bottom:6px;break-inside:avoid;break-after:avoid}.part .part-head h1{font-size:14pt;margin:0}
+.sheet-head,h1,h2,h3,h4{break-after:avoid}
 .game .q{margin:0 0 10px;break-inside:avoid}.game .why{display:none}.is-key .game .why{display:block;font-size:9pt;color:#5f6b73}
 .game .opts{display:flex;flex-wrap:wrap;gap:3px 22px;margin-top:3px}.game .em{font-size:12pt;margin-right:4px}
 .missing{color:#b3261e;font-style:italic}
@@ -102,7 +103,7 @@ body.locked #gate{display:block}
      with what follows):
      kept whole, the browser moved it, with the headings glued to it, to the next page and left the first page almost empty
      (Roger, 3 Dec 2026, 2ESO A pack: page 1 only had "The class of Fri 4 Dec" and the learning path's title). */
-  const unglue = root => root.querySelectorAll('.box,.reading,.chat,.listen,.model,.field,.items li,.study .question').forEach(e => { if (e.offsetHeight > 450) (function cut(e) { e.style.breakInside = 'auto'; e.style.webkitBoxDecorationBreak = e.style.boxDecorationBreak = 'clone'; for (const c of e.children) { const h = c.offsetHeight; if (!h) continue; if (h > 450) cut(c); else { c.style.breakInside = 'avoid'; if (h < 40 && c.nextElementSibling) c.style.breakAfter = 'avoid'; } } })(e); });
+  const unglue = root => root.querySelectorAll('.box,.reading,.chat,.listen,.model,.field,.items li,.study .question').forEach(e => { if (e.offsetHeight > 450) (function cut(e) { e.style.breakInside = 'auto'; e.style.webkitBoxDecorationBreak = e.style.boxDecorationBreak = 'clone'; let small = false; for (const c of e.children) { const h = c.offsetHeight; if (!h) continue; if (h > 450) { cut(c); if (small) for (let f = c.firstElementChild; f; f = f.firstElementChild) { f.style.breakBefore = 'avoid'; if (f.offsetHeight <= 450) break; } } else { c.style.breakInside = 'avoid'; if (h < 40 && c.nextElementSibling) c.style.breakAfter = 'avoid'; } small = h < 40; } })(e); });
   const numberGames = out => out.querySelectorAll('.game').forEach(g => { let k = 0; g.querySelectorAll('ol.items').forEach(o => { if (o.getAttribute('start') === '__') o.setAttribute('start', k + 1); k += o.querySelectorAll(':scope>li').length; if (!o.children.length) o.remove(); }); });
 
   /* 🖨 Print for students (Roger, 30 Nov 2026: "print what is scheduled for a certain student or students taking into account their levels in
