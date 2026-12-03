@@ -25,7 +25,7 @@
   root.addEventListener('el-inc', e => { if (chosen()) return; const on = !!(e.detail && e.detail.easy); if (on !== !!S.on) { S.on = on; try { apply(); } catch (x) {} } });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const BOX = '.reading, .wx-text, [data-reading]';   // [data-reading]: a reading drawn another way (the 4 ESO LS2 autumn chat)
-  const SKIP = 'script,style,textarea,input,select,button,.el-ra-bar,.el-er-bar,.el-er-panel,.el-er-dim,.el-er-l';
+  const SKIP = 'script,style,textarea,input,select,button,.el-ra-bar,.el-er-bar,.el-er-panel,.el-er-dim,.el-er-grip,.el-er-l';
   const doc = document, html = doc.documentElement;
 
   const ca = () => /^beginners$/.test(String(root.level || (doc.querySelector('.route.active') || {}).dataset?.level || ''));
@@ -34,7 +34,7 @@
     big: ['Més gran i amb més espai', 'Bigger, with more space'],
     plain: ['Lletra clara', 'Plain letters'],
     cream: ['Pàgina crema', 'Cream page'],
-    ruler: ['Regle de lectura (mou el ratolí o toca una línia)', 'Reading ruler (move the mouse or tap a line)'],
+    ruler: ['Regle de lectura (mou el ratolí, toca una línia o arrossega ⇕)', 'Reading ruler (move the mouse, tap a line or drag ⇕)'],
     letters: ['Colors per a les lletres', 'Colour the letters'],
     off: ['Treu la lectura fàcil', 'Turn Easy reading off'],
     done: ['Fet', 'Done']
@@ -81,7 +81,14 @@
       // reading ruler: the text above and below the line is dimmed
       'html.el-er-ruler body .el-er-box.el-er-box.el-er-box{position:relative}' +
       '.el-er-dim{display:none;position:absolute;left:0;right:0;background:rgba(20,24,34,.22);pointer-events:none;z-index:2}' +
-      'html.el-er-ruler .el-er-box.el-er-ruled>.el-er-dim{display:block}';
+      'html.el-er-ruler .el-er-box.el-er-ruled>.el-er-dim{display:block}' +
+      // on a touch screen the ruler has a handle at the right of its line: drag it with a finger (the text around it still scrolls)
+      '.el-er-grip{display:none;position:absolute;right:-6px;width:42px;height:42px;margin-top:-21px;opacity:.92;border-radius:50%;background:#2a4bd7;color:#fff;' +
+      'font:700 20px/42px system-ui,-apple-system,sans-serif!important;letter-spacing:0!important;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.3);' +
+      'z-index:3;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;pointer-events:auto!important}' +
+      '.el-er-grip::before{content:"\\21D5"}' +   // ⇕ drawn by CSS: no text node, so the read-aloud and underline text stays the same
+      '.el-er-grip.el-er-held{cursor:grabbing;background:#1a37a8;transform:scale(1.12)}' +
+      '@media (any-pointer:coarse){html.el-er-ruler .el-er-box.el-er-ruled>.el-er-grip{display:block}}';
     doc.head.appendChild(st);
   }
   let fontLoaded = false;
@@ -113,32 +120,116 @@
     ps.forEach(p => p && p.normalize && p.normalize());
   }
 
-  // reading ruler: two shades, above and below the line under the pointer
+  // reading ruler: two shades, above and below the line under the pointer.
+  // Touch (Roger, 3 Dec 2026: "El regle no va bé quan toques amb el dit"): it used to jump to wherever a finger started a scroll and
+  // could not be dragged. Now a tap on a line moves it there (click: never fires for a scroll), and the round ⇕ handle at the right of
+  // the line drags it with a finger (pointer events, touch-action:none on the handle only, so the rest of the text still scrolls);
+  // near the top or bottom of the screen the page scrolls along. The line snaps to the text line under the finger. With a mouse it
+  // still follows the pointer.
+  const coarse = () => !!(root.matchMedia && root.matchMedia('(any-pointer:coarse)').matches);
+  function lineAt(box, y) {
+    // the text line under y (its middle), or y itself when it can't be found
+    try {
+      const r = box.getBoundingClientRect(), x = r.left + Math.min(60, r.width / 3);
+      let rg = null;
+      if (doc.caretRangeFromPoint) rg = doc.caretRangeFromPoint(x, y);
+      else if (doc.caretPositionFromPoint) { const c = doc.caretPositionFromPoint(x, y); if (c) { rg = doc.createRange(); rg.setStart(c.offsetNode, c.offset); } }
+      if (rg && box.contains(rg.startContainer) && !(rg.startContainer.parentElement && rg.startContainer.parentElement.closest(SKIP))) {
+        const q = rg.getClientRects()[0] || rg.getBoundingClientRect();
+        if (q && q.height > 4 && Math.abs(q.top + q.height / 2 - y) < q.height) return q.top + q.height / 2;
+      }
+    } catch (e) {}
+    return y;
+  }
+  function scroller(el) {
+    for (let e = el.parentElement; e && e !== doc.body; e = e.parentElement) {
+      const o = getComputedStyle(e).overflowY;
+      if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 2) return e;
+    }
+    return null;
+  }
   function ruler(box) {
     if (box.dataset.erRuler) return;
     box.dataset.erRuler = '1';
-    const move = y => {
+    let held = false, lastY = 0, raf = 0;
+    const part = (cls) => {
+      let el = box.querySelector(':scope > .' + cls.split(' ').join('.'));
+      if (!el) {
+        el = doc.createElement('div'); el.className = cls; box.appendChild(el);
+        if (/grip/.test(cls)) { el.setAttribute('aria-hidden', 'true'); grip(el); }
+      }
+      return el;
+    };
+    const place = (y, snap) => {
       if (!html.classList.contains('el-er-ruler')) return;
-      let top = box.querySelector(':scope > .el-er-dim.el-er-top'), bot = box.querySelector(':scope > .el-er-dim.el-er-bot');
-      if (!top) { top = doc.createElement('div'); top.className = 'el-er-dim el-er-top'; box.appendChild(top); }
-      if (!bot) { bot = doc.createElement('div'); bot.className = 'el-er-dim el-er-bot'; box.appendChild(bot); }
+      const top = part('el-er-dim el-er-top'), bot = part('el-er-dim el-er-bot'), g = part('el-er-grip');
       const r = box.getBoundingClientRect(), p = box.querySelector('p,li') || box;
       const lh = parseFloat(getComputedStyle(p).lineHeight) || 34;
-      const at = y - r.top + box.scrollTop, a = Math.max(0, at - lh * 0.6), b = at + lh * 0.6;
+      const yy = Math.max(r.top, Math.min(r.bottom, snap ? lineAt(box, y) : y));
+      const at = yy - r.top + box.scrollTop, a = Math.max(0, at - lh * 0.6), b = at + lh * 0.6;
       top.style.top = '0px'; top.style.height = a + 'px';
       bot.style.top = b + 'px'; bot.style.height = Math.max(0, box.scrollHeight - b) + 'px';
+      g.style.top = at + 'px';
       box.classList.add('el-er-ruled');
     };
-    box.addEventListener('mousemove', e => move(e.clientY));
-    box.addEventListener('click', e => move(e.clientY));
-    box.addEventListener('touchstart', e => { if (e.touches[0]) move(e.touches[0].clientY); }, { passive: true });
-    box.addEventListener('mouseleave', () => box.classList.remove('el-er-ruled'));
+    // while the handle is held near the top or bottom of the screen, scroll the page along
+    const edge = () => {
+      raf = 0;
+      if (!held) return;
+      const vh = root.innerHeight || html.clientHeight, zone = 70;
+      const d = Math.max(-14, Math.min(14, lastY < zone ? -Math.ceil((zone - lastY) / 5) : lastY > vh - zone ? Math.ceil((lastY - (vh - zone)) / 5) : 0));
+      if (d) {
+        const sc = scroller(box);
+        if (sc) sc.scrollTop += d; else root.scrollBy(0, d);
+        place(lastY, false);
+        raf = requestAnimationFrame(edge);
+      }
+    };
+    function grip(g) {
+      const end = e => {
+        if (!held) return;
+        held = false; g.classList.remove('el-er-held');
+        try { g.releasePointerCapture(e.pointerId); } catch (x) {}
+        place(lastY, true);
+      };
+      g.addEventListener('pointerdown', e => {
+        if (e.button > 0) return;
+        e.preventDefault(); e.stopPropagation();
+        held = true; lastY = e.clientY; g.classList.add('el-er-held');
+        try { g.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      g.addEventListener('pointermove', e => {
+        if (!held) return;
+        e.preventDefault(); e.stopPropagation();
+        lastY = e.clientY; place(lastY, false);
+        if (!raf) raf = requestAnimationFrame(edge);
+      });
+      g.addEventListener('pointerup', end);
+      g.addEventListener('pointercancel', end);
+      g.addEventListener('lostpointercapture', end);
+      // old iOS without pointer capture: keep the page still while the handle is dragged
+      g.addEventListener('touchmove', e => { if (held) e.preventDefault(); }, { passive: false });
+      g.addEventListener('click', e => e.stopPropagation());
+    }
+    box.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !held) place(e.clientY, false); });
+    box.addEventListener('click', e => {
+      if (held || (e.target.closest && e.target.closest('.el-ra-bar,.el-er-bar,.el-er-panel,.el-er-grip,button,input,a,textarea,select'))) return;
+      place(e.clientY, true);
+    });
+    box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !held) box.classList.remove('el-er-ruled'); });
+    // on a touch screen the ruler is there from the start, on the first line of the text, ready to drag
+    box._erStart = () => {
+      if (!html.classList.contains('el-er-ruler') || box.classList.contains('el-er-ruled') || !coarse()) return;
+      const p = box.querySelector('p,li'); if (!p) return;
+      const r = p.getBoundingClientRect(); if (!r.height) return;
+      place(r.top + Math.min(r.height / 2, (parseFloat(getComputedStyle(p).lineHeight) || 34) / 2), true);
+    };
   }
 
   function apply() {
     OPTS.concat('on').forEach(k => html.classList.toggle(k === 'on' ? 'el-er-on' : 'el-er-' + k, !!(S.on && (k === 'on' || S[k]))));
     font();
-    doc.querySelectorAll('.el-er-box').forEach(box => { if (S.on && S.letters) colour(box); else uncolour(box); });
+    doc.querySelectorAll('.el-er-box').forEach(box => { if (S.on && S.letters) colour(box); else uncolour(box); if (box._erStart) box._erStart(); });
     doc.querySelectorAll('.el-er-btn').forEach(b => { b.setAttribute('aria-pressed', String(!!S.on)); b.textContent = t('btn') + (S.on ? ' ✓' : ''); });
     doc.querySelectorAll('.el-er-panel').forEach(p => p.querySelectorAll('input[data-k]').forEach(i => { i.checked = !!S[i.dataset.k]; }));
   }
@@ -188,6 +279,7 @@
       pn.querySelectorAll('input[data-k]').forEach(i => { i.checked = !!S[i.dataset.k]; });
     }
     if (S.on && S.letters) colour(box);
+    if (box._erStart) box._erStart();
   }
 
   let timer = 0, busy = false;

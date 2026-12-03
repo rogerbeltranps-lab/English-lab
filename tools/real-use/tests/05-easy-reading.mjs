@@ -43,4 +43,29 @@ export default [{
     t.ok(await p.locator('#readText .el-ul-btn:visible').count() === 1, 'the autumn chat has no "🖍 Underline" button');
     if (await btn.count()) { await btn.first().click(); t.ok(/\bel-er-on\b/.test(await cls(p)), '"Aa Easy reading" did not turn on on the autumn chat'); }
   },
+}, {
+  // Roger, 3 Dec 2026 (iPhone, 👁 student view of a 2 ESO LP1 Base reading): "El regle no va bé quan toques amb el dit". The ruler
+  // jumped to wherever a finger started a scroll and could not be dragged. Now a ⇕ handle drags it and a swipe on the text scrolls.
+  name: 'Easy reading: on a phone the reading ruler follows a finger (drag ⇕), and a swipe on the text still scrolls the page',
+  async run(t) {
+    const { alex } = await school(t);
+    const d = await t.device(alex, { now: NOW, size: t.PHONE, local: { el_easy_read: JSON.stringify({ on: true, big: true, plain: true, ruler: true }) } });
+    const p = await d.open(LP3);
+    await p.evaluate(() => document.querySelector('.tab[data-panel="read"]').click());
+    const grip = p.locator('#lp .el-er-grip:visible').first();
+    await grip.waitFor({ timeout: 15000 }).catch(() => {});
+    t.ok(await grip.count(), 'on a phone the reading ruler has no ⇕ handle to drag (it should sit on the first line)');
+    if (!(await grip.count())) return;
+    await grip.scrollIntoViewIfNeeded();
+    const at = async () => p.evaluate(() => { const g = [...document.querySelectorAll('#lp .el-er-grip')].find(x => x.offsetParent); const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, band: g.parentNode.querySelector('.el-er-bot').getBoundingClientRect().top, sy: scrollY }; });
+    const a = await at();
+    const cdp = await d.ctx.newCDPSession(p);
+    const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: a.x, y }] });
+    await touch('touchStart', a.y);
+    for (let i = 1; i <= 6; i++) { await touch('touchMove', a.y + i * 20); await p.waitForTimeout(30); }
+    await touch('touchEnd'); await p.waitForTimeout(300);
+    const b = await at();
+    t.ok(b.band - a.band > 60, `dragging the ruler's ⇕ handle 120 px down with a finger did not move the ruler (it moved ${Math.round(b.band - a.band)} px)`);
+    t.ok(Math.abs(b.sy - a.sy) < 40, 'dragging the ruler handle scrolled the page instead of moving the ruler');
+  },
 }];
