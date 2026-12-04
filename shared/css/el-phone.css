@@ -326,12 +326,16 @@
 /* 🧑‍🎨 the teacher's own mascot with his ⚡ streak on the dashboard (teacher.html, el-cloud.js mzBar): on a phone the account bar goes
    to the end of the page (section 8), so the mascot leaves it for the top right of the screen, as on the students' board (Roger,
    25 Nov 2026: "On my cellphone I want this to be at the top right!", "On the teachers view"); it stays there while the page scrolls
-   (Roger, 25 Nov 2026: "I want it to stay always there"); the page header keeps room for it */
+   (Roger, 25 Nov 2026: "I want it to stay always there"); the page header keeps room for it.
+   The mascot and its ⚡ are never cut (Roger, 4 Dec 2026, iPhone: "Surt la mascota tallada"): the ⚡ sits under his feet, not over his legs
+   and not at the edge of the screen; the whole of it stays inside the screen's safe area, below the solid strip under the clock (#tptop,
+   section 8c), and the lines at the top of the page keep a column free for it, so it never covers their words */
 @media (max-width:640px){
-  body.tph #el-cloud-bar .elcb-mz{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:12px;margin:0;z-index:30}
-  body.tph #el-cloud-bar .elcb-mz .elmz-img{width:60px!important;height:60px!important}
-  body.tph #el-cloud-bar .elcb-mz .elmz-badge{position:absolute;right:-6px;bottom:-10px;font-size:15px;z-index:1}
-  body.tph:has(#el-cloud-bar .elcb-mz) :is(#msg,#loadbar,#main>.ph){padding-right:68px}
+  body.tph #el-cloud-bar .elcb-mz{position:fixed;top:calc(max(20px,env(safe-area-inset-top,0px)) + 4px);right:calc(10px + env(safe-area-inset-right,0px));
+    margin:0;z-index:30;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:0;width:62px}
+  body.tph #el-cloud-bar .elcb-mz .elmz-img{width:56px!important;height:56px!important}
+  body.tph #el-cloud-bar .elcb-mz .elmz-badge{position:relative;left:auto;right:auto;bottom:auto;order:2;margin-top:-2px;font-size:14px;z-index:1}
+  body.tph:has(#el-cloud-bar .elcb-mz) :is(#msg,#loadbar,#main>.ph){padding-right:calc(78px + env(safe-area-inset-right,0px))}
 }
 @media (max-width:640px){
   .elfd-mz{margin-left:0;width:100%;justify-content:flex-end}.elfd-mz .elmz-img{width:60px!important;height:60px!important}.elfd-say{font-size:.88rem}
