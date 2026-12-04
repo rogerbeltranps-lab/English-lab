@@ -309,7 +309,7 @@ if (LIST && fs.existsSync(LIST)) {
 
 // 🤝 Inclusion: a few invented students with a profile and the adaptations it brings (no rnd() calls, so the rest of the demo stays the same)
 D.inc = { p: {}, n: {} };
-Object.keys(D.ro).forEach((e, i) => { if (i % 7 !== 3) return; const k = [['cur'], ['met', 'dis'], ['nou'], ['met', 'tdah'], ['cur', 'dil']][Math.floor(i / 7) % 5];
+Object.keys(D.ro).forEach((e, i) => { if (i % 7 !== 3) return; const k = [['cur'], ['met', 'dis'], ['nou'], ['met', 'tdah'], ['cur', 'met', 'dil']][Math.floor(i / 7) % 5];
   D.inc.p[e] = k; D.ro[e].inc = global.elIncFrom(k); if (k.includes('dil')) { D.ro[e].inc.lvl = '2s'; D.inc.n[e] = 'Check the plan with the tutor in January'; } });
 
 // ---- serve the repo with the data injected ----

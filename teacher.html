@@ -284,7 +284,7 @@ ul.tslist{margin:4px 0;padding-left:18px;font-size:14px;max-height:200px;overflo
 /* 🗂 a group's 7 tabs and their sub-tabs (Roger, 28 Nov 2026: part 3 of the dashboard proposal) */
 /* 🤝 Inclusion: profile chips (teacher only), adaptation icons by how they work, the switches of a student's window, the table of profiles */
 .incp{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 9px;margin:1px 3px 1px 0;white-space:nowrap}
-.incp.plan{background:#1e3a8a;color:#fff}.incp.need{background:#ede9fe;color:#4c1d95}
+.incp.plan{background:#1e3a8a;color:#fff}.incp.both{background:linear-gradient(90deg,#1e3a8a,#3730a3)}.incpl{margin:2px 0 6px;padding:5px 9px;border-radius:8px;font-size:13.5px}.incpl.ok{background:#ecfdf5;color:#065f46}.incpl.warn{background:#fff7ed;color:#9a3412;border:1px solid #fdba74}.incp.need{background:#ede9fe;color:#4c1d95}
 .itip{position:fixed;z-index:10000;max-width:320px;padding:8px 10px;border-radius:9px;background:#0f172a;color:#fff;font-size:13px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}.itip b{color:#fff}.itip small{color:#cbd5e1}
 .inca[data-itip],.incp[data-itip]{cursor:help}
 .inca{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 4px;border-radius:7px;margin-right:3px;font-size:14px;font-weight:700;border:1px solid transparent}
@@ -465,7 +465,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=7"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=8"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -5557,7 +5557,7 @@ function esfMake(gid){const gs=gid==="all"?rlabSel():GR.filter(x=>x.id===gid);if
         return `<tr class="crit"><td><span class="cn">${esc(z.c)}</span><span class="ctx">${esc(elCriterion(g.course,z.c)||"")}</span></td>${cells(z.m)}</tr>`
           +(by&&d0?`<tr class="ix"><td colspan="${2+(ESF.dec?1:0)+(ESF.whole?1:0)+1}"><div class="ind" style="--d:${COL[d0]};--ds:${DGS[d0][0]}"><b>${two("Tends to","Tendeix a")} ${esc(dgw(d0))} (${d0}):</b>${by}</div></td></tr>`:"")}).join("")+`</tbody>`}).join("");
     // 🤝 the plan (PI) and the adaptations made, never a need (el-inclusion.js EL_INC_PLAN_NAME, elIncShown)
-    const pl=incProf(s).filter(k=>(window.EL_INC_PLAN_NAME||{})[k]).map(k=>EL_INC_PLAN_NAME[k]),ad=window.elIncShown?elIncShown(incOf(s)).map(k=>EL_INC_SHOW[k]):[];
+    const pl=elIncPlanKeys(incProf(s)).filter(k=>(window.EL_INC_PLAN_NAME||{})[k]).map(k=>EL_INC_PLAN_NAME[k]),ad=window.elIncShown?elIncShown(incOf(s)).map(k=>EL_INC_SHOW[k]):[];
     const inc=pl.length||ad.length?`<div class="inc">${pl.map(p=>`<b>${esc(two(p[1],p[0]))}</b>`).join(" · ")}${ad.length?`<div>${two("Adaptations made","Adaptacions dutes a terme")}:</div><ul>${ad.map(a=>`<li>${esc(two(a[1],a[0]))}</li>`).join("")}</ul>`:""}</div>`:"";
     return `<section><div class="hd"><b>${esc(g.name)} · English · ${esc(tName)}</b><span>ESFERA</span></div><h2>${esc(fullName(s))}</h2>${inc}`
       +(x.comps.length?`<table><thead><tr><th>${two("Competences worked and criteria","Competències treballades i criteris")}</th><th>${two("Level","Nivell")}</th><th class="n">0–10</th>${ESF.dec?`<th class="n">0–4<br><small>decimal</small></th>`:""}${ESF.whole?`<th class="n">0–4<br><small>${two("whole","enter")}</small></th>`:""}</tr></thead>${rows}<tbody>${mk(x)}</tbody></table>`
@@ -7440,7 +7440,10 @@ const incListed=gid=>Object.values(S.P).filter(s=>s.ro&&s.rid&&!s.tester&&s.grou
 const incHas=s=>incProf(s).length>0||Object.keys(incOf(s)).length>0;
 // each icon and profile says what it is the moment the mouse is on it (Roger, 28 Nov 2026: "when I hover over an icon I want to see the
 // explanation of it"): data-itip, drawn by incTipLayer (a plain title shows only after a wait, and not on every computer)
-const incChips=s=>{const ps=incProf(s);return ps.length?ps.map(k=>{const p=EL_INC_PROFILES.find(x=>x[0]===k);return p?`<span class="incp ${p[1]}" data-itip="${esc(`<b>${esc(p[2])}</b><br>${esc(p[3])}`)}">${esc(p[2])}</span>`:""}).join(""):'<span class="muted">–</span>'};
+// PSI curricular + PSI metodològic show as ONE chip (Roger, 2 Dec 2026: "quan és metodològic i curricular s'hauria d'indicar"; elIncPlanKeys)
+const incPChip=k=>{const p=k==="cm"?["cm","plan",...EL_INC_BOTH]:EL_INC_PROFILES.find(x=>x[0]===k);return p?`<span class="incp ${p[1]}${k==="cm"?" both":""}" data-itip="${esc(`<b>${esc(p[2])}</b><br>${esc(p[3])}`)}">${esc(p[2])}</span>`:""};
+const incNeeds=s=>incProf(s).filter(k=>(EL_INC_PROFILES.find(p=>p[0]===k)||[])[1]==="need");
+const incChips=s=>{const ks=[...elIncPlanKeys(incProf(s)),...incNeeds(s)];return ks.length?ks.map(incPChip).join(""):'<span class="muted">–</span>'};
 const incIcons=s=>{const a=incOf(s),on=EL_INC_ADAPT.filter(x=>a[x[0]]);return on.length?on.map(x=>`<span class="inca h-${x[4]}" tabindex="0" data-itip="${esc(`<b>${x[1]} ${esc(x[2])}${x[0]==="lvl"?": "+esc((EL_INC_LVL.find(l=>l[0]===a.lvl)||["",""])[1]):""}</b> <small>${(EL_INC_HOW[x[4]]||[]).join(" ")}</small><br>${esc(x[3])}`)}" aria-label="${esc(x[2])}">${x[1]}</span>`).join(""):'<span class="muted">–</span>'};
 (function incTipLayer(){const tip=document.createElement("div");tip.className="itip";tip.hidden=true;
   const show=el=>{const host=el.closest("dialog[open]")||document.body;if(tip.parentNode!==host)host.appendChild(tip);tip.innerHTML=el.getAttribute("data-itip");tip.hidden=false;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
@@ -7452,7 +7455,8 @@ const incIcons=s=>{const a=incOf(s),on=EL_INC_ADAPT.filter(x=>a[x[0]]);return on
 const incLvOf=s=>{const c=(GR.find(g=>g.id===s.group)||{}).course,l=c&&EL_LS.filter(x=>x.course===c).slice(-1)[0];return s.uid&&l&&!String(s.uid).startsWith("ro:")?level(s.uid,l.id):(s.ro&&s.ro.route&&s.ro.route.level)||null};
 // the students with a profile or an adaptation (one group, or every group), and a picker to add another one
 function incStudents(gid){const all=incListed(gid),rows=all.filter(incHas),rest=all.filter(s=>!incHas(s)),nP=k=>rows.filter(s=>incProf(s).includes(k)).length;
-  const sum=EL_INC_PROFILES.filter(p=>p[1]==="plan").map(p=>`<span class="incs"><b>${nP(p[0])}</b> ${esc(p[2])}</span>`).join("")+`<span class="incs"><b>${rows.filter(s=>incOf(s).four).length}</b> 🎯 only the four skills</span>`;
+  const nCm=rows.filter(s=>elIncPlanKeys(incProf(s)).includes("cm")).length;
+  const sum=EL_INC_PROFILES.filter(p=>p[1]==="plan").map(p=>`<span class="incs"><b>${nP(p[0])}</b> ${esc(p[2])}</span>`).join("")+(nCm?`<span class="incs" title="Counted in both PSI curricular and PSI metodològic"><b>${nCm}</b> ${esc(EL_INC_BOTH[0])} (both)</span>`:"")+`<span class="incs"><b>${rows.filter(s=>incOf(s).four).length}</b> 🎯 only the four skills</span>`;
   const tr=s=>`<tr><td style="text-align:left"><a href="#" data-do="incdlg" data-u="${esc(s.uid)}"><b>${name(s)}</b></a>${((S.D.inc||{}).n||{})[s.rid]?`<br><small class="muted">${esc(S.D.inc.n[s.rid])}</small>`:""}</td>${gid?"":`<td>${esc((GR.find(g=>g.id===s.group)||{}).name||s.group)}</td>`}<td>${route(incLvOf(s))}</td>`
     +`<td style="text-align:left">${incChips(s)}</td><td style="text-align:left;white-space:nowrap">${incIcons(s)}</td><td><button class="chip" data-do="incdlg" data-u="${esc(s.uid)}">✏️ Change</button></td></tr>`;
   const add=rest.length?`<div class="bar"><span class="muted">＋ Add a student:</span> <select data-do="incadd"><option value="">Choose…</option>${(gid?[GR.find(g=>g.id===gid)]:GR).map(g=>{const xs=rest.filter(s=>s.group===g.id);return xs.length?`<optgroup label="${esc(g.name)}">${xs.map(s=>`<option value="${esc(s.uid)}">${name(s)}</option>`).join("")}</optgroup>`:""}).join("")}</select></div>`:"";
@@ -7470,6 +7474,9 @@ function incDlg(u,keep){const s=S.P[u];if(!s||!s.rid){alert("This student is not
       +(a[0]==="lvl"&&on?`<span class="bar" style="margin:4px 0 0">${EL_INC_LVL.filter(l=>l[0]).map(l=>`<button class="chip ${INCD.a.lvl===l[0]?"on":""}" data-do="incl" data-k="${l[0]}">${esc(l[1])}</button>`).join("")}</span>`:"")+`</span></div>`};
   dlg(`<h3>🤝 Inclusion · ${name(s)}</h3><p class="muted">${esc((GR.find(g=>g.id===s.group)||{}).name||"")} · level ${route(incLvOf(s))}</p>`
     +`<h4>1 · What they have <small class="muted">(only you see it)</small></h4><div class="bar"><span class="muted" style="min-width:52px">Plan</span>${EL_INC_PROFILES.filter(p=>p[1]==="plan").map(chip).join("")}</div>`
+    +(INCD.p.has("cur")&&INCD.p.has("met")?`<p class="incpl ok">✓ <b>${esc(EL_INC_BOTH[0])}</b>: both are ticked, so it shows as one plan everywhere (lists, student page, 🖨 ESFERA).</p>`
+      :[...INCD.p].some(k=>(EL_INC_PROFILES.find(p=>p[0]===k)||[])[1]==="need")&&![...INCD.p].some(k=>(EL_INC_PROFILES.find(p=>p[0]===k)||[])[1]==="plan")?`<p class="incpl warn">⚠ <b>No plan ticked.</b> If their PI is curricular and methodological, tick both PSI curricular and PSI metodològic: an empty Plan means no plan.</p>`
+      :`<p class="muted" style="margin:2px 0 4px">A PI that is curricular and methodological: tick both.</p>`)
     +`<div class="bar"><span class="muted" style="min-width:52px">Needs</span>${EL_INC_PROFILES.filter(p=>p[1]==="need").map(chip).join("")}</div>`
     +`<p class="muted" style="margin:2px 0 0">Ticking a profile sets the adaptations it brings (🧩 Profiles and adaptations). Then change any switch by hand.</p>`
     +`<h4>2 · What the site does for them</h4><div class="incrs">${EL_INC_ADAPT.map(sw).join("")}</div>`
@@ -7521,13 +7528,12 @@ function incLine(u){const s=S.P[u];if(!s||s.tester||!s.rid)return "";
 // teacher.html. A student with nothing ticked gets one quiet line.
 function incBox(s){if(!s||s.tester||!s.rid)return "";const u=s.uid,a=incOf(s),note=((S.D.inc||{}).n||{})[s.rid]||"";
   if(!incHas(s))return `<p class="sincn muted">🤝 Inclusion: no plan or adaptation. <a href="#" data-do="incdlg" data-u="${esc(u)}">＋ Add</a></p>`;
-  const ps=incProf(s),plan=ps.filter(k=>(EL_INC_PROFILES.find(p=>p[0]===k)||[])[1]==="plan"),need=ps.filter(k=>(EL_INC_PROFILES.find(p=>p[0]===k)||[])[1]==="need");
-  const pch=k=>{const p=EL_INC_PROFILES.find(x=>x[0]===k);return p?`<span class="incp ${p[1]}" data-itip="${esc(`<b>${esc(p[2])}</b><br>${esc(p[3])}`)}">${esc(p[2])}</span>`:""};
+  const plan=elIncPlanKeys(incProf(s)),need=incNeeds(s),pch=incPChip;
   const on=EL_INC_ADAPT.filter(x=>a[x[0]]),shown=new Set(elIncShown(a));
   const row=x=>{const h=EL_INC_HOW[x[4]]||["",""],lv=x[0]==="lvl"?(EL_INC_LVL.find(l=>l[0]===a.lvl)||["",""])[1]:"";
     return `<li tabindex="0" data-itip="${esc(`<b>${x[1]} ${esc(x[2])}${lv?": "+esc(lv):""}</b> <small>${h.join(" ")}</small><br>${esc(x[3])}`)}"><span class="inci">${x[1]}</span><b>${esc(x[2])}${lv?": "+esc(lv):""}</b><span class="inca h-${x[4]}" aria-label="${esc(h[1])}">${h[0]}</span></li>`};
   return `<div class="box sinc"><div class="sinch"><h2>🤝 Inclusion <small class="muted">only you see this</small></h2><button class="chip" data-do="incdlg" data-u="${esc(u)}">✏️ Change</button></div>`
-    +`<div class="sincp">${plan.length?`<span class="muted">Plan</span> ${plan.map(pch).join("")}`:'<span class="muted">Plan: none</span>'}${need.length?` <span class="muted" style="margin-left:10px">Needs</span> ${need.map(pch).join("")}`:""}</div>`
+    +`<div class="sincp">${plan.length?`<span class="muted">Plan</span> ${plan.map(pch).join("")}`:(need.length?'<span class="incpl warn">⚠ Plan: none ticked. If their PI is curricular and methodological, tick both in ✏️ Change.</span>':'<span class="muted">Plan: none ticked</span>')}${need.length?` <span class="muted" style="margin-left:10px">Needs</span> ${need.map(pch).join("")}`:""}</div>`
     +(note?`<p class="sincnote">📝 <b>Your note:</b> ${esc(note)}</p>`:"")
     +(on.length?`<h3>What the site does for them <small class="muted">hover or tap one to read what it does · ${Object.entries(EL_INC_HOW).map(([k,v])=>`${v[0]} ${v[1]}`).join(" · ")}</small></h3><ul class="sincl">${on.map(row).join("")}</ul>`:'<p class="muted">No adaptation switched on: the site treats them like everyone else.</p>')
     +`<p class="muted" style="margin:8px 0 0">${shown.size?`The student reads only <b>🤝 Adaptations made</b> at the end of their 📄 term report: ${[...shown].map(k=>esc((EL_INC_ADAPT.find(x=>x[0]===k)||[])[2])).join(" · ")}. Never a plan or a need.`:"Nothing of this shows on their pages."}</p></div>`}
