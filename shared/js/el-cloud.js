@@ -1747,6 +1747,13 @@ function cmTabs(vis,keep){const ts=[...document.querySelectorAll(".tab[data-pane
   if(on&&!document.getElementById("el-cm-hide-css")){const st=document.createElement("style");st.id="el-cm-hide-css";st.textContent=".tab.el-cm-hide{display:none!important}";document.head.append(st)}
   ts.forEach(t=>{const x=on&&!ok.has(t.dataset.panel);if(t.classList.contains("el-cm-hide")!==x)t.classList.toggle("el-cm-hide",x)});
   return on}
+// ＋ On the class tab every tab of the page stays (Roger, 4 Dec 2026, 4ESO A: "I should be able to add it here"; it replaces hiding the tabs
+// not on today's plan there, which left no way to reach "Day 2 · Make it formal"): a tab not on today's class shows dashed with a ＋, and a
+// click on it adds it to today (el-cm-agenda.js addTab, as ➕ Add a step) and then opens it, so the students follow. Students' pages unchanged.
+function cmAddTabs(vis){const ts=[...document.querySelectorAll(".tab[data-panel]")];if(!ts.length)return;
+  const pv=(Array.isArray(vis)?vis:[]).map(String).filter(k=>onPage(k.slice(0,k.indexOf("#")))).map(k=>tabP(k.slice(0,k.indexOf("#")),k.slice(k.indexOf("#")+1))),on=pv.length>0&&!pv.includes(""),ok=new Set(pv);
+  if(!document.getElementById("el-cm-add-css")){const st=document.createElement("style");st.id="el-cm-add-css";st.textContent=".tab.el-cm-add{border-style:dashed!important;opacity:.72}.tab.el-cm-add:hover{opacity:1}.tab.el-cm-add::after{content:' ＋';font-weight:800;color:#4338ca}";document.head.append(st)}
+  ts.forEach(t=>{if(t.classList.contains("el-cm-hide"))t.classList.remove("el-cm-hide");const x=on&&!ok.has(t.dataset.panel);if(t.classList.contains("el-cm-add")!==x){t.classList.toggle("el-cm-add",x);if(x)t.title="Not on today's class: click to add it to today and go there with the class";else t.removeAttribute("title")}})}
 // the steps opened for the class on this page are given back if this student's page had them hidden, 🏫 or read-only (lockSections)
 function cmFree(g){const ps=cmHere(g).map(x=>x.p).filter(Boolean);if(!ps.length)return;const f=window.EL_CM_FREE=window.EL_CM_FREE||new Set(),nw=ps.filter(p=>!f.has(p));
   if(!nw.length)return;nw.forEach(p=>f.add(p));if(window.elSecFree)elSecFree(nw)}
@@ -2161,6 +2168,11 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   const agToggle=()=>agLoad().then(m=>m.isOpen()?m.close():m.open()).catch(e=>console.warn("agenda",e));
   // today's steps and the 👥 ones (el-cm-agenda.js plan) go with every move; the module loads at once, the panel shown or not
   agLoad().then(m=>m.init()).catch(e=>console.warn("agenda",e));
+  // ＋ a tab not on today's class (cmAddTabs): added to today first, then opened, so the students follow
+  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".tab.el-cm-add[data-panel]");if(!t||!cmOn||e.target.closest(".el-tsw"))return;
+    if(t.dataset.cmGo){delete t.dataset.cmGo;return}   // the click below, once it is on today
+    e.preventDefault();e.stopImmediatePropagation();const p=t.dataset.panel,go=()=>{t.classList.remove("el-cm-add");t.dataset.cmGo="1";t.click()};
+    agLoad().then(m=>m.addTab(p)).then(ok=>{if(!ok)console.warn("class mode: could not add",p);go()}).catch(err=>{console.warn("class mode",err);go()})},true);
   // 🔥 the warm-up game opens by itself when class mode starts (Roger, 13 Nov 2026: "so the class mode the game appears automatically"),
   // once: not on the next pages of this class mode (el-warmup.js; 🔥 Warm-up in 📋 Today opens it again)
   try{if(sessionStorage.getItem("el_cm_wu")==="1"){sessionStorage.removeItem("el_cm_wu");agLoad().then(m=>m.warmOpen(true)).catch(e=>console.warn("warm-up",e))}}catch(e){}
@@ -2179,7 +2191,7 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   // 👥 who is in the class, on every page this tab goes to and over ✅ Correct together (fsPanel; Roger, 13 Nov 2026)
   const FPc=fsPanel(()=>o.g,()=>FPc.float(),()=>cmOn);FPc.watch();
   function quit(why){clearInterval(iv);if(stop)stop();cmEnd();cmOn=false;FPc.stop();if(agM)agM.close();document.documentElement.classList.remove("elcmon");   // the class tab drops its left column (el-catalog.js)
-  cmTabs(null);if(chip){chip.innerHTML="🎓 Class mode ended"+(why?" · "+why:"");setTimeout(()=>chip&&chip.remove(),4000)}}
+  cmTabs(null);cmAddTabs([]);if(chip){chip.innerHTML="🎓 Class mode ended"+(why?" · "+why:"");setTimeout(()=>chip&&chip.remove(),4000)}}
   // ⏹ Stop (or the end of a 🧪 try) takes Roger back where he was: the class tab closes, so the dashboard tab he started from is in front again;
   // when the browser won't close it, the tab opens that dashboard page itself (Roger, 1 Dec 2026)
   function back(){if(!o.bk)return;setTimeout(()=>{try{window.close()}catch(e){}setTimeout(()=>{location.href=o.bk},300)},900)}
@@ -2207,7 +2219,7 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   const iv=setInterval(()=>{if(!cmRead()){quit("the class is over");if(TRY)return;examEndIdle(o.g);if(agM&&!ending){ending=true;agM.wrapUp(false).catch(e=>console.warn("class mode",e))}return}
     const pl=agM&&agM.plan?agM.plan():null;
     // only today's steps on this page for the class tab too: a tab now hidden goes to the first one shown
-    if(pl&&cmTabs(pl.vis,[])){const at=document.querySelector(".tab.active[data-panel]");if(at&&at.classList.contains("el-cm-hide")){const f=[...document.querySelectorAll(".tab[data-panel]")].find(t=>!t.classList.contains("el-cm-hide")&&!t.classList.contains("el-sec-hide"));if(f)f.click()}}
+    if(pl)cmAddTabs(pl.vis);
     const x=state();Object.assign(x,{ps:pl?pl.ps.filter(y=>!(onPage(y.u)&&y.p===x.p)):[],vis:pl?pl.vis:[],ff:pl&&pl.ff?pl.ff:[]});const k=key(x);   // always both: go is merged
     if(k!==seen){seen=k;since=Date.now();return}
     if(Date.now()-since>=1000&&(!last||key(last)!==k||last.pn!==x.pn))send(x)},500);

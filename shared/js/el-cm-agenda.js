@@ -411,6 +411,11 @@ function addStep(y,b){if(!y)return;const t=today();
   return busy(b,async()=>{await ensureOpen(y.x,y.a,y.p);
   await agWrite(y.x,ag=>{Object.keys(ag.days).forEach(d=>{if(d>t)rmIt(ag,d,y.it)});addIt(ag,t,y.it)});
   EN.add(y.it);enSave();ADD=false;say("➕ "+lpShort(y.x,y.a)+" · "+itName(y.a,y.p)+" is on today: students can do it (👥)")})}
+// ＋ a tab of the page on the class tab that isn't on today's plan (Roger, 4 Dec 2026, 4ESO A in class: "I should be able to add it here"):
+// a click on it puts it on today's class exactly as ➕ Add a step does (opened for the group, taken off a later day, 👥 for the students)
+export async function addTab(p){await init();const t=today(),a=(window.EL_CATALOG||[]).find(y=>hereIs(y,"")&&secs(y).some(z=>z[0]===p));if(!a)return false;
+  const x=L.find(z=>z.ls.id===a.ls);if(!x)return false;const it=a.id+"#"+p;if(todayItems().some(z=>z.it===it))return true;
+  const b={disabled:false};await addStep({x,a,p,it},b);return todayItems().some(z=>z.it===it)}
 // 🏠 homework for the next class, or taken off again
 function setHw(z,b){const x=z.ls,cur=hwNext(x,D,z.it);return busy(b,async()=>{
   if(cur){await hwWrite(x,{[cur[0]]:null});say("🏠 "+itName(z.a,z.p)+" is no longer homework");return}
