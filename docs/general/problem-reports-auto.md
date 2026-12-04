@@ -90,6 +90,14 @@ In ⚠️ Problem reports the reply has **📨 Send…** (fixed → the ✅ fixe
 you → the message card, the report stays open) and **✏️ Edit first** (opens 💬 Answer with the text). Run `leave` again on the same
 report to change it (`open --all` shows the current one).
 
+## Believe the student first (Roger, 4 Dec 2026)
+
+"Double check what student say, most of the times they are right." Before `leave --status nobug`, reproduce it as the student did: the same page and step, their route, the Chromebook size, **class mode or not** (a class page runs inside `class.html`), signed in (a real-use test against the emulator when it needs sign-in). Look at the screenshot again. The note says what was tried.
+
+## Roger reporting from a student account (Roger, 4 Dec 2026)
+
+When a report's words carry Roger's private code (it is in `/mnt/project-files/private/roger-report-code.txt`, never in the repo), the report is Roger's own, sent from a student account to test: handle it as "FROM ROGER, THE TEACHER" below (fix and merge or ⏸), and answer with `fixed --note` / `leave --status you --note` only, with no `--msg` / `--reply` to the student account.
+
 ## The teacher's own reports (Roger, 13 Nov 2026)
 
 "I need a problem button available for the teacher." Roger has the same ⚠️ Problem button in the bottom bar of the dashboard, the class
