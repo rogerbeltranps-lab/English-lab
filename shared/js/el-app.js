@@ -425,9 +425,20 @@
     if (!on) { clearInterval(slpT); slpT = 0; document.body.style.removeProperty("padding-top"); if (bar) bar.style.top = ""; return; }
     const y = slpTop(); if (bar) bar.style.top = y + "px"; document.body.style.setProperty("padding-top", (y + 58) + "px", "important");
     if (!slpT) slpT = setInterval(slpPlace, 1000); }
+  // the student keeps their place (problem report, 2ESOB, 4 Dec 2026: "when doing full screen the screen moves up to the top"): entering
+  // or leaving the view from far down a step keeps the same question at the same height; from the step's heading it opens at the top
+  function slpMark() {
+    const P = $(".lp-panels>.panel.active"); if (!P) return null;
+    const top = slpTop() + (document.body.classList.contains("elslpfs") ? 58 : 0);
+    const el = $$(".panel-head,.question,h3,h4,p,.card,table,textarea", P).find(x => x.offsetParent && x.getBoundingClientRect().bottom > top + 8);
+    return el && !el.matches(".panel-head") && !el.closest(".panel-head") ? { el, y: el.getBoundingClientRect().top } : null;
+  }
+  let slpKeep = null;
+  function slpBack() { if (!slpKeep) return scrollTo(0, 0); const { el, y } = slpKeep; if (el.isConnected) scrollTo(0, scrollY + el.getBoundingClientRect().top - y); }
   function slpFs(on) {
     const B = document.body, was = B.classList.contains("elslpfs");
     if (on === undefined) on = was;
+    if (on !== was) slpKeep = slpMark();
     if (on && !was) {
       // not on an iPad (Roger, 17 Nov 2026): Safari there leaves a page's full screen on any downward swipe, and this view with it;
       // the view alone already hides the menu, the top bar and the left column, and a swipe never closes it
@@ -441,7 +452,11 @@
     }
     B.classList.toggle("elslpfs", !!on);
     slpDraw(); slpPlace();
-    if (on !== was) scrollTo(0, 0);
+    if (on !== was) {
+      // the browser's own full screen changes the window's size a moment later: back to the same place then too
+      slpBack(); requestAnimationFrame(slpBack); const k = slpKeep, rs = () => { if (slpKeep === k) slpBack(); };
+      addEventListener("resize", rs); setTimeout(() => { window.removeEventListener("resize", rs); if (slpKeep === k) { slpBack(); slpKeep = null; } }, 1000);
+    }
   }
   function slpDraw() {
     if (!FSOK) return;
