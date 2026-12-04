@@ -4,12 +4,18 @@
    EVERY rule that changes a page is inside @media (max-width:640px): a computer or a Chromebook (≥641 px) must look exactly as before,
    pixel for pixel (checked with screenshots before each change). Loaded by el-app.css (@import), so every student page has it; the
    teacher dashboard links it itself.
-   1. Students' tab bar (elPhoneTabs in el-catalog.js): Home · To do · LSn · Practise · Me, on every student page. */
+   1. Students' tab bar (elPhoneTabs in el-catalog.js): Home · To do · LSn · Practise · Me, on every student page.
+      It keeps clear of the screen's round corners (Roger, 4 Dec 2026, iPhone: "El menú de sota queda massa a prop de les cantonades"):
+      at least 18px under the labels and 16px at each side. On the Home Screen app the student pages have no viewport-fit=cover, so
+      iPhone reports a safe area of 0 while the page still reaches the bottom edge: env() alone gave the bar no room at all. With
+      viewport-fit=cover (teacher.html) the iPhone's own safe area is bigger and wins. --elpt-bot is that bottom room; every rule
+      that sits above the bar adds it. */
 .elptabs{display:none}#tptop{display:none}
 @media (max-width:640px){
+  :root{--elpt-bot:max(18px,env(safe-area-inset-bottom,0px));--elpt-l:max(16px,env(safe-area-inset-left,0px));--elpt-r:max(16px,env(safe-area-inset-right,0px))}
   body.elptab .elptabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;margin:0;background:rgba(255,255,255,.97);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #e2e8f0;box-shadow:0 -2px 12px rgba(15,23,42,.06);
-    padding:6px 4px calc(6px + env(safe-area-inset-bottom));font:700 11px/1.15 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    padding:6px var(--elpt-r) var(--elpt-bot) var(--elpt-l);font:700 11px/1.15 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
   body.elptab .elptabs a{flex:1 1 0;min-width:0;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     color:#586174;text-decoration:none;position:relative;-webkit-tap-highlight-color:transparent}
   body.elptab .elptabs .pi{width:54px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;transition:background .15s}
@@ -20,8 +26,8 @@
   body.elptab .elptabs b{position:absolute;top:1px;left:calc(50% + 6px);background:#dc2626;color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:1px 6px;line-height:1.4}
   /* the old bottom bars give way to it */
   body.elptab #bnav,body.elptab .bnav,body.elptab .elbar{display:none!important}
-  body.elptab{padding-bottom:calc(74px + env(safe-area-inset-bottom))!important}
-  body.elptab #el-todo-btn{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+  body.elptab{padding-bottom:calc(74px + var(--elpt-bot))!important}
+  body.elptab #el-todo-btn{bottom:calc(86px + var(--elpt-bot))!important}
   /* iPhone Safari zooms the whole page into a field whose text is smaller than 16 px (Roger's screenshot 3-safari-zooms-on-tap.png) */
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]),select,textarea{font-size:16px!important}
 }
@@ -136,7 +142,7 @@
   body.elapp.ellp .lp-body>.tabs{top:56px!important}
   /* the step's next button ("Mark section as done") is the bar at the bottom */
   body.elapp.ellp .panel.active>.section-next{position:fixed;left:0;right:0;bottom:0;z-index:8500;margin:0!important;border:0!important;border-top:1px solid #e5e7eb!important;
-    border-radius:0!important;background:#fff!important;box-shadow:0 -2px 12px rgba(15,23,42,.06)!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom))!important}
+    border-radius:0!important;background:#fff!important;box-shadow:0 -2px 12px rgba(15,23,42,.06)!important;padding:10px var(--elpt-r) var(--elpt-bot) var(--elpt-l)!important}
   body.elapp.ellp .panel.active>.section-next .actions{margin:0!important}
   body.elapp.ellp .panel.active>.section-next .btn{width:100%;min-height:50px;border-radius:14px;font-size:16px;font-weight:800}
   body.elapp.ellp .panel.active>.section-next .btn[aria-disabled="true"]{opacity:1!important;background:#e2e8f0!important;border-color:#e2e8f0!important;color:#475569!important;box-shadow:none!important}
@@ -149,7 +155,7 @@
   html.el-ca body.elapp.ellp .panel.active>.section-next>.actions>.btn::after{content:"Pas següent ›"}
   body.elapp.ellp .panel.active>.section-next>.actions>.btn.main::after{content:"Finish and continue ›"}
   html.el-ca body.elapp.ellp .panel.active>.section-next>.actions>.btn.main::after{content:"Acaba i continua ›"}
-  body.elapp.ellp{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  body.elapp.ellp{padding-bottom:calc(96px + var(--elpt-bot))!important}
   /* each activity's Check and Redo: touch-sized */
   body.elapp.ellp .panel .actions>.btn{min-height:46px}
   /* the About view (ⓘ): the path, how it works, the study guide, my goal and the other paths; the steps are hidden */
@@ -174,7 +180,7 @@
   body.tph .tiles>a.tile.c2eso,body.tph .tiles>a.tile.c4eso{grid-column:1/-1;min-height:0;padding:14px 16px;gap:6px}
   body.tph #tpmore:not([hidden]){display:block;position:fixed;inset:0;z-index:8990;background:rgba(15,23,42,.42)}
   #tpmore .tpsh{position:absolute;left:0;right:0;bottom:0;max-height:84vh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;background:#f5f7fb;
-    border-radius:22px 22px 0 0;padding:6px 14px calc(86px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(15,23,42,.18);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    border-radius:22px 22px 0 0;padding:6px 14px calc(86px + var(--elpt-bot));box-shadow:0 -10px 30px rgba(15,23,42,.18);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
   #tpmore .tpsh::before{content:"";display:block;width:40px;height:5px;border-radius:99px;background:#cbd5e1;margin:4px auto 6px}
   #tpmore .tph{font-size:20px;font-weight:800;color:#0f172a;margin:2px 4px 4px}
   #tpmore h2{margin:14px 4px 6px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#586174;text-transform:uppercase}
@@ -219,7 +225,7 @@
    card, so the phone hides them; while class mode is on or the student-view list is open, the box shows above the tab bar. */
 @media (max-width:640px){
   body.tph #fsctl:not(.on):not(:has(.svpop)):not(:has(.fsbtn.on)){display:none}
-  body.tph #fsctl{top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  body.tph #fsctl{top:auto;bottom:calc(74px + var(--elpt-bot))}
   body.tph .tshell,body.tph .dhead{padding-top:28px!important}   /* a little room under Safari's blurred top edge */
 }
 /* 9b. The side-by-side board's "Full screen" on a phone (Roger, 8 Nov 2026: Safari on an iPhone has no full screen for pages): a focus
@@ -454,9 +460,9 @@
   body.tph{padding-top:calc(16px + env(safe-area-inset-top,0px))}
   html:has(body.tph){background:#f8fafc}
   body.tph #tptop{display:block;position:fixed;top:0;left:0;right:0;height:max(20px,env(safe-area-inset-top,0px));background:#f8fafc;z-index:8999;pointer-events:none}
-  body.elptab .elptabs[aria-label="Dashboard menu"]{border-top:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
-  body.tph #fsctl{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-  body.tph #tpmore .tpsh{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body.elptab .elptabs[aria-label="Dashboard menu"]{border-top:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff;padding-left:var(--elpt-l);padding-right:var(--elpt-r)}
+  body.tph #fsctl{bottom:calc(84px + var(--elpt-bot))}
+  body.tph #tpmore .tpsh{padding-bottom:calc(96px + var(--elpt-bot))}
   /* 🔓 Learning paths open: cards */
   body.tph table.lpo,body.tph table.lpo tbody{display:block;width:auto}
   body.tph table.lpo tr:first-child{display:none}
