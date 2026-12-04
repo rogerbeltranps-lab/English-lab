@@ -748,7 +748,7 @@ function homeHtml(lss,ls,info){
   // 📊 My marks is in the left menu, right under My dashboard, on every page (Roger, 7 Nov 2026), not a card here any more
   const tiles=tile("#todo","✅",t("Per fer","To do"),ntd?t(`${nAct(ntd)} per acabar`,`${nAct(ntd)} to finish`):t("Ho tens tot fet","All done"),ntd||"","")
     +tile("#homework","📝",t("Deures","Homework"),hwOpen.length?t("Per al ","For ")+when(hwOpen[0].x.date):t("No tens deures","No homework"),hwOpen.length||"","hw")
-    +(attList().length?tile("#classes",`<img class="clsface" src="${attImg(attFace(attList()[0]))}" alt="">`,t("Les meves classes","My classes"),t("Aquesta setmana i la passada","This week and last week"),"",""):"")
+    +tile("#classes",`<img class="clsface" src="${clsFace()}" alt="">`,t("Les meves classes","My classes"),t("Aquesta setmana i la passada","This week and last week"),"","")
     ;
   // no Learning Situations tile on the home: the LSs, Books and Grammar and vocabulary are in the left menu (Roger, 7 Nov 2026: "I dont want this here")
   // no Help tile on the home: Help is already in the side menu and the phone bar (Roger, 7 Nov 2026: "we dont need this here")
@@ -2814,7 +2814,9 @@ const attFace=r=>{if(!r||r.s==="abs")return "sad";let k=r.s==="late"?1:r.p==null
 const attMon=d=>{const x=new Date(d+"T12:00:00");return ELWeek.add(d,-((x.getDay()+6)%7))};
 const attList=()=>{const c=(D.att||{}).c||{},from=ELWeek.add(attMon(ELWeek.today()),-7);   // this week and last week
   return Object.entries(c).map(([id,r])=>Object.assign({id},r)).filter(r=>r&&r.d&&r.d>=from&&r.d<=ELWeek.today()).sort((a,b)=>b.t-a.t)};
-const clsChip=()=>{const L=attList();return L.length?`<a class="vy-chip cls" href="#classes"><img class="clsface" src="${attImg(attFace(L[0]))}" alt=""> ${t("Les meves classes","My classes")}</a>`:""};
+// always on the board, even before the first class is copied (Roger, 4 Dec 2026: "No veig l'agenda amb la mascota"): no class yet → the normal face
+const clsFace=()=>{const L=attList();return attImg(L.length?attFace(L[0]):"normal")};
+const clsChip=()=>`<a class="vy-chip cls" href="#classes"><img class="clsface" src="${clsFace()}" alt=""> ${t("Les meves classes","My classes")}</a>`;
 function attSay(r){const f=attFace(r),lv=r.l>=2?" "+t(`Vas sortir de la pàgina de la classe ${r.l} vegades.`,`You left the class page ${r.l} times.`):"";
   if(r.s==="abs")return t("No vas ser a aquesta classe. Mira què vam fer i fes-ho a casa.","You weren't in this class. Look at what we did and do it at home.");
   if(r.s==="late")return t("Vas arribar tard a la classe.","You arrived late to the class.")+lv;
