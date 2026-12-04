@@ -62,7 +62,8 @@
   // 🤏 Almost there (Roger, 29 Nov 2026: "no posis allò del 4,7 que arriba al 5, ja que això no és oficial sinó una decisió personal"), and
   // not the ones for new activities (tpl) until those activities exist.
   root.EL_INC_PLAN_NAME = { cur: ['Pla de suport individualitzat (PI) curricular', 'Individual support plan (PI): curricular'],
-    met: ['Pla de suport individualitzat (PI) metodològic', 'Individual support plan (PI): methodological'], nou: ['Alumne/a nouvingut/da (aula d’acollida)', 'Newcomer (welcome class)'] };
+    met: ['Pla de suport individualitzat (PI) metodològic', 'Individual support plan (PI): methodological'],
+    cm: ['Pla de suport individualitzat (PI) curricular i metodològic', 'Individual support plan (PI): curricular and methodological'], nou: ['Alumne/a nouvingut/da (aula d’acollida)', 'Newcomer (welcome class)'] };
   root.EL_INC_SHOW = {
     four: ['Avaluació centrada en les quatre habilitats comunicatives: comprensió oral, expressió oral, comprensió escrita i expressió escrita', 'Assessment focused on the four communicative skills: listening, speaking, reading and writing'],
     lvl: ['Criteris d’avaluació adaptats al seu nivell', 'Assessment criteria adapted to their level'],
@@ -83,6 +84,11 @@
   // the adaptations some profiles bring: {four: true, …, lvl: "s"} (a curricular plan starts at the course's Starter criteria)
   root.elIncFrom = (profiles, map) => { const M = root.elIncMap(map), o = {}; (profiles || []).forEach(p => (M[p] || []).forEach(k => { o[k] = true; }));
     if ((profiles || []).includes('cur')) o.lvl = 's'; return o; };
+  // PSI curricular + PSI metodològic ticked together read as ONE plan, 'cm' (Roger, 2 Dec 2026: "quan és metodològic i curricular s'hauria
+  // d'indicar més que deixar per entès que si no hi ha res és les dos coses"): both are ticked, never left implied by an empty Plan.
+  root.EL_INC_BOTH = ['PSI curricular + metodològic', 'Curricular and methodological plan: assessed with the plan’s own criteria, and other ways of working'];
+  root.elIncPlanKeys = profiles => { const pl = (profiles || []).filter(k => (root.EL_INC_PROFILES.find(p => p[0] === k) || [])[1] === 'plan');
+    return pl.includes('cur') && pl.includes('met') ? ['cm'].concat(pl.filter(k => k !== 'cur' && k !== 'met')) : pl; };
   // tidy: only known switches that are on (what is saved in roster/{email}.inc); null when nothing is on
   root.elIncClean = inc => { const o = {}; KEYS.forEach(k => { if (k === 'lvl') { if (inc && root.EL_INC_LVL.some(l => l[0] && l[0] === inc.lvl)) o.lvl = inc.lvl; } else if (inc && inc[k]) o[k] = true; });
     return Object.keys(o).length ? o : null; };

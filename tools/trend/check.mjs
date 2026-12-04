@@ -17,5 +17,7 @@ want('half NA, half AS', [P(4, 1, REF), P(4, 1, REF), P(6, 1, REF), P(6, 1, REF)
 want('first evidence keeps the plain average', [P(4, 1, REF), P(10, 1, REF)], 'AN', r => r.first && !r.by);
 want('a grammar or vocabulary topic keeps the average', [P(4, 1, REF), P(10, 1, REF), P(10, 1, REF)], 'AN', r => !r.by, { mean: true });
 want('all the same level', [P(8, 1, REF), P(8, 1, REF), P(8, 1, REF)], 'AN', r => r.mark === 8);
+// 🔤 Vocabulary and 🧩 Grammar are two internal competences: each needs its four indicators in English and in Catalan
+for (const k of ['V', 'G']) { const I = (window.EL_TREND_LINES || {})[k]; for (const l of ['NA', 'AS', 'AN', 'AE']) for (const f of ['ind', 'indCa']) if (!I || !I[f] || !String(I[f][l] || '').trim()) bad.push(`EL_TREND_LINES.${k}.${f}.${l} is missing`) }
 if (bad.length) { console.error('FAILED\n' + bad.join('\n')); process.exit(1) }
-console.log('OK: the level that holds most of the weight wins (8 cases).');
+console.log('OK: the level that holds most of the weight wins (8 cases); vocabulary and grammar have their four indicators in both languages.');
