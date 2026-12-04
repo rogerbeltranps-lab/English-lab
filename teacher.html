@@ -103,6 +103,7 @@ body.monfoc{max-width:none!important}body.monfoc .tshell{grid-template-columns:m
 .mcol h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:1.15rem;color:#0f172a}.mcol h2 b{font-size:1.7rem}.mcol.in h2 b{color:#166534}.mcol.left h2 b{color:#b91c1c}.mcol.nh h2 b{color:#64748b}
 .mcol ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.mcol.left ul,.mcol.nh ul{grid-template-columns:1fr}
 .mt{border-radius:10px;padding:7px 10px;line-height:1.25;min-width:0}.mt b{display:block;font-size:16px;overflow-wrap:anywhere}.mt small{display:block;font-size:12.5px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpct{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;color:#fff;font-size:12px;font-weight:800;vertical-align:2px}.attt .atpct{display:block;font-size:10.5px;font-weight:700;line-height:1}
 .mt.ok{background:#dcfce7;color:#14532d}.mt.ok.warn{background:#fef3c7;color:#78350f}.mt.ok.dim{opacity:.6}.mt.bad{background:#fee2e2;color:#7f1d1d}.mt.bad small{color:#991b1b;white-space:normal}.mt.no{background:#f1f5f9;color:#334155}
 .mempty{color:#64748b;margin:4px 2px}
 @media(orientation:portrait) and (min-width:641px){.mcols{grid-template-columns:1fr 1fr;grid-template-areas:"left nh" "in in"}}
@@ -1646,7 +1647,7 @@ function fsDraw(){const n=document.getElementById("fsctl");if(!n)return;const g=
   const box=(w.active||!!cmOf(g.id))&&!FSWL.hide;n.className=box?"on":"";fsPad(n);
   // 🙋 attendance of this class (el-attend.js): who has no beat is "not here" until it is saved, then "absent"; out = only who left
   const aS=w.active&&!DEMO?attClass(g.id,elTT(g.id),ef,w):0;FSW.att={g:g.id,start:aS,w};const aR=aS?attWatch(attApi(),g.id,aS,fsDraw):undefined;
-  if(aS)attLate(attApi(),g.id,aS,w);const av=aS?attView(w,aR,false):undefined;
+  const cp=w.active?elConnSample(g.id,w):null;FSW.conn={g:g.id,pct:cp||{}};if(aS)attLate(attApi(),g.id,aS,w,fsRoster(g.id),cp);const av=aS?attView(w,aR,false):undefined;
   // one short line of counts, the names only when a count is tapped (Roger, 10 Nov 2026: "this was too big and I couldn't see the screen";
   // elWhoLine in el-catalog.js): nothing pops up by itself any more, so leaving and coming back no longer puts a name on the screen
   const wl=w.active?elWhoLine(w,{open:FSWL.open,av,why:fsWhy,hm:fsHm}):null;
@@ -2019,14 +2020,14 @@ function attLoad(gid,force){if(!force&&ATT.g===gid&&(ATT.list||ATT.busy))return;
     e=>{console.warn("attendance",e);if(ATT.g===gid){ATT.err=e.code||e.message||String(e);ATT.list=[]}}).then(()=>{ATT.busy=false;if(["att","roster","one"].includes(S.place)&&S.g===gid)render()})}
 const attSt=(r,e)=>(r.late||{})[e]?"late":(r.absent||{})[e]?"abs":"ok";
 function attPage(grp){attLoad(grp.id);
-  const head=`<div class="bar"><button class="g" data-do="attre">🔄 Update</button> <span class="muted">Saved from the class panel at the start of each class (🙋 Save attendance). Tap a cell to change it: ✓ here → ✗ absent → ⏰ late.</span></div>`;
+  const head=`<div class="bar"><button class="g" data-do="attre">🔄 Update</button> <span class="muted">Taken by itself 10 minutes into each class from who is connected (or with 🙋 Save attendance on the class panel). The % under a mark is the time that student was connected in the class. Tap a cell to change it: ✓ here → ✗ absent → ⏰ late.</span></div>`;
   if(!ATT.list)return head+`<div class="box"><p class="muted">Loading the register…</p></div>`;
   const L=ATT.list,who=new Map(fsRoster(grp.id).map(r=>[r.e,r.name]));
   L.forEach(r=>{Object.entries(r.absent||{}).forEach(([e,n])=>{if(!who.has(e))who.set(e,n)});Object.keys(r.late||{}).forEach(e=>{if(!who.has(e))who.set(e,(r.names||{})[e]||e.split("@")[0])})});
   const rows=[...who].sort((a,b)=>a[1].localeCompare(b[1]));
-  if(!L.length)return head+`<div class="box"><p>${ATT.err?"⚠️ Could not read the register: "+esc(ATT.err):"No attendance saved for "+esc(grp.name)+" yet."}</p><p class="muted">During a class, the panel at the top right lists who is not here with <b>🙋 Save attendance</b>. Students who connect later are marked late by themselves.</p></div>`;
+  if(!L.length)return head+`<div class="box"><p>${ATT.err?"⚠️ Could not read the register: "+esc(ATT.err):"No attendance saved for "+esc(grp.name)+" yet."}</p><p class="muted">In class mode, attendance is taken by itself 10 minutes into the class from who is connected (or with <b>🙋 Save attendance</b> on the panel at the top right). Students who connect later are marked late by themselves.</p></div>`;
   const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],th=r=>{const d=new Date(r.start);return `<th title="${esc(r.day)} ${attHm(r.start)}">${DN[d.getDay()]}<br>${d.getDate()}/${d.getMonth()+1}<br><small>${attHm(r.start)}</small></th>`};
-  const cell=(r,e)=>{const s=attSt(r,e),t=s==="late"?"⏰ "+attHm(r.late[e]):s==="abs"?"✗":"✓";return `<td class="at-${s}"><button type="button" data-do="attcell" data-id="${esc(r.id)}" data-e="${esc(e)}" title="${s==="ok"?"Here":s==="abs"?"Absent":"Late"}: tap to change">${t}</button></td>`};
+  const cell=(r,e)=>{const s=attSt(r,e),t=s==="late"?"⏰ "+attHm(r.late[e]):s==="abs"?"✗":"✓",c=s!=="abs"&&r.conn&&r.conn[e]!=null?r.conn[e]:null;return `<td class="at-${s}"><button type="button" data-do="attcell" data-id="${esc(r.id)}" data-e="${esc(e)}" title="${s==="ok"?"Here":s==="abs"?"Absent":"Late"}${c!=null?` · connected ${c} % of the class`:""}: tap to change">${t}${c!=null?`<small class="atpct" style="color:${elPctCol(c)}">${c} %</small>`:""}</button></td>`};
   const tot=e=>{const a=L.filter(r=>attSt(r,e)==="abs").length,l=L.filter(r=>attSt(r,e)==="late").length;return `<td class="att-tot">${a?`<b class="at-a">✗ ${a}</b>`:""}${a&&l?" · ":""}${l?`<b class="at-l">⏰ ${l}</b>`:""}${a||l?"":`<span class="muted">—</span>`}</td>`};
   return head+`<div class="box"><div class="wrap attw"><table class="attt"><tr><th class="stu">Student</th><th>Total</th>${L.map(th).join("")}</tr>`
     +rows.map(([e,n])=>`<tr><td class="stu">${esc(n)}</td>${tot(e)}${L.map(r=>cell(r,e)).join("")}</tr>`).join("")
@@ -3976,10 +3977,10 @@ const monG=()=>{const ids=GR.map(g=>g.id);if(!S.mon.auto&&ids.includes(S.mon.g))
   return (cm&&cm.id)||(ids.includes(now)?now:null)||(ids.includes(S.mon.g)?S.mon.g:null)||(GR.find(g=>g.id===LAST.g)||GR[0]||{}).id};
 const monWhy=y=>y.why==="full"?"out of full screen"+(y.left&&y.left.at?" · "+fsHm(y.left.at):""):y.why==="closed"?"screen closed / other window · "+fsHm(y.seen):"lost connection · "+fsHm(y.seen);
 function monData(g){const ef=fsEff(g.id),ro=fsRoster(g.id),w=FSW.g===g.id?elClassRoll(Object.assign({},FSW.x,{fs:ef}),FSW.list,FSW.here,ro):{active:false};
-  if(w.active){visUnwatch();const {gone,never}=elWhoLeft(w),cm=cmOf(g.id);
+  if(w.active){visUnwatch();const {gone,never}=elWhoLeft(w),cm=cmOf(g.id),cp=FSW.conn&&FSW.conn.g===g.id?FSW.conn.pct:{},cpOf=e=>cp[e]!=null?cp[e]:null;
     return {src:"class",what:w.game?"🎮 Class game"+(w.title?": "+w.title:""):cm?"🎓 Class mode":"⛶ Full screen",since:w.t0+60e3,n:w.n,
-      inn:w.inn.map(y=>({name:y.name,note:y.left?"↩ came back"+((y.left.n||0)>1?" · left "+y.left.n+"×":"")+(y.left.at?" · "+fsHm(y.left.at):""):"",warn:!!y.left})),
-      left:gone.map(y=>({name:y.name,note:monWhy(y)})),nh:never.map(y=>({name:y.name}))}}
+      inn:w.inn.map(y=>({name:y.name,pct:cpOf(y.e),note:y.left?"↩ came back"+((y.left.n||0)>1?" · left "+y.left.n+"×":"")+(y.left.at?" · "+fsHm(y.left.at):""):"",warn:!!y.left})),
+      left:gone.map(y=>({name:y.name,pct:cpOf(y.e),note:monWhy(y)})),nh:never.map(y=>({name:y.name}))}}
   visWatch();const now=Date.now(),slot=elSlotNow(elTT(g.id)),d0=new Date();d0.setHours(0,0,0,0);const from=slot?slot.start:d0.getTime();
   const live=VIS.live||[],P=S.P||{},mail=x=>(x.email||((P[x.uid]||{}).email)||((P[x.uid]||{}).rid)||"").toLowerCase();
   const tester=new Set(Object.values(P).filter(s=>s.tester).map(s=>(s.email||s.rid||"").toLowerCase()));
@@ -3995,12 +3996,12 @@ function monData(g){const ef=fsEff(g.id),ro=fsRoster(g.id),w=FSW.g===g.id?elClas
   return {src:"web",what:slot?"🌐 On the website, this class":"🌐 On the website today",since:from,n:who.size,inn,left,nh,loading:!VIS.live,err:VIS.err&&!live.length}}
 function monPage(){const g=GR.find(x=>x.id===monG());if(!g)return `<div class="box"><p class="muted">No groups yet.</p></div>`;
   const D=monData(g),az=(a,b)=>a.name.localeCompare(b.name,"ca");if(D.src==="class"){D.inn.sort(az);D.nh.sort(az)}else{D.inn.sort(az);D.nh.sort(az)}
-  const tile=(o,c)=>`<li class="mt ${c}${o.warn?" warn":""}${o.dim?" dim":""}"><b>${esc(o.name)}</b>${o.note?`<small>${esc(o.note)}</small>`:""}</li>`;
+  const tile=(o,c)=>`<li class="mt ${c}${o.warn?" warn":""}${o.dim?" dim":""}"><b>${esc(o.name)}${o.pct!=null?` <span class="mpct" style="background:${elPctCol(o.pct)}" title="Connected ${o.pct} % of the class so far">${o.pct} %</span>`:""}</b>${o.note?`<small>${esc(o.note)}</small>`:""}</li>`;
   const col=(k,ic,lb,arr,c,empty)=>`<section class="mcol ${k}"><h2><span>${ic} ${lb}</span><b>${arr.length}</b></h2>${arr.length?`<ul>${arr.map(o=>tile(o,c)).join("")}</ul>`:`<p class="mempty">${empty}</p>`}</section>`;
   const clock=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"});
   return `<div class="mon"><div class="mbar"><div class="mgs">${GR.map(x=>`<button type="button" class="chip ${x.id===g.id?"on":""}" data-do="monpick" data-g="${x.id}">${esc(x.name)}</button>`).join("")}<button type="button" class="chip ${S.mon.auto?"on":""}" data-do="monauto" title="Show the group in class mode or in class now, and change by itself when the next class starts">🔄 Follow my class</button></div>
     <span class="mclock">🕒 ${clock}</span><button type="button" class="mx" data-do="monexit" title="Back to the dashboard">✕ Exit</button></div>
-    <div class="mhead"><h1>👀 ${esc(g.name)} <span class="mtot"><b>${D.inn.length}</b> / ${D.n} in</span></h1><p>${esc(D.what)} · since ${fsHm(D.since)} · updates by itself</p></div>`
+    <div class="mhead"><h1>👀 ${esc(g.name)} <span class="mtot"><b>${D.inn.length}</b> / ${D.n} in</span></h1><p>${esc(D.what)} · since ${fsHm(D.since)} · updates by itself${D.src==="class"?" · % = time connected in this class":""}</p></div>`
     +(D.loading?`<p class="muted">Loading who is on the website…</p>`:D.err?`<p class="muted">Could not read who is online. Reload the page and try again.</p>`:"")
     +`<div class="mcols">${col("in","🟢","In",D.inn,"ok",D.src==="class"?"Nobody is in yet: they tap their screen to go full screen.":"Nobody of this group is on the website now.")}${col("left","🔴","Left",D.left,"bad","Nobody has left. 👍")}${col("nh","⚪","Not in",D.nh,"no","Everybody is here.")}</div></div>`}
 function monDraw(){if(S.g!=="mon"||!S.D)return;const m=$("#main");if(!m)return;const y=scrollY;m.innerHTML=monPage();if(y)scrollTo(0,y)}

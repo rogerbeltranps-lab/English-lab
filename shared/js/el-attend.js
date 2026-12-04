@@ -33,7 +33,7 @@ export function attView(w,rec,small){const nh=notHere(w);
   const abs=Object.entries(rec&&rec.absent||{}),late=Object.entries(rec&&rec.late||{});
   const bs="border:1px solid #1e293b;border-radius:999px;padding:3px 12px;cursor:pointer;font:700 13px system-ui,sans-serif;";
   if(rec&&!OPEN.on){
-    return {n:abs.length,label:"absent",html:'<div style="margin-top:6px;color:#334155">🙋 <b>Attendance saved</b> '+hm(rec.start)+(abs.length?' · <b style="color:#b91c1c">Absent ('+abs.length+'):</b> '+abs.map(([,n])=>E(n)).sort().join(", "):" · everybody here")
+    return {n:abs.length,label:"absent",html:'<div style="margin-top:6px;color:#334155">🙋 <b>Attendance '+(rec.auto?"taken by itself":"saved")+'</b> '+hm(rec.start)+(abs.length?' · <b style="color:#b91c1c">Absent ('+abs.length+'):</b> '+abs.map(([,n])=>E(n)).sort().join(", "):" · everybody here")
       +(late.length?' · <b style="color:#c2410c">⏰ Late:</b> '+late.map(([e,t])=>E((rec.names||{})[e]||e.split("@")[0])+" "+hm(t)).join(", "):"")
       +(small?"":' <button type="button" data-att="edit" style="'+bs+'background:#fff;color:#1e293b;padding:1px 9px;font-size:12px">✎ Change</button>')+'</div>'};}
   // not saved yet (or being changed): everybody with no beat in this class, each one a chip to untick (here after all)
@@ -42,6 +42,7 @@ export function attView(w,rec,small){const nh=notHere(w);
   const nAbs=list.filter(y=>!SEL.has(y.e)).length;
   return {n:nh.length,label:"not here",html:'<div style="margin-top:8px;padding:8px 10px;border:2px dashed #94a3b8;border-radius:12px;background:#f8fafc;color:#1e293b">'
     +'<div style="font-weight:700">🙋 Attendance'+(list.length?' · not here ('+list.length+')':' · everybody is connected')+'</div>'
+    +(rec?"":'<div style="font-size:12px;color:#64748b">🤖 Saved by itself '+Math.round(ATT_AUTO/60e3)+' minutes into the class, from who is connected.</div>')
     +(list.length?'<div style="margin:4px 0;font-size:12px;color:#64748b">Tap a name if that student is here (no device, a broken Chromebook…).</div><div>'+chips+'</div>':"")
     +'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-att="save" style="'+bs+'background:#1e293b;color:#fff">✓ Save attendance'+(nAbs?': '+nAbs+' absent':': everybody here')+'</button>'
     +(OPEN.on&&rec?'<button type="button" data-att="cancel" style="'+bs+'background:#fff;color:#1e293b">Cancel</button>':"")+'</div></div>'}}
@@ -59,9 +60,29 @@ export async function attClick(b,api,gid,start,w,roster){const k=b.dataset.att;i
     catch(e){console.warn("attendance",e);b.disabled=false;alert("Attendance not saved: "+(e.code||e.message||e))}
     return true}
   return false}
+// 🤖 Taken by itself (Roger, 4 Dec 2026: "attendence should be taken automaticall from the coneections"): when the class has no saved
+// attendance yet, ATT_AUTO after the later of the class start and the start of class mode (or at once when everybody is connected),
+// whichever teacher page shows the panel saves it: who has never connected in this class is absent (the same list ✓ Save attendance
+// would save; a student who connects later turns late by itself, below). ✎ Change and the register's cells still correct it by hand
+// (no device, a broken Chromebook…). Saved once per class: never again over a saved or changed register. 1 write per class.
+export const ATT_AUTO=10*60e3;
+const auto=new Set();let autoT=0;
+function attAuto(api,gid,start,w,roster){const key=attId(gid,start);
+  if(L.key!==key||L.rec!==null||OPEN.on||auto.has(key))return;   // only once the class's document is known not to exist
+  const due=Math.max(start,w&&w.t0?w.t0+60e3:0)+ATT_AUTO,nh=notHere(w);
+  if(nh.length&&Date.now()<due){if(!autoT)autoT=setTimeout(()=>{autoT=0;L.subs.forEach(f=>f(L.rec))},due-Date.now()+1e3);return}
+  auto.add(key);const abs={},names={};nh.forEach(y=>{abs[y.e]=y.name});(roster||[]).forEach(r=>{names[r.e]=r.name});
+  api.setDoc(api.doc(api.db,"attendance",key),{group:gid,day:ymd(start),start,absent:abs,late:{},names,n:(roster||[]).length||w.n||0,at:Date.now(),auto:true},{merge:true})
+    .catch(e=>{auto.delete(key);console.warn("attendance",e)})}
 // a student saved as absent who connects later is late (the time they arrived): written once by whichever teacher page sees it first
 const done=new Set();
-export function attLate(api,gid,start,w){const rec=L.rec;if(!rec||!rec.absent||!gid||!start)return;
+// ⏱ the % of the class each student was connected (elConnSample, el-catalog.js) goes into the class's document every 5 minutes, once the
+// attendance is saved: conn = {email: %}. The register shows it under each ✓ / ⏰.
+let connAt=0;
+function attConn(api,gid,start,pct){if(!pct||!L.rec||L.key!==attId(gid,start)||Date.now()-connAt<5*60e3||!Object.keys(pct).length)return;connAt=Date.now();
+  api.setDoc(api.doc(api.db,"attendance",attId(gid,start)),{conn:pct},{merge:true}).catch(e=>{connAt=0;console.warn("attendance",e)})}
+export function attLate(api,gid,start,w,roster,pct){if(gid&&start&&w&&w.active){attAuto(api,gid,start,w,roster);attConn(api,gid,start,pct)}
+  const rec=L.rec;if(!rec||!rec.absent||!gid||!start)return;
   const seen=new Map([...(w.inn||[]),...(w.out||[]).filter(y=>y.why!=="never")].map(y=>[y.e,y]));
   Object.keys(rec.absent).forEach(e=>{const y=seen.get(e),k=attId(gid,start)+e;if(!y||done.has(k)||(rec.late||{})[e])return;done.add(k);
     const t=y.seen||Date.now();
