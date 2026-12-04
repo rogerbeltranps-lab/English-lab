@@ -32,6 +32,56 @@
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]),select,textarea{font-size:16px!important}
 }
 
+/* 1b. Me, the students' account sheet (el-cloud.js pmeShow; Roger, 4 Dec 2026, iPhone, circling the account card at the end of the page:
+   "What I cercled should be in the bar menu or in a section in a way that makes sense, organize the bottom bar and the icons like the best
+   similar webs or apwebs for phones do"). The five tabs stay (the big apps keep at most five); the card's name, ⚡ mascot, 📓, ⚠️, 💡, 🌙,
+   📬 (and, in the 👁 student view, the teacher's 🔔) move into Me, a sheet that slides up over the page like the profile tab of those apps.
+   The Me tab carries the 📬 red number. The bar stays on the page with no size, its buttons there for the sheet to press; the teacher's
+   🔔 panel still opens from it. html.el-pme is set only once the sheet exists, so a page without it keeps the card. ⇄ and ✕ of the
+   student view stay in the red tag at the top. */
+#elpme{display:none}
+@media (max-width:640px){
+  html.el-pme body.elptab #el-cloud-bar{position:static!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;height:0;min-height:0;overflow:visible}
+  html.el-pme body.elptab #el-cloud-bar>:not(#el-bell),html.el-pme body.elptab #el-cloud-bar #el-bell>button{display:none!important}
+  html.el-pme body.elptab #el-cloud-bar-space{display:none!important}
+  html.el-pme-open :is(#el-todo-btn,#el-qnbtn,#el-qn,.eldict-fab){display:none!important}
+  html.el-pme-open,html.el-pme-open body{overflow:hidden}
+  /* the 📬 and 🔔 panels open above the tab bar, the whole width */
+  html.el-pme body.elptab #el-npanel,html.el-pme body.elptab #el-bell>[role=dialog]{left:10px!important;right:10px!important;width:auto!important;bottom:calc(82px + var(--elpt-bot))!important;max-height:min(64vh,calc(100vh - 170px))!important}
+  #elpme:not([hidden]){display:block;position:fixed;inset:0;z-index:8990;background:rgba(15,23,42,.42);animation:elpme-f .18s ease-out}
+  #elpme .pmesh{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;background:#f5f7fb;color:#0f172a;
+    border-radius:22px 22px 0 0;padding:6px 14px calc(86px + var(--elpt-bot));box-shadow:0 -10px 30px rgba(15,23,42,.18);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    animation:elpme-u .22s cubic-bezier(.2,.8,.2,1)}
+  #elpme .pmesh::before{content:"";display:block;width:40px;height:5px;border-radius:99px;background:#cbd5e1;margin:4px auto 4px}
+  @keyframes elpme-u{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}@keyframes elpme-f{from{background:rgba(15,23,42,0)}}
+  @media (prefers-reduced-motion:reduce){#elpme:not([hidden]),#elpme .pmesh{animation:none}}
+  /* who I am: the name and group · level on the left, the mascot with its ⚡ streak (a tap: 🧠 Flashcards) and ✕ on the right */
+  #elpme .pmeh{display:flex;align-items:center;gap:10px;margin:6px 2px 12px;min-height:64px}
+  #elpme .pmeid{flex:1;min-width:0}
+  #elpme .pmeid b{display:block;font-size:20px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+  #elpme .pmeid small{display:block;margin-top:2px;color:#586174;font-size:13.5px;font-weight:600}
+  #elpme .pmemz .elcb-mz{display:flex;flex-direction:column;align-items:center;text-decoration:none;width:62px}
+  #elpme .pmemz .elmz-img{width:56px!important;height:56px!important}
+  #elpme .pmemz .elmz-badge{position:relative;left:auto;right:auto;bottom:auto;order:2;margin-top:-4px;font-size:14px;z-index:1}
+  #elpme .pmex{flex:none;align-self:flex-start;width:36px;height:36px;border:0;border-radius:50%;background:#e2e8f0;color:#334155;font:700 16px/1 system-ui,sans-serif;cursor:pointer}
+  #elpme h2{margin:16px 4px 6px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#586174;text-transform:uppercase}
+  #elpme .pmel{background:#fff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden}
+  #elpme .pmel a{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 14px;box-sizing:border-box;border-top:1px solid #eef1f5;color:#0f172a;
+    text-decoration:none;font-size:15.5px;font-weight:650;-webkit-tap-highlight-color:transparent}
+  #elpme .pmel>a:first-child{border-top:0}
+  #elpme .pmel a:active{background:#f1f5f9}
+  #elpme .pmel i{font-style:normal;font-size:20px;width:26px;text-align:center;flex:none}
+  #elpme .pmel span{flex:1;min-width:0}
+  #elpme .pmel small{display:block;color:#586174;font-size:12.5px;font-weight:500;margin:1px 0 0}
+  #elpme .pmel a[href]:not([data-pk])::after{content:"";width:8px;height:8px;border-right:2px solid #94a3b8;border-top:2px solid #94a3b8;transform:rotate(45deg);margin-right:4px;flex:none}
+  #elpme b.pmen{flex:none;min-width:22px;padding:1px 7px;border-radius:999px;background:#dc2626;color:#fff;font:700 12.5px/20px system-ui,sans-serif;text-align:center;box-sizing:border-box}
+  /* 🌙 Dark mode is a switch, as in a phone's settings */
+  #elpme .pmel span.pmesw{flex:none;position:relative;width:46px;height:28px;border-radius:999px;background:#cbd5e1;transition:background .15s}
+  #elpme .pmesw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:left .15s}
+  #elpme .pmesw.on{background:#2443ad}#elpme .pmesw.on::after{left:21px}
+  #elpme .pmets{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px;border-top:1px solid #eef1f5}#elpme .pmets select{font-size:16px;max-width:100%}
+}
+
 /* 2. Practise and Games: two halves of one tab (a switch at the top of both pages) */
 .elpseg{display:none}
 @media (max-width:640px){
