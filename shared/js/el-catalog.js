@@ -926,6 +926,7 @@ window.EL_TMENU=[
   "lab:Tools",
   ["tt","🗓","Timetable",{p:"tt"},"Your classes with each group, days off"],
   ["online","🟢","Online",{g:"online"},"Who is on English Lab now, and the history of visits: when, for how long, which pages"],
+  ["mon","👀","Monitor",{g:"mon"},"One group on the whole screen, live: who is in, who left and who is not in. Made for an iPad on your desk"],
   ["mt","🛠","Maintenance",{do:"mtdlg"},"Close the site to students for a while: they see a maintenance message with worksheets to print"],
   ["how","🎬","How it works",{g:"how"},"Guides for teachers and students"],
   "tn"
