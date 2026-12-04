@@ -68,13 +68,18 @@ window.elDailyOf=function(ls,p){const g=(window.EL_GRADING||{})[ls];if(!g||!g.bl
 // to AE"; "feedback will have NA to AE and students will have 2 weeks to turn in, after that they will have a NA"; "Go apply and merge").
 // teams/{group}.formative = {t2: "levels", from: "2026-11-30"}: in that term, a tab done in class or set as homework on or after `from`
 // counts its LEVEL, never "done": a hand-in its level from Beltran or Roig (results/{activity}.levels[step]), an auto-checked step the
-// level of its latest score, recall its first try; NA 2.5 · AS 5 · AN 7.5 · AE 10 (EL_DEGREE_MARK). Students have 14 days from that class
+// level of its credit by tries (elCredOf below; before 30 Nov 2026 checks: its latest score), recall its first try; NA 4 · AS 6 · AN 8 · AE 10 (EL_DEGREE_MARK; Roger, 29 Nov 2026). Students have 14 days from that class
 // (or homework) day to hand it in, school holidays not counted (EL_TIMETABLE.off); ↺ Redo gives a week from the day it was sent back.
 // After the deadline a tab not handed in, or handed in late, is NA · not handed in (0). Tabs from before `from` keep the term 1 rule.
 window.EL_LV_FROM="2026-11-30";
 window.EL_LV_DAYS=14;
 // a % out of 10 → its degree, as the indicators count: fewer than half NA, half AS, 7 in 10 AN, 9 in 10 AE
 window.elPctLevel=p=>p==null||isNaN(p)?null:p>=9?"AE":p>=7?"AN":p>=5?"AS":"NA";
+// the score an auto-checked step's LEVEL counts (Roger, 30 Nov 2026, "go ahead with 1"): each question right at its first check 1,
+// right after one wrong try ½, right only after two wrong tries (the answer shown) or still wrong 0. The engines keep it in state.cr[step]
+// beside state.last / state.tries, which stay as they were: the first try and the latest score are Roger's statistics, never the level.
+// A step checked before this existed has no state.cr until tools/levels/credit.mjs works it out (on Roger's "apply").
+window.elCredOf=(st,k)=>{const c=st&&st.cr&&st.cr[k];return c&&+c.max>0?{score:+c.score||0,max:+c.max,date:c.date,cr:1}:null};
 const elLvOff=d=>{const T=window.EL_TIMETABLE;return !!T&&(T.off||[]).some(o=>Array.isArray(o)?o[0]<=d&&d<=o[1]:o===d)};
 const elLvAdd=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const elLvDay=x=>{if(!x||x===true)return null;if(typeof x==="string")return /^\d{4}-\d\d-\d\d/.test(x)?x.slice(0,10):null;

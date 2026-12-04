@@ -22,7 +22,7 @@ export default [{
   async run(t) {
     const { alex } = await school(t);
     const before = stillToDo(await todoText(await (await t.device(alex, { now: NOW })).open('today.html#todo')), 'LP3 · Where traditions come from');
-    t.ok(before && before.includes('Listening chart'), `before: ✅ To do should list LP3's Listening chart (it lists: ${before})`);
+    t.ok(before && before.includes('Listening chart'), `before: ✅ To do should list LP3's Listening chart (it lists: ${JSON.stringify(before)})`);
 
     const cb = await t.device(alex, { now: NOW });
     const p = await cb.open(LP3);

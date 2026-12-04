@@ -71,7 +71,7 @@ The indicators are not ticked one by one: each row of indicators.md is a four-le
 
 About 300 clicks for a class of 25 over six weeks. Not levelled: LP writing pieces (AI feedback), LP speaking practice, self-assessment (shown next to the teacher's level, never counted).
 
-Levels to marks: NA 2.5 · AS 5 · AN 7.5 · AE 10 · no evidence 0. Marks to levels for the report: under 5 NA · 5–6.9 AS · 7–8.9 AN · 9–10 AE.
+Levels to marks: NA 4 · AS 6 · AN 8 · AE 10 · no evidence 0 (Roger, 29 Nov 2026, from Term 2; NA 2.5 · AS 5 · AN 7.5 · AE 10 for what counts in Term 1). Marks to levels for the report: under 5 NA · 5–6.9 AS · 7–8.9 AN · 9–10 AE.
 
 ## 6. What the site needs (dashboard: English Lab project)
 

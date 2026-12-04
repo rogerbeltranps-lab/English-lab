@@ -7,9 +7,14 @@ async function openStudy(p) {
   await p.waitForSelector('[data-fd="ls"]', { timeout: 15000 });
   await p.click('[data-fd="ls"] >> nth=0');
   await p.click('.elfd-main[data-fd="study"]');
-  await p.waitForSelector('.elfd-full [data-fd="show"]', { timeout: 8000 });
+  await p.waitForSelector(CARD, { timeout: 8000 });
 }
-const darkNow = (p) => p.$eval('.elfd-full', (l) => l.classList.contains('elfd-dark') && /invert/.test(getComputedStyle(l).filter)).catch(() => false);
+// the card on screen: a vocabulary card turns over, a grammar card has its box to type in (11-typed-flashcards.mjs)
+const CARD = '.elfd-full [data-fd="show"], .elfd-full #elfdIn';
+// since 2 Dec 2026 a student page's 🌙 is the whole-site dark mode (html.el-dark, el-nocopy.js); the study-screen-only .elfd-dark is kept
+// for pages without it
+const darkNow = (p) => p.$eval('.elfd-full', (l) => (l.classList.contains('elfd-dark') && /invert/.test(getComputedStyle(l).filter))
+  || (document.documentElement.classList.contains('el-dark') && /invert/.test(getComputedStyle(document.documentElement).filter))).catch(() => false);
 
 export default [{
   name: 'Flashcards: the study screen has 🌙 dark mode (kept on the device) and ⚠️ Report a problem that saves the deck and card',
@@ -29,7 +34,7 @@ export default [{
       t.ok(/☀️/.test(await p.textContent('.elfd-top [data-fd="theme"]')), 'once dark, the button should offer ☀️ Light mode');
       await p.click('.elfd-x[data-fd="close"]');
       await p.click('.elfd-main[data-fd="study"]');
-      await p.waitForSelector('.elfd-full [data-fd="show"]', { timeout: 8000 });
+      await p.waitForSelector(CARD, { timeout: 8000 });
       t.ok(await darkNow(p), 'dark mode was not kept: the next study session opened light again');
       await p.click('.elfd-top [data-fd="theme"]');
       t.ok(!(await darkNow(p)), 'after ☀️ the study screen is still dark');
@@ -45,7 +50,7 @@ export default [{
     // Esc closes the window, never the study session behind it
     await p.keyboard.press('Escape');
     await p.waitForTimeout(300);
-    t.ok(!(await p.$('dialog[open]')) && !!(await p.$('.elfd-full [data-fd="show"]')), 'Esc in the ⚠️ window closed the study session too (it should close only the window)');
+    t.ok(!(await p.$('dialog[open]')) && !!(await p.$(CARD)), 'Esc in the ⚠️ window closed the study session too (it should close only the window)');
     await p.click('.elfd-top [data-fd="report"]');
     await p.check('dialog[open] input[name="el-rep"][value="other"]');
     await p.fill('dialog[open] textarea', 'This card has the wrong answer.');
@@ -59,6 +64,6 @@ export default [{
       t.ok((r.section || '').includes(front.slice(0, 20)), `the report does not quote the card on screen ("${front.slice(0, 40)}"): section "${r.section}"`);
     }
     await p.click('dialog[open] button');   // OK
-    t.ok(!!(await p.$('.elfd-full [data-fd="show"]')), 'after sending the report the student lost the card they were studying');
+    t.ok(!!(await p.$(CARD)), 'after sending the report the student lost the card they were studying');
   },
 }];

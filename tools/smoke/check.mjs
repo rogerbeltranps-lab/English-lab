@@ -178,6 +178,20 @@ for (const size of SIZES) {
         await report(label('Dashboard', size, `4ESO A › ${t}${q ? ' › ' + q : ''}`), size, c, extra);
       }
     }
+    // 🧭 "Tends to" trial (29 Nov 2026): on 📆 Term and year marks, the button under a term opens the comparison table (a line per student)
+    // and a cell opens the pieces behind it; nothing is wider than a phone
+    {
+      await tap('.gtabs a[data-t="rep"]'); await tap('.gsubs a[data-do="yearview"]');
+      const btn = await tap('#main button[data-do="trshow"]');
+      const n = await c.page.$$eval('#main .trbox table.trt tbody tr', (r) => r.length);
+      const extra = await look(c.page, size);
+      if (!btn) extra.push('no 🧭 Compare with “tends to” button under a term');
+      else if (!n) extra.push('the 🧭 trend table has no students');
+      const cell = await tap('#main .trbox td[data-do="trcell"]');
+      const d = await c.page.evaluate(() => { const e = document.getElementById('dlg'), o = { open: !!(e && e.open), n: (e?.innerText || '').trim().length }; if (e && e.open) e.close(); return o; });
+      if (n && cell && (!d.open || d.n < 40)) extra.push('a cell of the 🧭 trend table opens nothing');
+      await report(label('Dashboard', size, '4ESO A › Term and year marks › 🧭 trend trial'), size, c, extra);
+    }
     // 👥 Class list → one student's page (part 5, 28 Nov 2026): the list has a line per student, Open › opens their page, and each of its
     // eight tabs opens, lit, with something on it, on every screen
     {
@@ -195,6 +209,7 @@ for (const size of SIZES) {
         if (on.t !== t) ex.push(`the student's tab is not lit (lit: ${on.t || 'nothing'})`);
         if (on.g !== 'stu') ex.push('👥 Students is not lit on a student\'s page');
         if (on.n < 10) ex.push('the tab is empty');
+        if (t === 'ov' && !(await c.page.$('#main .sinc, #main .sincn'))) ex.push('⭐ Overview has no 🤝 Inclusion box or line');
         await report(label('Dashboard', size, `4ESO A › a student's page › ${t}`), size, c, ex);
       }
     }

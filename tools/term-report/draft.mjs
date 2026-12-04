@@ -30,6 +30,7 @@ else{const {firestore}=await import(path.join(ROOT,"tools/notify/lib.mjs"));cons
     const [pg,rs,lv,mg]=await Promise.all([f.list("students/"+uid+"/progress"),f.list("students/"+uid+"/results"),f.list("students/"+uid+"/levels"),f.get("myGames/"+email).catch(()=>null)]);
     pg.forEach(([k,v])=>o.pg[k]=(v&&v.data)||{});rs.forEach(([k,v])=>o.rs[(v&&v.activity)||k]=v);lv.forEach(([k,v])=>o.lv[k]=v);o.mg=(mg&&mg.games)||{};DATA.students[email]=o}));
   if(arg("--save"))fs.writeFileSync(arg("--save"),JSON.stringify(DATA))}
+Object.entries(DATA.ls||{}).forEach(([id,d])=>{if(win.elNoMarkSync)win.elNoMarkSync(id,(d&&d.noMark)||{},true)});   // 📏 tabs that don't count for marks
 const NOW=Date.parse(DATA.at||new Date().toISOString());
 
 // ---------- helpers ----------

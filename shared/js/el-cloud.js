@@ -171,8 +171,9 @@ const lsSt=s=>s==="public"?"open":s||"hidden";
 const lsInfo=id=>once("ls:"+id,()=>lsRead(id));
 async function lsRead(id){try{const s=await getDoc(doc(db,"ls",id));if(!s.exists())return {status:"hidden",enabled:[],groups:null,open:{}};const d=s.data();
   if(d.planEdits&&window.ELWeek&&ELWeek.applyEdits)ELWeek.applyEdits(id,d.planEdits);
+  if(window.elNoMarkSync)elNoMarkSync(id,d.noMark||{});   // 📏 tabs that don't count for marks (el-catalog.js)
   if(window.elSqSync&&window.elSqAct&&elSqAct(id))elSqSync(id,d.sq||{});   // 🎲 the Surprise questions activities of this LS become its tabs (el-catalog.js)
-  const o={status:lsSt(d.status),enabled:d.enabled||[],groups:d.groups||null,open:d.open||{},secLocked:d.secLocked||{},secOpened:d.secOpened||{},homework:d.homework||{},planEdits:d.planEdits||{},push:d.push||{},done:d.done||{},played:d.played||{},cpShown:d.cpShown||{},cpClosed:d.cpClosed||{},webExam:d.webExam||{},exams:d.exams||{}};
+  const o={status:lsSt(d.status),enabled:d.enabled||[],groups:d.groups||null,open:d.open||{},secLocked:d.secLocked||{},secOpened:d.secOpened||{},homework:d.homework||{},planEdits:d.planEdits||{},push:d.push||{},done:d.done||{},played:d.played||{},cpShown:d.cpShown||{},cpClosed:d.cpClosed||{},webExam:d.webExam||{},exams:d.exams||{},noMark:d.noMark||{}};
   lsKeep(id,o);return o}catch(e){return {status:"hidden",enabled:[],open:{}}}}
 // The last LS state read in this browser (el_ls_<id>: status, groups, open learning paths), only for a page's first drawing before the
 // sign-in is known (the LS home's learning paths, All Learning Situations). The page draws again with the state it reads now.
@@ -904,6 +905,12 @@ function bar(){
     // only on a page without one) and the bar shows only icons, each with its name on hover (and as its label for screen readers)
     const ic=(i,tip,f,bg)=>{const x=b(i,f);x.className="elcb-i";x.dataset.tip=tip;x.setAttribute("aria-label",tip);x.style.background=bg||"#0f766e";x.style.padding="4px 9px";return x};
     tipCss();
+    // 🌙 / ☀️ Dark mode (Roger, 2 Dec 2026: "make a darkmode avaliable for students"): window.ELDark comes from el-nocopy.js (every
+    // student page's <head>); the button sits after 💡, its icon and name follow the mode
+    const darkIc=ca=>{const D=window.ELDark;if(!D)return null;const lab=()=>D.dark()?(ca?"Mode clar":"Light mode"):(ca?"Mode fosc":"Dark mode");
+      const x=ic("🌙",lab(),()=>{D.toggle();set()},"#334155");x.id="el-dark-btn";
+      const set=()=>{x.innerHTML='<span class="el-dark-ic">'+(D.dark()?"☀️":"🌙")+'</span>';x.dataset.tip=lab();x.setAttribute("aria-label",lab())};set();
+      if(!window.__elDarkOn){window.__elDarkOn=1;D.on(()=>{const b=document.getElementById("el-dark-btn");if(b&&b.__set)b.__set()})}x.__set=set;return x};
     if(AS||u&&isStudent(u)&&!isTeacher(u)){const nm=AS?(AS.name||AS.email||""):(u.displayName||u.email||"");window.EL_WHO_NAME=nm;if(!elWhoPlace()){const sp=document.createElement("span");sp.className="elcb-nm";sp.textContent=nm;el.append(sp," ")}}
     // the teacher's own name too, under "Teacher dashboard" in the side menu, no longer in the bar (Roger, 25 Nov 2026: "this name should
     // appear below teachers dashboar"); in the bar only on a page without a side menu (a phone, a game board)
@@ -914,6 +921,7 @@ function bar(){
       const mz=mzBar(ca);if(mz)el.append(mz," ");
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
       el.append(ic("⚠️",ca?"Avisa d'un problema":"Report a problem",no,"#b45309")," ",ic("💡",ca?"Suggereix una idea":"Suggest an idea",no)," ");
+      {const dk=darkIc(ca);if(dk)el.append(dk," ")}   // 🌙 works in the student view too (it is only this device's look)
       if(nbellEl)el.append(nbellEl," ");   // the student's own 📬, as they see it (shared/js/el-notify.js)
       if(isTeacher(u)&&bellEl)el.append(bellEl," ");   // the teacher's 🔔 here too (Roger, 25 Nov 2026: "notifications should also appear here")
       if(asPage())el.append(ic("⇄","See this page as another student",()=>asPick(),"#991b1b")," ");
@@ -922,14 +930,20 @@ function bar(){
       const mz=mzBar(!repEn());if(mz)el.append(mz," ");
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
       el.append(ic("⚠️",repEn()?"Report a problem":"Avisa d'un problema",()=>reportProblem(u),"#b45309")," ",ic("💡",repEn()?"Suggest an idea":"Suggereix una idea",()=>suggest(u))," ");
+      {const dk=darkIc(!repEn());if(dk)el.append(dk," ")}   // 🌙 Dark mode
       if(nbellEl)el.append(nbellEl," ");   // 📬 their notifications (shared/js/el-notify.js)
       if(isTester(u))testerSel(u,el);
       el.append(ic("🚪",repEn()?"Sign out":"Tanca la sessió",logout,"#475569"))}
     else{if(isTeacher(u)){const mz=mzBar(false);if(mz)el.append(mz," ")}   // 🧑‍🎨 the teacher's own ⚡ streak too (Roger, 25 Nov 2026: "the mascot shoulb always visble here")
       if(!isTeacher(u))el.append(u.displayName||u.email," ");
       // no "My dashboard" / "Games" links here for students: the left menu already has both (Roger, 7 Nov 2026: "we don't need this
-      // mini menu on the bottom"); the teacher keeps the Dashboard link
-      if(isTeacher(u)){const a=document.createElement("a");a.textContent="Dashboard";a.href=dashHere;el.append(a," ")}
+      // mini menu on the bottom"); the teacher has 🏠 Home
+      // 🏠 Home: straight to the dashboard's Home, from any page (Roger, 1 Dec 2026: "I want a home button here"); on the dashboard itself
+      // it goes to Home in place (teacher.html's rfhome click), without reloading
+      if(isTeacher(u)){const h=document.createElement("a");h.id="el-home-btn";h.textContent="🏠 Home";h.href=new URL("teacher.html?g=plan",ROOT).href;
+        h.title="Go to the dashboard's Home";h.style.cssText="background:#0f172a;color:#fff;border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap";
+        if(onDash){h.dataset.do="rfhome";h.addEventListener("click",e=>{e.preventDefault();setTimeout(()=>scrollTo(0,0),0)})}
+        el.append(h," ")}   // it replaces the Dashboard link (Roger, 1 Dec 2026: "no need for dashboard")
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
       if(isStudent(u)){const p=b("⚠️ "+(repEn()?"Problem":"Problema"),()=>reportProblem(u));p.style.background="#b45309";p.title=repEn()?"Report a problem: something on the website does not work":"Avisa d'un problema: alguna cosa de la web no funciona";el.append(p," ")}
       else if(isTeacher(u)){const p=b("⚠️ Problem",()=>reportProblem(u));p.style.background="#b45309";p.title="Report a problem on this page: Beltran looks at it straight away (technical ones are fixed and you get an email)";el.append(p," ")}
@@ -967,7 +981,7 @@ function mzTn(uid){if(!isTeacher(user)||AS||tnLs())return;const k="el_tnflash_ch
     const v=s.exists()&&(s.data().data||{}).tnFlash;if(!v)return;try{origSet.call(localStorage,"el_tnflash_cloud",v)}catch(e){}draw(user)}).catch(e=>console.warn("tn flashcards read",e)))}
 function mzBar(ca){
   if(noCorner())return null;   // every page, the board too (Roger, 25 Nov 2026: "the mascot should be everywhere"); never in exams
-  if(!window.ELMascot||!window.ELFlashDeck){if(!mzReady)mzReady=loadScript("shared/js/el-flashdeck.js?v=20261125d",()=>window.ELFlashDeck).then(()=>loadScript("shared/js/el-mascot.js?v=20261126b",()=>window.ELMascot)).then(()=>{if(window.ELMascot)draw(user)}).catch(e=>console.warn("mascot",e));return null}
+  if(!window.ELMascot||!window.ELFlashDeck){if(!mzReady)mzReady=loadScript("shared/js/el-flashdeck.js?v=20261202a",()=>window.ELFlashDeck).then(()=>loadScript("shared/js/el-mascot.js?v=20261126b",()=>window.ELMascot)).then(()=>{if(window.ELMascot)draw(user)}).catch(e=>console.warn("mascot",e));return null}
   let P=null;
   if(AS){if(!mzAs||mzAs.uid!==AS.uid){const uid=AS.uid,k="el_mz_as_"+uid;mzAs={uid,P:{}};
       try{const c=JSON.parse(sessionStorage.getItem(k)||"null");if(c&&Date.now()-c.t<30*60e3){mzAs.P=c.P;}else getDoc(doc(db,"students",uid,"flashcards","all")).then(s=>{mzAs.P=s.exists()?JSON.parse(s.data().p||"{}"):{};
@@ -1174,6 +1188,7 @@ function gamePush(u){
     // 📝 a student in the web exam (el-web-exam.js sets EL_EXAM_LOCK while they wait for ▶ Start or take it) is never moved: not by class
     // mode, a class game or a pull-up (Roger, 17 Nov 2026: Elunei takes her exam while the rest of the class is in class mode)
     examFlag(x&&x.exam);
+    tgFollow(x&&x.lis);   // 🎧 class listening unlocked for the group (tgStart)
     if(window.EL_EXAM_LOCK)return;
     // exam mode first: a student called to the exam is not taken to a class game the others play
     if(examPull(x&&x.exam))return;
@@ -1633,11 +1648,12 @@ const curPanel=()=>{const t=document.querySelector(".tab.active[data-panel]");if
 // to games (include the ones of the exam)"). In class mode the student's 🎓 bar has ⚡ I've finished. It opens the ⚡ Finished early? card
 // (ffCard) with the order worked out for this student:
 //   0. today's class steps first (cmEn without the ones given here): a step not done on their progress → "First finish …" and a Go button;
-//   1. 📖 the LS's Book (the class tab opens it for the group and names it on live/{group}.go.ff, el-cm-agenda.js), until the whole book is
-//      read: every chapter's questions answered (the reader's own "done"); it opens where they stopped (no row when today has no Book);
-//   2. ✅ their pending tasks: the ✅ To do list (el-todo.js elTodoReady → elTodoPending: late work, homework, class work not finished),
-//      a button for each one;
-//   3. 🎲 only with no pending task: the Games page (lab/), the LS vocabulary games and the exam's 🏗 games (Hangman, Quick quiz).
+//   1. ✅ their pending tasks: the ✅ To do list (el-todo.js elTodoReady → elTodoPending: late work, homework, class work not finished),
+//      a button for each one, and beside it 📖 the LS's Book (the class tab opens it for the group and names it on live/{group}.go.ff,
+//      el-cm-agenda.js) until the whole book is read: every chapter's questions answered (the reader's own "done"); it opens where they
+//      stopped (no row when today has no Book). Both are open at once, pending tasks first (Roger, 4 Dec 2026: "I want them to be able to
+//      do pending task too (the first option)"; it was the book first, then the tasks);
+//   3. 🎲 only with no pending task and the book read: the Games page (lab/), the LS vocabulary games and the exam's 🏗 games.
 // What the card opens is given to this student alone while this class mode lasts (sessionStorage el_cm_ff = {s, until, k, gs: [{u, p, n,
 // hide}]}; page-only, like the Time plan's 🏫 tabs): a chip on the bar (hide: a page the games link to, no chip of its own), not moved
 // by the teacher's next move, freed with elSecFree / EL_CM_FREE on load. Each stage replaces the one before. Nothing new is made: it only
@@ -1667,7 +1683,8 @@ const ffGames=ca=>[{u:"lab/",p:"",n:"🎲 "+(ca?"Jocs":"Games")},{u:"lab/index.h
 async function ffState(g){const left=cmEn(g).filter(x=>!x.ff&&!ffDone(x)),bk=ffBook(g),chs=bk?((window.EL_ACTIONS||{})[bk.id]||[]):[];
   const d=bk?ffDoneSet(bk):null,read=chs.filter(k=>d.has(k)).length,book=bk&&chs.length?{a:bk,read,n:chs.length,done:read>=chs.length}:null;
   const todo=(await ffPending()).filter(x=>!(bk&&samePath(x.u,bk.path)));
-  return {left,book,todo,stage:left.length?0:book&&!book.done?1:todo.length?2:3}}
+  // 1 = something to do (pending tasks and/or the book, both open at once: Roger, 4 Dec 2026), 3 = only the games are left
+  return {left,book,todo,stage:left.length?0:todo.length||book&&!book.done?1:3}}
 // give this student a stage's steps (replacing the last ones) and take them to the first
 function ffGrant(g,k,gs){const f={s:g.s,until:g.until||Date.now()+60*60e3,k,gs};try{sessionStorage.setItem(FF_K,JSON.stringify(f))}catch(e){}
   const here=gs.filter(x=>x.p&&onPage(x.u)).map(x=>tabP(x.u,x.p));
@@ -1699,17 +1716,20 @@ async function ffGo(){const g=LOCK;if(!g||!g.cm)return;if(document.getElementByI
   c.innerHTML=`<div class="hd"><b>⚡ ${t("Has acabat abans d'hora?","Finished early?")}</b><button type="button" data-x aria-label="${t("Tanca","Close")}">✕</button></div><div class="bd"><p class="wait">${t("Un moment…","One moment…")}</p></div>`;
   document.body.append(c);c.addEventListener("click",e=>{if(e.target.closest("[data-x]"))ffClose()});
   const S=await ffState(g);if(!c.isConnected||LOCK!==g&&!(LOCK&&LOCK.s===g.s))return;
-  const rows=[],lvl=i=>S.stage>i?"ok":S.stage===i?"on":"",go=(k,i,txt)=>`<button type="button" class="go" data-ffk="${k}" data-ffi="${i}">${ffEsc(txt)} →</button>`;
-  if(S.book){const b=S.book,nx=Math.min(b.read+1,b.n);rows.push({k:"book",i:1,b:"📖 "+t("Llegeix el llibre","Read the book"),
-    s:b.done?"✓ "+t("Llegit sencer","You've read it all"):t(`Capítol ${nx} de ${b.n}`,`Chapter ${nx} of ${b.n}`)+(b.read?t(` · ${b.read} llegits`,` · ${b.read} read`):""),
-    x:S.stage===1?go("book",0,"📖 "+t("Continua el llibre","Go on with the book")):""})}
+  // ✅ pending tasks first and 📖 the book beside them (Roger, 4 Dec 2026: "after the finish the task earlier (I have finished) I want
+  // them to be able to do pending task too (the first option)"): once today's class work is done both are open at once, pending tasks
+  // first; 🎲 games only with nothing pending and the book read
+  const free=S.stage>0,rows=[],go=(k,i,txt)=>`<button type="button" class="go" data-ffk="${k}" data-ffi="${i}">${ffEsc(txt)} →</button>`;
   const td=S.todo,show=td.slice(0,6);
-  rows.push({k:"todo",i:2,b:"✅ "+t("Fes les tasques pendents","Do your pending tasks"),s:td.length?t(td.length===1?"1 tasca pendent":`${td.length} tasques pendents`,td.length===1?"1 task to do":`${td.length} tasks to do`):"✓ "+t("No en tens cap","You have none"),
-    x:S.stage===2?`<div class="tasks">${show.map((x,i)=>go("todo",i,x.n||x.p||"")).join("")}</div>`+(td.length>show.length?`<div class="more">${t(`I ${td.length-show.length} més a ✅ Per fer`,`And ${td.length-show.length} more in ✅ To do`)}</div>`:""):""});
-  rows.push({k:"games",i:3,b:"🎲 "+t("Juga","Play games"),s:t("Jocs de vocabulari i els jocs de l'examen","Vocabulary games and the exam games"),x:S.stage===3?go("games",0,"🎲 "+t("Ves als jocs","Go to the games")):""});
+  rows.push({k:"todo",ok:!td.length,b:"✅ "+t("Fes les tasques pendents","Do your pending tasks"),s:td.length?t(td.length===1?"1 tasca pendent":`${td.length} tasques pendents`,td.length===1?"1 task to do":`${td.length} tasks to do`):"✓ "+t("No en tens cap","You have none"),
+    x:free&&td.length?`<div class="tasks">${show.map((x,i)=>go("todo",i,x.n||x.p||"")).join("")}</div>`+(td.length>show.length?`<div class="more">${t(`I ${td.length-show.length} més a ✅ Per fer`,`And ${td.length-show.length} more in ✅ To do`)}</div>`:""):""});
+  if(S.book){const b=S.book,nx=Math.min(b.read+1,b.n);rows.push({k:"book",ok:b.done,b:"📖 "+t("Llegeix el llibre","Read the book"),
+    s:b.done?"✓ "+t("Llegit sencer","You've read it all"):t(`Capítol ${nx} de ${b.n}`,`Chapter ${nx} of ${b.n}`)+(b.read?t(` · ${b.read} llegits`,` · ${b.read} read`):""),
+    x:free&&!b.done?go("book",0,"📖 "+t("Continua el llibre","Go on with the book")):""})}
+  rows.push({k:"games",ok:false,b:"🎲 "+t("Juga","Play games"),s:S.stage===3?t("Jocs de vocabulari i els jocs de l'examen","Vocabulary games and the exam games"):t("Quan no tinguis res pendent","When you have nothing left to do"),x:S.stage===3?go("games",0,"🎲 "+t("Ves als jocs","Go to the games")):""});
   const first=S.stage===0?`<div class="first">✋ ${t("Primer acaba la feina d'avui:","First finish today's work:")}<div class="tasks" style="margin-top:8px">${S.left.map((x,i)=>go("left",i,x.n||x.p||"")).join("")}</div></div>`:"";
-  c.querySelector(".bd").innerHTML=first+`<p class="ld">${t("Quan acabis la feina de classe, fes-ho en aquest ordre:","When you finish the class work, do this in order:")}</p><ol>`
-    +rows.map((r,j)=>`<li class="${lvl(r.i)}"><span class="n">${S.stage>r.i?"✓":j+1}</span><span class="tx"><b>${r.b}</b><small>${ffEsc(r.s)}</small>${r.x}</span></li>`).join("")+`</ol>`;
+  c.querySelector(".bd").innerHTML=first+`<p class="ld">${t("Quan acabis la feina de classe, tria què fas:","When you finish the class work, choose what to do:")}</p><ol>`
+    +rows.map((r,j)=>`<li class="${free&&r.ok?"ok":r.x?"on":""}"><span class="n">${free&&r.ok?"✓":j+1}</span><span class="tx"><b>${r.b}</b><small>${ffEsc(r.s)}</small>${r.x}</span></li>`).join("")+`</ol>`;
   c.onclick=e=>{if(e.target.closest("[data-x]"))return ffClose();const x=e.target.closest("button[data-ffk]");if(!x)return;const k=x.dataset.ffk,i=+x.dataset.ffi;
     if(k==="left"){const y=S.left[i];ffClose();if(y)cmJump(y);return}
     if(k==="book")return ffGrant(g,"book",[{u:S.book.a.path,p:"book",n:ffName("book",ca)}]);
@@ -1741,7 +1761,7 @@ function lockToast(t){const ca=lockCa();let n=document.getElementById("el-lock-t
 // the 🎓 class mode bar is fixed on top of the page: the page moves down by its height (body padding, the sticky top bar with 🔍 Dictionary,
 // the left menu and the path's column), so nothing hides behind it (problem report, 2ESOA, 13 Nov 2026: "the top green line is covering
 // the dictionary"). The 🌟 line under it counts too; ⛶ one step full screen (slpPlace, !important) adds the bars' height itself.
-function lockPad(){const b=document.getElementById("el-lock")||document.getElementById("el-self"),c=document.getElementById("el-cmcheer"),h=(b&&b.offsetHeight||0)+(c&&c.offsetHeight||0),R=document.documentElement;
+function lockPad(){const b=document.getElementById("el-lock")||document.getElementById("el-self")||document.getElementById("el-study"),c=document.getElementById("el-cmcheer"),h=(b&&b.offsetHeight||0)+(c&&c.offsetHeight||0),R=document.documentElement;
   if(h&&!document.getElementById("el-lock-pad-css")){const st=document.createElement("style");st.id="el-lock-pad-css";
     st.textContent="body.el-lockpad{padding-top:var(--el-lock-h,0px)}body.el-lockpad .topbar{top:var(--el-lock-h,0px)!important}body.el-lockpad .elrail{top:var(--el-lock-h,0px)!important}body.el-lockpad .ellpside{top:calc(var(--el-lock-h,0px) + 70px);max-height:calc(100vh - var(--el-lock-h,0px) - 80px)}";document.head.append(st)}
   if(R.style.getPropertyValue("--el-lock-h")!==h+"px")R.style.setProperty("--el-lock-h",h+"px");
@@ -1806,7 +1826,7 @@ function cmStudentTabs(){const g=LOCK&&LOCK.cm?LOCK:null;if(!g){if(!document.doc
 // cover back and writes live/{group}/fsLeft/{email} = {name, at, pull: fs.at, n}: the dashboard and the teacher bar list who left. Moving
 // to another page of the site (a link, the pull-up, a reload: beforeunload/pagehide) does not count as leaving, and inside class.html
 // it needs no new tap either (🖥 below). When it is switched off or
-// the class ends, the page leaves full screen. Never on a recall checkpoint or the sample exam (they have their own full screen: leaving
+// the class ends, the page leaves full screen and the student stays where they are (inside class.html, no reload). Never on a recall checkpoint or the sample exam (they have their own full screen: leaving
 // it sends the checkpoint), nor in the teacher's student view; not on iPhones (no full screen for pages there).
 let fsBye=false;addEventListener("beforeunload",()=>{fsBye=true});addEventListener("pagehide",()=>{fsBye=true});   // going to another page: not leaving
 // 🖥 Full screen that stays on from page to page (Roger, 16 Nov 2026: "whenever they change from one page of the website to another they
@@ -1814,7 +1834,7 @@ let fsBye=false;addEventListener("beforeunload",()=>{fsBye=true});addEventListen
 // the class full screen is on, a student's page opens itself inside class.html (one frame the size of the window, EL_SHELL; no sign-in, no
 // reads), and from then on that frame is what moves from page to page: links, the pull-up, the game and back. The one tap puts class.html
 // in full screen, and it stays until the student holds Esc or the teacher turns it off. FW = the window whose full screen counts (class.html
-// in the frame). When the group's full screen ends, the page leaves the frame (one reload). Recall checkpoints and the sample exam leave it
+// in the frame). When the group's full screen ends, the page stays in the frame and only leaves full screen (3 Dec 2026). Recall checkpoints and the sample exam leave it
 // too (their own full screen sends the checkpoint when it is left). Other tabs, PDFs opened in a new tab and a reload of class.html still need the tap.
 const inShell=(()=>{try{return window.parent!==window&&!!window.frameElement&&window.frameElement.id==="el-shell"&&window.parent.EL_SHELL===true}catch(e){return false}})();
 const FW=inShell?window.parent:window,SHELL=new URL("class.html",ROOT);
@@ -1845,7 +1865,11 @@ function fsGo(){try{const K=FW.navigator.keyboard,lk=()=>{try{if(K&&K.lock)K.loc
   r=(FE.requestFullscreen||FE.webkitRequestFullscreen).call(FE);if(r&&r.then)r.then(()=>{lk();fsCheck()},()=>{});else{lk();fsCheck()}}catch(e){}}
 function fsCheck(){let c=document.getElementById("el-fs");
   if(shellGo)return;
-  if(inShell&&(ownFs()||SELF_ON||authKnown&&!isStudent(user)||fsKnown&&!fsOnG())){shellLeave();return}   // 🖥 the full screen is over (or this page has its own)
+  // 🖥 a page with its own full screen (or the teacher) leaves class.html; when the class full screen is over (the class ended, ⏹ Stop, self
+  // study) the student stays in it, on the same page and tab: only the full screen ends below (Roger, 3 Dec 2026: "quan és la hora vull que
+  // els alumnes es quedin on estaven i si volen, només si volen, poden anar a un altre lloc"; leaving the frame reloaded the page, so they
+  // lost their tab, their place and what they had just typed)
+  if(inShell&&(ownFs()||authKnown&&!isStudent(user))){shellLeave();return}
   if(!fsWanted()){if(c)c.remove();if(fsWas){fsWas=false;try{const K=FW.navigator.keyboard;if(K&&K.unlock)K.unlock()}catch(e){}
     try{if(fsIs())(FD.exitFullscreen||FD.webkitExitFullscreen).call(FD)}catch(e){}}return}
   if(fsIs()){if(c)c.remove();fsWas=true;return}
@@ -1892,6 +1916,7 @@ function goTo(g,first){
   const was=LOCK;LOCK=lockOn(g)?g:null;
   if(was&&!LOCK){lockBar();lockFree();return}
   if(cmReport(g))return;   // 📄 the teacher is showing the term report drafts: the student stays on their own
+  if(cmStudy(g)){if(LOCK){LOCK=null;lockBar()}return}   // 📚 study time: taken to the study page the Time plan set, and kept there
   if(cmSelf(g)){if(LOCK){LOCK=null;lockBar()}return}   // 🧑‍🎓 self study: free on the site, their own pending work first
   if(g&&g.until&&Date.now()>=g.until)return;   // the class it was made in is over
   if(g&&g.cm)return cmGo(g);
@@ -1921,7 +1946,10 @@ function goMove(url,name,back,secs,icon){const was=document.getElementById("el-g
   // the first time: a few seconds to save their work; sent back again while kept there: 2 seconds
   let n=secs;const c=o.querySelector(".c"),tick=()=>{c.textContent=back?(ca?"Hi tornes en "+n+" s.":"Going back in "+n+" s."):(ca?"Desant la teva feina… hi vas en "+n+" s.":"Saving your work… going there in "+n+" s.")};tick();
   const leave=async()=>{clearInterval(iv);c.textContent=ca?"Desant…":"Saving…";
-    try{if(timer){clearTimeout(timer);await send()}}catch(e){console.warn("go",e)}location.href=o.dataset.u};
+    try{if(timer){clearTimeout(timer);await send()}}catch(e){console.warn("go",e)}
+    // the same page (📚 study time on the board: only the place changes): no reload comes to take the notice away
+    const to=new URL(o.dataset.u);if(to.pathname===location.pathname&&to.search===location.search){o.remove();if(location.hash!==to.hash)location.hash=to.hash;return}
+    location.href=o.dataset.u};
   // the field being typed in saves on change/blur, then the 1.5-second cloud save runs during the countdown
   try{const f=document.activeElement;if(f&&f!==document.body&&f.blur)f.blur()}catch(e){}
   const iv=setInterval(()=>{n--;if(n<=0)leave();else tick()},1000);
@@ -2025,6 +2053,48 @@ function cmSelf(g){const on=selfOn(g)&&!onDash&&!!user&&(isStudent(user)||!!AS)&
   if(was!==String(g.self.at)&&!cmSelf.busy){cmSelf.busy=1;setTimeout(()=>selfTodo().then(ok=>{cmSelf.busy=0;if(ok)try{sessionStorage.setItem(k,String(g.self.at))}catch(e){}}),600)}   // once: their pending tasks (seen once it showed)
   return true}
 function selfTodo(){if(document.getElementById("el-rem"))return Promise.resolve(true);return import(new URL("shared/js/el-todo.js",ROOT).href).then(m=>m.remind({links:true})).catch(e=>{console.warn("self study",e);return false})}
+// 📚 Study time in class mode (Roger, 29 Nov 2026: "I want to be able to set study time any of the options of the pictures so that when we
+// are in classmode sudents are pulled up there"): the Time plan has 📚 Study time items (the four places of the students' 📚 Study menu) to
+// drop on a class day; in class mode, 📋 Today's 📚 Study time (el-cm-agenda.js studySet) writes live/{group}.go.study = {s, at, k} and every
+// student in that class mode is taken to that page (on the board only the place changes) and kept there while it lasts: a page outside it
+// sends them back, as class mode does. They move freely inside it (the whole 🎯 Practise page, a 📝 mock exam opened from the list). Full
+// screen stays on. A bar at the top says where they are. ✕ End study time, a step of 📋 Today or ⏹ Stop takes it off, and class mode takes
+// them back to the class. No extra reads.
+const STUDY_MS=90*60e3,STUDY={
+  mistakes:{u:"today.html#mistakes",h:"#mistakes",ic:"🔁",ca:"Aprèn dels teus errors",en:"Learn from your mistakes"},
+  practice:{u:"lab/practice.html",ic:"🎯",ca:"Pràctica general",en:"General practice"},
+  flash:{u:"lab/practice.html#deck",ic:"🧠",ca:"Targetes",en:"Flashcards"},
+  mock:{u:"today.html#exam-practice",h:"#exam-practice",ic:"📝",ca:"Exàmens de prova",en:"Mock exams"}};
+let STUDY_G=null;
+// inside the study place: the board on its place (any place under it), the whole 🎯 Practise page, or a sample exam for 📝 Mock exams
+function studyHere(k,x){const s=STUDY[k];if(!s)return true;
+  if(k==="flash"&&x&&x.fc)return onPage(s.u.split("#")[0])&&location.hash==="#deck";   // 📣 the teacher's sets open on 🧠 Flashcards itself
+  if(k==="mock"){const here=window.EL_CATALOG&&EL_CATALOG.find(y=>y.id===actId);if(here&&/sample-exam$/.test(here.id))return true}
+  if(!onPage(s.u.split("#")[0]))return false;
+  return !s.h||String(location.hash||"").indexOf(s.h)===0}
+function studyOff(){const b=document.getElementById("el-study");if(b){b.remove();lockPad()}}
+// 📣 Flashcards sets sent by the teacher (Roger, 30 Nov 2026: "I want to be able to push them and make them study sets myself during class
+// mode"): go.study = {s, at, k: "flash", fc: {sets: [tab keys], nm}} from the teacher's 🧠 Flashcards page in class mode (lab/practice.html);
+// the student is taken to 🧠 Flashcards and the page starts a session of those sets at their own level (ELCloud.study() + "el-study" event).
+let STUDY_AT=0;
+function cmStudy(g){const x=g&&g.cm&&g.study,s=x&&STUDY[x.k];
+  const on=!!(s&&x.s===g.s&&Date.now()-x.at<STUDY_MS&&elCmOn(g)&&!onDash&&user&&isStudent(user)&&!AS&&!window.EL_EXAM_LOCK);
+  STUDY_G=on?g:null;const at=on?x.at:0;if(at!==STUDY_AT){STUDY_AT=at;try{dispatchEvent(new CustomEvent("el-study",{detail:on?x:null}))}catch(e){}}
+  if(!on){studyOff();return false}
+  const ca=lockCa(),nm=s.ic+" "+(ca?s.ca:s.en)+(x.fc&&x.fc.nm?": "+String(x.fc.nm).slice(0,80).replace(/[<>&"]/g,""):""),url=new URL(s.u,ROOT);let b=document.getElementById("el-study");
+  if(!b){b=document.createElement("div");b.id="el-study";b.setAttribute("role","status");
+    b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:2147482000;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px;font:700 15px system-ui,sans-serif;background:#0f766e;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)";
+    document.body.prepend(b)}
+  const here=studyHere(x.k,x),html=`<span>📚 ${ca?"Temps d'estudi":"Study time"}: ${nm}</span>`+(here?"":`<a href="${url.href}" style="border:2px solid #fff;border-radius:999px;padding:5px 14px;font:800 14px system-ui,sans-serif;text-decoration:none;background:#fff;color:#0f766e">${ca?"Ves-hi":"Go there"} →</a>`);
+  if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}lockPad();
+  if(here)return true;
+  // the first time: 3 seconds to save their work; a page outside it later: back in 2 seconds, as class mode keeps them on a step
+  const k="el_study_"+x.at;let seen=false;try{seen=!!sessionStorage.getItem(k)}catch(e){}try{sessionStorage.setItem(k,"1")}catch(e){}
+  if(onBoard&&onPage(url.pathname)&&s.h&&!document.getElementById("el-go-move")){location.hash=s.h;return true}   // a move on its way: goMove takes the new place
+  goMove(url,nm,seen,seen?2:3,"📚");
+  return true}
+// on the board, another place (hash) while study time lasts: back to the study place
+addEventListener("hashchange",()=>{if(STUDY_G)cmStudy(STUDY_G)});
 // 📄 Term report drafts in class (Roger, 23 Nov 2026: "make sure they dont see them… I will show them the draft in class, I will need a button
 // saying show draft"; "not before"): while the teacher's class tab has 📄 Show draft reports on (el-cm-agenda.js repSet writes
 // live/{group}.go.report = {s, at}; ✕ Hide or ⏹ Stop clears it), every student in that class mode is taken to their own report
@@ -2056,7 +2126,7 @@ function cmCheer(g){const was=document.getElementById("el-cmcheer"),end=g&&g.cm&
       b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147481990;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 20px;background:linear-gradient(90deg,#4338ca,#7c3aed);color:#fff;font:800 clamp(18px,2.3vw,28px)/1.25 system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(67,56,202,.3)";
       document.body.append(b)}
     b.dataset.s=String(g.s);b.innerHTML='<span aria-hidden="true">🌟</span><span class="t"></span>';b.querySelector(".t").textContent=txt;
-    const place=()=>{if(Date.now()>=end)return cheerOff();const l=document.getElementById("el-lock")||document.getElementById("el-self"),top=l?l.offsetHeight:0;b.style.top=top+"px";cmTopSpace()};
+    const place=()=>{if(Date.now()>=end)return cheerOff();const l=document.getElementById("el-lock")||document.getElementById("el-self")||document.getElementById("el-study"),top=l?l.offsetHeight:0;b.style.top=top+"px";cmTopSpace()};
     clearInterval(cheerT);place();cheerT=setInterval(place,1000)})}
 // The teacher's class tab: opened by "🎓 Class mode" on the dashboard or the learning path page with ?elcm=<group>.<until ms>; this browser
 // tab keeps it (sessionStorage el_cm = {g, s, until}), so the dashboard in the other tab never moves the students. Every second it looks
@@ -2068,11 +2138,16 @@ function cmRead(){try{const o=JSON.parse(sessionStorage.getItem(CM_K)||"null");r
 const cmEnd=()=>{try{sessionStorage.removeItem(CM_K)}catch(e){}};
 // ?elcm=<group>.<until>.g = class mode started again after a class game (lab/game/cm-after.js): the warm-up and 🎙️ card were already shown
 // this class, so they do not open again (Roger, 18 Nov 2026, 4 ESO B, after a game: "the saying was the same")
-(()=>{const sp=new URLSearchParams(location.search),v=sp.get("elcm");if(!v)return;const [g,u,from]=v.split("."),again=from==="g";
-  try{sessionStorage.setItem(CM_K,JSON.stringify({g,s:Date.now(),until:+u||Date.now()+LOCK_MS}));sessionStorage.removeItem(CM_K+"_last");sessionStorage.setItem("el_cm_ag","1");if(!again){sessionStorage.setItem("el_cm_wu","1");sessionStorage.setItem("el_cm_mic","1");sessionStorage.removeItem("el_cm_mic_n")}}catch(e){}   // 📋 today's agenda (and 🎙️ who can't record) shows when class mode starts
-  sp.delete("elcm");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash)})();
+// ?elcmtry=1 = 🧪 Try class mode (Roger, 1 Dec 2026: "Can I try class mode without pulling the students that might be connected now?"): the
+// same class tab, 📋 Today and slides, but nothing is written for the group: students are never moved, nothing goes on the Time plan
+(()=>{const sp=new URLSearchParams(location.search),v=sp.get("elcm");if(!v)return;const [g,u,from]=v.split("."),again=from==="g",tr=sp.get("elcmtry")==="1",day=tr&&/^\d{4}-\d\d-\d\d$/.test(sp.get("elcmday")||"")?sp.get("elcmday"):"";   // 🧪 the class day Roger chose to try
+  // ?elcmback= the dashboard page class mode was started from: ⏹ Stop goes back there, never stays on the LS (Roger, 1 Dec 2026: "when I stop a
+  // class it should go back where I was not to the LS"); a restart after a class game keeps the one it had
+  let bk=sp.get("elcmback")||"";try{const b=new URL(bk,location.href);bk=b.origin===location.origin?b.href:""}catch(e){bk=""}if(!bk){const p=cmRead();if(p&&p.g===g&&p.bk)bk=p.bk}
+  try{sessionStorage.setItem(CM_K,JSON.stringify({g,s:Date.now(),until:+u||Date.now()+LOCK_MS,tr,bk,day}));sessionStorage.removeItem(CM_K+"_last");sessionStorage.setItem("el_cm_ag","1");if(!again){sessionStorage.setItem("el_cm_wu","1");sessionStorage.setItem("el_cm_mic","1");sessionStorage.removeItem("el_cm_mic_n")}}catch(e){}   // 📋 today's agenda (and 🎙️ who can't record) shows when class mode starts
+  sp.delete("elcm");sp.delete("elcmtry");sp.delete("elcmback");sp.delete("elcmday");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash)})();
 let cmOn=false;
-function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=true;
+function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=true;const TRY=!!o.tr,noW=async()=>{};
   const gn=((window.EL_GROUPS||[]).find(x=>x.id===o.g)||{}).name||o.g,hm=t=>new Date(t).toTimeString().slice(0,5);
   const rel=()=>location.pathname.slice(ROOT.pathname.length)||"index.html";
   const state=()=>{const t=document.querySelector(".tab.active[data-panel]"),a=(window.EL_CATALOG||[]).find(y=>y.id===actId);
@@ -2082,7 +2157,7 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   try{last=JSON.parse(sessionStorage.getItem(CM_K+"_last")||"null")}catch(e){}
   // 📋 Today (el-cm-agenda.js): the group's class day from the Time plan agenda, clickable; open when class mode starts and on every next
   // page until it is closed (Roger, 7 Nov 2026: "in class mode, I should have the day of the agenda so that I can click it")
-  const agLoad=()=>agM?Promise.resolve(agM):import(new URL("shared/js/el-cm-agenda.js",ROOT).href).then(m=>{agM=m;m.setup({db,doc,setDoc,getDoc,getDocs,collection,query,where,deleteField:FBM[2].deleteField,serverTimestamp,lsInfo,root:ROOT,g:o.g,gname:gn,s:o.s,token:()=>user.getIdToken(),tester:e=>TESTERS.includes(e)});return m});
+  const agLoad=()=>agM?Promise.resolve(agM):import(new URL("shared/js/el-cm-agenda.js",ROOT).href).then(m=>{agM=m;m.setup({db,doc,setDoc:TRY?noW:setDoc,getDoc,getDocs,collection,query,where,deleteField:FBM[2].deleteField,serverTimestamp,lsInfo,root:ROOT,g:o.g,gname:gn,s:o.s,dry:TRY,day:TRY&&o.day||"",token:()=>user.getIdToken(),tester:e=>TESTERS.includes(e)});return m});
   const agToggle=()=>agLoad().then(m=>m.isOpen()?m.close():m.open()).catch(e=>console.warn("agenda",e));
   // today's steps and the 👥 ones (el-cm-agenda.js plan) go with every move; the module loads at once, the panel shown or not
   agLoad().then(m=>m.init()).catch(e=>console.warn("agenda",e));
@@ -2093,39 +2168,43 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   // someone pressed 🎙️ I can't record; the 🎙️ n button on the chip below opens it again
   const micN=()=>{try{return +sessionStorage.getItem("el_cm_mic_n")||0}catch(e){return 0}};
   const micShow=names=>import(new URL("shared/js/el-mic-help.js",ROOT).href).then(m=>m.show({db,collection,getDocs,doc,deleteDoc,g:o.g,gname:gn,onCount:()=>draw()},names)).catch(e=>console.warn("mic help",e));
-  try{if(sessionStorage.getItem("el_cm_mic")==="1"){sessionStorage.removeItem("el_cm_mic");micShow(false)}}catch(e){}
+  try{if(sessionStorage.getItem("el_cm_mic")==="1"){sessionStorage.removeItem("el_cm_mic");if(!TRY)micShow(false)}}catch(e){}
   const key=x=>x.u+"#"+x.p+"|"+JSON.stringify(x.ps||[])+"|"+(x.vis||[]).join(",")+"|"+(x.ff||[]).join(",");
   // ✅ Correct (Roger, 12 Nov 2026: correct the reading with the whole class, every level): on a Reading or Reading log tab of an LS2-on
   // learning path, shared/correct/ over this tab (shared/correct/open.js); the students stay on the tab, nothing is sent
   let crM=null;const crLoad=()=>crM?Promise.resolve(crM):import(new URL("shared/correct/open.js",ROOT).href).then(m=>crM=m);
   const crRe=/^[24]eso\/(?!my-real-routine\/)[a-z0-9-]+\/[a-z0-9-]+\.html$/;
   const crHere=()=>{const x=state();return crRe.test(x.u)&&(x.p==="read"||x.p==="log"||(window.elIsGrammar?elIsGrammar(x.p):x.p==="grammar")&&(window.EL_CORRECT_GRAMMAR||[]).includes(x.u.replace(/\.html$/,"")))};   // 📘 grammar: LS2 LP3 first
-  const crOpen=()=>crLoad().then(m=>{const x=state(),r=m.readingOf(x.u,x.p);if(r)m.openCorrect(ROOT,Object.assign({tab:x.p,g:o.g},r))}).catch(e=>console.warn("correct",e));
+  const crOpen=()=>crLoad().then(m=>{const x=state(),r=m.readingOf(x.u,x.p);if(r)m.openCorrect(ROOT,Object.assign({tab:x.p,g:TRY?"":o.g},r))}).catch(e=>console.warn("correct",e));
   // 👥 who is in the class, on every page this tab goes to and over ✅ Correct together (fsPanel; Roger, 13 Nov 2026)
   const FPc=fsPanel(()=>o.g,()=>FPc.float(),()=>cmOn);FPc.watch();
   function quit(why){clearInterval(iv);if(stop)stop();cmEnd();cmOn=false;FPc.stop();if(agM)agM.close();document.documentElement.classList.remove("elcmon");   // the class tab drops its left column (el-catalog.js)
   cmTabs(null);if(chip){chip.innerHTML="🎓 Class mode ended"+(why?" · "+why:"");setTimeout(()=>chip&&chip.remove(),4000)}}
+  // ⏹ Stop (or the end of a 🧪 try) takes Roger back where he was: the class tab closes, so the dashboard tab he started from is in front again;
+  // when the browser won't close it, the tab opens that dashboard page itself (Roger, 1 Dec 2026)
+  function back(){if(!o.bk)return;setTimeout(()=>{try{window.close()}catch(e){}setTimeout(()=>{location.href=o.bk},300)},900)}
   // ⏹ Stop: first the end-of-class window (✔ Finished / ⏭ Next class / 🏠 Homework for today's steps, el-cm-agenda.js wrapUp; Roger, 12 Nov
   // 2026), then the students are let go. ↩ Back to class keeps class mode on.
   let ending=false;
-  async function stopNow(){if(ending)return;ending=true;let r="none";try{const m=await agLoad();r=await m.wrapUp(true)}catch(e){console.warn("class mode",e)}ending=false;
-    if(r==="back")return;setDoc(doc(db,"live",o.g),{go:null,fs:null},{merge:true}).then(()=>examEndIdle(o.g)).catch(x=>console.warn("class mode",x));quit(r==="saved"?"stopped · saved on your Time plan":"stopped")}
+  async function stopNow(){if(TRY){quit("the try ended · nothing was sent or saved");return back()}if(ending)return;ending=true;let r="none";try{const m=await agLoad();r=await m.wrapUp(true)}catch(e){console.warn("class mode",e)}ending=false;
+    if(r==="back")return;setDoc(doc(db,"live",o.g),{go:null,fs:null},{merge:true}).then(()=>examEndIdle(o.g)).catch(x=>console.warn("class mode",x));quit(r==="saved"?"stopped · saved on your Time plan":"stopped");back()}
   // class mode puts the group in full screen until it stops (Roger, 7 Nov 2026: "only when I go class mode outside my schedule … then I
   // press end class mode and I don't need that button"): the first move of this class mode also writes live/{group}.fs; Stop clears it
   // (the only way students go full screen in class: the timetable alone never does it, Roger 24 Nov 2026)
   async function send(x){const now=Date.now(),go=Object.assign({cm:true,at:now,s:o.s,lock:true,until:o.until},x);last=x;
     let fsK=null;try{fsK=sessionStorage.getItem(CM_K+"_fs")}catch(e){}const w={go};if(fsK!==String(o.s))w.fs={on:true,at:now,until:o.until,cm:o.s};
     try{sessionStorage.setItem(CM_K+"_last",JSON.stringify(x))}catch(e){}
+    if(TRY){draw();if(agM)agM.refresh();return}   // 🧪 a try: students are never moved
     try{await setDoc(doc(db,"live",o.g),w,{merge:true});if(w.fs)try{sessionStorage.setItem(CM_K+"_fs",String(o.s))}catch(e){}draw();if(agM)agM.refresh()}catch(e){console.warn("class mode",e);last=null;draw("✗ Not sent: "+(e.code||e.message||e))}}
   function draw(err){if(!chip){chip=document.createElement("div");chip.id="el-cmchip";
       chip.style.cssText="position:fixed;left:12px;bottom:12px;z-index:2147481500;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px);padding:8px 10px 8px 14px;border-radius:999px;background:#4338ca;color:#fff;font:700 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)";
       chip.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ag)return agToggle();if(b.dataset.wu)return agLoad().then(m=>m.warmOpen()).catch(e=>console.warn("warm-up",e));if(b.dataset.mic)return micShow(true);if(b.dataset.cr)return crOpen();stopNow()};document.body.append(chip)}
-    chip.innerHTML='<span>🎓 Class mode · '+gn+' follows this tab · until '+hm(o.until)+(err?' · '+String(err).replace(/</g,"&lt;"):'')+'</span><button data-ag="1" title="Today\'s class on your Time plan: click a tab to go there with the class" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer">📋 Today</button>'+'<button data-wu="1" title="The warm-up game again (it goes on with the same game)" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer">🔥 Warm-up</button>'+(micN()?'<button data-mic="1" title="Students of '+gn+' who pressed I can\'t record on a speaking step" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#c2410c;color:#fff;font:800 13px system-ui;cursor:pointer">🎙️ '+micN()+'</button>':'')+(crHere()?'<button data-cr="1" title="'+(state().p==="grammar"?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence (the students stay here)":"Work through this reading with the whole class on the projector: every level at once, question by question (the students stay here)")+'" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer;white-space:nowrap">🙌 Work it out</button>':'')+'<button style="border:0;border-radius:999px;padding:5px 12px;background:#fff;color:#4338ca;font:800 13px system-ui;cursor:pointer">⏹ Stop</button>'}
+    chip.innerHTML='<span>'+(TRY?'🧪 Trying class mode · '+gn+' is NOT moved · nothing is saved':'🎓 Class mode · '+gn+' follows this tab · until '+hm(o.until))+(err?' · '+String(err).replace(/</g,"&lt;"):'')+'</span><button data-ag="1" title="Today\'s class on your Time plan: click a tab to go there with the class" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer">📋 Today</button>'+'<button data-wu="1" title="The warm-up game again (it goes on with the same game)" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer">🔥 Warm-up</button>'+(micN()?'<button data-mic="1" title="Students of '+gn+' who pressed I can\'t record on a speaking step" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#c2410c;color:#fff;font:800 13px system-ui;cursor:pointer">🎙️ '+micN()+'</button>':'')+(crHere()?'<button data-cr="1" title="'+(state().p==="grammar"?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence (the students stay here)":"Work through this reading with the whole class on the projector: every level at once, question by question (the students stay here)")+'" style="border:1px solid #fff;border-radius:999px;padding:5px 12px;background:#4338ca;color:#fff;font:800 13px system-ui;cursor:pointer;white-space:nowrap">🙌 Work it out</button>':'')+'<button style="border:0;border-radius:999px;padding:5px 12px;background:#fff;color:#4338ca;font:800 13px system-ui;cursor:pointer">⏹ Stop</button>'}
   draw();
   try{if(sessionStorage.getItem("el_cm_ag")==="1")agToggle()}catch(e){}
   // stopped from the dashboard or another class tab started later
-  stop=onSnapshot(doc(db,"live",o.g),s=>{const g=s.exists()?s.data().go:null;if(s.metadata.hasPendingWrites||!last)return;if(!g||!g.cm||g.s!==o.s)quit(g&&g.cm?"another tab took over":"stopped")},e=>console.warn("class mode",e));
-  const iv=setInterval(()=>{if(!cmRead()){quit("the class is over");examEndIdle(o.g);if(agM&&!ending){ending=true;agM.wrapUp(false).catch(e=>console.warn("class mode",e))}return}
+  if(!TRY)stop=onSnapshot(doc(db,"live",o.g),s=>{const g=s.exists()?s.data().go:null;if(s.metadata.hasPendingWrites||!last)return;if(!g||!g.cm||g.s!==o.s)quit(g&&g.cm?"another tab took over":"stopped")},e=>console.warn("class mode",e));
+  const iv=setInterval(()=>{if(!cmRead()){quit("the class is over");if(TRY)return;examEndIdle(o.g);if(agM&&!ending){ending=true;agM.wrapUp(false).catch(e=>console.warn("class mode",e))}return}
     const pl=agM&&agM.plan?agM.plan():null;
     // only today's steps on this page for the class tab too: a tab now hidden goes to the first one shown
     if(pl&&cmTabs(pl.vis,[])){const at=document.querySelector(".tab.active[data-panel]");if(at&&at.classList.contains("el-cm-hide")){const f=[...document.querySelectorAll(".tab[data-panel]")].find(t=>!t.classList.contains("el-cm-hide")&&!t.classList.contains("el-sec-hide"));if(f)f.click()}}
@@ -2203,6 +2282,49 @@ function remember(u){try{
   let was=null;try{was=JSON.parse(localStorage.getItem("el_who")||"null")}catch(e){}
   const ca=role!=="student"?false:l?elCa(l):was&&was.uid===u.uid&&typeof was.ca==="boolean"?was.ca:null;
   origSet.call(localStorage,"el_who",JSON.stringify({uid:u.uid,role,group:role==="student"?myGroup:null,ca,t:Date.now()}))}catch(e){}}
+// 🎧 Class listening (Roger, 30 Nov 2026: "I'll do the listening together so that they cant play the audio on their laptops only me. ( I want
+// the option to allow them if I want with a button)"): a learning path step with together: true (the LS2 engines mark its audio card .el-tg
+// and lock it until this says otherwise) plays only on the teacher's screen. Students see it greyed out with a note, and can still answer.
+// On the teacher's page (the class tab on the projector too) a bar on the card has one button per group of the course, 🔓 Let them play it /
+// 🔒 Lock it again, which writes live/{group}.lis.{page__step} = {on, at} (deleted to lock). Students read it from the live/{group} listener
+// they already have (gamePush), so no extra reads; the teacher's bar listens to live/{group} of the course's groups (2 reads, only on a page
+// with such a step); the 👁 student view reads its student's group once. It stays open until the teacher locks it again.
+const TG={teacher:false,open:new Set(),st:{},subs:null,obs:null,raf:0};
+const tgKey=id=>String(actId||location.pathname).replace(/[^A-Za-z0-9]/g,"_")+"__"+String(id).replace(/[^A-Za-z0-9]/g,"_");
+window.elTgOpen=id=>TG.teacher||TG.open.has(tgKey(id));
+const tgGroups=()=>{const c=(location.pathname.match(/\/(2eso|4eso)\//)||[])[1];return (window.EL_GROUPS||[]).filter(g=>g.course===c)};
+function tgApply(){
+  document.querySelectorAll(".el-tg[data-tg]").forEach(c=>{const id=c.dataset.tg,lk=!window.elTgOpen(id);
+    if(c.classList.contains("el-tg-lock")!==lk)c.classList.toggle("el-tg-lock",lk);
+    if(lk)c.querySelectorAll("audio,video").forEach(a=>{if(!a.paused)a.pause()});
+    if(TG.teacher)tgBar(c,id)})}
+function tgBar(c,id){
+  const k=tgKey(id),gs=tgGroups(),E=t=>String(t).replace(/</g,"&lt;");
+  const sig=gs.map(g=>g.id+":"+(TG.st[g.id]&&TG.st[g.id][k]?1:0)+(TG.st[g.id]===undefined?"?":"")).join(",");
+  let b=c.querySelector(":scope>.el-tg-bar");if(b&&b.dataset.sig===sig)return;
+  if(!b){b=document.createElement("div");b.className="el-tg-bar";c.prepend(b);
+    b.addEventListener("click",e=>{const x=e.target.closest("button[data-g]");if(!x||x.disabled)return;x.disabled=true;
+      const on=x.dataset.on!=="1";
+      setDoc(doc(db,"live",x.dataset.g),{lis:{[k]:on?{on:true,at:Date.now()}:FBM[2].deleteField()}},{merge:true})
+        .catch(er=>{console.warn("class listening",er);x.disabled=false;x.textContent="✗ Not saved: "+(er.code||er.message||er)})})}
+  b.dataset.sig=sig;
+  b.style.cssText="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff7ed;border:2px solid #fdba74;color:#431407;font:600 14px/1.4 system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center";
+  const bs="border:0;border-radius:999px;padding:6px 14px;cursor:pointer;font:700 13px system-ui,sans-serif;";
+  b.innerHTML='<span style="flex:1 1 260px">🎧 <b>Class listening</b>: it plays only on your screen. Students can\'t play it on their Chromebooks unless you let them.</span>'
+    +gs.map(g=>{const st=TG.st[g.id],on=!!(st&&st[k]);
+      return '<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%">'+E(g.name)+': '+(st===undefined?'…':on?'🔓 can play it':'🔒 can\'t play it')
+        +' <button type="button" data-g="'+E(g.id)+'" data-on="'+(on?1:0)+'"'+(st===undefined?' disabled':'')+' style="'+bs+(on?'background:#fff;color:#9a3412;border:1px solid #9a3412':'background:#c2410c;color:#fff')+'">'
+        +(on?'🔒 Lock it again':'🔓 Let them play it')+'</button></span>'}).join("")}
+function tgWatch(){if(TG.obs)return;TG.obs=new MutationObserver(()=>{if(TG.raf)return;TG.raf=requestAnimationFrame(()=>{TG.raf=0;tgApply()})});
+  TG.obs.observe(document.body,{childList:true,subtree:true})}
+function tgFollow(lis){const n=new Set(Object.keys(lis||{}).filter(k=>lis[k]&&lis[k].on!==false));
+  if(n.size===TG.open.size&&[...n].every(k=>TG.open.has(k)))return;TG.open=n;tgApply()}
+function tgStart(u){
+  if(!document.querySelector(".el-tg[data-tg]"))return;
+  TG.teacher=!!u&&isTeacher(u)&&!AS;tgWatch();tgApply();
+  if(TG.teacher&&!TG.subs)TG.subs=tgGroups().map(g=>onSnapshot(doc(db,"live",g.id),s=>{TG.st[g.id]=(s.exists()&&s.data().lis)||{};tgApply()},e=>console.warn("class listening",e)));
+  else if(AS&&AS.group)getDoc(doc(db,"live",AS.group)).then(s=>tgFollow(s.exists()?s.data().lis:null)).catch(e=>console.warn("class listening",e));
+}
 onAuthStateChanged(auth,async u=>{
   window.EL_VIEW_LEVEL=viewLevel(u);   // before anything reads a route (elRouteOf)
   // 👁 the teacher's student view of this tab: started by the student's board (today.html?student=uid), ended by the dashboard
@@ -2241,6 +2363,7 @@ onAuthStateChanged(auth,async u=>{
   if(lr&&lr.level&&lr.ls)try{const ref=doc(db,"students",u.uid,"levels",lr.ls);if(!(await myLevels(u.uid))[lr.ls]){await setDoc(ref,{level:lr.level,changed:serverTimestamp(),was:null,why:null});once.drop("lv:"+u.uid)}}catch(e){console.warn("route from the list",e)}
   gamePush(u);
   if(isTeacher(u)&&!AS)cmTeacher();
+  tgStart(u);
   lsMenu(u).catch(e=>console.warn("ls menu",e));
   document.querySelectorAll("[data-el-teacher]").forEach(e=>e.hidden=!isTeacher(u)||!!AS);   // teacher-only links (e.g. a class game on its learning path)
   menuLink(u);   // again after gate, which knows the route (the label follows its language)
@@ -2326,4 +2449,4 @@ document.addEventListener("visibilitychange",newDayReload);window.addEventListen
 const micRef=()=>{if(!user||AS||!isStudent(user)||!myGroup)throw new Error("not a student");return doc(db,"live",myGroup,"micHelp",(user.email||"").toLowerCase())};
 const micHelp=m=>setDoc(micRef(),{name:String(user.displayName||user.email||"").slice(0,120),page:String(m.page||"").slice(0,300),step:String(m.step||"").slice(0,80),title:String(m.title||"").slice(0,200),at:serverTimestamp()});
 const micHelpDone=()=>{try{return deleteDoc(micRef())}catch(e){return Promise.resolve()}};
-window.ELCloud={inc:()=>(myRoster&&myRoster.inc)||null,submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};
+window.ELCloud={inc:()=>(myRoster&&myRoster.inc)||null,best:()=>(myRoster&&myRoster.best)||null,submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},study:()=>STUDY_G&&STUDY_G.study||null,cmClass:()=>cmRead(),get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};

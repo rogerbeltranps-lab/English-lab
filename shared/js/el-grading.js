@@ -1,9 +1,23 @@
 // LS assessment and grading (root AGENTS.md "Assessment and grading"), one entry per LS id. The teacher dashboard reads it for the
 // level buttons, exam marks, the LS grade view and the result per criterion. Weights, evidence and indicators are data, so a new LS
 // only adds its entry here. Activity ids are EL_CATALOG ids; steps are EL_ACTIONS steps (as the LS pages record them).
-// Levels: NA 2.5 · AS 5 · AN 7.5 · AE 10 · no evidence 0. Marks to levels: under 5 NA · 5–6.9 AS · 7–8.9 AN · 9–10 AE.
+// Levels: NA 4 · AS 6 · AN 8 · AE 10 · no evidence 0. Marks to levels: under 5 NA · 5–6.9 AS · 7–8.9 AN · 9–10 AE.
 window.EL_DEGREES=["NA","AS","AN","AE"];
-window.EL_DEGREE_MARK={NA:2.5,AS:5,AN:7.5,AE:10};
+// The number behind each level, from Term 2 of 2026–27 (Roger, 29 Nov 2026: he chose "NA 4, AS 6, AN 8, AE 10"; "Term 1 stays as it is"):
+// each level's number sits inside its own band of the marks (cuts 5 · 7 · 9), so a student who is Satisfactory in every activity gets a 6
+// (it was 5.0, on the edge of a fail) and one NA among five AS still passes (5.7; it was 4.6). Until then NA 2.5 · AS 5 · AN 7.5 · AE 10
+// (EL_DEGREE_MARK_T1): kept for whatever counts in a term that ended before EL_DEGREE_FROM, and for work dated before that day.
+window.EL_DEGREE_MARK={NA:4,AS:6,AN:8,AE:10};
+window.EL_DEGREE_MARK_T1={NA:2.5,AS:5,AN:7.5,AE:10};
+window.EL_DEGREE_FROM="2026-11-30";
+// the table for a piece of work. when = the term it counts in (1–3, or "t1"…: the old numbers only when that term ended before
+// EL_DEGREE_FROM, so next school year's Term 1 uses the new ones), or its day ("YYYY-MM-DD…" or a time in ms), or nothing (the new numbers)
+window.elLvTable=function(when){const N=EL_DEGREE_MARK,O=EL_DEGREE_MARK_T1,F=EL_DEGREE_FROM;if(when==null||when==="")return N;
+  const tn=typeof when==="number"&&when>0&&when<10?when:/^t\d$/.test(when)?+String(when).slice(1):0;
+  if(tn){const T=(window.EL_TERMS||[])[tn-1];return T&&T.end&&T.end<F?O:N}
+  if(typeof when==="number")return when<Date.parse(F+"T00:00:00")?O:N;
+  return String(when).slice(0,10)<F?O:N};
+window.elLvMark=(l,when)=>{const v=l?elLvTable(when)[l]:null;return v==null?null:v};
 // The degree of the mark as it is shown, one decimal (Roger, 28 Nov 2026: "a 9 should be an excellent"): 8.96 shows as 9, so it is AE.
 window.elDegree=m=>{if(m==null||isNaN(m))return null;m=Math.round(m*10)/10;return m<5?"NA":m<7?"AS":m<9?"AN":"AE"};
 window.elDegreeDown=l=>l?EL_DEGREES[Math.max(0,EL_DEGREES.indexOf(l)-1)]:l;
@@ -326,3 +340,4 @@ window.EL_GRADING={
     return [...s].sort((a,b)=>parseFloat(a)-parseFloat(b)||a.localeCompare(b,"en",{numeric:true}))};
   window.elIndicatorGaps=function(ls){return window.elLsCriteria(ls).map(c=>{const I=window.elIndicators(ls,c),miss=[];if(!I.en)miss.push("ind");if(!I.ca)miss.push("indCa");return {c,miss}}).filter(x=>x.miss.length)};
 })();
+if(window.elNoMarkGrade)window.elNoMarkGrade();   // 📏 the mark lists without the tabs that are not assessed (el-catalog.js)

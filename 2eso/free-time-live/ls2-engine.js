@@ -254,7 +254,8 @@ var LS2 = (function () {
     });
     return { items: out, need, per };
   }
-  const ownOk = (it, v) => { const t = String(v || '').trim(); return words(t) >= (it.own.min || 5) && (it.own.must || []).every(re => new RegExp(re, 'i').test(t)); };
+  // "I 'll", "I´ll" = I’ll: a typing slip never hides the form (problem report, 4ESOB, 30 Nov 2026)
+  const ownOk = (it, v) => { const t = String(v || '').trim().replace(/[´`‘]/g, '’').replace(/(\w)\s+(['’])(ll|s|re|ve|d|m|t)\b/gi, '$1$2$3'); return words(t) >= (it.own.min || 5) && (it.own.must || []).every(re => new RegExp(re, 'i').test(t)); };
   function kindChip(it, m) {
     const K = { listen: ['🎧', 'Escolta i completa', 'Listen and complete'], pick: ['👆', 'Tria', 'Choose'], join: ['🔗', 'Uneix les dues frases', 'Join the two sentences'],
       change: ['🔄', 'Canvia la frase', 'Change the sentence'], fix: ['🔧', 'Troba l’error i corregeix-lo', 'Find the mistake and correct it'],
@@ -451,7 +452,7 @@ var LS2 = (function () {
   const typedAs = el => String(el.value || '').trim().slice(0, 40);
   // only: the questions to check and show (one sentence's ✓ Check, or the ones checked before on a restore); null = all of them
   function checkTyped(items, prefix, reveal, count, only) {
-    let score = 0; got = [];
+    let score = 0; got = []; PFX = prefix;
     items.forEach((it, i) => {
       const v = norm($('#' + prefix + i).value), ok = it.own ? ownOk(it, $('#' + prefix + i).value) : fits(it.q, it.a, $('#' + prefix + i).value), f = $('#' + prefix + 'f' + i);
       got.push([ok, typedAs($('#' + prefix + i))]);
@@ -459,6 +460,7 @@ var LS2 = (function () {
       const key = prefix + i;
       // a spelling slip (laod for load): the word is named instead of the grammar rule, and it isn't one of the two tries before the answer
       const sl = !ok && v && !it.own && !it.whole && !picking(it) ? spellSlips(it.q, it.a, $('#' + prefix + i).value, items.flatMap(x => Array.isArray(x.a) ? x.a : [])) : null;
+      if (sl) got[i][2] = 1;   // a spelling slip: not a try (credit below)
       if (ok) score++; else if (v && count !== false && !sl) tries[key] = (tries[key] || 0) + 1;
       if (picking(it) && v && !ok) $$('[data-pick="' + key + '"]').forEach(b => { if (norm(b.dataset.v) === v) { b.disabled = true; b.style.textDecoration = 'line-through'; } });
       const why = ca() ? (it.ca || it.en || '') : (it.en || it.ca || '');
@@ -501,12 +503,43 @@ var LS2 = (function () {
   const allIx = items => items.map((_, i) => i);
   // the questions a check has just marked: the ones shown that have an answer
   const marked = (items, prefix, only) => { const v = vals(items, prefix); return (only || allIx(items)).filter(i => filledV(v[i])); };
+  /* 📐 Credit by tries (Roger, 30 Nov 2026: "for now go ahead with 1 and correct the marks done", after "this means they will all have
+     excellent grades"): a question checked one at a time can be fixed until it is right, so the latest score is nearly always 10 / 10.
+     The LEVEL of an auto-checked step (term 2, 📐 levels) counts each question by how many tries it took: right at its first check = 1,
+     right after one wrong check = ½, right only after two wrong checks (the answer shows then) = 0, still wrong = 0. A spelling slip is
+     not a try (as for the answer showing). state.cr[k] = {w: {question id: wrong checks before it was first right}, f: {question id: 1 once
+     right}, score (may be .5), max, level, date}. The latest score (state.last) and the first try (state.tries) don't change; the level
+     reads state.cr (el-points.js elCredOf). A step checked before this rule starts from its first checks (state.items) and the wrong
+     tries kept with its answers (state.ans[id].tries), at least one for a question that was wrong at its first check. */
+  const CRED = w => !w ? 1 : w === 1 ? 0.5 : 0;
+  let PFX = '';   // the prefix of the latest typed check (checkTyped), for the tries kept with the answers
+  function credit(k, id, src, items, sc, idx, g) {
+    state.cr = state.cr || {}; let C = state.cr[k];
+    if (!C) {
+      C = state.cr[k] = { w: {}, f: {} };
+      const R = (state.items || {})[id + '_' + level], A = state.ans && state.ans[id];
+      const was = key => { if (!A || !Array.isArray(A.q)) return 0; const j = A.q.indexOf(key); return j < 0 ? 0 : +((A.tries || {})[PFX + j]) || 0; };
+      if (R && R.per && Array.isArray(R.q)) R.q.forEach((q, j) => { const it = Array.isArray(src) ? src[q] : items[q]; if (!it) return; const key = qid(it);
+        if (R.ok[j]) C.f[key] = 1; else C.w[key] = Math.max(1, was(key)); });
+    }
+    idx.forEach(i => { const key = qid(items[i]); if (!key || C.f[key] || !g[i]) return;
+      if (g[i][0]) C.f[key] = 1; else if (filledV(g[i][1]) && !g[i][2]) C.w[key] = (C.w[key] || 0) + 1; });
+    credScore(k, items, sc, i => !!(g[i] && g[i][0]));
+  }
+  // the step's credit score from the questions as they stand (okAt(i): right now); true when it changed
+  function credScore(k, items, sc, okAt) {
+    const C = state.cr && state.cr[k]; if (!C) return false;
+    const s = sc.reduce((n, i) => n + (okAt(i) ? CRED((C.w || {})[qid(items[i])]) : 0), 0);
+    if (C.score === s && C.max === sc.length) return false;
+    Object.assign(C, { score: s, max: sc.length, level, date: new Date().toISOString() }); return true;
+  }
   // k: the step (tries / last / done); id: the activity (state.items id_route); need: the counted positions; idx: the ones just checked;
   // g: [right, answer] per question; counts(i): false for a question that is saved but never scored (a 🔮 guess)
   function firsts(k, id, src, items, need, idx, g, counts) {
     idx = idx.filter(i => need.includes(i)); if (!idx.length) return;
     counts = counts || (() => true);
     const now = new Date().toISOString(), sc = need.filter(counts);
+    credit(k, id, src, items, sc, idx, g);
     lastTry(k, sc.filter(i => g[i] && g[i][0]).length, sc.length, sc.every(i => g[i] && g[i][1] != null && String(g[i][1]).trim() !== ''));
     state.items = state.items || {}; state.tries = state.tries || {};
     const key = id + '_' + level; let R = state.items[key];
@@ -625,17 +658,18 @@ var LS2 = (function () {
     const v = vals(items, prefix), N = state.nb && state.nb[id], re = N && N.re && typeof N.re === 'object' ? N.re : {}; let ch = false;
     items.forEach((it, i) => { const ok = okIn($('#' + prefix + 'f' + i)); if (ok == null || !filledV(v[i])) return;
       const r = re[qid(it)]; if (setAns(id, it, v[i], ok, r && String(r.v) === String(v[i]) ? r.at : null)) ch = true; });
-    try { if (NBS[id] && NBS[id].one && lastFromPage(id, prefix, NBS[id].one, v)) ch = true; } catch (e) {}   // NBS is set up further down
+    try { if (NBS[id] && NBS[id].one && lastFromPage(id, prefix, NBS[id].one, v, items)) ch = true; } catch (e) {}   // NBS is set up further down
     if (ch) save();
   }
   /* 📊 The latest score on the teacher's dashboard (state.last: "First try 6/10 → latest 9/10"; Roger, 22 Nov 2026: "On the teacher's
      dashboard I want to see the first tries and last tries"): the counted questions as they stand now, after a ✏️ correction or today's
      check. Only when every answered counted question shows ✓ or ✗ (an empty one is not right) and they are the same questions as the saved
      score. The first try never changes. */
-  function lastFromPage(id, prefix, one, v) {
+  function lastFromPage(id, prefix, one, v, items) {
     const tk = tkOf(id), L = (state.last || {})[tk] || (state.tries || {})[tk]; if (!L || !one || !one.length || one.length !== L.max) return false;
     const oks = one.map(i => { const o = okIn($('#' + prefix + 'f' + i)); return o == null && !filledV((v || [])[i]) ? 0 : o; }); if (oks.some(x => x == null)) return false;
-    const sc = oks.filter(Boolean).length; if (sc === L.score) return false;
+    const cr = items ? credScore(tk, items, one, i => !!oks[one.indexOf(i)]) : false;
+    const sc = oks.filter(Boolean).length; if (sc === L.score) return cr;
     lastTry(tk, sc, one.length); return true;
   }
   // c: the questions checked in this attempt (✓ Check one at a time, 16 Nov 2026). The notebook gets each question's answer at its first
@@ -859,7 +893,7 @@ var LS2 = (function () {
     const at = new Date().toISOString(); nb.re[qid(S.items[i])] = { v, t: tries[key] || 0, ok: ok ? 1 : 0, at };
     setAns(id, S.items[i], v, ok ? 1 : 0, at); if (!S.cur) S.cur = S.first.slice(); S.cur[i] = v;   // the newest answer, on the page too
     if (ok) S.open.delete(i);
-    lastFromPage(id, S.prefix, S.one, vals(S.items, S.prefix));   // 📊 the dashboard's latest score follows the correction
+    lastFromPage(id, S.prefix, S.one, vals(S.items, S.prefix), S.items);   // 📊 the dashboard's latest score follows the correction
     save(); nbFix(id, true);
   }
   /* "📓 Saved in your notebook ✓" under a checked activity (Roger, 14 Nov 2026: "so somehow they have the feeling that they are writing
@@ -975,6 +1009,22 @@ var LS2 = (function () {
     const m = p.media || {}, src = p.textFrom && !m.text && LP.panels.find(x => x.id === p.textFrom), t = src && src.media && src.media.text;
     return t && t !== true ? Object.assign({}, m, { text: t, _from: 1 }) : m;
   }
+  /* 🎧 Class listening (Roger, 30 Nov 2026: "I'll do the listening together so that they cant play the audio on their laptops only me.
+     I want the option to allow them if I want with a button"): a step with together: true plays its audio only on the teacher's screen.
+     On a student's page the player is greyed out and can't be started (no slower copy, no computer voice) with a note; the questions
+     stay open. el-cloud.js decides (window.elTgOpen: the teacher, or 🔓 Let them play it for the group, live/{group}.lis) and re-marks the
+     cards (elTgApply); until it has, the step is locked, so nothing plays before sign-in. */
+  const tgOpen = id => !!(window.elTgOpen && window.elTgOpen(id));
+  if (!window.EL_TG_CSS) {
+    window.EL_TG_CSS = 1;
+    const st = document.createElement('style');
+    st.textContent = '.el-tg .el-tg-note{display:none}.el-tg-lock .el-tg-note{display:block;margin:8px 0 0;padding:10px 14px;border-radius:10px;background:#eef2ff;color:#1e1b4b;font-weight:600}'
+      + '.el-tg-lock audio,.el-tg-lock video{pointer-events:none;opacity:.4;filter:grayscale(1)}.el-tg-lock .audio-row{display:none!important}';
+    document.head.append(st);
+    // a play started some other way (keyboard, a script) stops at once while the step is locked
+    document.addEventListener('play', e => { const c = e.target && e.target.closest && e.target.closest('.el-tg'); if (c && !tgOpen(c.dataset.tg)) { e.target.pause(); try { e.target.currentTime = 0; } catch (x) {} } }, true);
+  }
+  const tgNote = () => '<p class="el-tg-note">🎧 ' + (ca() ? 'Aquest listening el fem junts a classe: el professor el posa a la pantalla. Escolta i respon les preguntes.' : 'We do this listening together in class: your teacher plays it on the screen. Listen and answer the questions.') + '</p>';
   function mediaHtml(p) {
     const m = mediaOf(p);
     let h = '';
@@ -988,9 +1038,9 @@ var LS2 = (function () {
       '<div class="actions" role="group" aria-label="Video speed"><button class="btn secondary" type="button" data-vs="' + p.id + i + '" data-slow="0">' + (ca() ? 'Velocitat normal' : 'Normal speed') + '</button><button class="btn secondary" type="button" data-vs="' + p.id + i + '" data-slow="1">' + (ca() ? 'Versió més lenta' : 'Slower version') + '</button></div>' +
       '<video id="' + p.id + 'Video' + i + '" data-base="' + v.base + (starter() ? '-slow' : '') + '" controls preload="metadata" playsinline style="width:100%;border-radius:14px;margin:8px 0;background:#000" poster="' + v.base + '-poster.jpg"><source src="' + v.base + (starter() ? '-slow' : '') + '.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" src="' + v.base + (starter() ? '-slow' : '') + '.vtt"' + (starter() ? ' default' : '') + '></video></div>').join('') +
       (m.videoCredit ? '<p class="tiny">' + m.videoCredit + '</p>' : '');
-    if (m.audio) h += '<div class="audio-card"><strong>' + esc(m.title || 'Listening') + '</strong><audio class="audio-player" id="' + p.id + 'Audio" controls preload="none" src="' + m.audio + '"></audio>' +
+    if (m.audio) h += '<div class="audio-card' + (p.together ? ' el-tg' + (tgOpen(p.id) ? '' : ' el-tg-lock') + '" data-tg="' + p.id : '') + '"><strong>' + esc(m.title || 'Listening') + '</strong><audio class="audio-player" id="' + p.id + 'Audio" controls preload="none" src="' + m.audio + '"></audio>' +
       (ca() ? '<div class="audio-row" id="' + p.id + 'Speed" hidden><button class="btn secondary" type="button" id="' + p.id + 'Slow">Versió més lenta</button></div>' : '') +
-      '<div class="audio-row" id="' + p.id + 'Tts" hidden><button class="btn secondary" type="button" id="' + p.id + 'Speak">▶ ' + (ca() ? 'Escolta (veu de l’ordinador)' : 'Listen (computer voice)') + '</button><button class="btn secondary" type="button" id="' + p.id + 'Stop">■ Stop</button><span class="audio-status">' + (ca() ? 'L’àudio definitiu arribarà aviat.' : 'The final recording is coming soon.') + '</span></div></div>';
+      '<div class="audio-row" id="' + p.id + 'Tts" hidden><button class="btn secondary" type="button" id="' + p.id + 'Speak">▶ ' + (ca() ? 'Escolta (veu de l’ordinador)' : 'Listen (computer voice)') + '</button><button class="btn secondary" type="button" id="' + p.id + 'Stop">■ Stop</button><span class="audio-status">' + (ca() ? 'L’àudio definitiu arribarà aviat.' : 'The final recording is coming soon.') + '</span></div>' + (p.together ? tgNote() : '') + '</div>';
     return h;
   }
   // Until an MP3 exists, read the script with the browser's voices (one voice per speaker).
@@ -1344,7 +1394,7 @@ var LS2 = (function () {
   // the teacher corrects"): the button hands the text in like a step (state.steps[p.id], with the writing log of el-typing.js), with no
   // ChatGPT and no points typed by the student. The level and the correction come from the marking sheet a week later
   // (shared/js/el-marking.js) and show in this panel (shared/js/el-corrections.js); a marked panel then counts the teacher's level as
-  // its points (EL_DEGREE_MARK: NA 2.5 · AS 5 · AN 7.5 · AE 10 out of 10), sent by el-corrections.js as the "el-levels" event.
+  // its points (EL_DEGREE_MARK: NA 4 · AS 6 · AN 8 · AE 10 out of 10; NA 2.5 · AS 5 · AN 7.5 for a piece handed in before 30 Nov 2026), sent by el-corrections.js as the "el-levels" event.
   function handToTeacher(p, text) {
     state.steps = state.steps || {};
     state.steps[p.id] = { level, title: tx(p.title), w: p.type === 'writing' ? 1 : undefined, ty: window.elTyping ? elTyping.sum('#' + p.id + 'Text') : null, f: [{ l: ca() ? 'El meu text' : 'My text', v: text }], rate: [], avg: null, comment: '', date: new Date().toISOString() };
@@ -1375,9 +1425,10 @@ var LS2 = (function () {
     });
   });
   addEventListener('el-levels', e => {
-    const lv = (e.detail || {}).levels || {}, M = { NA: 2.5, AS: 5, AN: 7.5, AE: 10 };
+    // the number behind the level is the one of the day the piece was handed in (el-grading.js elLvTable; Roger, 29 Nov 2026)
+    const lv = (e.detail || {}).levels || {}, M2 = { NA: 4, AS: 6, AN: 8, AE: 10 };
     (LP.panels || []).filter(p => p.teacher && p.type === 'marked' && lv[p.id]).forEach(p => {
-      const xs = Object.values(lv[p.id]).map(x => M[x]).filter(x => x != null); if (!xs.length) return;
+      const hd = ((state.steps || {})[p.id] || {}).date || null, xs = Object.values(lv[p.id]).map(x => window.elLvMark ? elLvMark(x, hd) : M2[x]).filter(x => x != null); if (!xs.length) return;
       state.ai = state.ai || {}; const k = p.id + '_' + level, v = Math.round(xs.reduce((a, b) => a + b, 0) / xs.length / 10 * p.max);
       if (state.ai[k] !== v) { state.ai[k] = v; save(); if (LP.onScore) LP.onScore(); }
     });
@@ -1504,7 +1555,7 @@ var LS2 = (function () {
       const key = p.id, draft = (state.stepDraft = state.stepDraft || {})[key] = state.stepDraft[key] || { f: p.product && state.form ? Object.assign({}, state.form) : {}, rate: [], peers: [] };
       const fields = forLevel(p.fields), stm = byLevel(p.rate) || [];
       let tm = 0; const keep = () => { save(); clearTimeout(tm); tm = setTimeout(() => hand(), 700); };
-      $('#' + key + 'Fields').innerHTML = fields.map(f => '<label class="field"><strong>' + tx(f.label) + '</strong><textarea data-f="' + f.id + '" rows="' + (f.rows || 3) + '" placeholder="' + esc(tx(f.ph) || '') + '"></textarea></label>').join('');
+      $('#' + key + 'Fields').innerHTML = fields.map(f => '<label class="field"><strong>' + tx(f.label) + '</strong>' + (tx(f.ph) ? '<span class="fframe" style="display:block;margin:2px 0 6px;color:#4b5d56;font-style:italic">✏️ ' + esc(tx(f.ph)) + '</span>' : '') + '<textarea data-f="' + f.id + '" rows="' + (f.rows || 3) + '" placeholder="' + esc(tx(f.ph) || '') + '"></textarea></label>').join('');
       $$('#' + key + 'Fields textarea').forEach(t => { t.value = draft.f[t.dataset.f] || ''; t.oninput = () => { draft.f[t.dataset.f] = t.value; keep(); }; });
       const scale = ca() ? SCALE.ca : SCALE.en;
       const radios = (name, val) => [1, 2, 3, 4].map(v => '<label class="option" style="display:inline-flex;margin:3px"><input type="radio" name="' + name + '" value="' + v + '"' + (val === v ? ' checked' : '') + '><span>' + v + ' · ' + scale[v - 1] + '</span></label>').join('');
@@ -1548,6 +1599,11 @@ var LS2 = (function () {
   // Self-assessment at the end of the LS (Roger, 2 Nov 2026): tap 1–4 on "I can…" statements by competence (shared/js/el-self.js,
   // loaded by the Reflect page). Saved in state[p.id]; the dashboard's Self-assessment box reads it.
   R.self = p => window.ELSelf ? ELSelf.panel(p, { ca, tx, esc, pages: PAGES, level: () => level, state: () => state, save, done: k => { state.done[k] = true; stamp(k); save(); } })
+    : { html: '<div class="section-card"><p>…</p></div>', bind() {} };
+
+  /* 👫 One shared writing box per group (Roger, 1 Dec 2026; shared/js/el-groupwork.js; 2 ESO from 2 Dec 2026: Day 2 of the live show):
+     everyone in the group edits the same draft live. Done for each member once the group's draft has p.min words (40 by default). */
+  R.groupDraft = p => window.ELGroupWork ? ELGroupWork.panel(p, { ca, tx, level: () => level, state: () => state, complete })
     : { html: '<div class="section-card"><p>…</p></div>', bind() {} };
 
   // Static content; html may be a function so it can read saved work. Not a step.
@@ -2122,5 +2178,17 @@ var LS2 = (function () {
     render();
     learningSupport.apply(level);
   }
+  // ✏️ The frame or example stays visible above its box while the student writes (Roger, 30 Nov 2026: "when they start to write the letters go
+  // away and then they don't know what was there"): every writing box whose placeholder is a frame (___) or an example gets it as a line above.
+  (function keepFrames() {
+    const ok = s => /___|e\.g\.|^For example|^Per exemple/.test(s || '');
+    const run = () => document.querySelectorAll('textarea[placeholder], input.typed.own[placeholder]').forEach(t => {
+      const p = t.getAttribute('placeholder'); if (!ok(p)) return;
+      const prev = t.previousElementSibling; if (prev && prev.classList.contains('fframe')) return;
+      const s = document.createElement('span'); s.className = 'fframe'; s.style.cssText = 'display:block;margin:2px 0 6px;color:#4b5d56;font-style:italic';
+      s.textContent = '✏️ ' + p; t.parentNode.insertBefore(s, t);
+    });
+    let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  })();
   return { init, PAGES, PRODUCTS, get level() { return level; }, get state() { return state; } };
 })();

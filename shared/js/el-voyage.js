@@ -233,6 +233,9 @@
 .vy-steps .tk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;border:2px solid #c9b07a;color:transparent}
 .vy-steps .ok .tk,.vy-steps .pt .tk.ok{background:#15803d;border-color:#15803d;color:#fff}.vy-steps li.ok .n{color:#6b7280}
 .vy-steps li.now a{background:#fff;box-shadow:0 0 0 2px #b45309 inset}.vy-steps li.now .tk{border-color:#b45309;background:#b45309;color:#fff;font-size:10px}
+.vy-steps .lv{flex:none;margin-left:auto;min-width:34px;padding:3px 6px;border-radius:999px;text-align:center;font:800 12px system-ui,sans-serif;line-height:1.2}
+.vy-steps .lv.l-ae{background:#ede9fe;color:#5b21b6}.vy-steps .lv.l-an{background:#dbeafe;color:#1e40af}.vy-steps .lv.l-as{background:#dcfce7;color:#166534}.vy-steps .lv.l-na{background:#fee2e2;color:#991b1b}
+.vy-steps .lv.wt{background:#f3f4f6;color:#6b7280;font-size:11px}
 .vy-steps li.fp a{margin-top:8px;background:#fdf2d6;font-weight:700}.vy-steps li.fp .tk{border:0;font-size:17px;color:inherit}
 .vy-steps .sub{margin:-2px 14px 4px;font:600 11px system-ui,sans-serif;color:#8a5a1f}
 .vy-steps .pc{flex:none;min-width:44px;padding:3px 0;border-radius:999px;text-align:center;font:800 12px system-ui,sans-serif;color:#fff}.vy-steps .pc.lt{background:#e5e7eb;color:#6b7280}
@@ -266,6 +269,16 @@
       c+=`<li class="s cl${lt?" lt":""}${V.who?" wh":""}" data-k="${esc(it.key)}"><a title="${V.who?esc(t("Toca per veure qui","Tap to see who")):""}">${pill(pc(it.key),lt)}<span class="n"><small style="color:${k[1]}">${esc(skName(it.sk,en))}</small>${esc(it.t)}${lt?`<em>${t("📅 encara no fet a classe","📅 not done in class yet")}</em>`:""}</span></a></li>`});
     if(fp.title)c+=`<li class="s fp"><a><span class="tk">🏆</span><span class="n"><small style="color:#b45309">${t("Producte final","Final product")}</small>${esc(fp.title)}</span></a></li>`;
     return c+"</ol>"}
+  // 📐 the student's own level of a step, at the right of its box in 🧭 Your steps (Roger, 30 Nov 2026: "it'd be super cool that they see
+  // their marks here on the right, in the box"): the board passes V.lv = {step key: {lv: NA|AS|AN|AE, late, wait}}, the same level as
+  // 🎓 My progress › ✅ My activities (today.html hwLevel / howCalc), only in a 📐 levels term. late = not handed in by its day (NA);
+  // wait = done, its level comes with the correction (⌛). Nothing for a step with no level (term 1, to do, recall, checkpoints).
+  const LVN={NA:["No assoliment","Not satisfactory"],AS:["Assoliment satisfactori","Satisfactory"],AN:["Assoliment notable","Very good"],AE:["Assoliment excel·lent","Excellent"]};
+  function lvChip(x,en){if(!x)return "";const t=(ca,e)=>en?e:ca;
+    if(x.late)return `<span class="lv l-na" title="${esc(t("No entregada: No assoliment","Not handed in: Not satisfactory (No assoliment)"))}">NA</span>`;
+    if(x.lv&&LVN[x.lv]){const N=LVN[x.lv];return `<span class="lv l-${x.lv.toLowerCase()}" title="${esc(en?`${N[1]} (${N[0]})`:N[0])}">${x.lv}</span>`}
+    if(x.wait)return `<span class="lv wt" title="${esc(t("El nivell arriba amb la correcció","Your level comes with the correction"))}">⌛</span>`;
+    return ""}
   function html(V){css();const en=V.en,t=(ca,e)=>en?e:ca,M=model(V),n=M.stops.length,fp=V.fp||{},S=skinOf(V),wd=k=>S.wd(k,en);
     const now=M.stops.find(s=>s.key===V.now);
     let col;
@@ -274,7 +287,7 @@
     M.items.forEach(it=>{
       if(it.port){col+=`<li class="pt"><span>${it.port.f}</span>${esc(it.port.c)}<span class="tk${it.done?" ok":""}">✓</span></li>`;return}
       const k=SK[it.sk]||SK.Step,nw=now&&it.key===now.key;
-      col+=`<li class="s${it.done?" ok":""}${nw?" now":""}" data-k="${esc(it.key)}"><a href="${esc(it.href)}"><span class="tk">${nw?"▶":"✓"}</span><span class="n"><small style="color:${k[1]}">${esc(skName(it.sk,en))}</small>${esc(it.t)}</span></a></li>`});
+      col+=`<li class="s${it.done?" ok":""}${nw?" now":""}" data-k="${esc(it.key)}"><a href="${esc(it.href)}"><span class="tk">${nw?"▶":"✓"}</span><span class="n"><small style="color:${k[1]}">${esc(skName(it.sk,en))}</small>${esc(it.t)}</span>${lvChip((V.lv||{})[it.key],en)}</a></li>`});
     if(fp.title)col+=`<li class="s fp${fp.done?" ok":""}${!now&&!fp.done?" now":""}"><a href="${esc(fp.href||"#")}"><span class="tk">🏆</span><span class="n"><small style="color:#b45309">${t("Producte final","Final product")}</small>${esc(fp.title)}</span></a></li>`;
     col+="</ol>"}
     const go=V.cont?`<a href="${esc(V.cont.href)}">▶ ${t("Continua","Continue")} <small>· ${esc(V.cont.label||(now?now.t:""))}</small></a>`

@@ -5,7 +5,7 @@
    pixel for pixel (checked with screenshots before each change). Loaded by el-app.css (@import), so every student page has it; the
    teacher dashboard links it itself.
    1. Students' tab bar (elPhoneTabs in el-catalog.js): Home · To do · LSn · Practise · Me, on every student page. */
-.elptabs{display:none}
+.elptabs{display:none}#tptop{display:none}
 @media (max-width:640px){
   body.elptab .elptabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;margin:0;background:rgba(255,255,255,.97);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #e2e8f0;box-shadow:0 -2px 12px rgba(15,23,42,.06);
@@ -202,8 +202,12 @@
   /* 📥 Inbox (teacher.html msgsBoxes, 29 Nov 2026): its tabs and its rows of chips are one line each that scrolls sideways */
   body.tph .msgtabs,body.tph .ibchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.tph .msgtabs::-webkit-scrollbar,body.tph .ibchips::-webkit-scrollbar{display:none}
   body.tph .msgtabs>*,body.tph .ibchips>*{flex:none;white-space:nowrap}body.tph .msgtabs button{padding:7px 13px;font-size:14px}
-  /* the account bar (bell, Sign out) goes to the end of the page, as on the students' pages */
-  body.tph #el-cloud-bar{position:static!important;margin:16px 0 0;border-radius:14px!important;flex-wrap:wrap;justify-content:center}
+  /* the account box (name, Dashboard, ⚠️ Problem, 🔔, Sign out) no longer sits at the end of the page: it is the last part of ••• More, and
+     ⚠️ Problem is a tab of the bar (Roger, 29 Nov 2026: "This should be here, it should be part of the more option"). Only the mascot
+     stays, at the top right (below); the rest of the bar is hidden, its buttons still there for More to press */
+  body.tph #el-cloud-bar{position:static!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;height:0;overflow:visible}
+  body.tph #el-cloud-bar>:not(.elcb-mz){display:none!important}
+  body.tph #tpmore .tpl b.tpn{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:999px;background:#dc2626;color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center;box-sizing:border-box;vertical-align:1px}
 }
 
 /* 9. Students table on a phone (teacher.html pChip; Roger, 8 Nov 2026: "I need the names to be like an icon … from the left to the middle
@@ -371,7 +375,8 @@
   table.ctab.cbd thead{display:none}
   table.ctab.cbd tr[data-cn]{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:4px 8px;padding:8px 6px;border-top:1px solid #e2e8f0}
   table.ctab.cbd tr[data-cn] td{border:0;padding:0}
-  table.ctab.cbd tr[data-cn] td:last-child{grid-column:1/-1}
+  table.ctab.cbd tr[data-cn] td:nth-child(4),table.ctab.cbd tr[data-cn] td.cstt{grid-column:1/-1}
+  table.ctab.cbd td.cstt{min-width:0;width:auto}
   table.ctab.cbd [hidden]{display:none}
   /* 📄 the report chips (Term 1, 2, 3, the year: today.html repSwitch) two by two, not four full-width rows */
   .rpsw{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
@@ -395,29 +400,57 @@
 }
 
 /* 8c. Home on a phone (Roger, 28 Nov 2026): each group box's heading (name, LS1 · LS2 · now chips, 🎓 Class mode) wraps, so the group's
-   name keeps the whole width; 📅 This week scrolls sideways inside its card, a day at a time. */
+   name keeps the whole width. 📅 This week (Roger, 29 Nov 2026: "Here I want to see the week the entire week and when I press a day I see
+   it like the picture"): the whole week as a strip, Mon to Fri side by side with each class as a small pill (teacher.html hwkStrip), and
+   under it only the day tapped, in full (.hwd.sel), as phone calendars do. */
 @media (max-width:640px){
   .brf .bhr{flex-wrap:wrap}
   .brf .bhr .bhd{flex:1 1 100%}
-  .hwkg{grid-template-columns:repeat(5,minmax(78vw,1fr));scroll-snap-type:x mandatory}
-  .hwd{scroll-snap-align:start}
   .hwkh .hwkall{margin-left:0}
+  .hwks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px}
+  .hws{font:inherit;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0;min-height:112px;
+    padding:6px 3px 8px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#0f172a;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .hws.past{background:#f8fafc}.hws.past .hwsc{opacity:.6}
+  .hws.sel{border:2px solid #0f172a;padding:5px 2px 7px;box-shadow:0 2px 8px #0f172a1f}
+  .hwsd{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64748b;text-align:center}
+  .hwsn{align-self:center;width:30px;height:30px;line-height:30px;border-radius:50%;font-size:17px;text-align:center}
+  .hws.today .hwsn{background:#2563eb;color:#fff}
+  .hws.sel .hwsd{color:#0f172a}
+  .hwsc{display:flex;flex-direction:column;align-items:center;border-left:3px solid #2563eb;background:#eff6ff;border-radius:6px;padding:2px 1px;line-height:1.2;min-width:0}
+  .hwsc.c2eso{border-left-color:#16a34a;background:#ecfdf3}
+  .hwsc.none{background:#fff;outline:1px dashed #cbd5e1;outline-offset:-1px}
+  .hwsc.ex{border-left-color:#dc2626;background:#fee2e2;color:#991b1b}
+  .hwsc b{font-size:12.5px;white-space:nowrap;position:relative}.hwsc small{font-size:11px;color:#475569;white-space:nowrap}
+  .hwsw{position:absolute;top:-1px;right:-8px;width:7px;height:7px;border-radius:50%;background:#ea580c}
+  .hwso{text-align:center;font-size:18px;margin-top:6px}
+  .hwkg{display:block;overflow:visible;margin-top:10px}
+  .hwd{display:none}.hwd.sel{display:flex}
+  .hwd .hwc{font-size:14px}.hwd .hwc>b{font-size:14.5px}.hwd h4{font-size:15px}
 }
 
 /* 8c. The teacher's dashboard on a big iPhone (Roger, 28 Nov 2026, iPhone Pro Max: "table are very difficult to see and the bar at the
    bottom is a bit cut at the edges … Now I cant navegate well the web with my cellphone"). Teacher pages only; students' pages unchanged.
-   • The tab bar floats: 10 px from the sides and the bottom, rounded, so the screen's round corners never cut Home or More. It is the
-     teacher's bar on the dashboard (#tptabs) and on his other pages (elTeacherTabs): both carry aria-label "Dashboard menu".
+   • The tab bar sits flush with the bottom of the screen, full width, like the tab bar of a phone's own apps (Roger, 29 Nov 2026: "I
+     don't want that gap between the bar and the bottom of the screen"; it replaces the floating bar of 28 Nov). teacher.html has
+     viewport-fit=cover, so the bar's white reaches the screen's bottom edge and its own padding (env(safe-area-inset-bottom)) keeps
+     Home … More above the iPhone's home line, away from the round corners. It is the teacher's bar on the dashboard (#tptabs) and
+     on his other pages (elTeacherTabs): both carry aria-label "Dashboard menu", and both use the students' bar style of section 1.
    • No page is wider than the screen (a page that was made Safari zoom the whole dashboard out, bar included): 🔓 Learning paths open is
      one card per learning path instead of a 6-column table.
    • 📋 Activities done in class opens on a list that fits the screen (.psum, teacher.html progress()): one line per student with Done,
      Late, Level and the term mark; a tap opens the student's sheet; ▦ Whole table shows the table, ☰ Summary goes back.
    • Every wide table scrolls sideways inside its own box with its first column (the name) staying in place, and its text is bigger.
-   • The rows of chips above a table (Term, LS, Daily work…) are one line that scrolls sideways: a chip never wraps into a ball. */
+   • The rows of chips above a table (Term, LS, Daily work…) are one line that scrolls sideways: a chip never wraps into a ball.
+   • The top of the screen is solid, never blurred (Roger, 29 Nov 2026: "No vull aquest tel de dalt com difuminat"; again at 23:04, the
+     page's text still showed blurred under the clock): a real fixed element (#tptop, made by phoneBar) in the page's own colour sits at
+     the top edge, at least 20px high, so iPhone Safari takes its colour for the status bar area instead of blurring the page under it
+     (a ::before strip of 8px was not enough); the page starts under it. teacher.html also sets theme-color.
+   • The bar has no line, shadow or blur on top (Roger, 29 Nov 2026: "that line and blurry white stuff I said I didn't want"): solid white. */
 @media (max-width:640px){
-  body.elptab .elptabs[aria-label="Dashboard menu"]{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
-    border:1px solid #e2e8f0;border-radius:26px;padding:5px 6px;box-shadow:0 8px 24px rgba(15,23,42,.16),0 1px 3px rgba(15,23,42,.08)}
-  body.elptab:has(>.elptabs[aria-label="Dashboard menu"]){padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+  body.tph{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+  html:has(body.tph){background:#f8fafc}
+  body.tph #tptop{display:block;position:fixed;top:0;left:0;right:0;height:max(20px,env(safe-area-inset-top,0px));background:#f8fafc;z-index:8999;pointer-events:none}
+  body.elptab .elptabs[aria-label="Dashboard menu"]{border-top:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
   body.tph #fsctl{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   body.tph #tpmore .tpsh{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   /* 🔓 Learning paths open: cards */
@@ -435,8 +468,8 @@
   body.tph table.lpo .tog{min-height:36px;white-space:nowrap}
   /* 📋 Activities done in class: the summary list */
   body.tph .lpall.psm:not(.pfull) .wrap{max-height:none;overflow:visible;border:0;border-radius:0}
-  body.tph .lpall.psm:not(.pfull) .wrap>table,body.tph .lpall.psm:not(.pfull) .wrap>.lphid,body.tph .lpall.psm:not(.pfull)>.bar>:not(.pfullb),body.tph .lpall.psm.pfull .psum{display:none}
-  body.tph .lpall .pfullb{display:inline-flex;align-items:center;min-height:36px;font-weight:700}
+  body.tph .lpall.psm:not(.pfull) .wrap>table,body.tph .lpall.psm:not(.pfull) .wrap>.lphid,body.tph .lpall.psm:not(.pfull) .lptools>:not(.pfullb),body.tph .lpall.psm.pfull .psum{display:none}
+  body.tph .lpall .pfullb{display:inline-flex;align-items:center}body.tph .lpall .pfullb>button{min-height:36px;font-weight:700}
   body.tph .lpall.psm:not(.pfull) .psum{display:block;margin:4px -4px 0}
   body.tph .psum .psh,body.tph .psum .psr{display:grid;grid-template-columns:minmax(0,1fr) 54px 62px 52px 60px;align-items:center;gap:0 4px;text-align:center}
   body.tph .psum.psx .psh,body.tph .psum.psx .psr{grid-template-columns:minmax(0,1fr) 42px 46px 40px 44px 50px}
@@ -463,6 +496,7 @@
   body.tph #main .lsbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px -16px 10px;padding:2px 16px}
   body.tph #main .lsbar>*{flex:none;white-space:nowrap}
   body.tph #main .lsbar .chip{min-height:34px;padding:4px 13px}
+  body.tph #main .tbar{gap:6px 10px}body.tph #main .tbar .tseg>button{min-height:34px}body.tph #main .trule{font-size:13.5px}body.tph #main .tlinks{margin-left:0}body.tph #main .tddm{right:auto;left:0}
 }
 @media (max-width:640px){body.tph table.lpo td.lpsum:has(>small.muted:only-child){display:none}}
 /* 🗓 Timetable on a phone: the group's name above its classes (a class with its day, time and ✕ did not fit beside the name at 390 px) */

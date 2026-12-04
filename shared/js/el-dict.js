@@ -12,14 +12,31 @@
 // copy/paste stay blocked (el-nocopy.js). Nothing is saved in the cloud; the last 8 lookups stay in this browser (el_dict_recent).
 (function () {
   if (window.ELDict) return;
+  // 🧠 The flashcard study screen (Roger, 2 Dec 2026: "dictionary should be there when doing flashcards"): el-flashdeck.js loads this file
+  // with window.EL_DICT_FC = true on any page (🧠 Flashcards, Towards Nativeness) and opens it from the 🔍 in the study screen's top bar.
+  // No LS word list there (a deck mixes LSs): the free online sources and 📋 Irregular verbs. The card on screen is never given away:
+  // until it is turned over, its word or answer says "Try to remember it first" (ELDict.fcBlock).
+  var FC = window.EL_DICT_FC === true;
   var MODE = 'both';   // 'both': EN ↔ CA, LS list + online · 'en-ca': English → Catalan only · 'ls': this LS's word list only
   var d = document, path = location.pathname, here = path.split('/').pop() || 'index.html';
   var base = path.slice(0, path.lastIndexOf('/') + 1);
-  if (!/\/(?:2|4)eso\/[^/]+\/(?:[^/]+\.html)?$/.test(path) || /\/my-real-routine\//.test(path)) return;   // a learning path, or the LS page (📓 the notebook loads it)
-  if (/^(recall-checkpoint-\d+|sample-exam|reflect)\.html$/.test(here)) return;
-  var ELD = window.ELDict = { words: [], answers: [] };
+  // A class deck on the projector (lab/project/…) names its LS folder in window.EL_DICT_LS, e.g. '../../2eso/free-time-live/' (Roger, 30 Nov 2026:
+  // a dictionary on the panel while groups work, looked up by the group's English checker).
+  var DECK = typeof window.EL_DICT_LS === 'string' && /^(?:\.\.\/)*(?:2|4)eso\/[\w-]+\/$/.test(window.EL_DICT_LS);
+  if (DECK) base = new URL(window.EL_DICT_LS, location.href).pathname;
+  // 🔁 Learn from your mistakes on the student's board (Roger, 1 Dec 2026, a 4ESO A student's idea: "al dar doble click a la palabra podria
+  // salir el significado. ademàs no veo el dicionario"; Roger: "yes add it"): today.html sets window.EL_DICT_HOST = { base: the folder of the
+  // student's newest LS ('4eso/seasons-and-celebrations/'), on(): true while #mistakes is on screen, answers(): the right answers of every
+  // mistake of the list on screen (so a Catalan word whose English is one of them shows "Try it yourself first!"), ca(): Catalan or English }.
+  var HOST = !FC && window.EL_DICT_HOST && typeof window.EL_DICT_HOST.on === 'function' && /^(?:2|4)eso\/[\w-]+\/$/.test(window.EL_DICT_HOST.base || '') ? window.EL_DICT_HOST : null;
+  if (HOST) base = new URL(HOST.base, location.href).pathname;
+  else if (!DECK && !FC) {
+    if (!/\/(?:2|4)eso\/[^/]+\/(?:[^/]+\.html)?$/.test(path) || /\/my-real-routine\//.test(path)) return;   // a learning path, or the LS page (📓 the notebook loads it)
+    if (/^(recall-checkpoint-\d+|sample-exam|reflect)\.html$/.test(here)) return;
+  }
+  var ELD = window.ELDict = { words: [], answers: [], fc: { ans: [], front: [] } };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var ca = function () { return d.documentElement.classList.contains('el-ca'); };
+  var ca = function () { return HOST && HOST.ca ? !!HOST.ca() : d.documentElement.classList.contains('el-ca'); };
   var t = function (c, e) { return ca() ? c : e; };
   // lower case, straight apostrophes, no accents for matching, no punctuation at the ends
   var norm = function (s) { return String(s || '').toLowerCase().replace(/[’‘`´]/g, "'").normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9'·\- ]+/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -56,17 +73,20 @@
       (Array.isArray(a) ? a : [a]).forEach(function (x) { if (typeof x === 'string' && x.trim()) { var b = bare(x); if (b && ELD.answers.indexOf(b) < 0) ELD.answers.push(b); } });
     });
   }
-  var loaded = fetch(base + 'ls2-engine.js').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (eng) {
+  var loaded = FC ? Promise.resolve(true) : fetch(base + 'ls2-engine.js').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (eng) {
     var pages = [], re = /\['([\w-]+\.html)',\s*'(\d+)\s*·\s*([^']*)'\]/g, m;
     while ((m = re.exec(eng))) pages.push({ f: m[1], n: +m[2], fp: /final product/i.test(m[3]) });
     var me = pages.filter(function (p) { return p.f === here; })[0];
-    var home = here === 'index.html';   // the LS page: 📓 the notebook (el-notebook.js loads this file there)
-    if (!pages.length || (!me && !home) || (me && me.fp)) return false;   // not a learning path of an LS2-engine LS (or its final product)
+    var home = here === 'index.html' || DECK || !!HOST;   // the LS page (or a class deck): 📓 the notebook (el-notebook.js loads this file there)
+    // A short group final product (party-project.html, live-show-project.html) is not in PAGES but has the dictionary too (Roger, 2 Dec 2026,
+    // problem report 4ESOB: "falta el diccionari"; "students dont see the dictionary, solve it"); its own answers stay blocked (window.LP below).
+    var proj = !me && /^[\w-]+-project\.html$/.test(here);
+    if (!pages.length || (!me && !home && !proj) || (me && me.fp)) return false;   // not a learning path of an LS2-engine LS (or its final product)
     return Promise.all(pages.map(function (p) {
       return fetch(base + 'data/' + p.f.replace(/\.html$/, '.js')).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
     })).then(function (srcs) {   // in the LS's order, so a word is labelled with the first learning path that has it
       srcs.forEach(function (src, i) { if (!src) return; var x = run(src); harvest(x, pages[i].n); if (pages[i].f === here) answers(x); });
-      if (window.LP && !home) answers(window.LP); return true;
+      if (window.LP && !home && !HOST) answers(window.LP); return true;
     });
   });
 
@@ -86,10 +106,16 @@
   }
   // an answer of this page, or one inside it ("spend" in "spend time + -ing", "hot" in "It's hot"); short grammar words don't count inside
   var SMALL = ['is', 'are', 'am', 'was', 'were', 'be', 'do', 'does', 'did', 'has', 'have', 'had', 'can', 'not', "don't", "doesn't", "isn't", "aren't", 'and', 'the', 'a', 'an', 'to', 'of', 'in', 'on', 'at', 'it', "it's", 'you', 'he', 'she', 'we', 'they', 'i', 'my', 'your', 'his', 'her', 'our', 'their', 'for', 'with', 'or', 'but', 'so', 'yes', 'no'];
+  // on the board (HOST) the answers change with the mistakes on screen, so they are asked for at each look-up
+  var allAnswers = function () {
+    if (!HOST || typeof HOST.answers !== 'function') return ELD.answers;
+    var o = ELD.answers.slice(); try { (HOST.answers() || []).forEach(function (x) { var b = bare(x); if (b && o.indexOf(b) < 0) o.push(b); }); } catch (e) {}
+    return o;
+  };
   var isAnswer = function (en) {
     return forms(en).some(function (f) {
       var b = bare(f), w = ' ' + norm(f) + ' ';
-      return ELD.answers.some(function (a) { return a === b || (a.length > 2 && SMALL.indexOf(a) < 0 && w.indexOf(' ' + a + ' ') >= 0); });
+      return allAnswers().concat(ELD.fc.ans).some(function (a) { return a === b || (a.length > 2 && SMALL.indexOf(a) < 0 && w.indexOf(' ' + a + ' ') >= 0); });
     });
   };
   // Online sources, all free, no key (Roger, 22 Nov 2026: "calque" showed "I can't reach the online dictionary"): Google's gtx endpoint
@@ -139,8 +165,12 @@
         var soft = function (sl, tl) { return mm(q, sl, tl).catch(function () { return null; }); };
         if (M.m) return Promise.all([soft('en', 'ca'), MODE === 'en-ca' ? null : soft('ca', 'en')]).then(function (x) { return { dir: 'en', main: x[0] ? x[0].main : '', more: x[0] ? x[0].more : [], pos: '', m: M.m, alt: x[1] && norm(x[1].main) !== norm(x[0] ? x[0].main : '') ? x[1] : null }; });
         if (MODE === 'en-ca') { if (M.ok) return { none: true }; throw 'unreachable'; }
-        return mm(q, 'ca', 'en').then(function (x) { return x ? { dir: 'ca', main: x.main, more: x.more, pos: '' } : { none: true }; },
-          function () { if (M.ok) return { none: true }; throw 'unreachable'; });
+        // Catalan first; a word MyMemory gives back unchanged may be Spanish (Roger, 1 Dec 2026: "when I write sth in catalan or spanish it should translate it into English!")
+        var toEn = function (x) { return x ? { dir: 'ca', main: x.main, more: x.more, pos: '' } : null; };
+        return mm(q, 'ca', 'en').then(toEn, function () { return undefined; }).then(function (x) {
+          if (x) return x;
+          return mm(q, 'es', 'en').then(function (y) { return toEn(y) || { none: true }; }, function () { if (x === null || M.ok) return { none: true }; throw 'unreachable'; });
+        });
       });
     }).then(function (r) { r.mean = mean; return r; });
   }
@@ -174,16 +204,20 @@
       return wikt(lw).then(function (x) { return x || (lw !== w ? wikt(w).catch(function () { return null; }) : null); }, function () { if (m === null) return null; throw 'unreachable'; });
     });
   }
+  // 🇬🇧 / 🇺🇸 the accent the dictionary speaks with (Roger, 2 Dec 2026: "en american English o british, que es pugui triar"); this device only
+  function accent() { try { return localStorage.getItem('el_dict_accent') === 'us' ? 'us' : 'gb'; } catch (e) { return 'gb'; } }
   function say(text) {
     try {
       var s = window.speechSynthesis; if (!s) return; s.cancel();
-      var u = new SpeechSynthesisUtterance(text), v = s.getVoices().filter(function (x) { return /^en[-_]GB/i.test(x.lang); })[0] || s.getVoices().filter(function (x) { return /^en/i.test(x.lang); })[0];
-      u.lang = 'en-GB'; if (v) u.voice = v; u.rate = .9; s.speak(u);
+      var L = accent() === 'us' ? 'US' : 'GB', re = new RegExp('^en[-_]' + L, 'i');
+      var u = new SpeechSynthesisUtterance(text), v = s.getVoices().filter(function (x) { return re.test(x.lang); })[0] || s.getVoices().filter(function (x) { return /^en/i.test(x.lang); })[0];
+      u.lang = 'en-' + L; if (v) u.voice = v; u.rate = .9; s.speak(u);
     } catch (e) {}
   }
 
   // ---- the window ----
-  var css = '.eldict-fab{position:fixed;right:18px;bottom:calc(var(--el-bar-space,0px) + 14px);z-index:9000;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 18px 11px 14px;background:var(--accent,#1f6b52);color:#fff;font:800 1rem/1 inherit;font-family:inherit;box-shadow:0 8px 24px rgba(15,23,42,.22);cursor:pointer}'
+  var css = '.eldict.fc{z-index:2147480100;top:74px;bottom:auto;right:18px}'
+    + '.eldict-fab{position:fixed;right:18px;bottom:calc(var(--el-bar-space,0px) + 14px);z-index:9000;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 18px 11px 14px;background:var(--accent,#1f6b52);color:#fff;font:800 1rem/1 inherit;font-family:inherit;box-shadow:0 8px 24px rgba(15,23,42,.22);cursor:pointer}'
     + '.eldict-fab i{font-style:normal;font-size:1.25rem}.eldict-fab:hover{filter:brightness(1.08)}.eldict-fab[hidden],.eldict[hidden]{display:none!important}'
     + '.eldict{position:fixed;right:18px;bottom:calc(var(--el-bar-space,0px) + 74px);z-index:9001;width:380px;max-width:calc(100vw - 24px);max-height:min(560px,calc(100vh - 100px));display:flex;flex-direction:column;background:#fff;border:1px solid #d8e6df;border-radius:18px;box-shadow:0 18px 48px rgba(15,23,42,.25);color:#20312b;font-family:inherit;overflow:hidden}'
     + '.eldict-h{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 16px;background:var(--soft,#e9f5ef);font-weight:850;font-size:1.05rem}.eldict-h span{flex:1}'
@@ -214,6 +248,11 @@
     + '@media (max-width:640px){.eldict-tipbox{right:10px;bottom:146px}.eldict-tipbox::after{right:28px}}'
     + '@media (max-width:640px){.eldict-fab{right:12px;bottom:84px;padding:12px 13px}.eldict-fab b{display:none}.eldict{left:8px;right:8px;width:auto;bottom:140px;max-height:calc(100vh - 160px)}}@media (pointer:coarse){.eldict-tip.dbl{display:none}}'
     + '@media (max-width:640px){body.eldict-kb .eldict-fab,body.eldict-kb .eldict-tipbox,body.eldict-kb #el-todo-btn,body.eldict-kb #el-cloud-bar,body.eldict-kb .elslpbar,body.eldict-kb .elptabs,body.eldict-kb .panel.active>.section-next{visibility:hidden!important}}'
+    + '.eldict-tools{padding:0 14px 6px}.eldict-irr{border:1px solid #d8e6df;background:#fff;border-radius:999px;padding:5px 12px;font:750 .88rem inherit;font-family:inherit;cursor:pointer;color:var(--dark,#174d3d)}.eldict-irr:hover{background:var(--soft,#e9f5ef)}'
+    + '.eldict-irrh{position:sticky;top:-4px;z-index:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;padding:8px 0 6px}.eldict-irrh b{flex:1;font-size:1rem}.eldict-irrh input{width:130px;border:2px solid #d8e6df;border-radius:10px;padding:6px 9px;font:600 .92rem inherit;font-family:inherit;color:#20312b;-webkit-user-select:text;user-select:text}.eldict-irrh input:focus{outline:0;border-color:var(--accent,#1f6b52)}'
+    + '.eldict-irrt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.88rem}.eldict-irrt th:nth-child(-n+3){width:20%}.eldict-irrt th:last-child{width:30px}.eldict-irrt th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.03em;color:#66766f;padding:4px 4px;border-bottom:2px solid #d8e6df}.eldict-irrt td{padding:5px 4px;border-bottom:1px solid #edf3f0;vertical-align:top}.eldict-irrt td.ca{color:#4b5b55;font-size:.82rem}.eldict-irrt td.none{color:#66766f;font-style:italic}.eldict-irrt tbody tr:nth-child(even){background:#f6fbf8}.eldict-irrt .eldict-say{padding:2px 5px;font-size:.85rem}.eldict-irrt td:last-child{padding:3px 0;text-align:right}.eldict-irrt td,.eldict-irrt th{overflow-wrap:break-word}.eldict-irrt td.ca{word-break:normal}'
+    + '.eldict-vf{border:0;background:none;padding:0 1px;margin:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dashed #9fbfb2;border-radius:0}.eldict-vf:hover{color:var(--accent,#1f6b52);border-bottom-style:solid}.eldict-irrt .ppca{font-size:.76rem;color:#66766f;margin-top:1px}'
+    + '.eldict-irrsub{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8rem;color:#66766f}.eldict-acc{display:inline-flex;border:1px solid #d8e6df;border-radius:999px;overflow:hidden}.eldict-acc button{border:0;background:#fff;padding:3px 9px;font:700 .78rem inherit;font-family:inherit;cursor:pointer;color:#20312b}.eldict-acc button.on{background:var(--accent,#1f6b52);color:#fff}'
     + '@media print{.eldict-fab,.eldict,.eldict-tipbox{display:none!important}}';
   var fab, box, inp, out, last = '', dragging = false, dragged = false;
   function recent() { try { return JSON.parse(localStorage.getItem('el_dict_recent') || '[]') || []; } catch (e) { return []; } }
@@ -249,9 +288,11 @@
       }
       addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
     });
-    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) close(); });
+    // Esc closes the dictionary first (on the flashcard study screen it would close the session too: capture, then stop)
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { close(); if (box.classList.contains('fc')) { e.preventDefault(); e.stopImmediatePropagation(); } } }, true);
     d.addEventListener('dblclick', function (e) {   // double-click a word on the page (not in the answer boxes or the dictionary)
-      if (fab.hidden || box.contains(e.target) || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],video,audio,.eldict-fab'))) return;
+      var inFc = !!(e.target.closest && e.target.closest('.elfd-full'));
+      if ((FC && !inFc) || (fab.hidden && !inFc) || box.contains(e.target) || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],video,audio,.eldict-fab'))) return;
       var w = wordAt(e.clientX, e.clientY); if (w) open(w);
     });
     label(); setInterval(vis, 800); vis();
@@ -286,8 +327,9 @@
     return lp.panels.filter(function (p) { return p.id === sec.id; })[0] || { id: sec.id };
   }
   function vis() {
+    if (FC) { fab.hidden = true; return; }   // the flashcards open it from their own 🔍
     var p = activeStep(), noNotes = !!p && (p.id === 'recall' || p.type === 'recall');
-    var off = noNotes;
+    var off = noNotes || (!!HOST && !HOST.on());
     if (fab.hidden !== off) { fab.hidden = off; if (off) close(); }
     label();
     hint(!off);
@@ -336,6 +378,10 @@
     box.style.maxHeight = Math.max(160, Math.round(h - gapTop - gapBottom)) + 'px';
   }
   function place() {
+    if (box && !box.hidden && box.classList.contains('fc')) {   // over the flashcards: its own place (CSS) on a computer, fit() on a phone
+      if (!onPhone()) ['top', 'bottom', 'left', 'right', 'maxHeight'].forEach(function (k) { box.style[k] = ''; });
+      fit(); return;
+    }
     placeFab(); fit();
   }
   function placeFab() {
@@ -397,14 +443,18 @@
   }
   function head() {
     return '<div class="eldict-h"><span>🔍 ' + t('Diccionari', 'Dictionary') + '</span><button type="button" class="eldict-x" aria-label="' + t('Tanca', 'Close') + '">✕</button></div>'
-      + '<form class="eldict-f" autocomplete="off"><input type="search" maxlength="60" spellcheck="false" placeholder="' + esc(MODE === 'en-ca' ? t('Escriu una paraula en anglès', 'Type an English word') : t('Paraula en anglès o en català', 'A word in English or Catalan')) + '"><button type="submit">' + t('Busca', 'Look up') + '</button></form>'
+      + '<form class="eldict-f" autocomplete="off"><input type="search" maxlength="' + (DECK ? 120 : 60) + '" spellcheck="false" placeholder="' + esc(MODE === 'en-ca' ? t('Escriu una paraula en anglès', 'Type an English word') : DECK ? t('Paraula o frase en anglès, català o castellà', 'A word or sentence in English, Catalan or Spanish') : t('Paraula en anglès o en català', 'A word in English or Catalan')) + '"><button type="submit">' + t('Busca', 'Look up') + '</button></form>'
+      + '<div class="eldict-tools"><button type="button" class="eldict-irr">📋 ' + t('Verbs irregulars', 'Irregular verbs') + '</button></div>'
       + '<div class="eldict-tip dbl">' + t('Consell: fes doble clic a qualsevol paraula de la pàgina.', 'Tip: double-click any word on the page.') + '</div><div class="eldict-b" aria-live="polite"></div>';
   }
   function open(q) {
+    if (box) box.classList.toggle('fc', !!d.querySelector('.elfd-full'));   // over the flashcard study screen: above it, top right
     if (!box.firstChild || box.dataset.ca !== String(ca())) {
       box.innerHTML = head(); box.dataset.ca = String(ca());
       inp = box.querySelector('input'); out = box.querySelector('.eldict-b');
       box.querySelector('.eldict-x').onclick = close;
+      var ib = box.querySelector('.eldict-irr'); ib.onclick = function () { showIrr(''); if (onPhone()) inp.blur(); };
+      ib.addEventListener('mousedown', function (e) { e.preventDefault(); });   // a tap while typing doesn't move the window under the finger first (phone keyboard)
       box.querySelector('form').onsubmit = function (e) { e.preventDefault(); look(inp.value); if (onPhone()) inp.blur(); };   // on a phone, Look up closes the keyboard so the results have room
       inp.addEventListener('focus', function () { if (onPhone()) { d.body.classList.add('eldict-kb'); fit(); } });
       inp.addEventListener('blur', function () { d.body.classList.remove('eldict-kb'); fit(); });
@@ -419,20 +469,58 @@
     var r = recent(); out.innerHTML = r.length ? '<div class="eldict-rec"><span>' + t('Darreres paraules', 'Recent words') + '</span>' + r.map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>' : '';
     [].forEach.call(out.querySelectorAll('.eldict-rec button'), function (b) { b.onclick = function () { inp.value = b.textContent; look(b.textContent); }; });
   }
+  /* 📋 Irregular verbs (Roger, 2 Dec 2026: "in the dictionary, there could be a button to open a list with the irregular verbs"; a 4ESO A
+     student's idea): a button under the search box opens the common irregular verbs (base · past · past participle · Catalan), with a
+     filter and 🔊; looking up any of their forms (went, gone) also shows the verb's three forms. Static list, no reads. */
+  var IRR = "be|was / were|been|ser, estar|estat;beat|beat|beaten|guanyar, colpejar|guanyat, colpejat;become|became|become|tornar-se, esdevenir|tornat, esdevingut;begin|began|begun|començar|començat;bite|bit|bitten|mossegar|mossegat;blow|blew|blown|bufar|bufat;break|broke|broken|trencar|trencat;bring|brought|brought|portar (cap aquí)|portat;build|built|built|construir|construït;buy|bought|bought|comprar|comprat;catch|caught|caught|agafar, atrapar|agafat, atrapat;choose|chose|chosen|triar, escollir|triat, escollit;come|came|come|venir|vingut;cost|cost|cost|costar|costat;cut|cut|cut|tallar|tallat;do|did|done|fer|fet;draw|drew|drawn|dibuixar|dibuixat;dream|dreamed / dreamt|dreamed / dreamt|somiar|somiat;drink|drank|drunk|beure|begut;drive|drove|driven|conduir|conduït;eat|ate|eaten|menjar|menjat;fall|fell|fallen|caure|caigut;feed|fed|fed|donar menjar, alimentar|alimentat;feel|felt|felt|sentir-se, notar|sentit, notat;fight|fought|fought|lluitar, barallar-se|lluitat, barallat;find|found|found|trobar|trobat;fly|flew|flown|volar|volat;forget|forgot|forgotten|oblidar|oblidat;forgive|forgave|forgiven|perdonar|perdonat;freeze|froze|frozen|glaçar-se, congelar|glaçat, congelat;get|got|got / gotten|aconseguir, obtenir, arribar|aconseguit, obtingut, arribat;give|gave|given|donar|donat;go|went|gone|anar|anat;grow|grew|grown|créixer, cultivar|crescut, cultivat;hang|hung|hung|penjar|penjat;have|had|had|tenir, haver|tingut, hagut;hear|heard|heard|sentir, escoltar|sentit, escoltat;hide|hid|hidden|amagar(-se)|amagat;hit|hit|hit|colpejar, picar|colpejat, picat;hold|held|held|aguantar, sostenir, celebrar|aguantat, sostingut, celebrat;hurt|hurt|hurt|fer mal|fet mal;keep|kept|kept|guardar, mantenir|guardat, mantingut;know|knew|known|saber, conèixer|sabut, conegut;lay|laid|laid|posar, parar (la taula)|posat, parat;lead|led|led|guiar, portar|guiat, portat;learn|learned / learnt|learned / learnt|aprendre|après;leave|left|left|marxar, deixar|marxat, deixat;lend|lent|lent|deixar (prestar)|deixat (prestat);let|let|let|deixar, permetre|deixat, permès;lie|lay|lain|estar estirat|estat estirat;light|lit|lit|encendre|encès;lose|lost|lost|perdre|perdut;make|made|made|fer, fabricar|fet, fabricat;mean|meant|meant|voler dir, significar|volgut dir, significat;meet|met|met|quedar, trobar-se, conèixer|quedat, trobat, conegut;pay|paid|paid|pagar|pagat;put|put|put|posar|posat;read|read|read|llegir|llegit;ride|rode|ridden|anar (en bici, a cavall)|anat (en bici, a cavall);ring|rang|rung|sonar, trucar|sonat, trucat;rise|rose|risen|pujar, sortir (el sol)|pujat, sortit;run|ran|run|córrer|corregut;say|said|said|dir|dit;see|saw|seen|veure|vist;sell|sold|sold|vendre|venut;send|sent|sent|enviar|enviat;set|set|set|posar, establir|posat, establert;shake|shook|shaken|sacsejar, remenar|sacsejat, remenat;shine|shone|shone|brillar|brillat;shoot|shot|shot|disparar, filmar|disparat, filmat;show|showed|shown|ensenyar, mostrar|ensenyat, mostrat;shut|shut|shut|tancar|tancat;sing|sang|sung|cantar|cantat;sink|sank|sunk|enfonsar-se|enfonsat;sit|sat|sat|seure|segut;sleep|slept|slept|dormir|dormit;smell|smelled / smelt|smelled / smelt|fer olor, olorar|fet olor, olorat;speak|spoke|spoken|parlar|parlat;spend|spent|spent|gastar, passar (temps)|gastat, passat;stand|stood|stood|estar dret|estat dret;steal|stole|stolen|robar|robat;stick|stuck|stuck|enganxar|enganxat;swim|swam|swum|nedar|nedat;take|took|taken|agafar, portar (cap allà)|agafat, portat;teach|taught|taught|ensenyar (una matèria)|ensenyat;tear|tore|torn|esquinçar|esquinçat;tell|told|told|dir, explicar|dit, explicat;think|thought|thought|pensar|pensat;throw|threw|thrown|llançar|llançat;understand|understood|understood|entendre|entès;wake|woke|woken|despertar-se|despertat;wear|wore|worn|portar (roba), dur|portat, dut;win|won|won|guanyar|guanyat;write|wrote|written|escriure|escrit".split(';').map(function (l) { var a = l.split('|'); return { b: a[0], p: a[1], pp: a[2], ca: a[3], ppca: a[4] }; });
+  var irrForms = function (v) { return [v.b].concat(v.p.split(' / '), v.pp.split(' / ')); };
+  var fcAns = function (f) { var b = bare(f); return ELD.fc.ans.some(function (a) { return a === b; }); };
+  function irrHit(q) { var n = norm(q).replace(/^to /, ''); return IRR.filter(function (v) { return irrForms(v).indexOf(n) >= 0; })[0] || null; }
+  // each form can be tapped to hear it (Roger, 2 Dec 2026: "vull que es pugui tocar la forma verbal i soni")
+  var irrF = function (f) { return f.split(' / ').map(function (x) { return '<button type="button" class="eldict-vf" data-say="' + esc(x) + '">' + esc(x) + '</button>'; }).join(' / '); };
+  var accBtns = function () { var a = accent(); return '<span class="eldict-acc" role="group" aria-label="' + t('Accent', 'Accent') + '"><button type="button" data-acc="gb"' + (a === 'gb' ? ' class="on"' : '') + '>🇬🇧 ' + t('Britànic', 'British') + '</button><button type="button" data-acc="us"' + (a === 'us' ? ' class="on"' : '') + '>🇺🇸 ' + t('Americà', 'American') + '</button></span>'; };
+  var irrSay = function (v) { return [v.b, v.p.split(' / ')[0], v.pp.split(' / ')[0]].join(', '); };
+  function irrCard(v) {
+    return '<div class="eldict-r ls"><div class="eldict-src">📋 ' + t('Verb irregular', 'Irregular verb') + '</div>'
+      + '<div class="eldict-w"><b>' + irrF(v.b) + ' · ' + irrF(v.p) + ' · ' + irrF(v.pp) + '</b>' + sayBtn(irrSay(v)) + '</div><div class="eldict-tr">' + esc(v.ca) + ' <em>· ' + t('participi', 'past participle') + ': ' + esc(v.ppca) + '</em></div>'
+      + '<div style="margin-top:6px">' + accBtns() + '</div>'
+      + '<button type="button" class="eldict-more" data-irr="1">📋 ' + t('Tots els verbs irregulars', 'All the irregular verbs') + '</button></div>';
+  }
+  function showIrr(f) {
+    seq++;
+    var rows = function (q) {
+      var n = norm(q), list = IRR.filter(function (v) { return !irrForms(v).some(fcAns); }).filter(function (v) { return !n || irrForms(v).some(function (x) { return x.indexOf(n) === 0; }) || norm(v.ca).indexOf(n) >= 0 || norm(v.ppca).indexOf(n) >= 0; });
+      return list.length ? list.map(function (v) { return '<tr><td><b>' + irrF(v.b) + '</b></td><td>' + irrF(v.p) + '</td><td>' + irrF(v.pp) + '<div class="ppca">' + esc(v.ppca) + '</div></td><td class="ca">' + esc(v.ca) + '</td><td>' + sayBtn(irrSay(v)) + '</td></tr>'; }).join('')
+        : '<tr><td colspan="5" class="none">' + t('Cap verb irregular amb aquesta forma.', 'No irregular verb with that form.') + '</td></tr>';
+    };
+    out.innerHTML = '<div class="eldict-irrbox"><div class="eldict-irrh"><b>📋 ' + t('Verbs irregulars', 'Irregular verbs') + '</b><input type="search" spellcheck="false" placeholder="' + t('Busca un verb', 'Find a verb') + '"><div class="eldict-irrsub">' + t('Toca una forma per escoltar-la.', 'Tap a form to hear it.') + ' ' + accBtns() + '</div></div>'
+      + '<table class="eldict-irrt"><thead><tr><th>' + t('Verb', 'Verb') + '</th><th>' + t('Passat', 'Past') + '</th><th>' + t('Participi', 'Past participle') + '</th><th>' + t('Català', 'Catalan') + '</th><th></th></tr></thead><tbody>' + rows(f || '') + '</tbody></table></div>';
+    var fi = out.querySelector('.eldict-irrh input'), tb = out.querySelector('tbody');
+    fi.value = f || '';
+    fi.oninput = function () { tb.innerHTML = rows(fi.value); wire(); };
+    fi.addEventListener('focus', function () { if (onPhone()) { d.body.classList.add('eldict-kb'); fit(); } });
+    fi.addEventListener('blur', function () { d.body.classList.remove('eldict-kb'); fit(); });
+    wire(); out.scrollTop = 0;
+  }
   var msg = function (h, no) { return '<div class="eldict-msg' + (no ? ' no' : '') + '">' + h + '</div>'; };
-  var tryIt = function () { return msg('💪 ' + t('Aquesta paraula és una resposta d’una activitat d’aquest learning path. Prova-ho tu primer!', 'This word is an answer in an activity of this learning path. Try it yourself first!')); };
+  var tryIt = function () { if (box && box.classList.contains('fc')) return msg('💪 ' + t('Aquesta paraula és la de la targeta. Prova de recordar-la tu primer! Quan giris la targeta, ja la pots buscar.', 'This word is on your flashcard. Try to remember it first! Once you turn the card over, you can look it up.')); return msg('💪 ' + (HOST ? t('Aquesta paraula és la resposta d’un dels teus errors. Prova-ho tu primer!', 'This word is the answer to one of your mistakes. Try it yourself first!') : t('Aquesta paraula és una resposta d’una activitat d’aquest learning path. Prova-ho tu primer!', 'This word is an answer in an activity of this learning path. Try it yourself first!'))); };
   var sayBtn = function (w) { return '<button type="button" class="eldict-say" data-say="' + esc(w) + '" aria-label="' + t('Escolta', 'Listen') + '">🔊</button>'; };
   function wire() {
     [].forEach.call(out.querySelectorAll('[data-say]'), function (b) { b.onclick = function () { say(b.getAttribute('data-say')); }; });
-    var m = out.querySelector('.eldict-more'); if (m) m.onclick = function () { m.remove(); web(m.getAttribute('data-q'), true); };
+    [].forEach.call(out.querySelectorAll('[data-acc]'), function (b) { b.onclick = function () { try { localStorage.setItem('el_dict_accent', b.getAttribute('data-acc')); } catch (e) {} [].forEach.call(out.querySelectorAll('[data-acc]'), function (x) { x.classList.toggle('on', x.getAttribute('data-acc') === b.getAttribute('data-acc')); }); say(b.getAttribute('data-acc') === 'us' ? 'American English' : 'British English'); }; });
+    [].forEach.call(out.querySelectorAll('[data-irr]'), function (b) { b.onclick = function () { showIrr(''); }; });
+    var m = out.querySelector('.eldict-more:not([data-irr])'); if (m) m.onclick = function () { m.remove(); web(m.getAttribute('data-q'), true); };
   }
   var seq = 0;
   function look(q) {
     q = String(q || '').replace(/\s+/g, ' ').trim(); last = q;
     if (!q) { showRecent(); return; }
+    if (ELD.fc.front.indexOf(bare(q)) >= 0) { out.innerHTML = tryIt(); return; }   // the word on the flashcard, before it is turned over
     // phrasal verbs and expressions (Roger, 12 Nov 2026): up to 4 words online; longer expressions only when they are on the LS's list
     var nw = q.split(' ').length, long = msg(t('Només paraules o expressions curtes (fins a 4 paraules). Per a frases senceres, busca-hi les paraules una a una.', 'Only words, phrasal verbs or short expressions (up to 4 words). For a whole sentence, look up its words one by one.'), true);
-    if (nw > 6 || q.length > 60) { out.innerHTML = long; return; }
+    // a class deck on the projector (Roger, 1 Dec 2026): a short sentence in Catalan or Spanish is translated into English too (up to 12 words)
+    if (DECK) { if (nw > 12 || q.length > 120) { out.innerHTML = msg(t('Fins a 12 paraules.', 'Up to 12 words.'), true); return; } }
+    else if (nw > 6 || q.length > 60) { out.innerHTML = long; return; }
     var my = ++seq; out.innerHTML = '<div class="eldict-tip" style="padding:10px 2px">' + t('Buscant…', 'Looking up…') + '</div>';
     loaded.then(function () {
       if (my !== seq) return;
@@ -443,9 +531,11 @@
         html += '<div class="eldict-r ls"><div class="eldict-src">' + t('Vocabulari d’aquesta LS', 'This LS’s vocabulary') + (h.w.lp ? ' · LP' + h.w.lp : '') + '</div>'
           + '<div class="eldict-w"><b>' + esc(h.w.en) + '</b>' + sayBtn(h.w.en) + '</div><div class="eldict-tr">' + esc(h.w.ca) + '</div>' + (h.w.ex ? '<div class="eldict-ex">' + esc(h.w.ex) + '</div>' : '') + '</div>';
       });
-      if (hidden && !html) { out.innerHTML = tryIt(); wire(); return; }   // its English is an answer here: no online look-up either
+      if (hidden && !html) { out.innerHTML = tryIt(); wire(); return; }
+      var iv = irrHit(q); if (iv && irrForms(iv).some(fcAns)) { out.innerHTML = tryIt(); wire(); return; }
+      if (iv) html = irrCard(iv) + html;   // went, gone… → the verb's three forms   // its English is an answer here: no online look-up either
       var exact = hits.some(function (h) { return h.s >= 4; });
-      if (nw > 4) { out.innerHTML = exact ? html : long; wire(); return; }
+      if (nw > 4 && !DECK) { out.innerHTML = exact ? html : long; wire(); return; }
       if (MODE === 'ls') { out.innerHTML = html || msg(t('Aquesta paraula no és al vocabulari d’aquesta LS.', 'This word isn’t in this LS’s vocabulary.')); wire(); return; }
       if (hidden) { out.innerHTML = html; wire(); return; }
       if (html && exact) { out.innerHTML = html + '<button type="button" class="eldict-more" data-q="' + esc(q) + '">🌐 ' + t('Més significats', 'More meanings') + '</button>'; wire(); return; }
@@ -487,5 +577,14 @@
     });
   }
   ELD.look = function (q) { open(q); };
-  loaded.then(function (ok) { if (!ok) return; if (d.body) build(); else d.addEventListener('DOMContentLoaded', build); });
+  var built = loaded.then(function (ok) { if (!ok) return false; return new Promise(function (res) { var go = function () { build(); res(true); }; if (d.body) go(); else d.addEventListener('DOMContentLoaded', go); }); });
+  // for el-flashdeck.js: open or close it, and the card on screen (its front word, its answers; empty once it is turned over)
+  ELD.toggle = function () { built.then(function (ok) { if (ok) { if (box.hidden) open(''); else close(); } }); };
+  ELD.close = function () { if (box && !box.hidden) close(); };
+  ELD.fcBlock = function (front, ans) {
+    var f = [], a = [];
+    (front || []).forEach(function (x) { forms(x).forEach(function (y) { y = bare(y); if (y && f.indexOf(y) < 0) f.push(y); }); });
+    (ans || []).forEach(function (x) { forms(x).forEach(function (y) { y = bare(y); if (y && a.indexOf(y) < 0) a.push(y); }); });
+    ELD.fc = { front: f, ans: a };
+  };
 })();

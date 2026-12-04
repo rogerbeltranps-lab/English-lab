@@ -1,6 +1,6 @@
 // ↺ Redo (Roger, 24 Nov 2026): Roger sends a handed-in step back from his dashboard; the student's tick goes, ✅ To do lists it again,
 // and once the student hands it in again it is done again ("I sent this to redo and it's still here").
-import { school, NOW, LS4, lpState } from './world.mjs';
+import { school, NOW, LS4, lpState, OPEN4, DONE4 } from './world.mjs';
 import { fillChart, tabDone, todoText, stillToDo } from './01-hand-in.mjs';
 const LP3 = '4eso/seasons-and-celebrations/where-traditions-come-from.html', KEY = 'ls2Traditions4ESO', RES = 'students/u-alex/results/4eso__ls2-where-traditions-come-from';
 const H = 3600e3;
@@ -36,6 +36,10 @@ export default [{
     await rogerRedo(t, roger, NOW + H);
     const r = await t.until(() => t.read(RES), (x) => x && x.flags && x.flags.chart);
     t.ok(r && r.flags && r.flags.chart && r.flags.chart.done === 'redo', 'Roger pressed ↺ Redo but nothing was saved for the student (results flags.chart)');
+    // the test school has no Time plan ticks (teacherPlan), so the dashboard copies an empty ls/{ls}.done[group]: put back the class's ticks,
+    // as Roger's real Time plan holds them (✅ To do lists only tabs taught this term: Roger, 30 Nov 2026)
+    await t.until(() => t.read('ls/' + LS4), (x) => x && x.done && x.done['4ESOA'] && !Object.keys(x.done['4ESOA']).length, 8000).catch(() => {});
+    await t.seed({ ['ls/' + LS4]: { status: 'open', groups: ['4ESOA', '4ESOB'], open: { '4ESOA': OPEN4, '4ESOB': OPEN4 }, done: { '4ESOA': DONE4 } } });
 
     // the student, an hour later on another device
     const d = await t.device(alex, { now: NOW + 2 * H });

@@ -25,3 +25,9 @@ jobs:
       # 🔔 the students' notifications and the mascot in the bar, with a fake in-memory database (Roger, 25 Nov 2026): nothing held shows early
       - run: node tools/notify/check.mjs
       - run: node tools/hand-tick/check.mjs
+      # 🧭 the teacher's menu on Practise and Flashcards, also in the class tab once class mode has stopped (Roger, 30 Nov 2026)
+      - run: node tools/teacher-menu/check.mjs
+      # 🧭 the "tends to" trial: the level that holds most of the weight wins, not the level of the average (Roger, 30 Nov 2026)
+      - run: node tools/trend/check.mjs
+      # 🤝 inclusion rules that change a term mark: 🧭 Tends to helps for every PSI, 🛟 safety net, 🤏 almost there (Roger, 2 Dec 2026)
+      - run: node tools/inclusion/check.mjs

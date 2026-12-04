@@ -30,7 +30,12 @@ export default [{
     t.ok(/Nota del 1r trimestre/.test(body), 'the PDF page shows no Term 1 mark');
     t.ok(/Tendeix a [^\n]+ \((NA|AS|AN|AE)\):/.test(body) && (await p.locator('section .ind').count()) >= 1, 'the PDF page shows no indicator under a criterion, as the report does ("Tendeix a Notable (AN):")');
     t.ok(/COMENTARI|Comentari/.test(body) && !/\bCOMMENT\b|\bComment\b/.test(body), 'Català should show the Catalan comment only: ' + body.slice(-600));
-    t.ok(/÷ 2\.5/.test(body) && /0–4\s*enter/.test(body), 'both 0–4 options were ticked, but the page does not show both columns');
+    t.ok(/0–4\s*decimal/.test(body) && /0–4\s*enter/.test(body), 'both 0–4 options were ticked, but the page does not show both columns');
+    // the decimal is the level's own number (NA 1 · AS 2 · AN 3 · AE 4) with one decimal = (mark − 2) ÷ 2, so it always agrees with the level
+    const n4 = await p.locator('section tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll('td.n')].map((td) => td.textContent.trim())).filter((x) => x.length === 3 && /^\d/.test(x[0])));
+    t.ok(n4.length >= 1, 'no row of the PDF has a mark with both 0–4 numbers');
+    const bad = n4.find(([m, d, w]) => { const tt = Math.round(+m * 10), want = (Math.max(0, Math.floor((tt - 20) / 2)) / 10).toFixed(1), lv = tt < 50 ? 1 : tt < 70 ? 2 : tt < 90 ? 3 : 4; return d !== want || +w !== lv || (tt >= 30 && Math.round(+d + 1e-9) !== lv); });
+    t.ok(!bad, 'a 0–4 number does not agree with its mark and level (0–10, decimal, whole): ' + JSON.stringify(bad));
     t.ok((await p.locator('section thead th.n').first().evaluate((th) => th.parentElement.querySelectorAll('th.n').length)) === 3, 'both 0–4 options: the table should have 0–10 and two 0–4 columns');
   },
 }];

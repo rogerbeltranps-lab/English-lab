@@ -245,7 +245,8 @@ var LS2 = (function () {
     });
     return { items: out, need, per };
   }
-  const ownOk = (it, v) => { const t = String(v || '').trim(); return words(t) >= (it.own.min || 5) && (it.own.must || []).every(re => new RegExp(re, 'i').test(t)); };
+  // "I 'll", "I´ll" = I’ll: a typing slip never hides the form (problem report, 4ESOB, 30 Nov 2026)
+  const ownOk = (it, v) => { const t = String(v || '').trim().replace(/[´`‘]/g, '’').replace(/(\w)\s+(['’])(ll|s|re|ve|d|m|t)\b/gi, '$1$2$3'); return words(t) >= (it.own.min || 5) && (it.own.must || []).every(re => new RegExp(re, 'i').test(t)); };
   function kindChip(it, m) {
     const K = { listen: ['🎧', 'Escolta i completa', 'Listen and complete'], pick: ['👆', 'Tria', 'Choose'], join: ['🔗', 'Uneix les dues frases', 'Join the two sentences'],
       change: ['🔄', 'Canvia la frase', 'Change the sentence'], fix: ['🔧', 'Troba l’error i corregeix-lo', 'Find the mistake and correct it'],
@@ -1390,7 +1391,7 @@ var LS2 = (function () {
   // the teacher corrects"): the button hands the text in like a step (state.steps[p.id], with the writing log of el-typing.js), with no
   // ChatGPT and no points typed by the student. The level and the correction come from the marking sheet a week later
   // (shared/js/el-marking.js) and show in this panel (shared/js/el-corrections.js); a marked panel then counts the teacher's level as
-  // its points (EL_DEGREE_MARK: NA 2.5 · AS 5 · AN 7.5 · AE 10 out of 10), sent by el-corrections.js as the "el-levels" event.
+  // its points (EL_DEGREE_MARK: NA 4 · AS 6 · AN 8 · AE 10 out of 10; NA 2.5 · AS 5 · AN 7.5 for a piece handed in before 30 Nov 2026), sent by el-corrections.js as the "el-levels" event.
   function handToTeacher(p, text) {
     state.steps = state.steps || {};
     state.steps[p.id] = { level, title: tx(p.title), w: p.type === 'writing' ? 1 : undefined, ty: window.elTyping ? elTyping.sum('#' + p.id + 'Text') : null, f: [{ l: ca() ? 'El meu text' : 'My text', v: text }], rate: [], avg: null, comment: '', date: new Date().toISOString() };
@@ -1491,9 +1492,10 @@ var LS2 = (function () {
     });
   });
   addEventListener('el-levels', e => {
-    const lv = (e.detail || {}).levels || {}, M = { NA: 2.5, AS: 5, AN: 7.5, AE: 10 };
+    // the number behind the level is the one of the day the piece was handed in (el-grading.js elLvTable; Roger, 29 Nov 2026)
+    const lv = (e.detail || {}).levels || {}, M2 = { NA: 4, AS: 6, AN: 8, AE: 10 };
     (LP.panels || []).filter(p => p.teacher && p.type === 'marked' && lv[p.id]).forEach(p => {
-      const xs = Object.values(lv[p.id]).map(x => M[x]).filter(x => x != null); if (!xs.length) return;
+      const hd = ((state.steps || {})[p.id] || {}).date || null, xs = Object.values(lv[p.id]).map(x => window.elLvMark ? elLvMark(x, hd) : M2[x]).filter(x => x != null); if (!xs.length) return;
       state.ai = state.ai || {}; const k = p.id + '_' + level, v = Math.round(xs.reduce((a, b) => a + b, 0) / xs.length / 10 * p.max);
       if (state.ai[k] !== v) { state.ai[k] = v; save(); if (LP.onScore) LP.onScore(); }
     });

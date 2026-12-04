@@ -30,13 +30,31 @@ const mailSet=v=>{try{localStorage.setItem("el_cm_mail",v?"1":"0")}catch(e){}};
 const K="el_cm_ag";
 const E=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const SHD="note:🎬 Shadowing with the whole class";
-const today=()=>window.ELWeek&&ELWeek.today?ELWeek.today():window.EL_TODAY||new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"});
+// 📚 Study time (Roger, 29 Nov 2026): the Time plan's items "note:📚 Study time: 🧠 Flashcards" (teacher.html STUDY): k = the place
+const STUDY=[["mistakes","🔁 Learn from your mistakes"],["practice","🎯 General practice"],["flash","🧠 Flashcards"],["mock","📝 Mock exams"]];
+const STD="note:📚 Study time: ",stdIt=k=>{const z=STUDY.find(y=>y[0]===k);return z?STD+z[1]:""},stdK=it=>{const z=STUDY.find(y=>STD+y[1]===it);return z?z[0]:""};
+const today0=()=>window.ELWeek&&ELWeek.today?ELWeek.today():window.EL_TODAY||new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"});
+// 🧪 Try class mode (C.dry) after the group's class of the day has ended, or on a day with no class: "today" is the next class day, the one
+// the dashboard's 🧪 Try opens (Roger, 1 Dec 2026, trying 4ESO B's next class at night: "now I should see the self-assessment activity
+// ready for later and start the presentation", but 📋 Today showed the class that was over). Nothing is saved in a try.
+const today=()=>{const t=today0();if(C&&C.dry&&C.day)return C.day;   // 🧪 the day Roger chose in the try window
+  if(!C||!C.dry||!window.elClassStart||!window.ELWeek||!ELWeek.classDays)return t;
+  const s=elClassStart(C.g,t),len=+((window.EL_TIMETABLE||{}).len)||60;if(s&&Date.now()<s+len*60e3)return t;
+  return ELWeek.classDays(C.g,ELWeek.add(t,1),ELWeek.add(t,70))[0]||t};
 const dLab=d=>{const x=new Date(d+"T12:00");return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()]+" "+x.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]};
 const isGame=p=>/^game:/.test(p||"");
 export const wanted=()=>{try{return sessionStorage.getItem(K)==="1"}catch(e){return false}};
 const want=v=>{try{sessionStorage.setItem(K,v?"1":"0")}catch(e){}document.documentElement.classList.toggle("elcmag",!!v)};   // closed: the class tab's menu comes back (el-catalog.js)
 
 let C=null,box=null,vid=null;
+// 📽 a class slide deck over the class tab (✕ Close or Esc comes back); the class mode bar stays under it
+function slOpen(href){const o=document.getElementById("el-cmsl");if(o)o.remove();const f=document.createElement("div");f.id="el-cmsl";
+  // ✕ Close sits on its own bar above the deck, never over the deck's own buttons (Roger, 1 Dec 2026: "close is hiding full screen")
+  f.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0f2a3a;display:flex;flex-direction:column";
+  f.innerHTML=`<div style="flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px;font:600 14px system-ui,sans-serif;color:#fff">📽 Presentation · class mode goes on underneath<button type="button" style="font:700 14px system-ui,sans-serif;padding:5px 14px;border-radius:10px;border:0;background:#fff;color:#0f172a;cursor:pointer">✕ Close</button></div><iframe title="Presentation" style="flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff"></iframe>`;
+  const close=()=>{f.remove();removeEventListener("keydown",k)},k=e=>{if(e.key==="Escape")close()};
+  // the deck's own ← (Back to Practise) comes back to class mode here (Roger, 1 Dec 2026: "it should be back to classmode")
+  const fr=f.querySelector("iframe");fr.src=new URL(href,C.root).href;fr.onload=()=>{try{fr.contentDocument.querySelectorAll("a.back-lab").forEach(a=>{a.title="Back to class mode";a.setAttribute("aria-label","Back to class mode");a.removeAttribute("href");a.style.cursor="pointer";a.onclick=e=>{e.preventDefault();close()}});fr.contentWindow.focus()}catch(e){}};f.querySelector("button").onclick=close;addEventListener("keydown",k);document.body.append(f)}
 function load(src,has){return has()?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src=new URL(src,C.root).href;s.onload=s.onerror=r;document.head.append(s)})}
 const byId=id=>(window.EL_CATALOG||[]).find(a=>a.id===id);
 const secs=a=>((window.EL_SECTIONS||{})[a.id]||[]);
@@ -87,7 +105,7 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 #el-cmag.dock .crt{font-size:12px;padding:2px 8px}
 #el-cmag .shmap{display:block;width:100%;margin:0 0 8px;padding:7px 10px;border:1.5px solid #d9b26a;border-radius:999px;background:#fdf2d6;color:#7c4a03;font:800 14px system-ui,sans-serif;cursor:pointer}#el-cmag .shmap:hover{border-color:#b45309}#el-cmag .shrep{border-color:#93c5fd;background:#eff6ff;color:#1e3a8a}#el-cmag .shrep.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}#el-cmag .shself{border-color:#a5b4fc;background:#eef2ff;color:#3730a3}#el-cmag .shself.on{background:#4338ca;color:#fff;border-color:#4338ca}
 #el-cmag .tbs{display:flex;gap:6px;margin:0 0 8px}#el-cmag .tbs button{flex:1;padding:6px 8px;border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:700 14px system-ui,sans-serif;cursor:pointer}#el-cmag .tbs button.on{background:#3730a3;color:#fff;border-color:#3730a3}#el-cmag .pt{margin:14px 2px 0;padding-bottom:2px;font:700 15px Georgia,serif;color:#4a2f0e;border-bottom:1px dashed #d9c294}
-#el-cmag .it.nt{background:#fef9c3;border-color:#fde047;cursor:default}#el-cmag .it.shd{background:#f3e8ff;border-color:#d8b4fe;color:#5b21b6;cursor:pointer}
+#el-cmag .it.nt{background:#fef9c3;border-color:#fde047;cursor:default}#el-cmag .it.std{background:#ccfbf1;border-color:#5eead4;color:#134e4a}#el-cmag .it.std.now{background:#0f766e;border-color:#0f766e;color:#fff}#el-cmag .chip.std{background:#ccfbf1;border-color:#5eead4;color:#134e4a}#el-cmag .chip.std:hover{border-color:#0f766e}#el-cmag .shstd.on{background:#0f766e;color:#fff;border-color:#0f766e}#el-cmag .shmx{border-color:#5eead4;background:#f0fdfa;color:#115e59}#el-cmag .shmx:hover{background:#ccfbf1}#el-cmag .it.shd{background:#f3e8ff;border-color:#d8b4fe;color:#5b21b6;cursor:pointer}
 #el-cmag .it.ex{background:#fee2e2;border-color:#fca5a5;cursor:default}#el-cmag button.it.ex{cursor:pointer}#el-cmag .it.now{background:#4338ca;border-color:#4338ca;color:#fff}#el-cmag .it.now .go{color:#fff}
 #el-cmag .m{flex:none;border:1.5px solid #60a5fa;border-radius:999px;padding:1px 9px;font-size:14px;color:#1d4ed8;background:#fff}
 #el-cmag .it.now .m{border-color:#fff}#el-cmag .msg{color:#64748b;font-weight:500;margin:6px 2px}#el-cmag .err{color:#b91c1c}
@@ -110,7 +128,7 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 #el-cmag .hwb{font-style:normal;margin-left:4px}
 #el-cmag .acts{display:flex;flex-wrap:wrap;gap:5px;margin:-1px 0 8px 41px}#el-cmag .acts button{border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:700 13px system-ui,sans-serif;padding:5px 10px;cursor:pointer}
 #el-cmag .acts button.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}#el-cmag .acts button:hover{border-color:#4338ca}
-#el-cmag .tools{display:flex;gap:6px;margin:0 0 8px}#el-cmag .tools button{flex:1;min-width:0;padding:6px 8px;border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:800 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#el-cmag .tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#el-cmag .tools button{flex:1 1 auto;min-width:0;max-width:100%;padding:6px 8px;border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:800 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 #el-cmag .tools button.on{background:#dcfce7;border-color:#22c55e;color:#166534}#el-cmag .tools button:hover{border-color:#4338ca}
 #el-cmag .hint{margin:0 0 6px;font-size:13px;color:#166534;font-weight:700}#el-cmag .ok{margin:4px 2px 8px;padding:6px 10px;border-radius:10px;background:#dcfce7;color:#166534;font-size:13px;font-weight:700}
 #el-cmag .ok.err{background:#fee2e2;color:#991b1b}
@@ -141,7 +159,30 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 
 // ctx: {db, doc, setDoc, getDoc, getDocs, collection, query, where, deleteField, serverTimestamp, lsInfo, root, g (group id), gname,
 //   s (when this class mode started), token() (the teacher's idToken, for the school mail script), tester(email)}
-export function setup(ctx){C=ctx;enLoad()}
+export function setup(ctx){C=ctx;enLoad();liveSync();crResume()}
+// 🙌 Work it out together takes the class to its tab first (Roger, 4 Dec 2026, 2ESO B: "class mode grammar I like... not working": 🙌 was
+// pressed in 📋 Today while the class tab was on the LS home, so the slides opened over it and the students, still on the LS home, never
+// got the boxes: they only follow the slides on the step's own page). On another page or tab, the class tab goes to the step as a click
+// on it does (go: the students follow), and the slides open once it is there, a moment later so the students arrive first. The step is
+// kept in sessionStorage el_cm_cr across the page change, for 30 s.
+const CR_K="el_cm_cr",CR_WAIT=2500;
+const crShow=y=>{const r=readingOf(y.a.path,y.p);if(r)openCorrect(C.root,Object.assign({tab:y.p,g:C.dry?"":C.g},r))};
+async function crGo(y,b){if(hereIs(y.a,y.p))return crShow(y);
+  try{sessionStorage.setItem(CR_K,JSON.stringify({u:y.a.path,p:y.p,at:Date.now()}))}catch(e){}
+  await go(y,b);
+  if(new URL(y.a.path,C.root).pathname===location.pathname){try{sessionStorage.removeItem(CR_K)}catch(e){}if(hereIs(y.a,y.p))setTimeout(()=>{if(hereIs(y.a,y.p))crShow(y)},CR_WAIT)}}
+function crResume(){let o=null;try{o=JSON.parse(sessionStorage.getItem(CR_K)||"null")}catch(e){}if(!o||!o.u||!o.p)return;
+  if(Date.now()-o.at>30000||new URL(o.u,C.root).pathname!==location.pathname){if(Date.now()-o.at>30000)try{sessionStorage.removeItem(CR_K)}catch(e){}return}
+  try{sessionStorage.removeItem(CR_K)}catch(e){}
+  const y={a:{path:o.u},p:o.p},t0=Date.now(),iv=setInterval(()=>{if(hereIs(y.a,y.p)){clearInterval(iv);setTimeout(()=>{if(hereIs(y.a,y.p))crShow(y)},CR_WAIT)}else if(Date.now()-t0>15000)clearInterval(iv)},300)}
+// 🧑‍🎓 / 📚 what the students are really in (problem: 2ESO B, 3 Dec 2026, "my students aren't being pulled in": Self study had been switched
+// on 7 s after class mode started, and a class tab that no longer had it in its sessionStorage showed 🧑‍🎓 Self study, not ✕ End self study,
+// so nothing on screen said the students were let go). The class tab reads live/{group}.go once and its buttons follow it. One read.
+function liveSync(){if(!C||!C.s||!C.db||!C.getDoc)return;const s=String(C.s);
+  C.getDoc(C.doc(C.db,"live",C.g)).then(d=>{const g=(d&&d.exists&&d.exists()&&d.data().go)||{};
+    try{if(g.self&&String(g.self.s)===s)sessionStorage.setItem(SELF_K,s);else if(sessionStorage.getItem(SELF_K)===s)sessionStorage.removeItem(SELF_K);
+      if(g.study&&String(g.study.s)===s&&g.study.k)sessionStorage.setItem(STUDY_K,s+"|"+g.study.k)}catch(e){}
+    if(box)draw()}).catch(e=>console.warn("class mode state",e))}
 export function isOpen(){return !!box}
 export function close(){if(box){box.remove();box=null}clearInterval(placeT);want(false)}
 // the scripts and the agendas, also with the panel closed: the class tab needs today's steps for live/{group}.go (plan)
@@ -160,7 +201,7 @@ const EN_K="el_cm_en";let EN=new Set();
 function enLoad(){try{const o=JSON.parse(sessionStorage.getItem(EN_K)||"null");EN=new Set(o&&o.s===C.s&&Array.isArray(o.en)?o.en:[])}catch(e){EN=new Set()}}
 function enSave(){try{sessionStorage.setItem(EN_K,JSON.stringify({s:C.s,en:[...EN]}))}catch(e){}}
 // today's steps on the agenda (learning path tabs, whole paths, games): [{x (the LS: {ls, info, ag}), it, a, p}]
-function todayItems(){if(!L)return [];const t=today();   // in the panel's order (runs: each path's tabs together, its games after them)
+function todayItems(day){if(!L)return [];const t=day||today();   // in the panel's order; day: another class day (wrapUp after the bell) (runs: each path's tabs together, its games after them)
   return L.flatMap(x=>runs(x.ag,t).flatMap(g=>g.its).map(String).filter(it=>it!=="self"&&it!=="exam"&&!/^note:/.test(it)).map(it=>{const i=it.indexOf("#");if(i<0)return null;
     const a=byId(it.slice(0,i));return a?{x,it,a,p:it.slice(i+1)}:null}).filter(Boolean))}
 const lpLab=(x,a)=>(x.ag.lab||{})[a.id]||(window.elLpLabel?elLpLabel(a):a.title);
@@ -213,7 +254,7 @@ async function hwWrite(x,o){const w={};Object.entries(o).forEach(([id,h])=>{w[id
   const g=Object.assign({},hwOf(x));Object.entries(o).forEach(([id,h])=>{if(h)g[id]=h;else delete g[id]});x.info.homework=Object.assign({},x.info.homework,{[C.g]:g})}
 const hwNew=(x,z,d)=>({text:lpLab(z.x,z.a)+": "+itName(z.a,z.p),by:nextDay(d),set:d,tabs:{[z.a.id]:[z.p]},next:true});
 // ✔ ticked on the Time plan for today (teacherPlan/{group}.ticks "ls|@day#item" = the day), and "ls|@day" when the whole day is ticked
-async function tickDone(list){if(!list.length)return;const t=today(),ref=C.doc(C.db,"teacherPlan",C.g);let cur={};
+async function tickDone(list,day){if(!list.length)return;const t=day||today(),ref=C.doc(C.db,"teacherPlan",C.g);let cur={};
   try{const s=await C.getDoc(ref);cur=(s.exists()&&s.data().ticks)||{}}catch(e){console.warn("ticks",e)}
   const tk={};list.forEach(z=>{tk[z.x.ls.id+"|@"+t+"#"+z.it]=t});
   [...new Set(list.map(z=>z.x))].forEach(x=>{const its=[...((x.ag.days||{})[t]||[]).filter(it=>it!=="self"),...(x.ag.exam===t?["exam"]:[])],
@@ -260,7 +301,7 @@ const VOYF={"4eso":[["🏴󠁧󠁢󠁥󠁮󠁧󠁿","England"],["🇺🇸","USA"
   "2eso":[["🏴󠁧󠁢󠁥󠁮󠁧󠁿","England"],["🏴󠁧󠁢󠁳󠁣󠁴󠁿","Scotland"],["🇺🇸","USA"],["🇨🇦","Canada"],["🇯🇲","Jamaica"],["🇦🇺","Australia"]]},VOY=Object.keys(VOYF);
 let TB="today";
 const crsC=()=>C?((window.EL_GROUPS||[]).find(x=>x.id===C.g)||{}).course||(String(C.g).match(/^\d+eso/i)||[""])[0].toLowerCase():"",voyC=()=>VOY.includes(crsC());
-const tbBar=()=>(voyC()?`<div class="tbs" role="tablist"><button data-tb="today" class="${TB==="today"?"on":""}" role="tab" aria-selected="${TB==="today"}">📋 Today</button><button data-tb="steps" class="${TB==="steps"?"on":""}" role="tab" aria-selected="${TB==="steps"}">🧭 Class steps</button></div>`+`<button class="shmap" data-map="1" title="The class map with the % of students who did each step, full screen on the projector; every student's screen says 👀 Look at the screen">⛵ Show the class map</button>`:"")+selfBtn();
+const tbBar=()=>(voyC()?`<div class="tbs" role="tablist"><button data-tb="today" class="${TB==="today"?"on":""}" role="tab" aria-selected="${TB==="today"}">📋 Today</button><button data-tb="steps" class="${TB==="steps"?"on":""}" role="tab" aria-selected="${TB==="steps"}">🧭 Class steps</button></div>`+`<button class="shmap" data-map="1" title="The class map with the % of students who did each step, full screen on the projector; every student's screen says 👀 Look at the screen">⛵ Show the class map</button>`:"")+selfBtn()+stdBtn()+mxBtn()+fcBtn();
 // the LS: the one with steps today, else the one of this page, else the latest with an agenda (C.lsInfo: the page's cached read of the LS)
 async function stepsLs(){const t=todayLs()[0];if(t)return t;
   const a=(window.EL_CATALOG||[]).find(z=>z.path&&new URL(z.path,C.root).pathname===location.pathname),y=a&&(L||[]).find(z=>z.ls.id===a.ls);if(y)return y;
@@ -288,13 +329,18 @@ async function draw(){if(!box)return;
     const xp=(((window.EL_GRADING||{})[x.ls.id]||{}).exam||{}).web;
     if(ag.exam===D)body+=live&&xp&&xp.page?`<button class="it ex" data-ex="${E(xp.page)}" title="Open the exam: every student of ${E(C.gname)} is taken to it and waits for ▶ Start"><span>📝 Exam</span><span class="go gt">Go →</span></button>`:`<div class="it ex">📝 Exam</div>`;
     runs(ag,D).forEach(g=>{
-      if(!g.a){g.its.forEach(it=>{const n=its.push({ls:x,it})-1,m=mn(it);tot+=m;const sh=it===SHD&&x.ls.shadowing;
+      if(!g.a){g.its.forEach(it=>{const n=its.push({ls:x,it})-1,m=mn(it);tot+=m;const sk=stdK(it);
+        if(sk){const now=studyIs()===sk;body+=`<button class="it std ${now?"now":""}" data-i="${n}" title="${now?"Students are there now · click to bring them back to the class":"Take every student of "+E(C.gname)+" there (they stay there until you end it)"}">${m?`<span class="m">${m} min</span>`:""}<span>${E(it.slice(5))}</span><span class="go ${now?"":"gt"}">${now?"● now · ✕ End":"Go →"}</span></button>`;return}
+        const sh=it===SHD&&x.ls.shadowing;
         body+=`<${sh?"button":"div"} class="it ${sh?"shd":"nt"}" ${sh?`data-i="${n}" title="Play the unit's shadowing video here (students stay where they are)"`:""}>${m?`<span class="m">${m} min</span>`:""}<span>${E(it.slice(5))}</span>${sh?'<span class="go">▶</span>':""}</${sh?"button":"div"}>`});return}
       const a=g.a,nos=g.its.length===1&&/#$/.test(g.its[0]),lt=g.its.reduce((s,it)=>s+mn(it),0);
       if(!nos)body+=`<div class="lp">${E(lpLab(x,a))}${lt?`<small>⏱ ${lt} min</small>`:""}</div>`;
+      // 📽 the path's class slides (EL_SLIDES: the final product decks, LS1 grammar slides; Roger, 1 Dec 2026: "assegura't que es pot accedir
+      // al class mode"): opens over the class tab, like 📽 Presentations on the dashboard; the students stay where they are
+      (window.EL_SLIDES||[]).filter(z=>z.a===a.id).forEach(z=>{body+=`<button class="crt sl" data-sl="${E(z.href)}" title="Show it on the projector, over this tab (✕ Close comes back; the students stay where they are)">📽 ${E(z.title)}</button>`});
       g.its.forEach(it=>{const p=it.slice(it.indexOf("#")+1),n=its.push({ls:x,it,a,p})-1,m=mn(it),gm=isGame(p),now=!gm&&hereIs(a,p);tot+=m;
         const hw=live&&p&&!gm&&hwNext(x,D,it);
-        const cr=readingOf(a.path,p)?`<button class="crt" data-c="${n}" title="${(window.elIsGrammar?elIsGrammar(p):p==="grammar")?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence":"Work through this reading with the whole class on the projector: every level at once, question by question"} (the students stay where they are)">🙌 Work it out together</button>`:"";
+        const cr=readingOf(a.path,p)?`<button class="crt" data-c="${n}" title="${(window.elIsGrammar?elIsGrammar(p):p==="grammar")?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence":"Work through this reading with the whole class on the projector: every level at once, question by question"} (the class goes to this step first)">🙌 Work it out together</button>`:"";
         const btn=`<button class="it ${now?"now":""}" data-i="${n}" title="${gm?"Open the game board here (🎓 Back to class mode brings you back)":"Go there: "+E(C.gname)+" follows"}">${m?`<span class="m">${m} min</span>`:""}<span>${E(nos?lpLab(x,a):itName(a,p))}${hw?'<i class="hwb" title="Homework for next class">🏠</i>':""}</span><span class="go ${now||gm?"":"gt"}">${now?"● now":gm?"▶ Play":"Go →"}</span></button>`;
         if(!live||gm){body+=btn+cr;return}
         nTab++;const on=EN.has(it),nd=nextDay(D);
@@ -316,6 +362,9 @@ function drawAdd(){const t=today(),on=new Set(todayItems().map(z=>z.it)),its=[];
     // during class mode"): goes on today's class like the Time plan's 🎬 Shadowing (the note SHD) and plays at once
     if(x.ls.shadowing){const tday=((x.ag.days||{})[t]||[]).includes(SHD),n=its.push({x,shd:true})-1;
       body+=`<div class="chips sh"><button class="chip shd" data-ad="${n}" title="${tday?"Already on today: play it now":"Add it to today's class and play the video now"}">🎬 Shadowing · whole class${tday?" ✓":""} <span>▶</span></button></div>`}
+    // 📚 Study time (Roger, 29 Nov 2026): goes on today's class like the Time plan's 📚 Study time and takes the students there at once
+    {const td=(x.ag.days||{})[t]||[];body+=`<div class="chips std">`+STUDY.map(([k,nm])=>{const n=its.push({x,std:k})-1,on=td.includes(stdIt(k));
+      return `<button class="chip std" data-ad="${n}" title="${on?"Already on today: take the students there now":"Add it to today's class and take the students there now"}">📚 ${E(nm)}${on?" ✓":""}</button>`}).join("")+`</div>`}
     as.forEach(a=>{const shut=window.elLpOpen&&!elLpOpen(a,x.info,C.g,true),here=hereIs(a,"");
       body+=`<details ${here?"open":""}><summary>${E(lpLab(x,a))}${shut?" <small>· not opened yet</small>":""}</summary><div class="chips">`
         +secs(a).map(([p,nm])=>{const it=a.id+"#"+p;if(on.has(it))return `<span class="chip done" title="Already on today">✓ ${E(nm)}</span>`;
@@ -323,13 +372,14 @@ function drawAdd(){const t=today(),on=new Set(todayItems().map(z=>z.it)),its=[];
   box.innerHTML=`<div class="hd"><b>➕ Add a step</b><button class="x" data-x="1" title="Hide">✕</button></div><button class="back" data-back="1">‹ Back to today</button>`+msg()
     +`<p class="msg" style="margin-top:0">It goes on today's class on the Time plan, opens for ${E(C.gname)} and students can do it (👥).</p>`+(body||`<p class="msg">No learning paths found.</p>`);
   box._add=its}
-function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
+function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.std)return studySet(null).then(draw);if(b.dataset.mx){const x=todayLs()[0]||(L&&L.length?L[L.length-1]:null);if(x)return addStep({x,std:"mistakes"},b);return studySet("mistakes").then(()=>{say("📚 Study time: students are going to 🔁 Learn from your mistakes");draw()})}if(b.dataset.fcs){location.href=new URL("lab/practice.html#deck",C.root).href;return}if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
   if(b.dataset.ex){location.href=new URL(b.dataset.ex,C.root).href;return}
   if(b.dataset.pr){let its=(box._its||[]).filter(x=>x.a).map(x=>x.it);if(!its.length)its=hereTab();   // 🖨 always there (Roger, 23 Nov 2026)
     if(!its.length)return say("Open a learning path tab first: 🖨 Print session prints the tab the class is on when today's plan has none.",true),draw();
     window.open(new URL(elPrintDay(its,C.gname,dLab(D)),C.root).href,"_blank","noopener");return}
   // ✅ Correct together (Roger, 12 Nov 2026): the reading's correction over this tab (shared/correct/open.js); nothing moves for the students
-  if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c],r=y&&readingOf(y.a.path,y.p);if(r)openCorrect(C.root,Object.assign({tab:y.p,g:C.g},r));return}
+  if(b.dataset.sl)return slOpen(b.dataset.sl);
+  if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c];if(y&&readingOf(y.a.path,y.p))crGo(y,b);return}
   if(b.dataset.add){ADD=true;MO=null;return draw()}
   if(b.dataset.back){ADD=false;return draw()}
   if(b.dataset.ad)return addStep((box._add||[])[+b.dataset.ad],b);
@@ -341,6 +391,7 @@ function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dat
   if(b.dataset.nx)return toNext(z,b);
   const x=z;
   if(x.it===SHD)return play(new URL(x.ls.ls.shadowing,C.root).href);
+  if(stdK(x.it)){const k=stdK(x.it);return studySet(studyIs()===k?null:k).then(draw)}
   // the game opens in this class tab (Roger, 9 Nov 2026: "when we play a game I should be able to go to the class mode where I came
   // from"): the board's 🎓 Back to class mode brings the tab back to this page and tab, still in class mode (lab/game/host.js)
   // 🕵️ Code Breakers (Roger, 12 Nov 2026), "game:cb-<lp>": its own board, the same way back to the class
@@ -351,6 +402,9 @@ function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dat
 const busy=async(b,f)=>{b.disabled=true;try{await f()}catch(err){console.warn("class mode",err);say("✗ Not saved: "+(err.code||err.message||err),true)}b.disabled=false;draw()};
 // ➕ on today's agenda (taken off a later day where it was planned), open for the group, 👥 for the students
 function addStep(y,b){if(!y)return;const t=today();
+  if(y.std){const it=stdIt(y.std);return busy(b,async()=>{
+    await agWrite(y.x,ag=>{if((ag.days[t]||[]).includes(it))return false;addIt(ag,t,it)});
+    await studySet(y.std);ADD=false;say("📚 Study time: students are going to "+it.slice(STD.length))})}
   if(y.shd){const src=new URL(y.x.ls.shadowing,C.root).href;return busy(b,async()=>{
     await agWrite(y.x,ag=>{if((ag.days[t]||[]).includes(SHD))return false;addIt(ag,t,SHD)});
     ADD=false;say("🎬 Shadowing is on today's class");play(src)})}
@@ -370,6 +424,8 @@ function toNext(z,b){const x=z.ls,nd=nextDay(D);if(!nd)return;return busy(b,asyn
 // to a tab or a learning path: opened first if it is still locked for the group (as Start class mode on the dashboard does), then the class
 // tab goes there (same page: only the tab changes) and cmTeacher sends it to the students
 async function go(x,b){const a=x.a,p=x.p||"";b.disabled=true;
+  if(studyIs())await studySet(null);   // 📚 a step of the class ends study time: the students follow the class tab again
+  else await selfSet(false);   // 🧑‍🎓 and self study too (3 Dec 2026), written even when this tab lost track of it: the students follow the step
   try{await ensureOpen(x.ls,a,p)}
   catch(err){b.disabled=false;const m=document.createElement("p");m.className="msg err";m.textContent="✗ Could not open it for "+C.gname+": "+(err.code||err.message||err);b.after(m);return}
   // docked, it stays (the class tab has no menu to show in its place, el-catalog.js) and its "now" mark moves; floating, it closes
@@ -414,7 +470,25 @@ function repSet(on){if(!C||!C.s)return Promise.resolve();try{if(on)sessionStorag
 const SELF_K="el_cm_self",selfIs=()=>{try{return !!C&&!!C.s&&sessionStorage.getItem(SELF_K)===String(C.s)}catch(e){return false}};
 const selfBtn=()=>`<button class="shmap shself${selfIs()?" on":""}" data-self="1" title="${selfIs()?"Students come back to the class step":"Every student works on their own: pending tasks first, then the book and games"}">${selfIs()?"✕ End self study":"🧑‍🎓 Self study"}</button>`;
 function selfSet(on){if(!C||!C.s)return Promise.resolve();try{if(on)sessionStorage.setItem(SELF_K,String(C.s));else sessionStorage.removeItem(SELF_K)}catch(e){}
-  return C.setDoc(C.doc(C.db,"live",C.g),{go:{self:on?{s:C.s,at:Date.now()}:null}},{merge:true}).catch(e=>console.warn("self study",e))}
+  const w={self:on?{s:C.s,at:Date.now()}:null};if(on&&studyIs()){w.study=null;try{sessionStorage.removeItem(STUDY_K)}catch(e){}}
+  return C.setDoc(C.doc(C.db,"live",C.g),{go:w},{merge:true}).catch(e=>console.warn("self study",e))}
+// 📚 Study time (Roger, 29 Nov 2026: "I want to be able to set study time any of the options of the pictures so that when we are in classmode
+// sudents are pulled up there"): a 📚 Study time item of 📋 Today (from the Time plan, or ➕ Add a step) writes live/{group}.go.study =
+// {s, at, k} (k: mistakes, practice, flash or mock) and every student in this class mode is taken to that page and kept there (el-cloud.js
+// cmStudy). The same item again, ✕ End study time, a step of 📋 Today, 🧑‍🎓 Self study or ⏹ Stop takes it off, and class mode brings them
+// back to this tab's step. One write each way. Kept in this browser tab as "<class mode start>|<k>" (sessionStorage el_cm_study).
+const STUDY_K="el_cm_study",studyIs=()=>{try{const v=String(sessionStorage.getItem(STUDY_K)||""),i=v.indexOf("|");return !!C&&!!C.s&&i>0&&v.slice(0,i)===String(C.s)?v.slice(i+1):""}catch(e){return ""}};
+// 🧠 Send flashcard sets (Roger, 30 Nov 2026: "and will i have acces from class mode?"): opens the teacher's 🧠 Flashcards (All levels) in
+// this class tab, where the sets he ticks have 📣 Make <group> study them (el-flashdeck.js, lab/practice.html fdPush). Not on that page itself.
+const fcBtn=()=>/\/lab\/practice\.html$/.test(location.pathname)&&location.hash==="#deck"?"":`<button class="shmap shfc" data-fcs="1" title="Open 🧠 Flashcards on All levels in this tab: tick sets and press 📣 Make ${E(C&&C.gname||"the class")} study them">🧠 Send flashcard sets</button>`;
+// 🔁 Learn from your mistakes in one click (Roger, 4 Dec 2026: "I want to be able to send my student to learn from my mistakes during class
+// mode"): the same 📚 Study time as the Time plan's item or ➕ Add a step › 📚 Learn from your mistakes (it goes on today's class and every
+// student in this class mode is taken to today.html#mistakes and kept there); hidden while a study time is on (✕ End study time shows then).
+const mxBtn=()=>studyIs()?"":`<button class="shmap shmx" data-mx="1" title="Take every student of ${E(C&&C.gname||"the class")} to 🔁 Learn from your mistakes (they stay there until you press ✕ End study time)">🔁 Send them to Learn from your mistakes</button>`;
+const stdBtn=()=>{const k=studyIs();return k?`<button class="shmap shstd on" data-std="1" title="Students come back to the class step">✕ End study time · ${E(stdIt(k).slice(STD.length))}</button>`:""};
+function studySet(k){if(!C||!C.s)return Promise.resolve();try{if(k)sessionStorage.setItem(STUDY_K,C.s+"|"+k);else sessionStorage.removeItem(STUDY_K)}catch(e){}
+  const w={study:k?{s:C.s,at:Date.now(),k}:null};if(k&&selfIs()){w.self=null;try{sessionStorage.removeItem(SELF_K)}catch(e){}}
+  return C.setDoc(C.doc(C.db,"live",C.g),{go:w},{merge:true}).catch(e=>console.warn("study time",e))}
 let mapBox=null;
 const mapCopy=()=>{try{const x=JSON.parse(localStorage.getItem("el_vymap_"+C.g)||"null");return x&&x.V&&x.V.beds?x:null}catch(e){return null}};
 const lookSet=on=>C&&C.s?C.setDoc(C.doc(C.db,"live",C.g),{go:{look:on?{s:C.s,at:Date.now()}:null}},{merge:true}).catch(e=>console.warn("look at the screen",e)):null;
@@ -446,16 +520,21 @@ export function refresh(){if(box&&L)draw()}
 // ⏹ The end of the class: each of today's steps ✔ Finished, ⏭ Next class or 🏠 Homework (Roger, 12 Nov 2026: "When I finish the class mode, a
 // window should pop up and let me say the SLP FINISHED and the ones to continue next class"). Resolves "saved", "skipped" (ended without
 // saving) or "back" (back to the class, only when canBack). Nothing for today: "none" at once.
-export async function wrapUp(canBack){try{await init();L=await agendas()}catch(e){return "none"}
-  const t=today(),rows=todayItems();if(!rows.length)return "none";
+// After the bell (Roger, 30 Nov 2026: "when I finished the 4A game it was already 9:30 and couldn't finish the class … be able to finish the
+// class and set what we did"): o = {day, later} from the dashboard (✔ Finish the class on Home and on the Time plan, and 🏁 End the class
+// at the end of a game, which goes there): the same window for that class day, with class mode already over. 📈 Class performance and its
+// emails only for a class finished the same day ("today's class"); students in it = beats since that class's start by the timetable.
+export async function wrapUp(canBack,o){o=o||{};try{await init();L=await agendas()}catch(e){return "none"}
+  const t=o.day||today(),isT=t===today(),rows=todayItems(t);if(!rows.length)return "none";
+  const ctx=C.s?C:Object.assign({},C,{s:(window.elClassStart&&elClassStart(C.g,t))||Date.now()-60*60e3});
   if(!document.getElementById("el-cmag-css")){const st=document.createElement("style");st.id="el-cmag-css";st.textContent=CSS;document.head.append(st)}
   const nd=nextDay(t),ch=rows.map(z=>z.p&&!isGame(z.p)&&hwNext(z.x,t,z.it)?"hw":"done");
   const w=document.createElement("div");w.id="el-cmwrap";let last="";
   const seg=(i,z)=>[["done","✔ Finished"],...(nd?[["next","⏭ Next class"]]:[]),...(z.p&&!isGame(z.p)?[["hw","🏠 Homework"]]:[])].map(([v,l])=>`<button type="button" data-r="${i}" data-v="${v}" class="${ch[i]===v?"on":""}" aria-pressed="${ch[i]===v}">${l}</button>`).join("");
   const body=()=>rows.map((z,i)=>{const lp=z.p?lpLab(z.x,z.a):"",h=lp&&lp!==last?`<div class="lp">${E(lp)}</div>`:"";last=lp||last;
     return h+`<div class="r"><span class="n">${E(z.p?itName(z.a,z.p):lpLab(z.x,z.a))}</span><span class="seg">${seg(i,z)}</span></div>`}).join("");
-  w.innerHTML=`<div class="bx" role="dialog" aria-modal="true" aria-labelledby="el-cmwrap-h"><div class="hd"><h2 id="el-cmwrap-h">🎓 End of the class · ${E(C.gname)}</h2><p>How did today's steps go? ✔ Finished is ticked on your Time plan and goes to ✅ To do for the students who haven't finished it (nothing else does), ⏭ Next class moves it to ${nd?E(dLab(nd)):"the next class"}, 🏠 Homework is for students to finish at home by then.</p></div>`
-    +`<div class="ls">${body()}</div><label class="ml"><input type="checkbox" ${mailOn()?"checked":""}> ✉️ Email students their result: below ${PERF.BELOW}% of the ✔ Finished steps “please keep up”, 100% “well done” <small>(only students who were in class mode; everyone's % goes to 📈 Class performance in Students' progress)</small></label><div class="ft"><span class="m"></span>${canBack?'<button type="button" data-a="back">↩ Back to class</button>':""}<button type="button" data-a="skip">End without saving</button><button type="button" class="go" data-a="save">✔ Save and end class</button></div></div>`;
+  w.innerHTML=`<div class="bx" role="dialog" aria-modal="true" aria-labelledby="el-cmwrap-h"><div class="hd"><h2 id="el-cmwrap-h">🎓 End of the class · ${E(C.gname)}${isT?"":" · "+E(dLab(t))}</h2><p>How did ${isT?"today's":E(dLab(t))+"'s"} steps go? ✔ Finished is ticked on your Time plan and goes to ✅ To do for the students who haven't finished it (nothing else does), ⏭ Next class moves it to ${nd?E(dLab(nd)):"the next class"}, 🏠 Homework is for students to finish at home by then.</p></div>`
+    +`<div class="ls">${body()}</div>${isT?"":`<p class="ml" style="margin:0;cursor:default">📈 Class performance and its emails are only for a class finished the same day.</p>`}${isT?`<label class="ml"><input type="checkbox" ${mailOn()?"checked":""}> ✉️ Email students their result: below ${PERF.BELOW}% of the ✔ Finished steps “please keep up”, 100% “well done” <small>(only students who were in class mode; everyone's % goes to 📈 Class performance in Students' progress)</small></label>`:""}<div class="ft"><span class="m"></span>${canBack?'<button type="button" data-a="back">↩ Back to class</button>':""}<button type="button" data-a="skip">${o.later?"✕ Close without saving":"End without saving"}</button><button type="button" class="go" data-a="save">✔ Save and end class</button></div></div>`;
   document.body.append(w);
   return new Promise(res=>{const m=w.querySelector(".ft .m"),done=v=>{w.remove();res(v)};
     w.onclick=async e=>{const b=e.target.closest("button");if(!b)return;
@@ -465,9 +544,10 @@ export async function wrapUp(canBack){try{await init();L=await agendas()}catch(e
       try{await saveWrap(rows,ch,t,nd)}
       catch(err){console.warn("class mode",err);m.className="m err";m.textContent="✗ Not saved: "+(err.code||err.message||err);w.querySelectorAll("button").forEach(q=>q.disabled=false);return}
       // 📈 each student's share of the ✔ Finished steps: saved for the dashboard and emailed (el-class-perf.js); the Time plan is saved already
+      if(!isT){m.className="m ok";m.textContent="✔ Saved on your Time plan";await new Promise(z=>setTimeout(z,1500));return done("saved")}
       const ml=w.querySelector(".ml input"),mail=!!(ml&&ml.checked);mailSet(mail);if(ml)ml.disabled=true;
       try{const fin=rows.filter((z,i)=>ch[i]==="done"&&z.a&&!isGame(z.p)).map(z=>({a:z.a,p:z.p,it:z.it,n:stepName(z),ag:z.x.ag}));
-        const r=await PERF.run(C,fin,t,mail,x=>{m.className="m";m.textContent=x});
+        const r=await PERF.run(ctx,fin,t,mail,x=>{m.className="m";m.textContent=x});
         if(r.saved){m.className="m ok";m.textContent="✔ Saved"+(r.present?` · ${r.present} in class`+(mail?` · ✉️ ${r.sent} emailed`+(r.failed?` · ✗ ${r.failed} not sent`:""):""):" · nobody was in class mode");
           await new Promise(z=>setTimeout(z,r.failed?6000:2500))}
         done("saved")}
@@ -478,5 +558,5 @@ async function saveWrap(rows,ch,t,nd){const xs=[...new Set(rows.map(z=>z.x))];
     if(nx.length&&nd)await agWrite(x,ag=>{nx.forEach(it=>mvIt(ag,t,nd,it))});
     const hw={};mine.forEach(([z,v])=>{if(!z.p||isGame(z.p))return;const cur=hwNext(x,t,z.it);if(v==="hw"&&!cur){const h=hwNew(x,z,t);if(h.by)hw["h"+Date.now().toString(36)+Object.keys(hw).length]=h}else if(v!=="hw"&&cur)hw[cur[0]]=null});
     if(Object.keys(hw).length)await hwWrite(x,hw)}
-  await tickDone(rows.filter((z,i)=>ch[i]==="done"));
+  await tickDone(rows.filter((z,i)=>ch[i]==="done"),t);
   EN.clear();enSave()}

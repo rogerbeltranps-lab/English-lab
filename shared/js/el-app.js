@@ -191,7 +191,12 @@
     let s = $(".sidebar>nav.elside,.sidebar>nav.eltm");
     if (!s) { s = document.createElement("nav"); s.setAttribute("aria-label", "Menu"); tabs.after(s); }
     // the teacher: the dashboard's menu (elTeacherMenu), under the dashboard's name
-    const tm = tmUse(), br = $(".sidebar>.brand");
+    const tm = tmUse(), sb0 = $(".sidebar");
+    // the teacher after a first drawing for a student (el_who of a student, or the student view, on this browser): the icon strip of the
+    // students' menu (elMiniRail) is undone, so the dashboard's menu is the full column with its brand, not a strip with "English with Roger"
+    if (tm && sb0) { const top = sb0.querySelector(":scope>.elmtop"); if (top) { const b0 = top.querySelector(".brand"); if (b0) top.before(b0); top.remove(); }
+      sb0.classList.remove("elopen"); document.body.classList.remove("elmini"); }
+    const br = $(".sidebar>.brand");
     s.className = tm ? "eltm" : "elside";
     if (br) { if (br.dataset.en == null) { br.dataset.en = br.textContent; br.dataset.h = br.getAttribute("href") || ""; }
       br.textContent = tm ? "Teacher dashboard" : br.dataset.en; br.setAttribute("href", tm ? ROOT + "teacher.html" : br.dataset.h); }
@@ -420,9 +425,20 @@
     if (!on) { clearInterval(slpT); slpT = 0; document.body.style.removeProperty("padding-top"); if (bar) bar.style.top = ""; return; }
     const y = slpTop(); if (bar) bar.style.top = y + "px"; document.body.style.setProperty("padding-top", (y + 58) + "px", "important");
     if (!slpT) slpT = setInterval(slpPlace, 1000); }
+  // the student keeps their place (problem report, 2ESOB, 4 Dec 2026: "when doing full screen the screen moves up to the top"): entering
+  // or leaving the view from far down a step keeps the same question at the same height; from the step's heading it opens at the top
+  function slpMark() {
+    const P = $(".lp-panels>.panel.active"); if (!P) return null;
+    const top = slpTop() + (document.body.classList.contains("elslpfs") ? 58 : 0);
+    const el = $$(".panel-head,.question,h3,h4,p,.card,table,textarea", P).find(x => x.offsetParent && x.getBoundingClientRect().bottom > top + 8);
+    return el && !el.matches(".panel-head") && !el.closest(".panel-head") ? { el, y: el.getBoundingClientRect().top } : null;
+  }
+  let slpKeep = null;
+  function slpBack() { if (!slpKeep) return scrollTo(0, 0); const { el, y } = slpKeep; if (el.isConnected) scrollTo(0, scrollY + el.getBoundingClientRect().top - y); }
   function slpFs(on) {
     const B = document.body, was = B.classList.contains("elslpfs");
     if (on === undefined) on = was;
+    if (on !== was) slpKeep = slpMark();
     if (on && !was) {
       // not on an iPad (Roger, 17 Nov 2026): Safari there leaves a page's full screen on any downward swipe, and this view with it;
       // the view alone already hides the menu, the top bar and the left column, and a swipe never closes it
@@ -436,7 +452,11 @@
     }
     B.classList.toggle("elslpfs", !!on);
     slpDraw(); slpPlace();
-    if (on !== was) scrollTo(0, 0);
+    if (on !== was) {
+      // the browser's own full screen changes the window's size a moment later: back to the same place then too
+      slpBack(); requestAnimationFrame(slpBack); const k = slpKeep, rs = () => { if (slpKeep === k) slpBack(); };
+      addEventListener("resize", rs); setTimeout(() => { window.removeEventListener("resize", rs); if (slpKeep === k) { slpBack(); slpKeep = null; } }, 1000);
+    }
   }
   function slpDraw() {
     if (!FSOK) return;
@@ -655,7 +675,7 @@
     if (who.group) Promise.all([load("shared/js/el-plan.js", () => window.EL_PLAN), load("shared/js/el-week.js", () => window.ELWeek)]).then(() => draw());
     // the course's LSs and the time plan: static files, no reads
     load("shared/js/el-catalog.js", () => window.EL_LS).then(() => draw());
-    if (mode === "lp") load("shared/js/el-dict.js?v=3", () => window.ELDict);   // 🔍 Dictionary on LS2 learning paths (Roger, 12 Nov 2026)
+    if (mode === "lp") load("shared/js/el-dict.js?v=10", () => window.ELDict);   // 🔍 Dictionary on LS2 learning paths (Roger, 12 Nov 2026)
     let tries = 0;
     (function wait() {
       const C = window.ELCloud;

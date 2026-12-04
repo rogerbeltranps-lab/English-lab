@@ -13,6 +13,9 @@
 // steps: final-product steps (id, title) whose hand-ins (state.steps in the page's key) the dashboard shows; pieces: product-pieces key.
 // mode: "practice" = repeatable, "once" = can be submitted a single time.
 // self: the id of the LS's self-assessment panel (shared/js/el-self.js, on the Reflect page; Roger, 2 Nov 2026): the dashboard's Self-assessment box reads it.
+// 🕒 The time in class mode and in every full screen (shared/js/el-clock.js; Roger, 30 Nov 2026): every page with this file gets it.
+(function(){try{if(typeof document==="undefined"||window.EL_CLOCK)return;const c=document.currentScript;if(!c||!c.src)return;
+  const s=document.createElement("script");s.src=new URL("el-clock.js?v=20261130b",c.src).href;s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
 // LS1 My Real Routine (Roger, 25 Oct 2026): done in class and redesigned for next year; only the exam and the final product count,
 // so its learning paths are graded:false (practice). Results already saved stay in Firestore.
 // Beginners (Roger, 26 Oct 2026): A1, below Insecure, Catalan with heavy scaffolding; the teacher sets it. The teacher sets every route (Roger, 30 Oct 2026: students never choose one, they can only ask for a change on their board).
@@ -126,6 +129,7 @@ window.EL_CATALOG=(function(){
         L("research-it-right.html","Research it right",["4.2","6.1","1.2","CC3 3.2"],"ls2Research4ESO",10,{steps:[["card","Research card"],["talk","Talk"]]}),
         L("sample-exam.html","Sample exam 1",["2.2","4.1","5.1"],"ls2SampleExam4ESO",7,{graded:false,optional:true}),   // Roger 19 Nov 2026: practice for the first exam (LP1, LP2, LP3 vocab + grammar)
         L("celebration-day-proposal.html","Final product: Celebration Day Proposal",["1.1","1.2","3.2","4.2","5.1","6.1","CC1 1.3","CC3 3.2"],"ls2FinalProduct4ESO",0,{manual:true,video:true,steps:[["prep","0 · My pieces"],["source","1 · My source"],["contribution","2 · My contribution"],["part","3 · My part"],["email","4 · My email"],["feedback","Feedback to a group"],["team","5 · Teamwork"]],pieces:"ls2Products4ESO"}),
+        L("party-project.html","Final product: Our celebration party",["5.1"],"ls2Party4ESO",0,{steps:[["day1","Day 1 · Our group work"],["formal","Day 2 · Make it formal"],["letterDraft","✍️ Our group letter draft"]]}),   // short final product in 4 classes (Roger, 30 Nov 2026), one tab per day
         L("reflect.html","Reflect",[],"ls2Reflect4ESO",2,{graded:false,self:"self"})
       ];
     })(),
@@ -150,6 +154,7 @@ window.EL_CATALOG=(function(){
         L("check-the-source.html","Check the source",["4.2","6.2"],"ls2Source2ESO",10,{steps:[["factfile","Fact file"],["talk","Talk"]]}),
         L("sample-exam.html","Sample exam 1",["2.2","4.1","5.1"],"ls2SampleExam2ESO",7,{graded:false,optional:true}),   // Roger 19 Nov 2026: "let's label it first exam" (practice, LP1 + LP2 only)
         L("free-time-vlog.html","Final product: Free Time Vlog",["3.2","4.2","5.1","6.2","CD2 2.2","CD4 4.5"],"ls2FinalProduct2ESO",0,{manual:true,video:true,steps:[["prep","0 · My pieces"],["source","1 · My source"],["slides","2 · My slides"],["script","3 · My script"],["edit","4 · Record and edit"],["feedback","Feedback for my buddy"],["tips","5 · My tip"]],pieces:"ls2Products2ESO"}),
+        L("live-show-project.html","Final product: Our Free Time Live! show",["5.1"],"ls2Show2ESO",0,{steps:[["day1","Day 1 · Our group work"],["scriptDraft","Day 2 · ✍️ Our vlog script"]]}),   // short final product in groups, 4 classes (Roger, 30 Nov 2026), one tab per day
         L("reflect.html","Reflect",[],"ls2Reflect2ESO",2,{graded:false,self:"self"})
       ];
     })(),
@@ -275,11 +280,14 @@ const agToday=()=>window.ELWeek&&ELWeek.today?ELWeek.today():window.EL_TODAY||ne
 // 🖨 Print session (Roger, 7 Nov 2026: "print today's sections for those who don't have a Chromebook … also the games"; "the same here [the
 // Time plan's class day] in case I know it beforehand", "like print session"): the paper sheet of one class day, shared/print/today.html.
 // its = the day's agenda items in order; returns the link from the site root (learning path tabs, then each game; notes are left out).
-window.elPrintDay=function(its,gname,dlab){const by=new Map(),games=[];
+// elPrintItems(its): the same agenda items ("activity#tab", "activity#game:deck") as {items: "<path>:<tab>.<tab>|…", games: [deck…]}, for
+// shared/print/today.html (a class day here, and each student's own sheets of 🖨 Print for students on the dashboard)
+window.elPrintItems=function(its){const by=new Map(),games=[];
   (its||[]).forEach(it=>{it=String(it);const i=it.indexOf("#");if(i<0||/^note:/.test(it))return;const id=it.slice(0,i),p=it.slice(i+1);
     if(/^game:/.test(p)){if(!/^game:cb-/.test(p)&&!games.includes(p.slice(5)))games.push(p.slice(5));return}   // 🕵️ Code Breakers: no paper version
     const a=(window.EL_CATALOG||[]).find(x=>x.id===id);if(!a||!a.path)return;const k=a.path.replace(/\.html$/,"");if(!by.has(k))by.set(k,[]);if(p)by.get(k).push(p);else by.get(k).all=true});
-  const items=[...by].map(([k,ps])=>k+(ps.all?"":":"+ps.join("."))).join("|");
+  return {items:[...by].map(([k,ps])=>k+(ps.all?"":":"+[...new Set(ps)].join("."))).join("|"),games}};
+window.elPrintDay=function(its,gname,dlab){const {items,games}=elPrintItems(its);
   return "shared/print/today.html?items="+encodeURIComponent(items)+"&games="+encodeURIComponent(games.join(","))+"&g="+encodeURIComponent(gname||"")+"&d="+encodeURIComponent(dlab||"")};
 window.elAgendaOf=function(info,gid){const s=info&&info.planEdits&&info.planEdits[gid]&&info.planEdits[gid].agenda;if(!s)return null;
   try{const ag=typeof s==="string"?JSON.parse(s):s;return ag&&ag.days?ag:null}catch(e){return null}};
@@ -371,7 +379,7 @@ window.elSoonSteps=function(a,soon){return Object.keys(soon||{}).flatMap(id=>elS
 // Sections still to finish (the to-do list): only in a learning path where the teacher uses the section switches, a section that is open
 // or was opened before, holds steps and has some not done. Returns [[panel id, name]].
 window.elSecPending=function(a,info,gid,done){const lk=secOf(info,"secLocked",gid,a);if(!Array.isArray(lk)||a.optional)return [];const op=secOf(info,"secOpened",gid,a)||[],later=window.EL_RAW_OPEN?[]:laterTabs(a,info,gid);
-  return ((window.EL_SECTIONS||{})[a.id]||[]).filter(([id])=>(!lk.includes(id)||op.includes(id))&&!later.includes(id)&&elSecSteps(a,id).length&&!secDone(a,id,done))};
+  return ((window.EL_SECTIONS||{})[a.id]||[]).filter(([id])=>(!lk.includes(id)||op.includes(id))&&!later.includes(id)&&elSecCount(a,id).length&&!secDone(a,id,done))};
 // ✅ To do (Roger, 6 Nov 2026: "When I open a section it must be set as to do. So in each class I open a section or LP and they see it as
 // to do. They are only homework if I say so (I can say that a LP is homework or only a section)"): every learning path of an open LS that
 // the teacher has opened for the group (elLpOpen) and the student has not finished, with its tabs that are open for them (elSecLockedFor:
@@ -395,20 +403,37 @@ window.elDueBefore=function(info,gid,today){const ag=elAgendaOf(info,gid);if(!ag
   // today's class counts too once it is over (Roger, 9 Nov 2026: "If the student didn't come to class they can do the checkpoint at home.
   // So that be a to do thing"): about an hour after the class opens (elClassOpenAt = 5 minutes before it starts); no class today: tomorrow
   const op=real?elClassOpenAt(gid,today):null,over=op!=null&&Date.now()>op+60*60e3;
-  const v={acts:new Set(),tabs:{}},add=(it,d)=>{if(d!==true&&(!d||d>today||(d===today&&!over)))return;it=String(it);const i=it.indexOf("#");if(i<0||/^note:/.test(it))return;
-    const id=it.slice(0,i),p=it.slice(i+1);if(/^game:/.test(p))return;if(!p)v.acts.add(id);else (v.tabs[id]=v.tabs[id]||new Set()).add(p)};
+  // v.at = {"activity" or "activity#panel": the latest day it was taught (a class day, a tick, the day homework was set)}: ✅ To do keeps only
+  // what was taught in the current term (elTodoList; Roger, 30 Nov 2026: "always when we start a term, the old to do task don't sum up")
+  const v={acts:new Set(),tabs:{},at:{}},add=(it,d,at)=>{if(d!==true&&(!d||d>today||(d===today&&!over)))return;it=String(it);const i=it.indexOf("#");if(i<0||/^note:/.test(it))return;
+    const id=it.slice(0,i),p=it.slice(i+1);if(/^game:/.test(p))return;if(!p)v.acts.add(id);else (v.tabs[id]=v.tabs[id]||new Set()).add(p);
+    const k=p?id+"#"+p:id,w=d===true?at||today:d;if(!v.at[k]||w>v.at[k])v.at[k]=w};
   Object.entries(ag.days||{}).forEach(([d,its])=>{if(elAgendaSelfCounts(d))(its||[]).forEach(it=>add(it,d))});
   Object.entries(((info.done||{})[gid])||{}).forEach(([k,d])=>add(k,d));
   Object.values(((info.homework||{})[gid])||{}).forEach(h=>{if(!h||!h.tabs||typeof h.tabs!=="object"||h.set&&h.set>today)return;
-    Object.entries(h.tabs).forEach(([id,ps])=>{if(!ps||!ps.length)v.acts.add(id);else ps.forEach(p=>add(id+"#"+p,true))})});
+    const hd=h.set||h.by||today;Object.entries(h.tabs).forEach(([id,ps])=>{if(!ps||!ps.length){v.acts.add(id);if(!v.at[id]||hd>v.at[id])v.at[id]=hd}else ps.forEach(p=>add(id+"#"+p,true,hd))})});
   return v};
+// the latest day each path or tab was ticked as done in class (ls/{id}.done) or set as homework, up to today: {"activity#panel" or "activity": day}
+window.elTaughtDays=function(info,gid,today){const o={},put=(k,d)=>{if(d&&d<=today&&(!o[k]||d>o[k]))o[k]=d};
+  Object.entries(((info&&info.done||{})[gid])||{}).forEach(([k,d])=>{k=String(k);if(typeof d==="string")put(k.endsWith("#")?k.slice(0,-1):k,d.slice(0,10))});
+  Object.values(((info&&info.homework||{})[gid])||{}).forEach(h=>{if(!h||!h.tabs||typeof h.tabs!=="object")return;const d=h.set||h.by||today;
+    Object.entries(h.tabs).forEach(([id,ps])=>{if(!ps||!ps.length)put(id,d);else ps.forEach(p=>put(id+"#"+p,d))})});
+  return o};
 window.elTodoList=function(ls,info,gid,doneOf,isDone,p,gi){const st=info&&info.status==="public"?"open":info&&info.status;if(st!=="open"||!gid)return [];
   const W=window.ELWeek,today=W?W.today():new Date().toISOString().slice(0,10),dr=(p&&gi>=0&&(p._dropped||{})[gi])||[],due=a=>p&&gi>=0&&W?W.due(p,a.id,gi):null;
-  const db=window.EL_RAW_OPEN?null:elDueBefore(info,gid),dueA=a=>!db||db.acts.has(a.id)||!!db.tabs[a.id],dueT=(a,id)=>!db||db.acts.has(a.id)||!!(db.tabs[a.id]&&db.tabs[a.id].has(id));
+  // 🆕 Each term starts with an empty To do (Roger, 30 Nov 2026: "always when we start a term, the old to do task don't sum up. We reset
+  // them"): a path or tab counts only when it was taught in the current term (db.at: after the last day of the term before, elTermSpan);
+  // with no agenda, by the path's plan day. Only this list (and the board's ⏰ late, lateList): marks, the bonus and the reports keep their own rules.
+  // With no agenda (every opened tab is To do): the day it was ticked in the Time plan or set as homework, else the path's plan day.
+  const t0=window.elTermSpan&&window.elTerm?elTermSpan(elTerm(today))[0]:"",now=d=>!t0||!d||d>t0;
+  const db=window.EL_RAW_OPEN?null:elDueBefore(info,gid),at=k=>db&&db.at?db.at[k]:null,
+    nd=db?null:elTaughtDays(info,gid,today),day=(a,id)=>nd&&(nd[a.id+"#"+id]||nd[a.id+"#"]||nd[a.id])||due(a),
+    dueA=a=>!db?!t0||Object.keys(nd).some(k=>k.startsWith(a.id+"#")&&now(nd[k]))||now(nd[a.id]||due(a)):(db.acts.has(a.id)&&now(at(a.id)))||Object.keys(db.at||{}).some(k=>k.startsWith(a.id+"#")&&now(db.at[k])),
+    dueT=(a,id)=>!db?now(day(a,id)):(db.acts.has(a.id)&&now(at(a.id)))||!!(db.tabs[a.id]&&db.tabs[a.id].has(id)&&now(at(a.id+"#"+id)));
   return (window.EL_CATALOG||[]).filter(a=>a.ls===ls).map((a,i)=>({a,i,d:due(a)})).filter(({a})=>!a.manual&&!a.optional&&!dr.includes(a.id)&&elLpOpen(a,info,gid)&&!isDone(a)&&dueA(a))
     .sort((x,y)=>(x.d||"~")<(y.d||"~")?-1:(x.d||"~")>(y.d||"~")?1:x.i-y.i)
     .map(({a,d})=>{const done=doneOf(a),secs=(window.EL_SECTIONS||{})[a.id]||[],off=secs.length?elSecLockedFor(a,info,gid,done):[];
-      const tabs=secs.filter(([id])=>!off.includes(id)&&dueT(a,id)&&elSecSteps(a,id).length&&!secDone(a,id,done));
+      const tabs=secs.filter(([id])=>!off.includes(id)&&dueT(a,id)&&elSecCount(a,id).length&&!secDone(a,id,done));   // 📏 a tab that doesn't count for marks is never To do (elSecCount)
       if(secs.length&&!tabs.length)return null;   // what is open and due is done; the rest is still locked or for a later class
       return {a,tabs,due:d,late:!!(d&&d<today),cp:elCheckpointMissing(a,doneOf,y=>elLpOpen(y,info,gid))}}).filter(Boolean)};
 // A grammar step: "grammar", or one of the steps a Grammar tab was split into, "grammarRel"… (4 ESO LS2 LP3 in four steps: Roger, 14 Nov 2026:
@@ -423,6 +448,25 @@ window.elIsGrammar=k=>/^(grammar([A-Z]\w*)?|vocabEx)$/.test(String(k||""));
 // with a 💬 Expressions tab (vocabEx, 16 Nov 2026: 2 ESO LP1 has no grammar step, only Expressions).
 window.EL_CORRECT_GRAMMAR=["2eso/free-time-live/getting-started","2eso/free-time-live/what-are-they-doing","2eso/free-time-live/now-or-usually","2eso/free-time-live/likes-and-screen-tips","2eso/free-time-live/write-your-vlog-script",
   "4eso/seasons-and-celebrations/celebrations-around-the-world","4eso/seasons-and-celebrations/where-traditions-come-from","4eso/seasons-and-celebrations/plan-the-day","4eso/seasons-and-celebrations/write-to-the-head-teacher"];
+// 📽 Class presentations (Roger, 29 Nov 2026: "I want to be able to see the presentations, I need them on a page very well organised and make
+// sure this will be one of the requirements when we do the templates for importing LS"): what one learning path (an EL_CATALOG activity)
+// shows the whole class, for the dashboard's 📽 Presentations page (teacher.html presPage). Every grammar or 💬 Expressions step of a page in
+// EL_CORRECT_GRAMMAR (📘 Grammar / Expressions together, shared/correct/ tab=<step>) and, on every LS2-on page, its 📖 Reading and 📝 Reading
+// log (Read together, tab=read / log), in the order of the path's tabs (EL_SECTIONS); then the older grammar slide decks (EL_SLIDES, LS1).
+// [{kind: grammar|expr|read|log|slides, tab, name (the tab's), topic (the step's title, EL_STEP_TITLES, when loaded), ls, lp, url (from the site root)}]. A new LS appears by itself once its pages are in
+// EL_CORRECT_GRAMMAR and EL_SECTIONS (gen-sections.js).
+window.EL_SLIDES=[{a:"2eso/present-simple-grammar",title:"Present Simple",href:"lab/grammar/2eso-present-simple.html"},
+  {a:"4eso/grammar-phrasal-verbs",title:"Present Simple & phrasal verbs",href:"lab/grammar/4eso-present-simple-phrasal-verbs.html"},
+  {a:"4eso/ls2-celebrations-around-the-world",title:"Customs & dates",href:"lab/grammar/4eso-present-simple-customs.html"},
+  {a:"4eso/ls2-party-project",title:"Our celebration party · Days 1–4",href:"lab/project/4eso-party-project.html"},
+  {a:"2eso/ls2-live-show-project",title:"Our Free Time Live! show · Days 1–4",href:"lab/project/2eso-live-show-project.html"}];
+window.elPresentations=function(a){const out=[],m=/^([24]eso\/(?!my-real-routine\/|towards-nativeness\/)[a-z0-9-]+)\/([a-z0-9-]+)\.html$/.exec((a&&a.path)||"");
+  if(m&&!a.checkpoint&&!a.optional){const gram=(window.EL_CORRECT_GRAMMAR||[]).includes(m[1]+"/"+m[2]);
+    ((window.EL_SECTIONS||{})[a.id]||[]).forEach(([id,name])=>{
+      const kind=gram&&window.elIsGrammar(id)?id==="vocabEx"?"expr":"grammar":id==="read"||id==="log"?id:null;
+      const t=((window.EL_STEP_TITLES||{})[a.id]||{})[id];if(kind)out.push({kind,tab:id,name,topic:t&&t[1]||"",ls:m[1],lp:m[2],url:"shared/correct/index.html?ls="+m[1]+"&lp="+m[2]+"&tab="+id})})}
+  window.EL_SLIDES.filter(x=>a&&x.a===a.id).forEach(x=>out.push({kind:"slides",name:x.title,topic:x.title,url:x.href}));
+  return out};
 // "LP3" in the group's plan → its learning path ("LP3 Where traditions come from" somewhere in the plan): {"3": activity}
 window.elLpNumMap=function(ls,p,gi){const m={},acts=(window.EL_CATALOG||[]).filter(a=>a.ls===ls),sh=x=>String(x).split(/[:(]/)[0].trim().toLowerCase();
   ((p&&p.rows)||[]).forEach(r=>String(r.g?r.g[gi]||"":r.what||"").replace(/LP(\d+) ([A-Z][^(\n·]*)/g,(_,n,name)=>{const nm=name.trim().toLowerCase(),a=acts.find(y=>sh(y.title).startsWith(nm)||nm.startsWith(sh(y.title)));if(a&&!m[n])m[n]=a}));
@@ -669,6 +713,8 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "4eso/ls2-recall-checkpoint-1":["check"],"4eso/ls2-recall-checkpoint-2":["check"],"4eso/ls2-recall-checkpoint-3":["check"],"4eso/ls2-recall-checkpoint-4":["check"],
     "4eso/ls2-sample-exam":["listen","chart","read","log","vocab","grammar","write"],
     "4eso/ls2-celebration-day-proposal":["video","email","submit"],
+    "4eso/ls2-party-project":["day1","formal","letterDraft"],
+    "2eso/ls2-live-show-project":["day1","scriptDraft"],
     "4eso/ls2-reflect":["self","reflect"]
   });
   // Revised programme (24 Oct 2026): 2.1, 3.1, 6.2 and CE2 2.3 are no longer LS2 criteria, so speaking steps practise the pitch (3.2).
@@ -686,6 +732,8 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "4eso/ls2-recall-checkpoint-1":ck,"4eso/ls2-recall-checkpoint-2":ck,"4eso/ls2-recall-checkpoint-3":ck,"4eso/ls2-recall-checkpoint-4":ck,
     "4eso/ls2-sample-exam":{listen:["2.2"],chart:["2.2"],read:["4.1"],log:["4.1"],write:["5.1"]},
     "4eso/ls2-celebration-day-proposal":{video:["3.2","1.1","1.2","CC3 3.2"],email:["5.1","CC1 1.3"],submit:[]},
+    "4eso/ls2-party-project":{day1:["5.1"],formal:["5.1"],letterDraft:["5.1"]},
+    "2eso/ls2-live-show-project":{day1:["5.1"],scriptDraft:["5.1"]},
     "4eso/ls2-reflect":{self:[],reflect:[]}
   };
 })();
@@ -851,7 +899,7 @@ window.elPhoneTabs=function(o){
 // groups, "tn" ✦ Towards Nativeness (only when the dashboard has it).
 // In five blocks (Roger, 28 Nov 2026: "It's too messy… I dont want you to delete any one at all, only organize it better like other
 // similar webs do"; he approved the proposal with "go"): every day (Announcement, Home, Time plan, Flashcards) · My groups ·
-// To check (📥 Inbox, Corrections, Possible problems; Roger, 29 Nov 2026: "I want messages in the to check section menu") · Teaching (Learning situations, Questions, Class results) · Resources (Materials, Practise,
+// To check (📥 Inbox, Corrections, Possible problems; Roger, 29 Nov 2026: "I want messages in the to check section menu") · Teaching (Learning situations, Questions, Class results) · Resources (Materials, 📽 Presentations, Practise,
 // Games, Reference) · Tools (Timetable, Online, Maintenance, How it works). Nothing was removed, only moved.
 window.EL_TMENU=[
   ["ann","📣","Announcement",{do:"annnew"},"Send a message to one group, a whole course, every group or some students. Sent ones are in 📥 Inbox › 📣 Announcements","ann"],
@@ -871,6 +919,7 @@ window.EL_TMENU=[
   ["rlab","📄","Report lab",{g:"rlab"},"Every group's term reports on one page: rebuild them, show the draft, publish the final version, only the level and the PDF for ESFERA, for all the groups at once"],
   "lab:Resources",
   ["mat","📚","Materials",{g:"mat"},"Class games, paper worksheets and study PDFs of every LS"],
+  ["pres","📽","Presentations",{g:"pres"},"Every class presentation of every LS (📘 Grammar, 💬 Expressions and 📖 Reading together, grammar slides), to open without class mode"],
   ["practise","🎯","Practise",{href:"lab/practice.html"},"The students' Practise, at every level"],
   ["games","🎲","Games",{href:"lab/"},"The vocabulary and grammar games"],
   ["ref","📖","Reference",{g:"ref"},"Competences, criteria (also cross-curricular), grammar and lexicon across 1r–4t ESO, and the LS where each is worked"],
@@ -913,19 +962,21 @@ window.elTeacherMenu=function(o){
       +(x.g?`<span class="ic gi" aria-hidden="true">${q(x.ic)}</span><span class="lb gn">${q(x.lb)}</span>`:`<span class="ic" aria-hidden="true">${x.ic}</span><span class="lb">${q(x.lb)}</span>`)
       +x.extra+(o.dash&&!x.link?`</button>`:`</a>`)).join("");
 };
-// the dashboard's tab bar on a phone (teacher.html phoneBar), on the teacher's other pages: Home · Groups · Corrections · Inbox · More,
-// each opening that place of the dashboard (More: the dashboard with its More sheet open)
+// the dashboard's tab bar on a phone (teacher.html phoneBar), on the teacher's other pages: Home · Groups · Corrections · ⚠️ Problem · More,
+// each opening that place of the dashboard (More: the dashboard with its More sheet open, 📥 Inbox first, its number on More); ⚠️ Problem
+// opens the Report a problem window on this page (Roger, 29 Nov 2026: "inbox is not necessary there so put there report a problem")
 window.EL_TPH_I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',groups:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
-  corr:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',msgs:'<path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
+  corr:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',msgs:'<path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',prob:'<path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><path d="M12 17h.01"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 window.elTeacherTabs=function(o){
   o=o||{};const R=o.root||"",D=R+"teacher.html",C=elTmCache(),GS=window.EL_GROUPS||[];
   let last=null;try{last=(JSON.parse(localStorage.getItem("el_t_last")||"{}")||{}).g}catch(e){}
   const G=GS.find(g=>g.id===last)||GS[0]||{id:""},sv=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-  const it=[["home",D+"?g=plan","Home"],["groups",D+"?g="+G.id,"Groups"],["corr",D+"?g=corr","Corrections",(C.corr||{}).n],["msgs",D+"?g=plan&p=msgs","Inbox",(C.msgs||{}).n],["more",D+"?more=1","More"]];
+  const it=[["home",D+"?g=plan","Home"],["groups",D+"?g="+G.id,"Groups"],["corr",D+"?g=corr","Corrections",(C.corr||{}).n],["prob","#","Problem"],["more",D+"?more=1","More",(C.msgs||{}).n]];
   let b=document.querySelector("nav.elptabs");
   if(!b){b=document.createElement("nav");b.className="elptabs";document.body.append(b)}
   b.setAttribute("aria-label","Dashboard menu");
-  b.innerHTML=it.map(([k,h,l,n])=>`<a href="${h}"><span class="pi">${sv(EL_TPH_I[k])}</span><span class="pl">${l}</span>${n?`<b>${n>99?"99+":n}</b>`:""}</a>`).join("");
+  b.innerHTML=it.map(([k,h,l,n])=>`<a href="${h}"${k==="prob"?' data-elrep="1" aria-label="Report a problem"':""}><span class="pi">${sv(EL_TPH_I[k])}</span><span class="pl">${l}</span>${n?`<b>${n>99?"99+":n}</b>`:""}</a>`).join("");
+  const pr=b.querySelector("[data-elrep]");if(pr)pr.onclick=e=>{e.preventDefault();if(window.elReport)window.elReport()};
   document.body.classList.add("elptab");
   return b;
 };
@@ -964,6 +1015,10 @@ window.elMiniRail=function(r){
     const o = JSON.parse(sessionStorage.getItem("el_cm") || "null");
     on = new URLSearchParams(location.search).has("elcm") || !!(o && o.g && Date.now() < o.until);
   } catch (e) {}
+  // 🎯 Practise and 🧠 Flashcards opened from the class tab once class mode has stopped are a normal page, with the teacher's menu (Roger,
+  // 30 Nov 2026, "Look a bug!": the tab of the morning's class kept el_cmtab, so 🧠 Flashcards took the whole width and its side menu
+  // spread across the page as one long list, pushing the cards out of sight)
+  if (tab && !on && /\/lab\/practice\.html$/.test(location.pathname)) tab = false;
   if (!tab) return;
   const h = document.documentElement;
   h.classList.add("elcmtab");
@@ -976,7 +1031,7 @@ window.elMiniRail=function(r){
   try { if (sessionStorage.getItem("el_cm_ag") !== "0") h.classList.add("elcmag"); } catch (e) { h.classList.add("elcmag"); }
   st.textContent = "html.elcmtab.elcmag .elrail .elside,html.elcmtab.elcmag .elrail .eltm,html.elcmtab.elcmag .elrail .eln,html.elcmtab.elcmag aside.side .nvs,"
     + "html.elcmtab .elbar,html.elcmtab .nvs-m,html.elcmtab #bnav,html.elcmtab .elptabs{display:none!important}"
-    + "html.elcmtab:not(.elcmon) .elrail,html.elcmtab:not(.elcmon) aside.side{display:none!important}"
+    + "html.elcmtab:not(.elcmon) .elrail,html.elcmtab:not(.elcmon) aside.side,html.elcmtab:not(.elcmon) .app>aside.sidebar{display:none!important}"
     + "html.elcmtab:not(.elcmon) body.elapp.elhas-rail{padding-left:0!important}"
     + "html.elcmtab:not(.elcmon) .app{grid-template-columns:minmax(0,1fr)!important}"
     // a narrow window: no room for the docked agenda (it floats above the chip), so no empty strip either
@@ -1013,4 +1068,51 @@ window.elMiniRail=function(r){
   // the copy kept in this browser, at once
   (W.EL_CATALOG||[]).filter(a=>a.sq).forEach(a=>{try{if(typeof localStorage!=="undefined")W.EL_SQ[a.ls]=JSON.parse(localStorage.getItem(K(a.ls))||"{}")}catch(e){}});
   W.elSqApply();
+})();
+// 📏 Tabs that don't count for marks (Roger, 2 Dec 2026: "In the final project with 4 of ESO we didn't have time to finish the self
+// assessment activity. So I don't want to take it into account, we could have an option to establish which SLP count and have to be
+// assessed and which one not"; then "orange (no assessed, to do) red (not assessed, not to do"). ls/{id}.noMark = {"<course>__<activity>":
+// {out: [panel id, …], todo: [panel id, …]}} (resKey spelling, as secLocked; a bare array = out), set on the dashboard's 📅 Plan › 🔓 Learning
+// paths (📏 Counts for marks), for every group of the course.
+//   out  (🟥 red: not assessed, not To do): its steps join the activity's skip (a.skip below is a getter: the catalog's own skip + these), so
+//        it is never ✅ To do, ⏰ late, missing work, in the ⭐ bonus test, How I'm working or the 📄 Term report's daily work.
+//   todo (🟧 orange: To do, not assessed): it stays ✅ To do, ⏰ late and in the ⭐ bonus test like any tab done in class, but it is never
+//        marked: no level, no NA, no correction run, and its steps leave every mark list of EL_GRADING (elNoMarkGrade: gv, auto, teacher,
+//        evidence), so no daily work mark, criterion or report evidence comes from it.
+// Students still see the tab and can still do it; nothing they did is deleted, and switching it back counts it again. elNoMarkSync(ls, map)
+// is called wherever ls/{id} is read (el-cloud.js lsRead, the board's live copy, the dashboard's copy): no new reads. A copy stays in this
+// browser (el_nomark_<ls>) so the next page load has it at once.
+(function(){
+  const W=window,K=ls=>"el_nomark_"+ls;
+  W.EL_NOMARK=W.EL_NOMARK||{};   // ls id → {"course__activity": {out: [panel ids], todo: [panel ids]}}
+  const kind=(a,w)=>{const id=a&&(a.id||a);if(!id)return [];const k=String(id).replace("/","__"),o=[];
+    Object.values(W.EL_NOMARK).forEach(m=>{const v=m&&m[k],l=Array.isArray(v)?(w==="out"?v:[]):v&&Array.isArray(v[w])?v[w]:[];l.forEach(p=>{if(!o.includes(p))o.push(p)})});return o};
+  W.elNoMarkTabs=a=>kind(a,"out");   // 🟥 not assessed, not To do
+  W.elNoLvTabs=a=>kind(a,"todo");    // 🟧 To do, not assessed
+  W.elNoMarkState=(a,p)=>W.elNoMarkTabs(a).includes(p)?"out":W.elNoLvTabs(a).includes(p)?"todo":null;
+  W.elNoMark=(a,p)=>W.elNoMarkTabs(a).includes(p);
+  // the steps of one tab that count (elSecSteps without the steps that are not scored): every count of missing work uses this
+  W.elSecCount=(a,id)=>{const sk=(a&&a.skip)||[];return (W.elSecSteps?W.elSecSteps(a,id):[id]).filter(k=>!sk.includes(k))};
+  const stepsOf=(a,p)=>{const s=W.elSecSteps?W.elSecSteps(a,p):[];return s.length?s:[p]};
+  // is this step (or tab) left out of the marks? (red or orange)
+  W.elNoLvStep=(a,k)=>{a=typeof a==="string"?(W.EL_CATALOG||[]).find(x=>x.id===a):a;if(!a)return false;
+    return [...W.elNoMarkTabs(a),...W.elNoLvTabs(a)].some(p=>p===k||stepsOf(a,p).includes(k))};
+  W.elNoMarkApply=function(){(W.EL_CATALOG||[]).forEach(a=>{if(!a||a.__nm)return;let base=a.skip;
+    try{Object.defineProperty(a,"__nm",{value:1});Object.defineProperty(a,"skip",{configurable:true,enumerable:true,
+      get(){const t=W.elNoMarkTabs(a);if(!t.length)return base;return [...new Set([...(base||[]),...t.flatMap(p=>stepsOf(a,p))])]},set(v){base=v}})}catch(e){}});
+    W.elNoMarkGrade()};
+  // the mark lists of EL_GRADING without the steps of red and orange tabs; the lists as written are kept apart (__nm0) and the filtered
+  // copies rebuilt from them on every change, so switching a tab back puts its steps back
+  const keep=x=>!(Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="string"&&W.elNoLvStep(x[0],x[1]));
+  W.elNoMarkGrade=function(){const G=W.EL_GRADING;if(!G)return;Object.values(G).forEach(g=>{if(!g||typeof g!=="object")return;
+    try{if(!g.__nm0)Object.defineProperty(g,"__nm0",{value:{parts:((g.gv&&g.gv.parts)||[]).map(p=>({first:p.first,time:p.time})),
+        auto:g.auto?{...g.auto}:null,teacher:g.teacher?{...g.teacher}:null,ev:g.evidence?Object.fromEntries(Object.entries(g.evidence).map(([c,v])=>[c,v&&v.e])):null}});
+      const o=g.__nm0;((g.gv&&g.gv.parts)||[]).forEach((p,i)=>{const z=o.parts[i]||{};if(z.first)p.first=z.first.filter(keep);if(z.time)p.time=z.time.filter(keep)});
+      ["auto","teacher"].forEach(f=>{if(o[f])Object.keys(o[f]).forEach(c=>{if(Array.isArray(o[f][c]))g[f][c]=o[f][c].filter(keep)})});
+      if(o.ev)Object.keys(o.ev).forEach(c=>{if(Array.isArray(o.ev[c])&&g.evidence[c])g.evidence[c].e=o.ev[c].filter(keep)})}catch(e){}})};
+  W.elNoMarkSync=function(ls,map,quiet){if(!ls)return;const v=map&&typeof map==="object"?map:{},s=JSON.stringify(v),same=JSON.stringify(W.EL_NOMARK[ls]||{})===s;W.EL_NOMARK[ls]=v;
+    try{if(typeof localStorage!=="undefined")s==="{}"?localStorage.removeItem(K(ls)):localStorage.setItem(K(ls),s)}catch(e){}
+    W.elNoMarkApply();if(!same&&!quiet&&typeof dispatchEvent==="function")try{dispatchEvent(new CustomEvent("el-nomark",{detail:{ls}}))}catch(e){}};
+  (W.EL_LS||[]).forEach(l=>{try{if(typeof localStorage!=="undefined"){const x=localStorage.getItem(K(l.id));if(x)W.EL_NOMARK[l.id]=JSON.parse(x)}}catch(e){}});
+  W.elNoMarkApply();
 })();

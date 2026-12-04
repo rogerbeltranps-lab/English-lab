@@ -13,6 +13,9 @@
   // tabs=a,b: only those tabs (panel ids), no goal, review or study guide; bare=1: no name line or note (Roger, 7 Nov 2026: "print today's
   // sections for those who don't have a Chromebook": shared/print/today.html puts several of these on one sheet)
   const tabs = (q.get('tabs') || '').split(',').filter(Boolean), bare = q.get('bare') === '1';
+  // theory=1: only the theory, to study on paper while the activities are done on the website (Roger, 30 Nov 2026: "print the grammar that
+  // I'll explain in the class"): each step's 📘 How it works boxes and word lists at the level, no questions, goal, study guide or transcripts
+  const theory = q.get('theory') === '1';
   const base = '../../' + ls + '/';
   const ca = level === 'beginners';
   const tx = o => o == null ? '' : typeof o === 'string' ? o : (ca ? (o.ca || o.en) : (o.en || o.ca));
@@ -273,15 +276,17 @@
     usePanels();
     if (tabs.length) LP.panels = LP.panels.filter(p => tabs.includes(p.id));
     document.title = LP.title + ' · ' + STUDENT[level] + (key ? ' · key' : '');
+    const howBox = p => p.explain && forLevel(p.explain).length ? '<div class="box"><b>' + T('Com funciona', 'How it works') + '</b>' + forLevel(p.explain).map(e => '<div>' + tx(e) + '</div>').join('') + '</div>' : '';
+    const theoryOf = p => p.type === 'vocab' ? table(p) : p.type === 'typed' && (p.groups || p.explain) ? ((p.groups ? table(p) : '') + howBox(p)) || null : null;
     const parts = LP.panels.map(p => {
-      const body = (R[p.type] || (() => null))(p);
+      const body = theory ? theoryOf(p) : (R[p.type] || (() => null))(p);
       if (body == null) return '';
       n++;
       return '<section class="step"><div class="head"><h2><span class="num">' + n + '</span>' + tx(p.title || p.tab) + '</h2>' +
-        (p.intro ? '<p class="intro">' + tx(p.intro) + '</p>' : '') + '</div>' + body + '</section>';
+        (p.intro && !theory ? '<p class="intro">' + tx(p.intro) + '</p>' : '') + '</div>' + body + '</section>';
     }).join('');
-    const reflective = !tabs.length && LP.panels.some(p => p.id === 'recall');
-    const study = tabs.length ? '' : studyGuide();
+    const reflective = !tabs.length && !theory && LP.panels.some(p => p.id === 'recall');
+    const study = tabs.length || theory ? '' : studyGuide();
     let tr = '';
     for (const [i, t] of transcripts.entries()) tr += '<div class="tr"><h3>' + T('Transcripció ', 'Transcript ') + (i + 1) + ' · ' + esc(t.title) + '</h3>' + (t.script || await vtt(base + t.vtt)) + '</div>';
     const out = document.getElementById('sheet');
@@ -291,6 +296,9 @@
     out.querySelectorAll('button, iframe, video, audio, input, textarea, script, .btn, .actions').forEach(e => e.remove());
     out.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
     if (key) out.classList.add('is-key');
+    // A block kept whole that is taller than about half a page may break, only between its cards (each card stays whole,
+    // a short title stays with what follows): kept whole, it left a page almost empty (Roger, 3 Dec 2026).
+    out.querySelectorAll('.box,.reading,.chat,.listen,.model,.field,.items li,.study .question').forEach(e => { if (e.offsetHeight > 450) (function cut(e) { e.style.breakInside = 'auto'; e.style.webkitBoxDecorationBreak = e.style.boxDecorationBreak = 'clone'; let small = false; for (const c of e.children) { const h = c.offsetHeight; if (!h) continue; if (h > 450) { cut(c); if (small) for (let f = c.firstElementChild; f; f = f.firstElementChild) { f.style.breakBefore = 'avoid'; if (f.offsetHeight <= 450) break; } } else { c.style.breakInside = 'avoid'; if (h < 40 && c.nextElementSibling) c.style.breakAfter = 'avoid'; } small = h < 40; } })(e); });
     document.body.dataset.ready = '1';
   }
   run().catch(e => { document.getElementById('sheet').textContent = 'Could not load ' + base + 'data/' + lp + '.js'; document.body.dataset.ready = 'error'; console.error(e); });

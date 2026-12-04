@@ -63,7 +63,11 @@ const keep=()=>ss.set(H.sid?{ids:idsOf(H.games),tp:tpStr(H.tp),rn:H.rn,rs:H.rs,g
 const one=()=>H.games.length===1;
 // the 🔁 review games: the grammar games of the ticked points that are not this round's
 const rvIds=()=>H.tp?Object.keys(H.tp).filter(id=>!H.games.some(d=>d.id===id)):[];
-const wordDecks=()=>H.games.some(d=>d.kind==="vocab")||!H.games.length?[]:lpGames(lpKeyOf(H.games[0])).filter(d=>d.kind==="vocab").map(d=>d.id);
+// the passwords of a grammar game alone come from its learning path's vocabulary game; a learning path with no vocabulary game (2 ESO LP4,
+// Roger 4 Dec 2026: "they cant hack": no passwords, so nobody could be hacked) takes the newest vocabulary game of its LS, else of its course
+const wordDecks=()=>{if(H.games.some(d=>d.kind==="vocab")||!H.games.length)return [];const g=H.games[0],own=lpGames(lpKeyOf(g)).filter(d=>d.kind==="vocab");if(own.length)return own.map(d=>d.id);
+  const V=(window.EL_GAMES||[]).filter(d=>d.course===g.course&&d.kind==="vocab").sort((a,b)=>(a.ls+" "+a.lp).localeCompare(b.ls+" "+b.lp,"en",{numeric:true})),ls=V.filter(d=>d.ls===g.ls);
+  return (ls.length?ls:V).slice(-1).map(d=>d.id)};
 const meta=()=>H.games[0]||{};
 const lpName=()=>meta().lp||"";
 const gameName=()=>one()?elGameName(H.games[0]):lpName();
@@ -214,14 +218,16 @@ async function afterGame(kind){const g=H.g;if(!g||cmBusy)return;
   try{await(kind==="cm"?CA.toClass(g):CA.endClass(g))}catch(e){cmBusy="";quiet=false;H.err="⚠ Not saved: "+e.message;draw()}}
 
 /* ---------- 🎓 back to class mode (as the class game board) ---------- */
-async function backToClass(){const g=cmt()&&cmt().g;if(!g)return;if(H.phase==="play")finish();await saveResults();
-  try{await S.setDoc(S.doc(db,"live",g),{cmBack:Date.now(),on:false,at:S.serverTimestamp()},{merge:true})}catch(e){H.err="⚠ The students were not sent back: "+e.message;draw();return}
+async function backToClass(){const g=cmt()&&cmt().g;if(!g)return;const playing=H.sid&&H.g===g;if(H.phase==="play")finish();await saveResults();
+  if(playing)try{await S.setDoc(S.doc(db,"live",g),{cmBack:Date.now(),on:false,at:S.serverTimestamp()},{merge:true})}catch(e){H.err="⚠ The students were not sent back: "+e.message;draw();return}
   let x=null;try{x=JSON.parse(sessionStorage.getItem("el_cm_last")||"null")}catch(e){}
   Object.assign(H,{g:"",sid:0,phase:"pick"});keep();
   const u=x&&x.u?new URL("../../"+x.u,location.href):new URL(BACK||"../../teacher.html",location.href);if(x&&x.p)u.hash=x.p;location.href=u.href}
 
 /* ---------- screens ---------- */
-const back=()=>cmt()&&cmt().g===H.g&&H.sid?`<button class="btn cm" data-do="cmback">🎓 Back to class mode</button> `:BACK?`<a class="btn ghost" href="${esc(BACK)}">← Learning Path</a> `:"";
+// also before a game starts (choose a game, choose the group): the class tab just goes back to its page (Roger, 1 Dec 2026: "Here I
+// should see go back to Class Mode", on Code Breakers' start screen)
+const back=()=>cmt()&&(!H.sid||cmt().g===H.g)?`<button class="btn cm" data-do="cmback">🎓 Back to class mode</button> `:BACK?`<a class="btn ghost" href="${esc(BACK)}">← Learning Path</a> `:"";
 function top(){return `<div class="top"><span class="pill">📡 ${esc(groupName(H.g))}</span><span class="pill">${EMO} ${Object.keys(H.players).length}</span><span class="pill lpn">${esc(gameName())}</span><span class="sp"></span>
   ${H.err?`<span class="pill" style="background:#b3261e">${esc(H.err)}</span>`:""}<button class="btn ghost" data-do="mute" title="Music and sounds (M)">${G.sound()?"🔊":"🔇"}</button>
   ${H.phase==="play"?`<button class="btn ghost" data-do="more" title="Two more minutes">${SR?"🫧 ":""}+2 min</button>`:""}${H.phase!=="end"?back():""}<button class="btn ghost" data-do="end">${Date.now()-endArm<3000?(H.phase==="play"?"Tap again: end now":"Tap again to close"):"■ End"}</button></div>`}

@@ -306,7 +306,7 @@
         const S = (a.keys || []).map(k => st(ctx, k)).filter(Boolean), D = Object.assign({}, ...S.map(s => s.done || {})), A = Object.assign({}, ...S.map(s => s.doneAt || {}));
         Object.entries(D).forEach(([pid, v]) => { const at = v && day(A[pid]); if (at) wk[monday(at)] = (wk[monday(at)] || 0) + 1; });   // the weekly bars: every step finished
         Object.entries(days).forEach(([k, d]) => { if (!k.startsWith(a.id + "#") || d <= from) return; const tab = k.slice(a.id.length + 1);
-          const steps = window.elSecSteps ? elSecSteps(a, tab) : [tab]; if (!steps.length) return; due++; const row = { ls, a, tab, day: d, done: false, at: "" }; rows.push(row);
+          const steps = window.elSecCount ? elSecCount(a, tab) : window.elSecSteps ? elSecSteps(a, tab) : [tab]; if (!steps.length) return; due++; const row = { ls, a, tab, day: d, done: false, at: "" }; rows.push(row);   // 📏 elSecCount: a tab that doesn't count for marks is left out
           if (!steps.every(s => D[s])) return; dn++; row.done = true; const at = day(steps.map(s => A[s]).filter(Boolean).sort().pop()); if (!at) return; row.at = at;
           if (at <= addD(d, 7)) inWeek++; else { lateN++; if (at >= addD(to, -6) || (exam && at >= addD(exam, -3) && at <= exam)) lastMin++; } }); }); });
     // the bars start with the term: its first school day (the Monday after a term that ends on a Friday)
@@ -321,7 +321,7 @@
   // Exams by their level, never their numbers or questions ("avoid exam numbers, you can say your exam and task showed a Very Good mark results").
   // {x} = filled in; the bank is printed for Roger by tools/term-report/bank.mjs.
   const BANK = window.EL_TREP_BANK = {
-    work:     { when: "Everyday work, first (Roger, 28 Nov 2026: the exam is not what matters most): the average % of the points of “What we worked on” (activities, class games, hand-ins) as a level", en: "Your everyday work {tw} (activities, class games and the work you handed in) showed {d} results.", ca: "La teva feina de cada dia {tw} (activitats, jocs de classe i les feines que has entregat) ha mostrat un {d}." },
+    work:     { when: "Everyday work, first (Roger, 28 Nov 2026: the exam is not what matters most): the level of the student's 📚 Everyday work mark, the one in 🎓 Your marks (the term's LSs with daily work; Roger, 30 Nov 2026: \"no em quadren els comentaris amb les notes\")", en: "Your everyday work {tw} (activities, class games and the work you handed in) showed {d} results.", ca: "La teva feina de cada dia {tw} (activitats, jocs de classe i les feines que has entregat) ha mostrat un {d}." },
     progUp:   { when: "Progress: the activities' latest answers are 10 points or more above the first tries (the student went back and corrected them)", en: "You make progress when you correct your work: your answers now are much better than your first tries.", ca: "Progresses quan corregeixes la feina: les teves respostes d'ara són molt millors que els primers intents." },
     progNone: { when: "Progress: first tries had many mistakes (under 70 %) and the student hardly corrected them", en: "You can still correct many of your answers: going back to your mistakes is how you make progress.", ca: "Encara pots corregir moltes de les teves respostes: tornar als errors és com es progressa." },
     onTime:   { when: "From term 2 (never in term 1). Daily work: 70 % or more of the activities due were done in the week of their class", en: "You did your activities on time: most of them in the same week as the class. Keep it up.", ca: "Has fet les activitats a temps: la majoria, la mateixa setmana de la classe. Continua així." },
@@ -330,7 +330,7 @@
     lastMin:  { when: "From term 2 (never in term 1). Daily work: 40 % or more of what was done was done in the last week of term or the 3 days before the exam", en: "You left many activities until the end of the term or just before the exam, so there was less time to practise.", ca: "Vas deixar moltes activitats per al final del trimestre o just abans de l'examen, i així vas tenir menys temps per practicar." },
     none:     { when: "Daily work: none of the activities due is done", en: "You haven't done the activities we did in class yet: they are the basis of your mark.", ca: "Encara no has fet les activitats que vam fer a classe: són la base de la nota." },
     best:     { when: "Points of “What we worked on”: the one or two with the best % (70 % or more)", en: "Your work shows your strongest points: {x}.", ca: "La teva feina mostra els teus punts forts: {x}." },
-    focus:    { when: "Points: the one with the lowest % (under 70 %)", en: "Your work shows the point you need to work on most: {x}.", ca: "La teva feina mostra el punt que has de treballar més: {x}." },
+    focus:    { when: "Points: the one with the lowest % (under 70 %), never a final product point", en: "Your work shows the point you need to work on most: {x}.", ca: "La teva feina mostra el punt que has de treballar més: {x}." },
     tipWrite: { when: "…and that point's mistakes are in a corrected writing", en: "Read the corrections of your writings and write those sentences again.", ca: "Llegeix les correccions dels teus writings i torna a escriure aquelles frases." },
     tipGame:  { when: "…and that point's mistakes are in the class games", en: "You missed some questions on it in the class games: play them again in 🎲 Games.", ca: "Als jocs de classe vas fallar preguntes d'aquest punt: torna-hi a jugar a 🎲 Jocs." },
     tipLp:    { when: "…and some answers in its activities are still wrong now", en: "Some of your answers in these activities are still wrong: correct them.", ca: "Algunes respostes d'aquestes activitats encara estan malament: corregeix-les." },
@@ -339,13 +339,14 @@
     examUp:   { when: "Exams, after the everyday work: the last LS exam reached a higher level than the one before", en: "In the exams, you went up from {d1} in {N1} to {d2} in {N2}.", ca: "Als exàmens has pujat d'un {d1} a la {N1} a un {d2} a la {N2}." },
     examDown: { when: "Exams: the last LS exam reached a lower level than the one before", en: "In the exams, you went down from {d1} in {N1} to {d2} in {N2}.", ca: "Als exàmens has baixat d'un {d1} a la {N1} a un {d2} a la {N2}." },
     examSame: { when: "Exams: both LS exams reached the same level", en: "In the exams of {N1} and {N2}, you showed {d2} results both times.", ca: "Als exàmens de la {N1} i de la {N2} has tret un {d2} totes dues vegades." },
+    fpMiss:   { when: "A final product of the term that was not handed in (its mark is 0 with “No presentat”)", en: "You didn't hand in the {N} final product, so it counts 0 in your {N} mark.", ca: "No vas entregar el producte final de la {N}, i compta un 0 a la nota de la {N}." },
     examOne:  { when: "Exams: only the last LS exam has a mark", en: "In the {N2} exam, you showed {d2} results.", ca: "A l'examen de la {N2} has tret un {d2}." },
     left1:    { when: "Before the activities deadline: 1 activity due is still not done", en: "You still have 1 activity to do: finish it {by}.", ca: "Et falta 1 activitat: fes-la {by}." },
     left:     { when: "Before the activities deadline: 2 or more activities due are still not done", en: "You still have {n} activities to do: finish them {by}.", ca: "Et falten {n} activitats: fes-les {by}." },
     next:     { when: "Always, at the end", en: "{Nx}, do each activity in the week we do it in class.", ca: "{Anx}, fes cada activitat la setmana que la fem a classe." },
     nextPr:   { when: "At the end, when there is a point to work on (in place of the one above)", en: "{Nx}, do each activity in the week we do it in class and practise “{x}” in 🎯 Practise.", ca: "{Anx}, fes cada activitat la setmana que la fem a classe i practica «{x}» a 🎯 Practica." },
     // a closing sentence, one of these, from what the work shows (Roger, 28 Nov 2026: "Add nice personal sentences at the end"; "too personal, I'm a teacher not a friend" for the others; he kept endProud, endEffort and endFresh)
-    endProud: { when: "Close: everyday work Very good or Excellent and (from term 2) the activities on time", en: "I'm really proud of the way you worked {tw}. Keep enjoying English!", ca: "Estic molt orgullós de com has treballat {tw}. Continua gaudint de l'anglès!" },
+    endProud: { when: "Close: everyday work Very good or Excellent, every final product of the report handed in, and (from term 2) the activities on time", en: "I'm really proud of the way you worked {tw}. Keep enjoying English!", ca: "Estic molt orgullós de com has treballat {tw}. Continua gaudint de l'anglès!" },
     endEffort:{ when: "Close: the student corrected their work (progress sentence above), when the one above doesn't apply", en: "I can see the effort you put into correcting your work, and I'm sure {nx} will be even better.", ca: "Es nota l'esforç que has fet per corregir la feina, i segur que {nx} anirà encara millor." },
     endFresh: { when: "Close: none of the activities due is done", en: "{Nx} is a fresh start, and I'm here to help you every step of the way.", ca: "{Nx} és un nou començament, i sóc aquí per ajudar-te en cada pas." },
     endBelieve:{ when: "Close: everyday work Not satisfactory or Satisfactory, or (from term 2) the activities late or at the last minute", en: "With regular work every week, your results can improve.", ca: "Amb una feina regular cada setmana, els teus resultats poden millorar." },
@@ -353,6 +354,13 @@
   const DEG = { en: ["Not satisfactory (No assoliment)", "Satisfactory (Assoliment satisfactori)", "Very good (Assoliment notable)", "Excellent (Assoliment excel·lent)"],
     ca: ["No assoliment", "Assoliment satisfactori", "Assoliment notable", "Assoliment excel·lent"] };
   const degOf = m => m < 5 ? 0 : m < 7 ? 1 : m < 9 ? 2 : 3;
+  // the 📚 Everyday work mark out of 10 of the report's LSs (elDailyOf on results/{ls}__assessment.progress, as 🎓 Your marks shows it), their average
+  function dailyMark(ctx, C) { if (!window.elDailyOf) return null; const v = (C.lss || []).map(l => elDailyOf(l.ls, ((ctx.rs || {})[l.ls + "/assessment"] || {}).progress)).filter(x => x != null && !isNaN(x));
+    return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; }
+  // the LSs of the report whose final product was not handed in (marked 0 as “No presentat”)
+  function fpMissed(ctx, C) { const out = []; (C.lss || []).forEach(l => { const ids = new Set(); (l.pts || []).forEach(p => (p.src || []).forEach(s => s.fp && ids.add(s.fp)));
+      ids.forEach(id => { const f = (ctx.rs || {})[id] || {}; if (f.max && +f.score === 0 && /no presentat|didn.t hand in|not handed in/i.test(String(f.feedback || ""))) out.includes(l.ls) || out.push(l.ls); }); });
+    return out; }
   function comment(L, pts, tm, ctx, C) { const ca = L === "ca", today = (window.ELWeek && ELWeek.today()) || new Date().toISOString().slice(0, 10), open = ctx.term && ctx.term.deadline ? today <= ctx.term.deadline : !ctx.term || !ctx.term.to || today <= ctx.term.to;
     // {tw} this term / this school year, {nx} {Nx} {Anx} next term / next year, {by} before the deadline (elTrepWords: term 3 and the final report look to next year)
     const WD = elTrepWords(ctx.scope || "t1", L, ctx.term && ctx.term.deadline, today);
@@ -363,20 +371,24 @@
     const lsN = id => (window.elLsNum && elLsNum((window.EL_LS || []).find(l => l.id === id) || {})) || "", N1 = (XI.length > 1 && lsN(XI[XI.length - 2])) || "LS1", N2 = (XI.length && lsN(XI[XI.length - 1])) || "LS2";
     const D = DEG[ca ? "ca" : "en"], d1 = e1 != null ? degOf(e1) : null, d2 = e2 != null ? degOf(e2) : null, V = { N1, N2, d1: D[d1], d2: D[d2] };
     // everyday work and progress first, the exam after (Roger, 28 Nov 2026: "it seem that we focus more on the exam that on the rest and it isn't true")
-    const has = pts.filter(p => p.pct != null).sort((a, b) => b.pct - a.pct), best = has.slice(0, 2).filter(p => p.pct >= 70), worst = has.filter(p => p.pct < 70).slice(-2).reverse(), w = worst[0];
-    let lv = null; if (has.length) { const avg = has.reduce((a, p) => a + p.pct, 0) / has.length; lv = avg >= 90 ? 3 : avg >= 70 ? 2 : avg >= 50 ? 1 : 0; say("work", { d: D[lv] }); }
+    const has = pts.filter(p => p.pct != null && !p.fp).sort((a, b) => b.pct - a.pct), best = has.slice(0, 2).filter(p => p.pct >= 70), worst = has.filter(p => p.pct < 70).slice(-2).reverse(), w = worst[0];
+    // the level of the 📚 Everyday work mark the report shows in 🎓 Your marks, never the average of the points (in term 1 those are mostly the
+    // LS1 exam and final product: problem found by Roger, 30 Nov 2026, "no em quadren els comentaris amb les notes")
+    const dw = dailyMark(ctx, C); let lv = null; if (dw != null) { lv = degOf(Math.round(dw * 10) / 10); say("work", { d: D[lv] }); }
     const pr = ctx.prog, up = !!(pr && pr.m >= 10 && pr.l - pr.f >= 10); if (pr && pr.m >= 10) { if (up) say("progUp"); else if (pr.f < 70 && pr.l - pr.f < 3) say("progNone"); }
     const tOn = C.timing !== false, P = tm.profile;
     if (P === "none") say("none"); else if (tOn) { if (P === "steady") say("onTime"); else if (P === "behind") { say("notOnTime", tm); if (tm.late >= 3) say("late", tm); } else if (P === "last") say("lastMin"); }
     if (best.length) say("best", { x: best.map(p => lc(short(p.t))).join(ca ? " i " : " and ") });
     if (w) { say("focus", { x: lc(short(w.t)) }); say({ write: "tipWrite", game: "tipGame", lp: "tipLp" }[w.ek] || (w.speak ? "tipSpeak" : "tipRedo")); }
+    // a final product never is "the point to work on" or something to practise in 🎯 Practise: one that was not handed in says so
+    const fpOut = fpMissed(ctx, C); fpOut.forEach(id => say("fpMiss", { N: lsN(id) || "LS" }));
     if (d1 != null && d2 != null) say(d2 > d1 ? "examUp" : d2 < d1 ? "examDown" : "examSame", V); else if (d2 != null) say("examOne", V);
     const left = tm.due - tm.done, todo = open && left > 0;
     if (todo && tm.profile !== "none") say(left === 1 ? "left1" : "left", { n: left });
     w ? say("nextPr", { x: lc(short(w.t)) }) : say("next");
     // term 1: the close follows the everyday work's level alone, never when it was done
     const late = tOn && (P === "behind" || P === "last");
-    say(P === "none" ? "endFresh" : (tOn ? P === "steady" : true) && lv >= 2 ? "endProud" : up ? "endEffort" : late || (lv != null && lv <= 1) ? "endBelieve" : "endThanks");
+    say(P === "none" ? "endFresh" : (tOn ? P === "steady" : true) && lv >= 2 && !fpOut.length ? "endProud" : up ? "endEffort" : late || (lv != null && lv <= 1) ? "endBelieve" : "endThanks");
     return out.join(" "); }
 
   // Firestore takes no array straight inside another array ("Nested arrays are not supported": 🔄 Rebuild failed on 28 Nov 2026), so a
@@ -395,13 +407,14 @@
         line = wasIn(L) || lineOf(pct, ev, L, pt);
       // every English sentence has its Catalan, for the butlletí de notes (Roger, 28 Nov 2026: "per every sentence that we build in English we need the catalan version")
       const lineCa = L === "ca" ? line : wasIn("ca") || lineOf(pct, ev, "ca", pt);
-      pts.push({ i, ls: li, t: pt[L] || pt.en, pct, line, ek, speak }); ptsCa.push({ i, ls: li, t: pt.ca || pt.en, pct, line: lineCa, ek, speak }); }));
+      const fp = (pt.src || []).length > 0 && pt.src.every(s => s.fp);   // a final product point: never a strongest point or one to work on
+      pts.push({ i, ls: li, t: pt[L] || pt.en, pct, line, ek, speak, fp }); ptsCa.push({ i, ls: li, t: pt.ca || pt.en, pct, line: lineCa, ek, speak, fp }); }));
     // progress (formative): first tries against the latest answers of every auto-checked step taught (the learning paths' stores)
     let f = 0, l = 0, m = 0; Object.values(ctx.pg || {}).forEach(ls => Object.entries(ls || {}).forEach(([key, v]) => { let s; try { s = typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return; }
       if (!s || !s.tries) return; Object.entries(s.tries).forEach(([pid, t]) => { if (!t || !t.max || (ctx.taught && !ctx.taught(key, pid))) return; const z = (s.last || {})[pid] || t;
         f += +t.score || 0; l += +(z.score ?? t.score) || 0; m += +t.max; }); }));
     ctx = Object.assign({}, ctx, { prog: m ? { f: Math.round(f / m * 100), l: Math.round(l / m * 100), m } : null });
-    const tm = timing(C, ctx), has = pts.filter(p => p.pct != null).sort((a, b) => b.pct - a.pct), cm = comment(L, pts, tm, ctx, C);
+    const tm = timing(C, ctx), has = pts.filter(p => p.pct != null && !p.fp).sort((a, b) => b.pct - a.pct), cm = comment(L, pts, tm, ctx, C);
     return { lang: L, live: true, pts: pts.map((p, i) => ({ pct: p.pct, line: p.line, ca: ptsCa[i].line })), strong: has.filter(p => p.pct >= 70).slice(0, 3).map(p => p.i), work: has.filter(p => p.pct < 70).slice(-2).map(p => p.i),
       time: { due: tm.due, done: tm.done, inWeek: tm.inWeek, lastMin: tm.lastMin, profile: tm.profile, weeks: tm.weeks, exam: tm.exam }, comment: cm, commentCa: L === "ca" ? cm : comment("ca", ptsCa, tm, ctx, C) }; };
 })();

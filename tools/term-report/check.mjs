@@ -46,7 +46,7 @@ ok(W.elTrepPct(sh,{pg:pgS,due:()=>new Set()}).pct===null,"nothing taught yet: no
 const auto=W.elTrepWorked("t2","4eso",[{title:"Grammar · Something new",ls:LS,of:10,r:7,day:"2026-12-03"},{title:"Vocabulary · Old",ls:LS,of:10,r:7,day:"2026-11-03"}]);
 ok(auto&&auto.auto&&auto.lss[0].pts.length===1&&/Something new/.test(auto.lss[0].pts[0].en),"term 2 points from that term's class games only");
 // the comment names exams by their level, never their numbers or questions, and every English sentence has its Catalan (Roger, 28 Nov 2026)
-const rsX={"4eso-my-real-routine/assessment":{sections:{a:{score:58,max:100}}},[LS+"/assessment"]:{sections:{a:{score:84,max:100}},report:{questions:[{ok:false,part:"Reading",text:"SECRET QUESTION",mine:"x",right:"y"}]}}};
+const rsX={"4eso-my-real-routine/assessment":{sections:{a:{score:58,max:100}}},[LS+"/assessment"]:{progress:{gv:6.2,other:6},sections:{a:{score:84,max:100}},report:{questions:[{ok:false,part:"Reading",text:"SECRET QUESTION",mine:"x",right:"y"}]}}};
 const RX=W.elTrepBuild(C,Object.assign({},ctx,{rs:rsX}));
 ok(/Satisfactory \(Assoliment satisfactori\)/.test(RX.comment)&&/Very good \(Assoliment notable\)/.test(RX.comment),"the comment must name the exams' levels: "+RX.comment);
 ok(!/\d+[.,]\d|\d+ ?%|SECRET/.test(RX.comment),"the comment must have no exam numbers, %, or exam questions: "+RX.comment);
@@ -71,12 +71,25 @@ ok(ZE.C&&ZE.C.lss.length===0,"a term with no games still gets a report (marks, c
 ok(ZY.C.year&&ZY.C.lss.some(l=>l.pts.some(p=>/Something new/.test(p.en)))&&ZY.C.lss[0].pts.length===C.lss[0].pts.length&&ZY.term.from==="2026-11-20"&&ZY.exams.length>=2,"the year: every term's points; when the work was done counts from term 2");
 // term 2: only the tabs taught in term 2 count in the daily work, and the comment talks about it
 {const inf2={status:"open",planEdits:{[G]:{agenda:JSON.stringify({days:{"2026-11-04":["4eso/ls2-celebrations-around-the-world#read"],"2026-12-02":["4eso/ls2-getting-started#speak"]}})}}};
- const ctx2=Object.assign({},ctx,{scope:"t2",lss:Z2.lss,exams:Z2.exams,term:Z2.term,games:G2,infoOf:()=>inf2,taught:W.elTrepTaught(G,()=>inf2,"2026-12-11")});
+ const ctx2=Object.assign({},ctx,{scope:"t2",lss:Z2.lss,exams:Z2.exams,term:Z2.term,games:G2,rs:{[LS+"/assessment"]:{progress:{gv:3}}},infoOf:()=>inf2,taught:W.elTrepTaught(G,()=>inf2,"2026-12-11")});
  const R2=W.elTrepBuild(Z2.C,ctx2);ok(R2.time.due===1&&R2.time.done===0,"term 2 daily work counts only the term's tabs: "+JSON.stringify(R2.time));
  ok(!/[{}]/.test(R2.comment+R2.commentCa)&&/this term/.test(R2.comment)&&!/LS1/.test(R2.comment),"term 2 comment: "+R2.comment);
  const RY=W.elTrepBuild(ZY.C,Object.assign({},ctx2,{scope:"y",lss:ZY.lss,exams:ZY.exams,term:ZY.term,rs:rsX}));
  ok(/this school year/.test(RY.comment)&&/Next year/.test(RY.comment)&&/El curs vinent|el curs vinent/.test(RY.commentCa)&&!/[{}]/.test(RY.comment),"the final report's comment talks about the year: "+RY.comment);
  ok(RY.pts.length===ZY.C.lss.reduce((n,l)=>n+l.pts.length,0)&&W.elTrepPoints(ZY.C).every(l=>l.pts.every(p=>p.en&&!p.src)),"the year: one line per point; saved points keep only their words");}
+// 📚 the everyday-work sentence says the level of the 📚 Everyday work mark the report shows, never the points' average (Roger, 30 Nov 2026:
+// "no em quadren els comentaris amb les notes": a 4ESOA report said No assoliment for an everyday work of 4 / 4, its points being mostly
+// the LS1 exam and a final product not handed in); a final product is never the point to work on or to practise in 🎯 Practise
+{const rsF=Object.assign({},rsX,{[LS+"/assessment"]:Object.assign({},rsX[LS+"/assessment"],{progress:{gv:10,other:10}}),"4eso/final-product":{score:0,max:10,feedback:"Final mark: 0 / 10\n\nNo presentat. You didn't hand in your final product video."}});
+ const RF=W.elTrepBuild(C,Object.assign({},ctx,{rs:rsF}));
+ ok(/^Your everyday work this term [^.]*showed Excellent \(Assoliment excel·lent\)/.test(RF.comment),"everyday work 10 / 10 must read Excellent: "+RF.comment);
+ ok(/^La teva feina de cada dia [^.]*Assoliment excel·lent/.test(RF.commentCa),"…and in Catalan: "+RF.commentCa);
+ ok(/^Your everyday work [^.]*Satisfactory/.test(RX.comment),"everyday work 6.2 must read Satisfactory: "+RX.comment);
+ ok(!/final product.{0,30}(work on|Practise)|Practise.{0,20}final product/i.test(RF.comment)&&!/producte final.{0,30}(treballar|Practica)/i.test(RF.commentCa),"a final product is never the point to work on or practise: "+RF.comment);
+ ok(/You didn't hand in the LS1 final product, so it counts 0 in your LS1 mark\./.test(RF.comment)&&/No vas entregar el producte final de la LS1/.test(RF.commentCa),"a final product not handed in is said once: "+RF.comment);
+ const fpI=new Set(C.lss.flatMap(l=>l.pts).map((p,i)=>p.src.every(s=>s.fp)?i:-1).filter(i=>i>=0));
+ ok(![...RF.strong,...RF.work].some(i=>fpI.has(i)),"a final product point is never in What you know well / What to work on");
+ const RN=W.elTrepBuild(C,Object.assign({},ctx,{rs:{}}));ok(!/everyday work/.test(RN.comment),"no everyday work mark yet: no everyday-work sentence: "+RN.comment);}
 const RC=W.elTrepBuild(C,Object.assign({},ctx,{rs:rsX,lang:"ca"}));ok(RC.commentCa===RC.comment,"a Catalan report's Catalan comment is the comment itself");
 // term 1: the comment never says when the activities were done (Roger, 28 Nov 2026: "not in this ones because I was building the web"); from term 2 it does
 {const TS=["onTime","notOnTime","lastMin"].map(k=>W.EL_TREP_BANK[k]),has=(c,l)=>TS.some(b=>c.includes(b[l].split(/[:{,]/)[0]));
