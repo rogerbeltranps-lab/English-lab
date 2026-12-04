@@ -512,8 +512,14 @@ window.elFsOn=f=>!!(f&&f.on&&f.at&&Date.now()<(f.until||f.at+70*60e3));
 window.elTT=gid=>{const T=window.EL_TIMETABLE;return T&&T.groups&&T.groups[gid]?{slots:T.groups[gid],off:T.off||[],len:T.len||60}:null};
 // days off as [from, to] pairs: "YYYY-MM-DD", ["from", "to"] or "from/to" (Firestore keeps no arrays inside arrays, so stored ones use "from/to")
 window.elOffList=off=>(off||[]).map(o=>Array.isArray(o)?[o[0],o[1]||o[0]]:String(o).includes("/")?String(o).split("/"):[String(o),String(o)]);
-window.elTTStore=T=>({groups:Object.assign({},T.groups),off:elOffList(T.off).map(([a,b])=>a===b?a:a+"/"+b),len:+T.len||60});
-window.elTTRead=o=>({groups:Object.assign({},o.groups),off:elOffList(o.off).map(([a,b])=>a===b?a:[a,b]),len:+o.len||60});
+// 🕐 other: the teacher's other hours (Roger, 4 Dec 2026: "Posa les altres hores q surten al meu horari"): guard duties, tutoring, meetings,
+// forums, other classes… [{d:"Mon", from:"8:15", to:"8:30", what:"Fòrum 15'", where:"4ESO A"}]. Only in settings/timetable (teacher only),
+// never in a group's live/{group}.tt; shown on Home › 📅 This week beside the English classes.
+const elOther=l=>(Array.isArray(l)?l:[]).filter(o=>o&&o.what).map(o=>({d:String(o.d||"Mon"),from:String(o.from||""),to:String(o.to||""),what:String(o.what),where:String(o.where||"")}));
+window.elTTStore=T=>Object.assign({groups:Object.assign({},T.groups),off:elOffList(T.off).map(([a,b])=>a===b?a:a+"/"+b),len:+T.len||60},elOther(T.other).length?{other:elOther(T.other)}:{});
+window.elTTRead=o=>Object.assign({groups:Object.assign({},o.groups),off:elOffList(o.off).map(([a,b])=>a===b?a:[a,b]),len:+o.len||60},elOther(o.other).length?{other:elOther(o.other)}:{});
+// the icon of another hour, from its name
+window.elOtherIcon=w=>{w=String(w||"").toLowerCase();return /gu[àa]rdia/.test(w)?"🛡️":/tutor/.test(w)?"🤝":/reuni|claustre|meeting/.test(w)?"👥":/f[òo]rum/.test(w)?"🗨️":/cercle/.test(w)?"⭕":/pati|break/.test(w)?"🌳":/dinar|migdia|lunch/.test(w)?"🍽️":/angl[èe]s|class|classe/.test(w)?"📘":"🕐"};
 // the class going on at `at` (ms): {start, end} in ms, from 5 minutes before it starts until it ends, or null (no class, a day off)
 window.elSlotNow=function(tt,at){if(!tt||!tt.slots)return null;const d=new Date(at||Date.now()),len=+tt.len||60;
   const ymd=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -937,7 +943,7 @@ window.EL_TMENU=[
   ["games","🎲","Games",{href:"lab/"},"The vocabulary and grammar games"],
   ["ref","📖","Reference",{g:"ref"},"Competences, criteria (also cross-curricular), grammar and lexicon across 1r–4t ESO, and the LS where each is worked"],
   "lab:Tools",
-  ["tt","🗓","Timetable",{p:"tt"},"Your classes with each group, days off"],
+  ["tt","🗓","Timetable",{p:"tt"},"Your classes with each group, other hours, days off"],
   ["online","🟢","Online",{g:"online"},"Who is on English Lab now, and the history of visits: when, for how long, which pages"],
   ["mon","👀","Who is in class",{g:"mon"},"One group on the whole screen, live: who is in, who left and who is not in. Made for an iPad on your desk"],
   ["mt","🛠","Maintenance",{do:"mtdlg"},"Close the site to students for a while: they see a maintenance message with worksheets to print"],
