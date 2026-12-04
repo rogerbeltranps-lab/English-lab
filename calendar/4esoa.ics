@@ -36,4 +36,20 @@ URL:https://rogerbeltranps-lab.github.io/English-lab/4eso/seasons-and-celeb
  rations/index.html
 TRANSP:TRANSPARENT
 END:VEVENT
+BEGIN:VEVENT
+UID:4esoa-4eso-seasons-and-celebrations-hw-2026-12-09-1y26f5b@english-lab
+DTSTAMP:20261031T000000Z
+DTSTART;VALUE=DATE:20261204
+DTEND;VALUE=DATE:20261209
+SUMMARY:🏠 English homework for Wed 9 Dec: Final product: ✍️ Our grou
+ p letter draft
+DESCRIPTION:Final product: ✍️ Our group letter draft\nFor the English c
+ lass on Wed 9 Dec · Per a la classe d'anglès del dc. 9 des..\nSeasons & 
+ Celebrations: https://rogerbeltranps-lab.github.io/English-lab/4eso/season
+ s-and-celebrations/index.html\nMy board / El meu tauler: https://rogerbelt
+ ranps-lab.github.io/English-lab/today.html
+URL:https://rogerbeltranps-lab.github.io/English-lab/4eso/seasons-and-celeb
+ rations/index.html
+TRANSP:TRANSPARENT
+END:VEVENT
 END:VCALENDAR
