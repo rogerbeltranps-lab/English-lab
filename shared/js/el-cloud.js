@@ -1648,11 +1648,12 @@ const curPanel=()=>{const t=document.querySelector(".tab.active[data-panel]");if
 // to games (include the ones of the exam)"). In class mode the student's 🎓 bar has ⚡ I've finished. It opens the ⚡ Finished early? card
 // (ffCard) with the order worked out for this student:
 //   0. today's class steps first (cmEn without the ones given here): a step not done on their progress → "First finish …" and a Go button;
-//   1. 📖 the LS's Book (the class tab opens it for the group and names it on live/{group}.go.ff, el-cm-agenda.js), until the whole book is
-//      read: every chapter's questions answered (the reader's own "done"); it opens where they stopped (no row when today has no Book);
-//   2. ✅ their pending tasks: the ✅ To do list (el-todo.js elTodoReady → elTodoPending: late work, homework, class work not finished),
-//      a button for each one;
-//   3. 🎲 only with no pending task: the Games page (lab/), the LS vocabulary games and the exam's 🏗 games (Hangman, Quick quiz).
+//   1. ✅ their pending tasks: the ✅ To do list (el-todo.js elTodoReady → elTodoPending: late work, homework, class work not finished),
+//      a button for each one, and beside it 📖 the LS's Book (the class tab opens it for the group and names it on live/{group}.go.ff,
+//      el-cm-agenda.js) until the whole book is read: every chapter's questions answered (the reader's own "done"); it opens where they
+//      stopped (no row when today has no Book). Both are open at once, pending tasks first (Roger, 4 Dec 2026: "I want them to be able to
+//      do pending task too (the first option)"; it was the book first, then the tasks);
+//   3. 🎲 only with no pending task and the book read: the Games page (lab/), the LS vocabulary games and the exam's 🏗 games.
 // What the card opens is given to this student alone while this class mode lasts (sessionStorage el_cm_ff = {s, until, k, gs: [{u, p, n,
 // hide}]}; page-only, like the Time plan's 🏫 tabs): a chip on the bar (hide: a page the games link to, no chip of its own), not moved
 // by the teacher's next move, freed with elSecFree / EL_CM_FREE on load. Each stage replaces the one before. Nothing new is made: it only
@@ -1682,7 +1683,8 @@ const ffGames=ca=>[{u:"lab/",p:"",n:"🎲 "+(ca?"Jocs":"Games")},{u:"lab/index.h
 async function ffState(g){const left=cmEn(g).filter(x=>!x.ff&&!ffDone(x)),bk=ffBook(g),chs=bk?((window.EL_ACTIONS||{})[bk.id]||[]):[];
   const d=bk?ffDoneSet(bk):null,read=chs.filter(k=>d.has(k)).length,book=bk&&chs.length?{a:bk,read,n:chs.length,done:read>=chs.length}:null;
   const todo=(await ffPending()).filter(x=>!(bk&&samePath(x.u,bk.path)));
-  return {left,book,todo,stage:left.length?0:book&&!book.done?1:todo.length?2:3}}
+  // 1 = something to do (pending tasks and/or the book, both open at once: Roger, 4 Dec 2026), 3 = only the games are left
+  return {left,book,todo,stage:left.length?0:todo.length||book&&!book.done?1:3}}
 // give this student a stage's steps (replacing the last ones) and take them to the first
 function ffGrant(g,k,gs){const f={s:g.s,until:g.until||Date.now()+60*60e3,k,gs};try{sessionStorage.setItem(FF_K,JSON.stringify(f))}catch(e){}
   const here=gs.filter(x=>x.p&&onPage(x.u)).map(x=>tabP(x.u,x.p));
@@ -1714,17 +1716,20 @@ async function ffGo(){const g=LOCK;if(!g||!g.cm)return;if(document.getElementByI
   c.innerHTML=`<div class="hd"><b>⚡ ${t("Has acabat abans d'hora?","Finished early?")}</b><button type="button" data-x aria-label="${t("Tanca","Close")}">✕</button></div><div class="bd"><p class="wait">${t("Un moment…","One moment…")}</p></div>`;
   document.body.append(c);c.addEventListener("click",e=>{if(e.target.closest("[data-x]"))ffClose()});
   const S=await ffState(g);if(!c.isConnected||LOCK!==g&&!(LOCK&&LOCK.s===g.s))return;
-  const rows=[],lvl=i=>S.stage>i?"ok":S.stage===i?"on":"",go=(k,i,txt)=>`<button type="button" class="go" data-ffk="${k}" data-ffi="${i}">${ffEsc(txt)} →</button>`;
-  if(S.book){const b=S.book,nx=Math.min(b.read+1,b.n);rows.push({k:"book",i:1,b:"📖 "+t("Llegeix el llibre","Read the book"),
-    s:b.done?"✓ "+t("Llegit sencer","You've read it all"):t(`Capítol ${nx} de ${b.n}`,`Chapter ${nx} of ${b.n}`)+(b.read?t(` · ${b.read} llegits`,` · ${b.read} read`):""),
-    x:S.stage===1?go("book",0,"📖 "+t("Continua el llibre","Go on with the book")):""})}
+  // ✅ pending tasks first and 📖 the book beside them (Roger, 4 Dec 2026: "after the finish the task earlier (I have finished) I want
+  // them to be able to do pending task too (the first option)"): once today's class work is done both are open at once, pending tasks
+  // first; 🎲 games only with nothing pending and the book read
+  const free=S.stage>0,rows=[],go=(k,i,txt)=>`<button type="button" class="go" data-ffk="${k}" data-ffi="${i}">${ffEsc(txt)} →</button>`;
   const td=S.todo,show=td.slice(0,6);
-  rows.push({k:"todo",i:2,b:"✅ "+t("Fes les tasques pendents","Do your pending tasks"),s:td.length?t(td.length===1?"1 tasca pendent":`${td.length} tasques pendents`,td.length===1?"1 task to do":`${td.length} tasks to do`):"✓ "+t("No en tens cap","You have none"),
-    x:S.stage===2?`<div class="tasks">${show.map((x,i)=>go("todo",i,x.n||x.p||"")).join("")}</div>`+(td.length>show.length?`<div class="more">${t(`I ${td.length-show.length} més a ✅ Per fer`,`And ${td.length-show.length} more in ✅ To do`)}</div>`:""):""});
-  rows.push({k:"games",i:3,b:"🎲 "+t("Juga","Play games"),s:t("Jocs de vocabulari i els jocs de l'examen","Vocabulary games and the exam games"),x:S.stage===3?go("games",0,"🎲 "+t("Ves als jocs","Go to the games")):""});
+  rows.push({k:"todo",ok:!td.length,b:"✅ "+t("Fes les tasques pendents","Do your pending tasks"),s:td.length?t(td.length===1?"1 tasca pendent":`${td.length} tasques pendents`,td.length===1?"1 task to do":`${td.length} tasks to do`):"✓ "+t("No en tens cap","You have none"),
+    x:free&&td.length?`<div class="tasks">${show.map((x,i)=>go("todo",i,x.n||x.p||"")).join("")}</div>`+(td.length>show.length?`<div class="more">${t(`I ${td.length-show.length} més a ✅ Per fer`,`And ${td.length-show.length} more in ✅ To do`)}</div>`:""):""});
+  if(S.book){const b=S.book,nx=Math.min(b.read+1,b.n);rows.push({k:"book",ok:b.done,b:"📖 "+t("Llegeix el llibre","Read the book"),
+    s:b.done?"✓ "+t("Llegit sencer","You've read it all"):t(`Capítol ${nx} de ${b.n}`,`Chapter ${nx} of ${b.n}`)+(b.read?t(` · ${b.read} llegits`,` · ${b.read} read`):""),
+    x:free&&!b.done?go("book",0,"📖 "+t("Continua el llibre","Go on with the book")):""})}
+  rows.push({k:"games",ok:false,b:"🎲 "+t("Juga","Play games"),s:S.stage===3?t("Jocs de vocabulari i els jocs de l'examen","Vocabulary games and the exam games"):t("Quan no tinguis res pendent","When you have nothing left to do"),x:S.stage===3?go("games",0,"🎲 "+t("Ves als jocs","Go to the games")):""});
   const first=S.stage===0?`<div class="first">✋ ${t("Primer acaba la feina d'avui:","First finish today's work:")}<div class="tasks" style="margin-top:8px">${S.left.map((x,i)=>go("left",i,x.n||x.p||"")).join("")}</div></div>`:"";
-  c.querySelector(".bd").innerHTML=first+`<p class="ld">${t("Quan acabis la feina de classe, fes-ho en aquest ordre:","When you finish the class work, do this in order:")}</p><ol>`
-    +rows.map((r,j)=>`<li class="${lvl(r.i)}"><span class="n">${S.stage>r.i?"✓":j+1}</span><span class="tx"><b>${r.b}</b><small>${ffEsc(r.s)}</small>${r.x}</span></li>`).join("")+`</ol>`;
+  c.querySelector(".bd").innerHTML=first+`<p class="ld">${t("Quan acabis la feina de classe, tria què fas:","When you finish the class work, choose what to do:")}</p><ol>`
+    +rows.map((r,j)=>`<li class="${free&&r.ok?"ok":r.x?"on":""}"><span class="n">${free&&r.ok?"✓":j+1}</span><span class="tx"><b>${r.b}</b><small>${ffEsc(r.s)}</small>${r.x}</span></li>`).join("")+`</ol>`;
   c.onclick=e=>{if(e.target.closest("[data-x]"))return ffClose();const x=e.target.closest("button[data-ffk]");if(!x)return;const k=x.dataset.ffk,i=+x.dataset.ffi;
     if(k==="left"){const y=S.left[i];ffClose();if(y)cmJump(y);return}
     if(k==="book")return ffGrant(g,"book",[{u:S.book.a.path,p:"book",n:ffName("book",ca)}]);
@@ -1821,7 +1826,7 @@ function cmStudentTabs(){const g=LOCK&&LOCK.cm?LOCK:null;if(!g){if(!document.doc
 // cover back and writes live/{group}/fsLeft/{email} = {name, at, pull: fs.at, n}: the dashboard and the teacher bar list who left. Moving
 // to another page of the site (a link, the pull-up, a reload: beforeunload/pagehide) does not count as leaving, and inside class.html
 // it needs no new tap either (🖥 below). When it is switched off or
-// the class ends, the page leaves full screen. Never on a recall checkpoint or the sample exam (they have their own full screen: leaving
+// the class ends, the page leaves full screen and the student stays where they are (inside class.html, no reload). Never on a recall checkpoint or the sample exam (they have their own full screen: leaving
 // it sends the checkpoint), nor in the teacher's student view; not on iPhones (no full screen for pages there).
 let fsBye=false;addEventListener("beforeunload",()=>{fsBye=true});addEventListener("pagehide",()=>{fsBye=true});   // going to another page: not leaving
 // 🖥 Full screen that stays on from page to page (Roger, 16 Nov 2026: "whenever they change from one page of the website to another they
@@ -1829,7 +1834,7 @@ let fsBye=false;addEventListener("beforeunload",()=>{fsBye=true});addEventListen
 // the class full screen is on, a student's page opens itself inside class.html (one frame the size of the window, EL_SHELL; no sign-in, no
 // reads), and from then on that frame is what moves from page to page: links, the pull-up, the game and back. The one tap puts class.html
 // in full screen, and it stays until the student holds Esc or the teacher turns it off. FW = the window whose full screen counts (class.html
-// in the frame). When the group's full screen ends, the page leaves the frame (one reload). Recall checkpoints and the sample exam leave it
+// in the frame). When the group's full screen ends, the page stays in the frame and only leaves full screen (3 Dec 2026). Recall checkpoints and the sample exam leave it
 // too (their own full screen sends the checkpoint when it is left). Other tabs, PDFs opened in a new tab and a reload of class.html still need the tap.
 const inShell=(()=>{try{return window.parent!==window&&!!window.frameElement&&window.frameElement.id==="el-shell"&&window.parent.EL_SHELL===true}catch(e){return false}})();
 const FW=inShell?window.parent:window,SHELL=new URL("class.html",ROOT);
@@ -1860,7 +1865,11 @@ function fsGo(){try{const K=FW.navigator.keyboard,lk=()=>{try{if(K&&K.lock)K.loc
   r=(FE.requestFullscreen||FE.webkitRequestFullscreen).call(FE);if(r&&r.then)r.then(()=>{lk();fsCheck()},()=>{});else{lk();fsCheck()}}catch(e){}}
 function fsCheck(){let c=document.getElementById("el-fs");
   if(shellGo)return;
-  if(inShell&&(ownFs()||SELF_ON||authKnown&&!isStudent(user)||fsKnown&&!fsOnG())){shellLeave();return}   // 🖥 the full screen is over (or this page has its own)
+  // 🖥 a page with its own full screen (or the teacher) leaves class.html; when the class full screen is over (the class ended, ⏹ Stop, self
+  // study) the student stays in it, on the same page and tab: only the full screen ends below (Roger, 3 Dec 2026: "quan és la hora vull que
+  // els alumnes es quedin on estaven i si volen, només si volen, poden anar a un altre lloc"; leaving the frame reloaded the page, so they
+  // lost their tab, their place and what they had just typed)
+  if(inShell&&(ownFs()||authKnown&&!isStudent(user))){shellLeave();return}
   if(!fsWanted()){if(c)c.remove();if(fsWas){fsWas=false;try{const K=FW.navigator.keyboard;if(K&&K.unlock)K.unlock()}catch(e){}
     try{if(fsIs())(FD.exitFullscreen||FD.webkitExitFullscreen).call(FD)}catch(e){}}return}
   if(fsIs()){if(c)c.remove();fsWas=true;return}
@@ -2440,4 +2449,4 @@ document.addEventListener("visibilitychange",newDayReload);window.addEventListen
 const micRef=()=>{if(!user||AS||!isStudent(user)||!myGroup)throw new Error("not a student");return doc(db,"live",myGroup,"micHelp",(user.email||"").toLowerCase())};
 const micHelp=m=>setDoc(micRef(),{name:String(user.displayName||user.email||"").slice(0,120),page:String(m.page||"").slice(0,300),step:String(m.step||"").slice(0,80),title:String(m.title||"").slice(0,200),at:serverTimestamp()});
 const micHelpDone=()=>{try{return deleteDoc(micRef())}catch(e){return Promise.resolve()}};
-window.ELCloud={inc:()=>(myRoster&&myRoster.inc)||null,submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},study:()=>STUDY_G&&STUDY_G.study||null,cmClass:()=>cmRead(),get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};
+window.ELCloud={inc:()=>(myRoster&&myRoster.inc)||null,best:()=>(myRoster&&myRoster.best)||null,submitActivity,micHelp,micHelpDone,auth,db,login,logout,isTeacher,isTester,isStudent,announcements:()=>user?myAnnouncements(user):Promise.resolve([]),annReply:(id,text)=>annReply(user,id,text),viewGroup:()=>viewGroup(user),group:()=>myGroup,lsStatus,lsInfo:lsRead,lsNow:lsInfo,results:(fresh)=>AS?myResults(AS.uid,fresh):user?myResults(user.uid,fresh):Promise.resolve({}),levels:()=>AS?myLevels(AS.uid):user?myLevels(user.uid):Promise.resolve({}),get viewing(){return AS},study:()=>STUDY_G&&STUDY_G.study||null,cmClass:()=>cmRead(),get ca(){const l=myLevel||homeLevel;return l?elCa(l):null},onUser:f=>{listeners.push(f);if(user!==null&&userDone)f(user)},get user(){return user}};

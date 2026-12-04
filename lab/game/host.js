@@ -206,7 +206,9 @@ const exDecks=()=>/^(grammar|mix)$/.test(kindOf())?gDecks().map(sib).filter(Bool
 const ptsOf=d=>{const P=RAW[d.id]||[];return kindIs(d)!=="vocab"||isMix()?P:kindOf()==="vocab"?P.filter(p=>!p.ex):P.filter(p=>p.ex)};
 const sameLp=(a,b)=>!!a&&!!b&&a.course===b.course&&a.ls===b.ls&&a.lp===b.lp;
 let tpBusy=false;
-async function loadPoints(){if(tpBusy)return;tpBusy=true;for(const d of gDecks().concat(exDecks()))await rawDeck(d.id);tpBusy=false;draw()}
+// (only while a point is missing: when every deck is already loaded this would draw again in a loop of promises and freeze the board
+// until the played games arrive; the kind can change while it loads, so it goes on until that kind's points are there)
+async function loadPoints(){if(tpBusy)return;tpBusy=true;while(!pointsReady())for(const d of gDecks().concat(exDecks()))await rawDeck(d.id);tpBusy=false;draw()}
 const pointsReady=()=>gDecks().concat(exDecks()).every(d=>d.id in RAW);
 // done: the tabs the group has done in that LS (ls/{id}.done[group], read with the played games: no extra reads)
 const doneOf=(d,g)=>((DN||{})[lsOf(d)]||{})[g]||{};
@@ -552,24 +554,23 @@ function draw0(){
   if(!H.deck){
     // Games by course (2 ESO, 4 ESO), then by LS, then by learning path (Roger, 30 Oct 2026: "organised by course and LS").
     const list=window.EL_GAMES||[],by=(a,k)=>[...new Set(a.map(d=>d[k]||""))].sort((x,y)=>x.localeCompare(y,"en",{numeric:true}));
-    // ONE 🧩 grammar game and ONE 📚 vocabulary game per LS (Roger, 16 Nov 2026: "so now we only have one game of grammar and one game of vocab
-    // per LS"): each opens the LS's points to tick (drawPoints). Under it, which learning paths each group has played. The learning path
-    // games still open from their learning path page and the Time plan; Code Breakers with both games of a path is on codebreakers.html.
-    // 📚🧩 Vocabulary + Grammar (Roger, 19 Nov 2026): both kinds' points on one ticks screen, one game
-    const lsCard=(c,l,kind)=>{const ds=list.filter(d=>d.course===c&&(d.ls||"")===l&&(kind==="mix"?mixPrim(d):kindIs(d)===kind)).sort((a,b)=>String(a.lp).localeCompare(String(b.lp),"en",{numeric:true}));if(!ds.length)return "";
-      if(kind==="mix")return list.some(d=>d.course===c&&(d.ls||"")===l&&kindIs(d)==="vocab")&&list.some(d=>d.course===c&&(d.ls||"")===l&&kindIs(d)==="grammar")?`<button class="btn deckbtn mixbtn slidein" data-do="lsgame" data-ls="${esc(lsOf(ds[0]))}" data-kind="mix"><span class="e">📚🧩</span><span>Vocabulary + Grammar · ${esc(String(l).split(" · ")[0])}<br><small style="opacity:.7">Both in one game: tick vocabulary and grammar points</small></span></button>`:"";
-      const id=lsOf(ds[0]),gs=(window.EL_GROUPS||[]).filter(g=>g.course===c);
-      const pl=PL?`<br><small class="pl">${gs.map(g=>{const n=ds.filter(d=>(PL[d.id]||{})[g.id]).map(d=>lpNum(d));return n.length?`<span class="pl-y">✓ ${esc(g.name)}: ${esc(n.join(" "))}</span>`:`<span class="pl-n">✗ ${esc(g.name)}</span>`}).join(" ")}</small>`:"";
-      return `<button class="btn deckbtn slidein" data-do="lsgame" data-ls="${esc(id)}" data-kind="${kind}"><span class="e">${kind==="vocab"?"📚":"🧩"}</span><span>${kind==="vocab"?"Vocabulary":"Grammar"} · ${esc(String(l).split(" · ")[0])}<br><small style="opacity:.7">${ds.map(d=>esc(lpNum(d))).join(" · ")}: tick the points you've done</small>${pl}</span></button>`};loadPlayed();
+    // (16 Nov 2026: one 🧩 grammar and one 📚 vocabulary card per LS; 19 Nov: a third 📚🧩 card; replaced 4 Dec 2026 by one card per LS)
+    // ONE card per LS (Roger, 4 Dec 2026: "the same menu for all"): 📚 Vocabulary, 🧩 Grammar or 📚🧩 Both is chosen on the ticks screen;
+    // it opens on the last one used (a kind the LS has no game of: the first one it has)
+    const oneCard=(c,l)=>{const ds=list.filter(d=>d.course===c&&(d.ls||"")===l).sort((a,b)=>String(a.lp).localeCompare(String(b.lp),"en",{numeric:true}));if(!ds.length)return "";
+      const id=lsOf(ds[0]);if(!id)return "";const k=[lastKind(),"mix","grammar","vocab"].find(x=>lsGames(id,x).length);if(!k)return "";
+      const gs=(window.EL_GROUPS||[]).filter(g=>g.course===c),lps=[...new Set(ds.map(lpNum))];
+      const pl=PL?`<br><small class="pl">${gs.map(g=>{const n=[...new Set(ds.filter(d=>(PL[d.id]||{})[g.id]).map(lpNum))];return n.length?`<span class="pl-y">✓ ${esc(g.name)}: ${esc(n.join(" "))}</span>`:`<span class="pl-n">✗ ${esc(g.name)}</span>`}).join(" ")}</small>`:"";
+      return `<button class="btn deckbtn mixbtn slidein" data-do="lsgame" data-ls="${esc(id)}" data-kind="${k}"><span class="e">🎮</span><span>Class game · ${esc(String(l).split(" · ")[0])}<br><small style="opacity:.7">${esc(lps.join(" · "))}: then choose 📚 Vocabulary, 🧩 Grammar or 📚🧩 Both</small>${pl}</span></button>`};loadPlayed();
     const cols=by(list,"course").map(c=>{const g=list.filter(d=>d.course===c);
-      return `<section class="course"><h2>${c==="2eso"?"2 ESO":c==="4eso"?"4 ESO":esc(c)}</h2>${by(g,"ls").map(l=>`${l?`<h3>${esc(l)}</h3>`:""}<div class="picks">${lsCard(c,l,"grammar")}${lsCard(c,l,"vocab")}${lsCard(c,l,"mix")}</div>`).join("")}</section>`}).join("");
-    app$.innerHTML=`<div class="center"><div><h1 class="logo pop">🎮 Class game</h1><p class="sub">Choose a game, then the group, then tick what goes in it and start.</p>${cols?`<div class="courses">${cols}</div>`:"<p>No games yet.</p>"}<p>${backBtn()}<a class="btn ghost" href="results.html" target="_blank" rel="noopener">📊 Results</a> <a class="btn ghost" href="../../teacher.html">← Dashboard</a></p></div></div>`;return}
+      return `<section class="course"><h2>${c==="2eso"?"2 ESO":c==="4eso"?"4 ESO":esc(c)}</h2>${by(g,"ls").map(l=>`${l?`<h3>${esc(l)}</h3>`:""}<div class="picks">${oneCard(c,l)}</div>`).join("")}</section>`}).join("");
+    app$.innerHTML=`<div class="center"><div><h1 class="logo pop">🎮 Class game</h1><p class="sub">Choose the LS, then the group, then choose vocabulary, grammar or both, tick what goes in it and start.</p>${cols?`<div class="courses">${cols}</div>`:"<p>No games yet.</p>"}<p>${backBtn()}<a class="btn ghost" href="results.html" target="_blank" rel="noopener">📊 Results</a> <a class="btn ghost" href="../../teacher.html">← Dashboard</a></p></div></div>`;return}
   if(H.tg&&!H.g){drawPoints();return}
   if(H.phase==="pick"||!H.g){
     loadPlayed();
     const course=H.deck.course||((window.EL_GAMES||[]).find(d=>d.id===H.deckId)||{}).course,gs=(window.EL_GROUPS||[]).filter(g=>!course||g.course===course);   // the game's course (decks/index.js)
     const cb=ownPace(),lpN=String(meta().lp||"").split(" · ")[0];
-    app$.innerHTML=`<div class="center"><div><h1 class="logo pop">${esc(boardName())}</h1>${H.note?`<p class="card msg pop" style="margin:.4em auto 1em">${esc(H.note)}</p>`:""}
+    app$.innerHTML=`<div class="center"><div><h1 class="logo pop">${esc(H.lsg?"🎮 Class game · "+(meta().ls||""):boardName())}</h1>${H.note?`<p class="card msg pop" style="margin:.4em auto 1em">${esc(H.note)}</p>`:""}
       <p class="sub" style="font-size:1.25em"><b>Which group?</b></p>
       <div class="picks">${gs.map(g=>{const w=PL&&(PL[H.deckId]||{})[g.id];return `<button class="btn deckbtn go" data-do="group" data-g="${g.id}">${esc(g.name)}${PL?`<br><small class="pl">${w?`<span class="pl-y">✓ played ${esc(plDay(w))}</span>`:`<span class="pl-n">not played yet</span>`}</small>`:""}</button>`}).join("")}</div>
       ${cb&&lpN&&!H.lsg&&/-lp[1-3]-/.test(H.deckId)?`<p><a class="btn ghost" href="${pacePage()}?deck=${encodeURIComponent(H.deckId)}${BACK?"&from="+encodeURIComponent(BACK):""}">${paceIcon()} ${esc(lpN)} with both games in one round <small style="opacity:.75;margin-left:.3em">(vocabulary + grammar)</small></a></p>`:""}
@@ -638,10 +639,23 @@ function draw0(){
 
 // 🎮 / 🕵️ / 🚀 how to play it: a small switch beside Start (the last one used stays chosen in this browser, el_game_fmt)
 const fmtSwitch=()=>`<span class="fsw" role="radiogroup" aria-label="How to play it">${[["quiz","🎮","Quiz: everyone answers the same question, on the board"],["cb","🕵️","Code Breakers: each student at their own pace"],["sr","🚀","Space rescue: each student at their own pace"]].map(([f,i,t])=>`<button class="${fmt()===f?"on":""}" role="radio" aria-checked="${fmt()===f}" data-do="fmt" data-f="${f}" title="${t}">${i} ${t.split(":")[0]}</button>`).join("")}</span>`;
+// 📚 / 🧩 / 📚🧩 what goes in: ONE menu for every group and course (Roger, 4 Dec 2026: "when I play a game with my students, I want to have the
+// same menu for all, then there I choose if I want vocab, grammar or both. Today in 2n ESO I only had grammar available": 2 ESO LP4 has only a
+// grammar game, so its 🎮 button and Time plan item opened a grammar-only board). Every way in (the board's list, a learning path's 🎮, the
+// Time plan, 📋 Today) opens the LS game, and the ticks screen starts with this switch: the link's kind is chosen first (the board's list:
+// the last one used, el_game_kind), and a kind the LS has no game of is greyed out.
+const KINDS=[["vocab","📚","Vocabulary"],["grammar","🧩","Grammar"],["mix","📚🧩","Both"]];
+const lastKind=v=>{try{if(v)localStorage.setItem("el_game_kind",v);const k=localStorage.getItem("el_game_kind");return /^(grammar|vocab|mix)$/.test(k||"")?k:"mix"}catch(e){return v||"mix"}};
+const kindSwitch=()=>!H.lsg?"":`<span class="fsw ksw" role="radiogroup" aria-label="What goes in the game">${KINDS.map(([k,i,t])=>{const ok=lsGames(H.lsg.ls,k).length>0,on=H.lsg.kind===k;
+  return `<button class="${on?"on":""}" role="radio" aria-checked="${on}" data-do="kind" data-k="${k}"${ok?"":` disabled title="This LS has no ${t.toLowerCase()} game yet"`}>${i} ${t}</button>`}).join("")}</span>`;
+async function setKind(k){if(!H.lsg||H.lsg.kind===k)return;const L=lsGames(H.lsg.ls,k);if(!L.length)return;lastKind(k);
+  H.lsg={ls:H.lsg.ls,kind:k};H.tp=null;H.tsel=null;H.deckId=L[L.length-1].id;
+  history.replaceState(null,"","?ls="+encodeURIComponent(H.lsg.ls)+"&kind="+k+(URLP.get("from")?"&from="+encodeURIComponent(URLP.get("from")):""));
+  if(!await loadDeck(H.deckId))H.err="Could not load the game.";loadPoints();draw()}
 // 🧩 Which grammar? for the group H.tg: every grammar point of the course's grammar games, by LS and learning path, ticked by the Time plan
 function drawPoints(){
   const g=H.tg,cb=ownPace(),head=`<h1 class="logo pop">${esc(boardName())}</h1>`,what=kindOf()==="mix"?"vocabulary and grammar":kindOf()==="vocab"?"vocabulary":"grammar";
-  if(!PL||!pointsReady()){loadPlayed();loadPoints();app$.innerHTML=`<div class="center"><div>${head}<p class="sub">Loading the ${what} points…</p></div></div>`;return}
+  if(!PL||!pointsReady()){loadPlayed();if(!pointsReady())loadPoints();app$.innerHTML=`<div class="center"><div>${head}<p class="sub">Loading the ${what} points…</p></div></div>`;return}
   if(!H.tsel)H.tsel=tpDefault(g);
   if(!GP[gpKey(g)])loadGp(g);
   const sel=H.tsel,day=v=>{const t=/^\d{4}-\d\d-\d\d$/.test(String(v))?new Date(v+"T12:00:00"):new Date(+v||v);return isNaN(t)?"":t.toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
@@ -661,7 +675,7 @@ function drawPoints(){
   const c=tpCount(sel,cb),n=H.rvn||rvN(),none=!Object.values(sel).some(x=>x.size),tot=c.own+c.rv;
   app$.innerHTML=`<div class="center tpwrap"><div style="width:100%">${head}
     <p class="sub">${kindOf()==="mix"?"📚🧩":what==="vocabulary"?"📚":"🧩"} <b>Which ${what} for ${esc(groupName(g))}?</b> Ticked = done in class. Untick what you haven't taught yet. % = how the class did last time${GP[gpKey(g)]?"":" (loading…)"}.</p>
-    <div class="tpbar"><span class="tpnum">🔁 Each earlier point:</span>${[1,2,3,99].map(k=>`<button class="btn${k===n?" go":" ghost"}" data-do="tpn" data-n="${k}">${k===99?"all":k} question${k>1?"s":""}</button>`).join("")}
+    <div class="tpbar">${kindSwitch()}<span class="tpnum">🔁 Each earlier point:</span>${[1,2,3,99].map(k=>`<button class="btn${k===n?" go":" ghost"}" data-do="tpn" data-n="${k}">${k===99?"all":k} question${k>1?"s":""}</button>`).join("")}
       <b class="tptot">${none?"Tick at least one point":`${tot} question${tot===1?"":"s"}${c.rv?` (${c.own} from ${esc(lpNum(gm(A))||"this game")} + ${c.rv} review)`:""}${cb?" · "+paceIcon()+" each at their own pace":""}`}</b>
       ${fmtSwitch()}<button class="btn ${fmt()==="sr"?"srbtn":cb?"cbbtn":"go"}" data-do="tpgo"${none?" disabled":""} style="font-size:1.1em">${cb?paceIcon():"▶"} Start for ${esc(groupName(g))}</button></div>
     <div class="tpcols">${meD?`<section class="course tpls tpnow"><h3>🎯 This game</h3>${lp(meD)}</section>`:""}${lsList.map(l=>{const ds=gDecks().filter(d=>(d.ls||"")===l&&d!==meD);return ds.length?`<section class="course tpls">${l?`<h3>${meD?"🔁 ":""}${esc(l)}${meD?" · review":""}</h3>`:""}${ds.map(lp).join("")}</section>`:""}).join("")}</div>
@@ -681,6 +695,7 @@ app$.addEventListener("click",async e=>{
   if(d==="group"&&/^(grammar|vocab|mix)$/.test(kindOf())){H.tg=b.dataset.g;H.tsel=null;H.err="";loadPlayed();loadPoints();draw();window.scrollTo(0,0);return}
   if(d==="group"){if(ownPace()){keep();location.href=pacePage()+"?game="+encodeURIComponent(H.deckId)+"&g="+encodeURIComponent(b.dataset.g)+"&go=1"+(BACK?"&from="+encodeURIComponent(BACK):"");return}startGame(b.dataset.g)}
   if(d==="fmt"){fmt(b.dataset.f);draw()}
+  if(d==="kind"){await setKind(b.dataset.k);return}
   if(d==="tpk"){const s=H.tsel&&H.tsel[b.dataset.id];if(s){const k=+b.dataset.k;if(b.checked)s.add(k);else s.delete(k);draw()}}
   if(d==="tpall"||d==="tpnone"){const dk=gm(b.dataset.id);if(RAW[b.dataset.id]&&H.tsel){[dk,sib(dk)].forEach(x=>{if(x&&RAW[x.id])H.tsel[x.id]=new Set(d==="tpall"?ptsOf(x).map(p=>p.k):[])});draw()}}
   if(d==="tpn"){rvN(+b.dataset.n);draw()}

@@ -36,7 +36,7 @@ async function serve() {
     const rel = decodeURIComponent(new URL(q.url, SITE).pathname).replace(/^\/+(English-lab\/)?/, '').replace(/(^|\/)$/, '$1index.html');
     const file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      if (!/\.map$|my-real-routine\/data\/[\w-]+\.js$|favicon\.ico$/.test(rel)) missingNow.add(rel);
+      if (!/\.map$|my-real-routine\/data\/[\w-]+\.js$|lab\/game\/decks\/more\/[\w-]+\.js$|favicon\.ico$/.test(rel)) missingNow.add(rel);
       r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(rel).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     fs.createReadStream(file).pipe(r);
