@@ -424,6 +424,7 @@
   .hwsc.c2eso{border-left-color:#16a34a;background:#ecfdf3}
   .hwsc.none{background:#fff;outline:1px dashed #cbd5e1;outline-offset:-1px}
   .hwsc.ex{border-left-color:#dc2626;background:#fee2e2;color:#991b1b}
+  .hwsc.oth{border-left-color:#94a3b8;background:#f1f5f9;color:#334155}.hwsc.oth b{font-size:12px}   /* 🕐 the rest of the timetable (guard duty, tutoring, meetings…) */
   .hwsc b{font-size:12.5px;white-space:nowrap;position:relative}.hwsc small{font-size:11px;color:#475569;white-space:nowrap}
   .hwsw{position:absolute;top:-1px;right:-8px;width:7px;height:7px;border-radius:50%;background:#ea580c}
   .hwso{text-align:center;font-size:18px;margin-top:6px}
