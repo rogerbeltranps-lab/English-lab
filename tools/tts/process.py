@@ -32,7 +32,7 @@ def build(job, raw, out):
         for i, c in enumerate(cuts):
             p = os.path.join(tmp, '%02d.wav' % i)
             if c[0] == 'a':
-                run('-i', raw, '-ss', str(c[1]), *(['-to', str(c[2])] if c[2] else []), '-ac', '1', '-ar', '44100', p)
+                run('-i', raw, '-ss', str(c[1]), *(['-to', str(c[2])] if c[2] is not None else [])   # a gap on the first word gives -to 0: never read it as 'to the end' (problem report, 2ESOA, 4 Dec 2026), '-ac', '1', '-ar', '44100', p)
             else:
                 run('-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=44100:duration=%.2f' % c[1], '-af', 'volume=0.25,afade=t=in:d=0.02,afade=t=out:st=%.2f:d=0.03' % (c[1] - 0.03), '-ac', '1', p)
             parts.append(p)
