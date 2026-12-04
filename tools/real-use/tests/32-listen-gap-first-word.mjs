@@ -25,7 +25,7 @@ export default [{
       const out = [];
       for (const u of list) {
         try {
-          const buf = await (await fetch(u)).arrayBuffer();
+          const res = await fetch('/' + u); if (!res.ok) throw new Error('HTTP ' + res.status); const buf = await res.arrayBuffer();
           const a = await new OfflineAudioContext(1, 44100, 44100).decodeAudioData(buf);
           const x = a.getChannelData(0), n = Math.min(x.length, Math.round(a.sampleRate * 0.25)), w = 2 * Math.PI * 880 / a.sampleRate;
           let s1 = 0, s2 = 0, e = 0;
