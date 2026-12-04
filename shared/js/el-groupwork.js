@@ -45,7 +45,68 @@
     if (op.p < other.p) return { p: op.p, d: other.p - op.p, i: op.i };
     return { p: other.p + other.i.length, d: Math.max(0, op.p + op.d - (other.p + other.d)), i: op.i };
   }
-  const merge3 = (base, mine, theirs) => mine === base ? theirs : theirs === base ? mine : apply(theirs, transform(diff(base, mine), diff(base, theirs)));
+  /* Several students change the box at once, in different places (problem: 2ESO B, 3 Dec 2026, "hi ha com un tope i quan escriuen més
+     es borra tot"): one stretch from the first change to the last made a student's save write back the old text between their two
+     changes, over what a teammate had just written there, and moved the cursor to the end of that stretch. hunks() is a real diff
+     (Myers): every changed place on its own, {p: where in a, d: removed, i: put in, q: where in b}; a merge puts each of mine into
+     theirs, so nothing a teammate wrote is ever written over. */
+  function hunks(a, b) {
+    if (a === b) return [];
+    let p = 0; const n0 = Math.min(a.length, b.length);
+    while (p < n0 && a.charCodeAt(p) === b.charCodeAt(p)) p++;
+    let s = 0; while (s < n0 - p && a.charCodeAt(a.length - 1 - s) === b.charCodeAt(b.length - 1 - s)) s++;
+    const A = a.slice(p, a.length - s), B = b.slice(p, b.length - s), N = A.length, M = B.length;
+    if (!N || !M) return [{ p, d: N, i: B, q: p }];
+    const MAXD = Math.min(N + M, 600), off = MAXD + 1, trace = []; let V = new Int32Array(2 * MAXD + 3), found = -1;
+    for (let D = 0; D <= MAXD && found < 0; D++) {
+      trace.push(V.slice());
+      for (let k = -D; k <= D; k += 2) {
+        let x = (k === -D || (k !== D && V[off + k - 1] < V[off + k + 1])) ? V[off + k + 1] : V[off + k - 1] + 1, y = x - k;
+        while (x < N && y < M && A.charCodeAt(x) === B.charCodeAt(y)) { x++; y++; }
+        V[off + k] = x; if (x >= N && y >= M) { found = D; break; }
+      }
+    }
+    if (found < 0) return [{ p, d: N, i: B, q: p }];   // too different: one stretch, as before
+    const ed = []; let x = N, y = M;   // the edit script, backwards: 'd' a letter of A removed, 'i' a letter of B put in
+    for (let D = found; D > 0; D--) {
+      const W = trace[D], k = x - y;
+      const pk = (k === -D || (k !== D && W[off + k - 1] < W[off + k + 1])) ? k + 1 : k - 1, px = W[off + pk], py = px - pk;
+      while (x > px && y > py) { x--; y--; ed.push(null); }
+      if (x === px) { y--; ed.push(['i', x, y]); } else { x--; ed.push(['d', x, y]); }
+    }
+    ed.reverse();
+    const out = []; let cur = null;
+    for (const e of ed) {
+      if (!e) { cur = null; continue; }
+      if (!cur) { cur = { p: p + e[1], d: 0, i: '', q: p + e[2] }; out.push(cur); }
+      if (e[0] === 'd') cur.d++; else cur.i += B[e[2]];
+    }
+    return out;
+  }
+  // where a place x of a goes in b
+  const mapH = (x, H) => { let sh = 0; for (const h of H) { if (x <= h.p) break; if (x >= h.p + h.d) sh += h.i.length - h.d; else return h.p + sh + h.i.length; } return x + sh; };
+  // theirs with each of my changes put in (theirs wins where both touch the same letters); R: who wrote each letter, when given
+  function mergeTR(base, mine, mineR, theirs, theirsR) {
+    if (mine === base) return { t: theirs, r: theirsR && theirsR.slice() };
+    if (theirs === base) return { t: mine, r: mineR && mineR.slice() };
+    const HM = hunks(base, mine), HT = hunks(base, theirs), ops = [];
+    // after = true: a place right where a change of theirs starts goes after what they put in (the end of a gap I remove)
+    const mapX = (x, after) => { let sh = 0; for (const h of HT) { if (x < h.p || (x === h.p && !(after && !h.d))) break; if (x >= h.p + h.d) sh += h.i.length - h.d; else return h.p + sh + h.i.length; } return x + sh; };
+    for (const h of HM) {
+      let seg = h.d ? [[h.p, h.p + h.d]] : [];   // what I removed, minus every place they changed (theirs wins there)
+      for (const t of HT) { const te = t.p + t.d, nx = [];
+        for (const [a, b] of seg) { if (te <= a && t.d || t.p >= b || (!t.d && (t.p <= a))) { nx.push([a, b]); continue; }
+          if (a < t.p) nx.push([a, t.p]); if (te < b) nx.push([Math.max(te, a), b]); else if (!t.d && t.p < b && t.p > a) nx.push([t.p, b]); }
+        seg = nx; }
+      for (const [a, b] of seg) { const P = mapX(a, true), Q = mapX(b, false); if (Q > P) ops.push({ p: P, d: Q - P, i: '', q: 0 }); }
+      if (h.i) ops.push({ p: mapX(h.p, false), d: 0, i: h.i, q: h.q, ins: 1 });
+    }
+    ops.sort((x, y) => y.p - x.p || (x.ins ? 1 : 0) - (y.ins ? 1 : 0));   // right to left; at one place, a removal before the insert
+    let t = theirs, r = theirsR ? theirsR.slice() : null;
+    for (const o of ops) { t = t.slice(0, o.p) + o.i + t.slice(o.p + o.d); if (r) r.splice(o.p, o.d, ...(mineR ? mineR.slice(o.q, o.q + o.i.length) : new Array(o.i.length).fill(-1))); }
+    return { t, r };
+  }
+  const merge3 = (base, mine, theirs) => mergeTR(base, mine, null, theirs, null).t;
   const mapPos = (x, o) => x <= o.p ? x : x >= o.p + o.d ? x + o.i.length - o.d : o.p + o.i.length;
 
   /* ---- 🖍 who wrote each letter: an array of writer indexes (into w), -1 not known, -2 = me before my save gives me my index ---- */
@@ -54,12 +115,7 @@
   const rEnc = a => { const o = []; let c = null, l = 0; for (const k of a) { if (k === c) l++; else { if (l) o.push(c + ':' + l); c = k; l = 1; } } if (l) o.push(c + ':' + l); return o.join(','); };
   const put = (a, o, ins) => { const b = a.slice(); b.splice(o.p, o.d, ...ins); return b; };
   // the writers of merge3(base, mine, theirs): theirs as they are, with my changed stretch (and who wrote it on my side) put in
-  function mergeR(base, mine, mineR, theirs, theirsR) {
-    if (mine === base) return theirsR.slice();
-    if (theirs === base) return mineR.slice();
-    const o = diff(base, mine), t = transform(o, diff(base, theirs));
-    return put(theirsR, t, mineR.slice(o.p, o.p + o.i.length));
-  }
+  const mergeR = (base, mine, mineR, theirs, theirsR) => mergeTR(base, mine, mineR, theirs, theirsR).r;
   const HERE_MS = 9 * 60e3, BEAT_MS = 4 * 60e3;   // 💻 connected = the box said "I'm here" in the last 9 minutes
   const PAL = ['#fde2e4', '#dbeafe', '#dcfce7', '#fef3c7', '#ede9fe', '#cffafe'], PAL2 = ['#f2b8bf', '#a9c6f2', '#9fdcb4', '#efd38b', '#c9bcf3', '#93dbe8'];
   // each member's share: letters (not spaces) of the text that they wrote, in %; who = writer index → email
@@ -94,7 +150,7 @@
     const frame = typeof p.frame === 'function' ? p.frame(X.level()) : p.frame || [];
     const html = '<div class="section-card gw" id="' + id + 'Gw">'
       + (p.html ? '<div class="gw-task">' + (typeof p.html === 'function' ? p.html(X.level()) : X.tx(p.html)) + '</div>' : '')
-      + (frame.length ? '<div class="gw-frame"><strong>' + (ca() ? '🧩 Les parts de la carta' : '🧩 The parts of your letter') + '</strong><ol>' + frame.map(f => '<li>✏️ ' + X.tx(f) + '</li>').join('') + '</ol></div>' : '')
+      + (frame.length ? '<div class="gw-frame"><strong>' + (p.frameTitle ? X.tx(p.frameTitle) : ca() ? '🧩 Les parts de la carta' : '🧩 The parts of your letter') + '</strong><ol>' + frame.map(f => '<li>✏️ ' + X.tx(f) + '</li>').join('') + '</ol></div>' : '')
       + '<div class="gw-who" id="' + id + 'Who">' + T('Carregant el teu grup…', 'Loading your group…') + '</div>'
       + '<div class="gw-away" id="' + id + 'Aw" hidden></div>'
       + '<div class="gw-wrap"><div class="gw-hl" id="' + id + 'Hl" aria-hidden="true"></div><textarea class="gw-box" id="' + id + 'Text" data-f="gw" rows="14" maxlength="4000" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" disabled'
@@ -132,7 +188,7 @@
     + '.gw-hl{position:absolute;left:0;top:0;right:0;bottom:0;margin:0;box-sizing:border-box;border-style:solid;border-color:transparent;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;overflow-y:auto;scrollbar-gutter:stable;color:transparent;pointer-events:none;user-select:none}'
     + '.gw-hl span{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}'
     + '.gw-tg{font:inherit;font-size:.85rem;border:1px solid #c9d6e8;background:#fff;color:#234777;border-radius:999px;padding:2px 10px;cursor:pointer}'
-    + '.gw-who .gw-n .gw-p{font-weight:600;color:#4b5567;margin-left:4px}.gw-fair{margin-top:8px;display:grid;gap:6px}.gw-fair p{margin:0;padding:7px 11px;border-radius:10px;font-size:.93rem;color:#172033}'
+    + '.gw-who .gw-n .gw-p{font-weight:600;color:#4b5567;margin-left:4px}.gw-prop{margin-top:4px;font-weight:600;font-size:.93rem;color:#234777}.gw-fair{margin-top:8px;display:grid;gap:6px}.gw-fair p{margin:0;padding:7px 11px;border-radius:10px;font-size:.93rem;color:#172033}'
     + '.gw-away{margin:4px 0 8px;display:grid;gap:6px}.gw-aw{padding:6px 10px;border-radius:10px;background:#f4f6fa;border:1px solid #dbe2ec;color:#172033}.gw-aw.on{background:#eef6ff;border-color:#a9c6f2}.gw-aw0{color:#4b5567}'
     + '.gw-no{margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c98c;color:#5b3a00;font-weight:650}.gw-rule{color:#4b5567}'
     + '.gw-fair .up{background:#f0f8f2;border:1px solid #c6e5d0}.gw-fair .dn{background:#fff6ec;border:1px solid #f1d6b4}';
@@ -143,7 +199,9 @@
     const id = p.id, box = document.getElementById(id + 'Text'), who = document.getElementById(id + 'Who'), wc = document.getElementById(id + 'Wc'), st = document.getElementById(id + 'St');
     if (!box) return;
     const ca = () => !!X.ca(), T = (c, e) => ca() ? c + ' · ' + e : e;
-    const count = () => { const n = words(box.value), lo = p.words ? p.words[0] : 0, hi = p.words ? p.words[1] : 0; wc.textContent = (ca() ? n + ' paraules' : n + (n === 1 ? ' word' : ' words')) + (hi ? ' (' + lo + '–' + hi + ')' : ''); };
+    // ⚖️ No word count target on screen (Roger, 3 Dec 2026: "dont tell them the minimum of words… only that they have to work proportionally"):
+    // only the words so far; p.words / p.min stay internal (done, Beltran's feedback, fair-share lines).
+    const count = () => { const n = words(box.value); wc.textContent = ca() ? n + ' paraules' : n + (n === 1 ? ' word' : ' words'); };
     const say = (t, k) => { st.textContent = t; st.className = 'gw-st' + (k ? ' ' + k : ''); };
     if (bindPanel.stop && bindPanel.stop[id]) { try { bindPanel.stop[id](); } catch (e) {} }
     (bindPanel.stop = bindPanel.stop || {})[id] = () => { alive = false; };
@@ -178,7 +236,9 @@
       const S = shares(text, own, emailOf, M), showP = M.length > 1 && S.tot > 0;
       who.innerHTML = '👥 ' + esc(gName || (ca() ? 'El teu grup' : 'Your group')) + ': ' + M.map((e, i) => '<span class="gw-n"' + (hlOn && M.length > 1 ? ' style="background:' + PAL[i % PAL.length] + ';border-color:' + PAL2[i % PAL2.length] + '"' : '') + '>' + esc(NM[i] || '?')
         + (showP ? '<span class="gw-p">' + S.pct[i] + ' %</span>' : '') + '</span>').join('')
-        + (M.length > 1 ? ' <span class="tiny" style="font-weight:500;color:#4b5567">' + (ca() ? '(la part de cadascú · each one’s share)' : '(each one’s share of the writing)') + '</span>' : '');
+        + (M.length > 1 ? ' <span class="tiny" style="font-weight:500;color:#4b5567">' + (ca() ? '(la part de cadascú · each one’s share)' : '(each one’s share of the writing)') + '</span>'
+          + '<div class="gw-prop">⚖️ ' + (ca() ? 'Sou ' + M.length + ': cadascú escriu més o menys la mateixa part, un ' + Math.round(100 / M.length) + ' % del text. · ' : '')
+          + 'There are ' + M.length + ' of you: each of you writes about the same share, ' + Math.round(100 / M.length) + ' % of the text.</div>' : '');
       const L = words(text) >= min ? fairLines(S, NM, ca()) : [];
       if (fairEl) { fairEl.hidden = !L.length; fairEl.innerHTML = L.map(x => '<p class="' + (x.up ? 'up' : 'dn') + '">' + esc(x.t) + '</p>').join(''); }
     }
@@ -186,9 +246,9 @@
     const done = () => { if (!readOnly && words(base) >= min && X.complete && !(X.state().done || {})[id]) X.complete(id); };
     function show(v) {   // put the group's text in the box, keeping the student's place in it
       if (box.value === v) return;
-      const op = diff(box.value, v), a = box.selectionStart, b = box.selectionEnd, foc = document.activeElement === box;
+      const H = hunks(box.value, v), a = box.selectionStart, b = box.selectionEnd, foc = document.activeElement === box;
       box.value = v;
-      if (foc) try { box.setSelectionRange(mapPos(a, op), mapPos(b, op)); } catch (e) {}
+      if (foc) try { box.setSelectionRange(mapH(a, H), mapH(b, H)); } catch (e) {}   // the cursor stays where I was writing
       count();
     }
     function remote(text, v, r) {
@@ -347,7 +407,8 @@
 
   /* ---- the teacher's 👥 Students › 👫 Groups (teacher.html place "wg") ---- */
   // the activities done in groups (a learning path panel of type groupDraft); act = the key of its boxes
-  const ACTS = [{ act: 'ls2Party4ESO-letter', course: '4eso', title: '✍️ Our group letter draft', where: 'LS2 · Final product: Our celebration party', href: '4eso/seasons-and-celebrations/party-project.html' }];
+  const ACTS = [{ act: 'ls2Party4ESO-letter', course: '4eso', title: '✍️ Our group letter draft', where: 'LS2 · Final product: Our celebration party', href: '4eso/seasons-and-celebrations/party-project.html' },
+    { act: 'ls2Show2ESO-script', course: '2eso', title: '✍️ Our vlog script', where: 'LS2 · Final product: Our Free Time Live! show', href: '2eso/free-time-live/live-show-project.html' }];
   const RANK = { native: 5, daring: 4, safe: 3, insecure: 2, beginners: 1 }, LVN = { native: 'Pro', daring: 'Plus', safe: 'Core', insecure: 'Base', beginners: 'Starter' };
   const rank = l => RANK[l] || 2;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

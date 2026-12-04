@@ -5,8 +5,8 @@ Roger, 30 Nov 2026: "prepara el producte final per a 2 ESO, el farem igual en gr
 ## The project in 4 classes
 
 1. **Plan the vlog in groups** (Day 1): read about our place, the meeting, the vlog plan, the vlog thumbnail. On the website: *Day 1 · Our group work* (individual reflection + self-assessment, handed in by itself).
-2. **Learn how to write a vlog script**: now or usually?, the model script (*Live from the comic club*), its 6 parts, make it live (fix 6 sentences), plan your own part.
-3. **Write your own part of the script** on paper, on your own (Starter 30–50 words · Base 40–60 · Core 60–90 · Plus 80–120), then swap, check and rehearse.
+2. **Write our vlog script together** (Roger, 2 Dec 2026: "I want sth in groups using their laptops"): now or usually?, the model script (*Live from the comic club*) and its 6 parts, then on the website *Day 2 · ✍️ Our vlog script*: one shared box per group, each member writes the part they say (starting with their name) on their own laptop at the same time, with the 6 parts above the box; the 🇬🇧 English checker checks it at the end. Not marked; done once the script has 120 words; Beltran gives each group feedback from 17:00. *Make it live* (fix 6 sentences) stays in the deck as an extra.
+3. **Write your own part of the script** on paper, on your own, copied from the group script and improved with its feedback (Starter 30–50 words · Base 40–60 · Core 60–90 · Plus 80–120), then swap, check and rehearse.
 4. **The live show**: each group does its vlog live in front of the class (about 3 minutes), the class votes for the place they would go to, everyone hands in their part and the group its dossier and thumbnail.
 
 Every class: a 🧭 *How we will work* slide at the start and a ✅ *Before we start* slide right before the groups begin (Roger, 30 Nov 2026). Each task has a timer that rings three times when it ends.
@@ -64,6 +64,6 @@ None of them repeats the exam or the Learning Path recordings (music festival, k
 
 ## Files
 
-- Students' page: `2eso/free-time-live/live-show-project.html` (`data/live-show-project.js`, key `ls2Show2ESO`, catalog id `2eso/ls2-live-show-project`), only the `day1` tab for now. The old final product page (`free-time-vlog.html`) is unchanged.
+- Students' page: `2eso/free-time-live/live-show-project.html` (`data/live-show-project.js`, key `ls2Show2ESO`, catalog id `2eso/ls2-live-show-project`), the `day1` tab and Day 2's shared box `scriptDraft` (act `ls2Show2ESO-script`, shared/js/el-groupwork.js). The old final product page (`free-time-vlog.html`) is unchanged.
 - Teacher deck: `lab/project/2eso-live-show-project.html` (in `EL_SLIDES`, so it is on 📽 Presentations), Days 1–4.
 - Dossiers: project files `fp-short-2eso-ls2/` (blank, all 6 groups; `build.mjs`, `places.json`) and `alumnes/fp-short-2eso-ls2/` (named, one PDF per class, and the group list).

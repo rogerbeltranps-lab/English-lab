@@ -105,7 +105,7 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 #el-cmag.dock .crt{font-size:12px;padding:2px 8px}
 #el-cmag .shmap{display:block;width:100%;margin:0 0 8px;padding:7px 10px;border:1.5px solid #d9b26a;border-radius:999px;background:#fdf2d6;color:#7c4a03;font:800 14px system-ui,sans-serif;cursor:pointer}#el-cmag .shmap:hover{border-color:#b45309}#el-cmag .shrep{border-color:#93c5fd;background:#eff6ff;color:#1e3a8a}#el-cmag .shrep.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}#el-cmag .shself{border-color:#a5b4fc;background:#eef2ff;color:#3730a3}#el-cmag .shself.on{background:#4338ca;color:#fff;border-color:#4338ca}
 #el-cmag .tbs{display:flex;gap:6px;margin:0 0 8px}#el-cmag .tbs button{flex:1;padding:6px 8px;border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:700 14px system-ui,sans-serif;cursor:pointer}#el-cmag .tbs button.on{background:#3730a3;color:#fff;border-color:#3730a3}#el-cmag .pt{margin:14px 2px 0;padding-bottom:2px;font:700 15px Georgia,serif;color:#4a2f0e;border-bottom:1px dashed #d9c294}
-#el-cmag .it.nt{background:#fef9c3;border-color:#fde047;cursor:default}#el-cmag .it.std{background:#ccfbf1;border-color:#5eead4;color:#134e4a}#el-cmag .it.std.now{background:#0f766e;border-color:#0f766e;color:#fff}#el-cmag .chip.std{background:#ccfbf1;border-color:#5eead4;color:#134e4a}#el-cmag .chip.std:hover{border-color:#0f766e}#el-cmag .shstd.on{background:#0f766e;color:#fff;border-color:#0f766e}#el-cmag .it.shd{background:#f3e8ff;border-color:#d8b4fe;color:#5b21b6;cursor:pointer}
+#el-cmag .it.nt{background:#fef9c3;border-color:#fde047;cursor:default}#el-cmag .it.std{background:#ccfbf1;border-color:#5eead4;color:#134e4a}#el-cmag .it.std.now{background:#0f766e;border-color:#0f766e;color:#fff}#el-cmag .chip.std{background:#ccfbf1;border-color:#5eead4;color:#134e4a}#el-cmag .chip.std:hover{border-color:#0f766e}#el-cmag .shstd.on{background:#0f766e;color:#fff;border-color:#0f766e}#el-cmag .shmx{border-color:#5eead4;background:#f0fdfa;color:#115e59}#el-cmag .shmx:hover{background:#ccfbf1}#el-cmag .it.shd{background:#f3e8ff;border-color:#d8b4fe;color:#5b21b6;cursor:pointer}
 #el-cmag .it.ex{background:#fee2e2;border-color:#fca5a5;cursor:default}#el-cmag button.it.ex{cursor:pointer}#el-cmag .it.now{background:#4338ca;border-color:#4338ca;color:#fff}#el-cmag .it.now .go{color:#fff}
 #el-cmag .m{flex:none;border:1.5px solid #60a5fa;border-radius:999px;padding:1px 9px;font-size:14px;color:#1d4ed8;background:#fff}
 #el-cmag .it.now .m{border-color:#fff}#el-cmag .msg{color:#64748b;font-weight:500;margin:6px 2px}#el-cmag .err{color:#b91c1c}
@@ -159,7 +159,30 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 
 // ctx: {db, doc, setDoc, getDoc, getDocs, collection, query, where, deleteField, serverTimestamp, lsInfo, root, g (group id), gname,
 //   s (when this class mode started), token() (the teacher's idToken, for the school mail script), tester(email)}
-export function setup(ctx){C=ctx;enLoad()}
+export function setup(ctx){C=ctx;enLoad();liveSync();crResume()}
+// 🙌 Work it out together takes the class to its tab first (Roger, 4 Dec 2026, 2ESO B: "class mode grammar I like... not working": 🙌 was
+// pressed in 📋 Today while the class tab was on the LS home, so the slides opened over it and the students, still on the LS home, never
+// got the boxes: they only follow the slides on the step's own page). On another page or tab, the class tab goes to the step as a click
+// on it does (go: the students follow), and the slides open once it is there, a moment later so the students arrive first. The step is
+// kept in sessionStorage el_cm_cr across the page change, for 30 s.
+const CR_K="el_cm_cr",CR_WAIT=2500;
+const crShow=y=>{const r=readingOf(y.a.path,y.p);if(r)openCorrect(C.root,Object.assign({tab:y.p,g:C.dry?"":C.g},r))};
+async function crGo(y,b){if(hereIs(y.a,y.p))return crShow(y);
+  try{sessionStorage.setItem(CR_K,JSON.stringify({u:y.a.path,p:y.p,at:Date.now()}))}catch(e){}
+  await go(y,b);
+  if(new URL(y.a.path,C.root).pathname===location.pathname){try{sessionStorage.removeItem(CR_K)}catch(e){}if(hereIs(y.a,y.p))setTimeout(()=>{if(hereIs(y.a,y.p))crShow(y)},CR_WAIT)}}
+function crResume(){let o=null;try{o=JSON.parse(sessionStorage.getItem(CR_K)||"null")}catch(e){}if(!o||!o.u||!o.p)return;
+  if(Date.now()-o.at>30000||new URL(o.u,C.root).pathname!==location.pathname){if(Date.now()-o.at>30000)try{sessionStorage.removeItem(CR_K)}catch(e){}return}
+  try{sessionStorage.removeItem(CR_K)}catch(e){}
+  const y={a:{path:o.u},p:o.p},t0=Date.now(),iv=setInterval(()=>{if(hereIs(y.a,y.p)){clearInterval(iv);setTimeout(()=>{if(hereIs(y.a,y.p))crShow(y)},CR_WAIT)}else if(Date.now()-t0>15000)clearInterval(iv)},300)}
+// 🧑‍🎓 / 📚 what the students are really in (problem: 2ESO B, 3 Dec 2026, "my students aren't being pulled in": Self study had been switched
+// on 7 s after class mode started, and a class tab that no longer had it in its sessionStorage showed 🧑‍🎓 Self study, not ✕ End self study,
+// so nothing on screen said the students were let go). The class tab reads live/{group}.go once and its buttons follow it. One read.
+function liveSync(){if(!C||!C.s||!C.db||!C.getDoc)return;const s=String(C.s);
+  C.getDoc(C.doc(C.db,"live",C.g)).then(d=>{const g=(d&&d.exists&&d.exists()&&d.data().go)||{};
+    try{if(g.self&&String(g.self.s)===s)sessionStorage.setItem(SELF_K,s);else if(sessionStorage.getItem(SELF_K)===s)sessionStorage.removeItem(SELF_K);
+      if(g.study&&String(g.study.s)===s&&g.study.k)sessionStorage.setItem(STUDY_K,s+"|"+g.study.k)}catch(e){}
+    if(box)draw()}).catch(e=>console.warn("class mode state",e))}
 export function isOpen(){return !!box}
 export function close(){if(box){box.remove();box=null}clearInterval(placeT);want(false)}
 // the scripts and the agendas, also with the panel closed: the class tab needs today's steps for live/{group}.go (plan)
@@ -278,7 +301,7 @@ const VOYF={"4eso":[["🏴󠁧󠁢󠁥󠁮󠁧󠁿","England"],["🇺🇸","USA"
   "2eso":[["🏴󠁧󠁢󠁥󠁮󠁧󠁿","England"],["🏴󠁧󠁢󠁳󠁣󠁴󠁿","Scotland"],["🇺🇸","USA"],["🇨🇦","Canada"],["🇯🇲","Jamaica"],["🇦🇺","Australia"]]},VOY=Object.keys(VOYF);
 let TB="today";
 const crsC=()=>C?((window.EL_GROUPS||[]).find(x=>x.id===C.g)||{}).course||(String(C.g).match(/^\d+eso/i)||[""])[0].toLowerCase():"",voyC=()=>VOY.includes(crsC());
-const tbBar=()=>(voyC()?`<div class="tbs" role="tablist"><button data-tb="today" class="${TB==="today"?"on":""}" role="tab" aria-selected="${TB==="today"}">📋 Today</button><button data-tb="steps" class="${TB==="steps"?"on":""}" role="tab" aria-selected="${TB==="steps"}">🧭 Class steps</button></div>`+`<button class="shmap" data-map="1" title="The class map with the % of students who did each step, full screen on the projector; every student's screen says 👀 Look at the screen">⛵ Show the class map</button>`:"")+selfBtn()+stdBtn()+fcBtn();
+const tbBar=()=>(voyC()?`<div class="tbs" role="tablist"><button data-tb="today" class="${TB==="today"?"on":""}" role="tab" aria-selected="${TB==="today"}">📋 Today</button><button data-tb="steps" class="${TB==="steps"?"on":""}" role="tab" aria-selected="${TB==="steps"}">🧭 Class steps</button></div>`+`<button class="shmap" data-map="1" title="The class map with the % of students who did each step, full screen on the projector; every student's screen says 👀 Look at the screen">⛵ Show the class map</button>`:"")+selfBtn()+stdBtn()+mxBtn()+fcBtn();
 // the LS: the one with steps today, else the one of this page, else the latest with an agenda (C.lsInfo: the page's cached read of the LS)
 async function stepsLs(){const t=todayLs()[0];if(t)return t;
   const a=(window.EL_CATALOG||[]).find(z=>z.path&&new URL(z.path,C.root).pathname===location.pathname),y=a&&(L||[]).find(z=>z.ls.id===a.ls);if(y)return y;
@@ -317,7 +340,7 @@ async function draw(){if(!box)return;
       (window.EL_SLIDES||[]).filter(z=>z.a===a.id).forEach(z=>{body+=`<button class="crt sl" data-sl="${E(z.href)}" title="Show it on the projector, over this tab (✕ Close comes back; the students stay where they are)">📽 ${E(z.title)}</button>`});
       g.its.forEach(it=>{const p=it.slice(it.indexOf("#")+1),n=its.push({ls:x,it,a,p})-1,m=mn(it),gm=isGame(p),now=!gm&&hereIs(a,p);tot+=m;
         const hw=live&&p&&!gm&&hwNext(x,D,it);
-        const cr=readingOf(a.path,p)?`<button class="crt" data-c="${n}" title="${(window.elIsGrammar?elIsGrammar(p):p==="grammar")?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence":"Work through this reading with the whole class on the projector: every level at once, question by question"} (the students stay where they are)">🙌 Work it out together</button>`:"";
+        const cr=readingOf(a.path,p)?`<button class="crt" data-c="${n}" title="${(window.elIsGrammar?elIsGrammar(p):p==="grammar")?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence":"Work through this reading with the whole class on the projector: every level at once, question by question"} (the class goes to this step first)">🙌 Work it out together</button>`:"";
         const btn=`<button class="it ${now?"now":""}" data-i="${n}" title="${gm?"Open the game board here (🎓 Back to class mode brings you back)":"Go there: "+E(C.gname)+" follows"}">${m?`<span class="m">${m} min</span>`:""}<span>${E(nos?lpLab(x,a):itName(a,p))}${hw?'<i class="hwb" title="Homework for next class">🏠</i>':""}</span><span class="go ${now||gm?"":"gt"}">${now?"● now":gm?"▶ Play":"Go →"}</span></button>`;
         if(!live||gm){body+=btn+cr;return}
         nTab++;const on=EN.has(it),nd=nextDay(D);
@@ -349,14 +372,14 @@ function drawAdd(){const t=today(),on=new Set(todayItems().map(z=>z.it)),its=[];
   box.innerHTML=`<div class="hd"><b>➕ Add a step</b><button class="x" data-x="1" title="Hide">✕</button></div><button class="back" data-back="1">‹ Back to today</button>`+msg()
     +`<p class="msg" style="margin-top:0">It goes on today's class on the Time plan, opens for ${E(C.gname)} and students can do it (👥).</p>`+(body||`<p class="msg">No learning paths found.</p>`);
   box._add=its}
-function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.std)return studySet(null).then(draw);if(b.dataset.fcs){location.href=new URL("lab/practice.html#deck",C.root).href;return}if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
+function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.std)return studySet(null).then(draw);if(b.dataset.mx){const x=todayLs()[0]||(L&&L.length?L[L.length-1]:null);if(x)return addStep({x,std:"mistakes"},b);return studySet("mistakes").then(()=>{say("📚 Study time: students are going to 🔁 Learn from your mistakes");draw()})}if(b.dataset.fcs){location.href=new URL("lab/practice.html#deck",C.root).href;return}if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
   if(b.dataset.ex){location.href=new URL(b.dataset.ex,C.root).href;return}
   if(b.dataset.pr){let its=(box._its||[]).filter(x=>x.a).map(x=>x.it);if(!its.length)its=hereTab();   // 🖨 always there (Roger, 23 Nov 2026)
     if(!its.length)return say("Open a learning path tab first: 🖨 Print session prints the tab the class is on when today's plan has none.",true),draw();
     window.open(new URL(elPrintDay(its,C.gname,dLab(D)),C.root).href,"_blank","noopener");return}
   // ✅ Correct together (Roger, 12 Nov 2026): the reading's correction over this tab (shared/correct/open.js); nothing moves for the students
   if(b.dataset.sl)return slOpen(b.dataset.sl);
-  if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c],r=y&&readingOf(y.a.path,y.p);if(r)openCorrect(C.root,Object.assign({tab:y.p,g:C.dry?"":C.g},r));return}
+  if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c];if(y&&readingOf(y.a.path,y.p))crGo(y,b);return}
   if(b.dataset.add){ADD=true;MO=null;return draw()}
   if(b.dataset.back){ADD=false;return draw()}
   if(b.dataset.ad)return addStep((box._add||[])[+b.dataset.ad],b);
@@ -402,6 +425,7 @@ function toNext(z,b){const x=z.ls,nd=nextDay(D);if(!nd)return;return busy(b,asyn
 // tab goes there (same page: only the tab changes) and cmTeacher sends it to the students
 async function go(x,b){const a=x.a,p=x.p||"";b.disabled=true;
   if(studyIs())await studySet(null);   // 📚 a step of the class ends study time: the students follow the class tab again
+  else await selfSet(false);   // 🧑‍🎓 and self study too (3 Dec 2026), written even when this tab lost track of it: the students follow the step
   try{await ensureOpen(x.ls,a,p)}
   catch(err){b.disabled=false;const m=document.createElement("p");m.className="msg err";m.textContent="✗ Could not open it for "+C.gname+": "+(err.code||err.message||err);b.after(m);return}
   // docked, it stays (the class tab has no menu to show in its place, el-catalog.js) and its "now" mark moves; floating, it closes
@@ -457,6 +481,10 @@ const STUDY_K="el_cm_study",studyIs=()=>{try{const v=String(sessionStorage.getIt
 // 🧠 Send flashcard sets (Roger, 30 Nov 2026: "and will i have acces from class mode?"): opens the teacher's 🧠 Flashcards (All levels) in
 // this class tab, where the sets he ticks have 📣 Make <group> study them (el-flashdeck.js, lab/practice.html fdPush). Not on that page itself.
 const fcBtn=()=>/\/lab\/practice\.html$/.test(location.pathname)&&location.hash==="#deck"?"":`<button class="shmap shfc" data-fcs="1" title="Open 🧠 Flashcards on All levels in this tab: tick sets and press 📣 Make ${E(C&&C.gname||"the class")} study them">🧠 Send flashcard sets</button>`;
+// 🔁 Learn from your mistakes in one click (Roger, 4 Dec 2026: "I want to be able to send my student to learn from my mistakes during class
+// mode"): the same 📚 Study time as the Time plan's item or ➕ Add a step › 📚 Learn from your mistakes (it goes on today's class and every
+// student in this class mode is taken to today.html#mistakes and kept there); hidden while a study time is on (✕ End study time shows then).
+const mxBtn=()=>studyIs()?"":`<button class="shmap shmx" data-mx="1" title="Take every student of ${E(C&&C.gname||"the class")} to 🔁 Learn from your mistakes (they stay there until you press ✕ End study time)">🔁 Send them to Learn from your mistakes</button>`;
 const stdBtn=()=>{const k=studyIs();return k?`<button class="shmap shstd on" data-std="1" title="Students come back to the class step">✕ End study time · ${E(stdIt(k).slice(STD.length))}</button>`:""};
 function studySet(k){if(!C||!C.s)return Promise.resolve();try{if(k)sessionStorage.setItem(STUDY_K,C.s+"|"+k);else sessionStorage.removeItem(STUDY_K)}catch(e){}
   const w={study:k?{s:C.s,at:Date.now(),k}:null};if(k&&selfIs()){w.self=null;try{sessionStorage.removeItem(SELF_K)}catch(e){}}

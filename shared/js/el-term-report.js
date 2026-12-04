@@ -306,7 +306,7 @@
         const S = (a.keys || []).map(k => st(ctx, k)).filter(Boolean), D = Object.assign({}, ...S.map(s => s.done || {})), A = Object.assign({}, ...S.map(s => s.doneAt || {}));
         Object.entries(D).forEach(([pid, v]) => { const at = v && day(A[pid]); if (at) wk[monday(at)] = (wk[monday(at)] || 0) + 1; });   // the weekly bars: every step finished
         Object.entries(days).forEach(([k, d]) => { if (!k.startsWith(a.id + "#") || d <= from) return; const tab = k.slice(a.id.length + 1);
-          const steps = window.elSecSteps ? elSecSteps(a, tab) : [tab]; if (!steps.length) return; due++; const row = { ls, a, tab, day: d, done: false, at: "" }; rows.push(row);
+          const steps = window.elSecCount ? elSecCount(a, tab) : window.elSecSteps ? elSecSteps(a, tab) : [tab]; if (!steps.length) return; due++; const row = { ls, a, tab, day: d, done: false, at: "" }; rows.push(row);   // 📏 elSecCount: a tab that doesn't count for marks is left out
           if (!steps.every(s => D[s])) return; dn++; row.done = true; const at = day(steps.map(s => A[s]).filter(Boolean).sort().pop()); if (!at) return; row.at = at;
           if (at <= addD(d, 7)) inWeek++; else { lateN++; if (at >= addD(to, -6) || (exam && at >= addD(exam, -3) && at <= exam)) lastMin++; } }); }); });
     // the bars start with the term: its first school day (the Monday after a term that ends on a Friday)
