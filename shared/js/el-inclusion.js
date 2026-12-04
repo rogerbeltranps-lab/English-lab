@@ -42,7 +42,7 @@
   ];
   // [key, icon, name, what the site does, how]
   root.EL_INC_ADAPT = [
-    ['four', '🎯', 'Only the four skills', 'Marks, competences and reports count only listening, speaking, reading and writing (CE2 to CE5), 25 % each. The integrated competences (CE1, CE6 to CE10) are left out, never 0.', 'now'],
+    ['four', '🎯', 'Only the four skills', 'Marks, competences and reports count only listening, speaking, reading and writing (CE2 to CE5), from Term 2 each by how much it was worked, as for classmates (Term 1: 25 % each). The integrated competences (CE1, CE6 to CE10) are left out, never 0.', 'now'],
     ['net', '🛟', 'Safety net', 'A term with every due activity done as a real try is never under 5.', 'now'],
     ['near', '🤏', 'Almost there', 'A term mark from 4.7 to 4.99 counts 5 when the term’s final product was handed in and at least 3 in 4 of the activities due in the term are done.', 'now'],
     ['best', '🧭', 'Tends to helps', 'The term mark is the better of two: today’s mark, and the level the term’s work tends to (newer work and exams weigh more). Never lower than today’s.', 'now'],
@@ -88,6 +88,9 @@
     return Object.keys(o).length ? o : null; };
   // a criterion of the four communicative competences (CE2 listening, CE3 speaking, CE4 reading, CE5 writing)
   root.elIncComm = c => /^[2-5]\.\d/.test(String(c));
+  // 🎯 Only the four skills: Term 1 keeps CE2 to CE5 at 25 % each (its marks are in the published reports); from Term 2 each weighs by
+  // how much it was worked, as for classmates (Roger, 2 Dec 2026: "the percentage should be proportional to what it has been worked")
+  root.elIncFourEq = term => (+term || 1) < 2;
   // days to hand in an activity (elHandInBy): three weeks with "More time"
   root.elIncDays = inc => (inc && inc.time ? 21 : undefined);
   // the safety net: a term mark under 5 with nothing due missing becomes 5

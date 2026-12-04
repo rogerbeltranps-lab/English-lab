@@ -465,7 +465,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=5"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=7"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -5143,15 +5143,16 @@ function marksOf(s,items){const today=ELWeek.today(),out=[],four=!!incOf(s).four
     const dw=S.zero&&(it.b.id==="gv"||it.b.id==="other");
     withLs(it.l.id,()=>withS("zero",dw?false:z,()=>withS("dueZero",dw?(s.group||S.g):S.dueZero,()=>withS("tickZ",dw?null:S.tickZ,()=>it.pcs.forEach(p=>{const k=compOf(p.c);if(!k)return;
       if(four&&!isTr(k)&&!elIncComm(p.c))return;   // 🤝 only the four skills: CE1 and CE6 to CE10 are not assessed for this student
-      out.push({it,c:p.c,k,tr:isTr(k),w:p.w,n:p.n,eq:four,m:s.away?null:fin[p.c]?lvMark(fin[p.c],it.term):p.m(s)})})))))});
+      out.push({it,c:p.c,k,tr:isTr(k),w:p.w,n:p.n,eq:four&&elIncFourEq(it.term),m:s.away?null:fin[p.c]?lvMark(fin[p.c],it.term):p.m(s)})})))))});
   return out}
 // competences of some pieces: {k: {w (share), m (mark or null)}}, and the overall mark (competences weighted by the share counted so far)
 function byComp(rows){const o={};rows.forEach(r=>{const x=o[r.k]=o[r.k]||{w:0,sw:0,sm:0};x.w+=r.w;if(r.m!=null){x.sw+=r.w;x.sm+=r.m*r.w}});
-  // 🤝 rows marked eq (a student on "Only the four skills"): each competence with a mark weighs the same, 25 % each with all four
-  const eq=rows.some(r=>r.eq);let sw=0,sm=0;Object.values(o).forEach(x=>{x.m=x.sw?x.sm/x.sw:null;if(x.m!=null){const w=eq?1:x.sw;sw+=w;sm+=x.m*w}});return {c:o,mark:sw?sm/sw:null}}
+  // 🤝 "Only the four skills" (marksOf leaves CE1, CE6 to CE10 out): from Term 2 CE2 to CE5 weigh by how much each was worked, as for
+  // everyone (Roger, 2 Dec 2026: "the percentage should be proportional to what it has been worked"); Term 1 rows are marked eq: 25 % each
+  const mr=rows.filter(r=>r.m!=null),eq=mr.length&&mr.every(r=>r.eq);let sw=0,sm=0;Object.values(o).forEach(x=>{x.m=x.sw?x.sm/x.sw:null;if(x.m!=null){const w=eq?1:x.sw;sw+=w;sm+=x.m*w}});return {c:o,mark:sw?sm/sw:null}}
 const shareOf=items=>{const o={};items.forEach(it=>it.pcs.forEach(p=>{const k=compOf(p.c);if(k&&!isTr(k))o[k]=(o[k]||0)+p.w}));return o};   // English competences only
 // the year: each competence's term marks weighted by the term number (only terms with a mark for it); its share is that of the whole year
-function yearOf(rows){const o=byComp(rows).c,ts=[...new Set(rows.map(r=>r.it.term))],eq=rows.some(r=>r.eq);let sw=0,sm=0;
+function yearOf(rows){const o=byComp(rows).c,ts=[...new Set(rows.map(r=>r.it.term))],mr=rows.filter(r=>r.m!=null),eq=mr.length&&mr.every(r=>r.eq);let sw=0,sm=0;
   for(const k in o){const x=o[k],tm=ts.map(n=>[n,(byComp(rows.filter(r=>r.k===k&&r.it.term===n)).c[k]||{}).m]).filter(([,m])=>m!=null);
     x.terms=tm;const tw=tm.reduce((a,[n])=>a+n,0);x.m=tw?tm.reduce((a,[n,m])=>a+n*m,0)/tw:null;if(x.m!=null){const w=eq?1:x.sw;sw+=w;sm+=x.m*w}}
   return {c:o,mark:sw?sm/sw:null}}
@@ -5714,7 +5715,7 @@ function trendOne(grp,s,rows,items,n){const today=ELWeek.today(),now=termOf(toda
     const crit={},tw={V:0,G:0},mv=r=>{const o=trToolW(r);if(!o)return 0;tw.V+=o.V||0;tw.G+=o.G||0;return (o.V||0)+(o.G||0)};
     [...new Set(rows.map(r=>r.c))].forEach(c=>{const rc=rows.filter(r=>r.c===c),w=rc.reduce((a,r)=>a+r.w-mv(r),0),sw=rc.reduce((a,r)=>a+(r.m==null?0:r.w),0);
       crit[c]={k:rc[0].k,w,today:sw?rc.reduce((a,r)=>a+(r.m==null?0:r.m*r.w),0)/sw:null,tr:elTrend(D.c[c]||[],ref)}});
-    const eq=rows.some(r=>r.eq),ps=Object.values(crit).filter(x=>x.tr).map(x=>({k:x.k,w:x.w,m:x.tr.mark,eq}));
+    const eq=rows.length&&rows.every(r=>r.eq),ps=Object.values(crit).filter(x=>x.tr).map(x=>({k:x.k,w:x.w,m:x.tr.mark,eq}));
     // the two lines count as one more competence ("🧰"): each with the weight moved off the criteria
     if(V&&tw.V)ps.push({k:"🧰",w:tw.V,m:V.mark,eq});if(G1&&tw.G)ps.push({k:"🧰",w:tw.G,m:G1.mark,eq});
     const all=rows.reduce((a,r)=>a+r.w,0);
