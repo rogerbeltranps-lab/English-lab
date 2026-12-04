@@ -2024,6 +2024,15 @@ function attLoad(gid,force){if(!force&&ATT.g===gid&&(ATT.list||ATT.busy))return;
       // 🙋 My classes: each student's copy (attMe, el-attend.js attPub) of the classes of the last 15 days changed since it was last copied
       const from=Date.now()-15*864e5;(ATT.list||[]).filter(r=>r.start>=from&&!(r.pub>=Math.max(r.at||0,r.ct||0))).forEach(r=>attPub(attApi(),r.id,r).then(()=>{r.pub=Date.now()}).catch(e=>console.warn("attendance",e)))},
     e=>{console.warn("attendance",e);if(ATT.g===gid){ATT.err=e.code||e.message||String(e);ATT.list=[]}}).then(()=>{ATT.busy=false;if(["att","roster","one"].includes(S.place)&&S.g===gid)render()})}
+// 🙋 My classes for every group without opening the register (Roger, 4 Dec 2026: "No veig l'agenda amb la mascota": the students' copies
+// were written only when the 🙋 Attendance register of their group was opened). When the dashboard opens, at most every 2 hours on this
+// computer: the classes of the last 15 days of every group (one query, ~6 classes a group) and each one not copied since its last change
+// is copied to attMe/{email} (el-attend.js attPub). Nothing else is read.
+function attSyncAll(){if(DEMO)return;let last=0;try{last=+localStorage.getItem("el_attsync")||0}catch(e){}if(Date.now()-last<2*3600e3)return;
+  try{localStorage.setItem("el_attsync",String(Date.now()))}catch(e){}
+  F.getDocs(F.query(F.collection(db(),"attendance"),F.where("start",">=",Date.now()-15*864e5))).then(q=>q.docs.forEach(d=>{const r=Object.assign({id:d.id},d.data());
+    if(!(r.pub>=Math.max(r.at||0,r.ct||0)))attPub(attApi(),r.id,r).catch(e=>console.warn("attendance",e))}))
+    .catch(e=>{console.warn("attendance sync",e);try{localStorage.removeItem("el_attsync")}catch(x){}})}
 const attSt=(r,e)=>(r.late||{})[e]?"late":(r.absent||{})[e]?"abs":"ok";
 function attPage(grp){attLoad(grp.id);
   const head=`<div class="bar"><button class="g" data-do="attre">🔄 Update</button> <span class="muted">Taken by itself 10 minutes into each class from who is connected (or with 🙋 Save attendance on the class panel). The % under a mark is the time that student was connected in the class. Tap a cell to change it: ✓ here → ✗ absent → ⏰ late.</span></div>`;
@@ -9096,8 +9105,8 @@ const start=async(hello)=>{$("#app").hidden=false;$("#msg").textContent=hello;
 // the first time: during a class, open on its group, unless a link asked for a group, course or LS (then the bar asks)
 function firstDraw(){
   if(CLS.place){S.place=CLS.place;CLS.place=null}   // ?p= from the teacher's menu on another page (S.place is set to home after the link is read)
-  if(!CLS.ready){CLS.ready=true;const c=classNow();if(c&&CLS.done!==c.key&&!CLS.link&&S.g!==c.gid&&GR.some(g=>g.id===c.gid)){classGo(c);if(hashPb()!=null)toProbs(hashPb());tmTodo();return}}
-  render();corrFresh();if(hashPb()!=null)toProbs(hashPb());tmTodo()}
+  if(!CLS.ready){CLS.ready=true;const c=classNow();if(c&&CLS.done!==c.key&&!CLS.link&&S.g!==c.gid&&GR.some(g=>g.id===c.gid)){classGo(c);attSyncAll();if(hashPb()!=null)toProbs(hashPb());tmTodo();return}}
+  render();corrFresh();attSyncAll();if(hashPb()!=null)toProbs(hashPb());tmTodo()}
 // 📣 Announcement, 🛠 Maintenance or the phone's More, asked from the teacher's menu on another page (?do=, ?more=1)
 function tmTodo(){const w=CLS.todo;CLS.todo=null;if(w==="finish"){if(GR.some(g=>g.id===S.g)&&finDay(S.g))cmFinish(S.g)}else if(w==="annnew")annDialog();else if(w==="mtdlg")mtDialog();else if(w==="more"&&document.getElementById("tpmore")){TPH.more=true;tphMore()}}
 // the light part read while the page shows the copy: then the page is drawn again from it (as liveDraw does: never while typing or
