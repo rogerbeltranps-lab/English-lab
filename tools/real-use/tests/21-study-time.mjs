@@ -105,4 +105,28 @@ export default [{
     t.ok(/today\.html#mistakes/.test(p.url()), 'the student did not end on Learn from your mistakes: ' + p.url());
     t.ok(!(await p.locator('#el-go-move').count()), 'the "Your teacher is taking you to" notice stays over the board');
   },
+}, {
+  // Roger, 4 Dec 2026: "I want to be able to send my student to learn from my mistakes during class mode": one button in 📋 Today
+  name: '📚 Study time: 🔁 Send them to Learn from your mistakes in 📋 Today sends the class there in one click and goes on today\'s class',
+  async run(t) {
+    const { roger } = await school(t);
+    const day = '2026-11-25', IT = 'note:📚 Study time: 🔁 Learn from your mistakes';
+    await t.seed({ ['ls/' + LS4]: { planEdits: { '4ESOA': { agenda: JSON.stringify({ days: { [day]: ['4eso/ls2-getting-started#read'] } }) } } } });
+    const q = await (await t.device(roger, { now: NOW })).open(LP1 + '?elcm=4ESOA.' + (NOW + 50 * 60e3) + '.g');
+    const b = q.locator('#el-cmag [data-mx]');
+    await b.first().waitFor({ timeout: 20000 }).catch(() => {});
+    t.ok(await b.count() === 1, '📋 Today has no 🔁 Send them to Learn from your mistakes button: ' + JSON.stringify(await q.locator('#el-cmag').innerText().catch(() => '')));
+    if (!(await b.count())) return;
+    const s0 = await q.evaluate(() => JSON.parse(sessionStorage.getItem('el_cm')).s);
+    await t.seed({ 'live/4ESOA': { go: { cm: true, u: LP1, p: 'read', at: NOW, s: s0, lock: true, until: NOW + 50 * 60e3 } } });
+    await b.first().click();
+    const live = await t.until(() => t.read('live/4ESOA'), (x) => x && x.go && x.go.study && x.go.study.k === 'mistakes', 15000);
+    t.ok(live && live.go && live.go.study && live.go.study.k === 'mistakes' && live.go.cm, 'the button did not send the students to Learn from your mistakes (live/4ESOA.go.study): ' + JSON.stringify(live && live.go));
+    const ls = await t.until(() => t.read('ls/' + LS4), (x) => { try { return JSON.parse(x.planEdits['4ESOA'].agenda).days[day].includes(IT); } catch (e) { return false; } }, 15000);
+    let ag = null; try { ag = JSON.parse(ls.planEdits['4ESOA'].agenda); } catch (e) {}
+    t.ok(ag && (ag.days[day] || []).includes(IT), 'Learn from your mistakes did not go on today\'s class on the Time plan: ' + JSON.stringify(ag && ag.days[day]));
+    const end = q.locator('#el-cmag [data-std]');
+    await end.first().waitFor({ timeout: 10000 }).catch(() => {});
+    t.ok(await end.count() === 1 && !(await q.locator('#el-cmag [data-mx]').count()), 'while they are there, ✕ End study time should show instead of the button');
+  },
 }];

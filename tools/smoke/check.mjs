@@ -209,6 +209,7 @@ for (const size of SIZES) {
         if (on.t !== t) ex.push(`the student's tab is not lit (lit: ${on.t || 'nothing'})`);
         if (on.g !== 'stu') ex.push('👥 Students is not lit on a student\'s page');
         if (on.n < 10) ex.push('the tab is empty');
+        if (t === 'ov' && !(await c.page.$('#main .sinc, #main .sincn'))) ex.push('⭐ Overview has no 🤝 Inclusion box or line');
         await report(label('Dashboard', size, `4ESO A › a student's page › ${t}`), size, c, ex);
       }
     }

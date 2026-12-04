@@ -63,7 +63,7 @@ button.mxgo{margin-top:8px;background:#fff;color:var(--cd);font-weight:800;font-
 .mxrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start}
 .mxq,.mxlist{background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;padding:16px 20px}
 .mxtag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6d28d9;background:#f3e8ff;padding:3px 9px;border-radius:999px;margin:8px 0 2px}
-.mxq h4{font-size:15px;color:#475569;margin:10px 0 6px;font-weight:650}.mxs{font-size:20px;line-height:1.5;margin:4px 0 12px}.mxs u{text-decoration:underline wavy #dc2626;text-underline-offset:5px;text-decoration-thickness:2px}
+.mxq h4{font-size:15px;color:#475569;margin:10px 0 6px;font-weight:650}.mxs{font-size:20px;line-height:1.5;margin:4px 0 12px}.mxs u{text-decoration:underline wavy #dc2626;text-underline-offset:5px;text-decoration-thickness:2px}.mxctx{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px}.mxctx .mxo{color:#94a3b8;font-size:16px}.mxctx mark{background:#fef9c3;color:inherit;padding:1px 4px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .mxq .fxform input{font-size:17px}.mxfb{color:#0f172a;font-weight:400;margin:12px 0 4px;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.45}.mxfb.ok{background:#ecfdf5;border:1px solid #86efac}.mxfb.ok b{color:#166534}.mxfb.no{background:#fef2f2;border:1px solid #fca5a5}.mxfb.no b{color:#991b1b}.mxfb.show{background:#fffbeb;border:1px solid #fcd34d}
 .mxhow ol{margin:8px 0;padding-left:20px;line-height:1.6}.mxend{text-align:center;padding:8px 0}.mxend b{display:block;font-size:18px;margin:6px 0}.mxend .row{justify-content:center}
 .mxlist h3{margin:0 0 6px;font-size:16px}.mxlist h3 small{color:#64748b;font-weight:600}
@@ -433,7 +433,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=4"></script>
+<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=7"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -501,8 +501,8 @@ async function load(u){
     AS?null:ELCloud.announcements().then(a=>{D.ann=a}).catch(e=>console.warn("announcements",e)),
     // 🤝 Inclusion: the student's adaptations (roster/{email}.inc; el-inclusion.js). Their own page has them from sign-in (ELCloud.inc, no
     // read); the teacher's student view reads the list entry once
-    AS&&mail?F.getDoc(F.doc(db,"roster",mail)).then(r=>{D.inc=r.exists()?r.data().inc||null:null}).catch(()=>{}):null]);
-  if(!AS&&ELCloud.inc)D.inc=ELCloud.inc();
+    AS&&mail?F.getDoc(F.doc(db,"roster",mail)).then(r=>{D.inc=r.exists()?r.data().inc||null:null;D.best=r.exists()?r.data().best||null:null}).catch(()=>{}):null]);
+  if(!AS&&ELCloud.inc)D.inc=ELCloud.inc();if(!AS&&ELCloud.best)D.best=ELCloud.best();   // 🧭 Tends to helps: each term's "tends to" mark, kept by the dashboard (bestSync)
   return D;
 }
 const all=()=>!DEMO&&!AS&&(ELCloud.isTeacher(U)||(ELCloud.isTester(U)&&!ELCloud.viewGroup()));   // teacher and testers see every LS (not in a group's student view)
@@ -1359,6 +1359,7 @@ const myBonus=id=>{const could=elBonus(+(D.pt||{})[id]||0,ptBestOf(id)),miss=cou
 // a term mark with my bonus, capped at 10 (n = 1, 2, 3; only a term that has started)
 // 🛟 the safety net (🤝 Inclusion, el-inclusion.js "net"): under 5 with every activity due in the term done = 5 (teacher.html termFinal)
 const withBonus=(m,n,ps)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIndex(x=>x.id===elTerm())+1<n)return {m,b:0};const x=myBonus(T.id);
+  if(INC().best&&D.best&&window.elIncBest)m=elIncBest(m,INC(),D.best[T.id]);   // 🧭 Tends to helps (🤝 Inclusion): the better of today and "tends to"
   if(INC().net&&m<5&&D.me.group)try{m=elIncNet(m,INC(),ptMissOf(T.id).length)}catch(e){}
   // 🤏 Almost there (el-inclusion.js elIncNearOk): 4.7 to 4.99, the term's final product handed in (ps = that term's pieces) and 3 in 4 done
   if(INC().near&&m<5&&D.me.group&&!all())try{const f=(ps||[]).filter(y=>y.fp),due=elDueWork(D.me.group,T.id,ls=>D.ls[ls]).length;
@@ -1816,8 +1817,8 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
     else if(b.id==="other")pcs=spread(g.other||[],w,null,["📚 "+t("Feina diària als learning paths","Daily work in the learning paths"),""]).map(y=>Object.assign(y,{m:fpWait(g,P,y.c)?null:(P.other||{})[y.c]??null}))
       .flatMap(y=>seg.other&&seg.other[y.c]?seg.other[y.c].map(e=>Object.assign({},y,{w:y.w*e.f,m:y.m==null?null:e.m,tt:e.t})):[y]);
     pcs.forEach(y=>{if(!/^\d+\.\d/.test(String(y.c))||!(y.w>0))return;   // English criteria only ("5.1"); transversals and process/teamwork out
-      if(INC().four){if(elIncComm(y.c))y.eq=true;else y.out=true}   // 🤝 only the four communicative competences count, 25 % each (termMark); the other cards still show, as for everyone
-      y.term=y.tt||term;if(fin[y.c])y.m=elLvMark(fin[y.c],y.term)??y.m;y.ls=l;if(b.id==="fp")y.fp=true;out.push(y)})});
+      if(INC().four&&!elIncComm(y.c))y.out=true   // 🤝 only the four communicative competences count (termMark); the other cards still show, as for everyone
+      y.term=y.tt||term;if(INC().four&&elIncComm(y.c)&&elIncFourEq(y.term))y.eq=true;if(fin[y.c])y.m=elLvMark(fin[y.c],y.term)??y.m;y.ls=l;if(b.id==="fp")y.fp=true;out.push(y)})});   // eq: Term 1 four skills 25 % each; from Term 2 by how much each was worked
   // "by how much it is worked", as the dashboard (teacher.html lsWork/byWork): each competence's share of the LS is how many steps of the LS
   // activities work on its criteria (a step with two criteria counts half for each); the pieces keep their proportions inside their competence.
   // It moves weight between competences and between LSs, exactly as on the dashboard, so the marks here match its whole-year view.
@@ -1829,9 +1830,11 @@ function compPieces(l){const g=(window.EL_GRADING||{})[l.id];if(!g||!g.blocks)re
   return out}
 // the term mark (Roger, 9 Nov 2026, decision card "Yes, show the term mark"): as the dashboard's whole-year view (byComp(...).mark): the
 // competences' marks weighted by their share, i.e. every piece of the term with a mark, weighted
-// 🤝 "Only the four skills" (el-inclusion.js; pieces marked eq): each competence with a mark weighs the same (teacher.html byComp)
+// 🤝 "Only the four skills" (el-inclusion.js; other pieces marked out): from Term 2 CE2 to CE5 weigh by how much each was worked, as for
+// everyone (Roger, 2 Dec 2026: "the percentage should be proportional to what it has been worked"); Term 1 pieces are marked eq: each
+// competence with a mark weighs the same, 25 % each (teacher.html byComp)
 const termMark=ps=>{const h=ps.filter(y=>y.m!=null&&y.w>0&&!y.out),w=h.reduce((n,y)=>n+y.w,0);if(!w)return null;
-  if(h.some(y=>y.eq)){const by={};h.forEach(y=>{const k=String(y.c).split(".")[0],K=by[k]=by[k]||{w:0,m:0};K.w+=y.w;K.m+=y.m*y.w});const ks=Object.values(by);return ks.reduce((n,K)=>n+K.m/K.w,0)/ks.length}
+  if(h.every(y=>y.eq)){const by={};h.forEach(y=>{const k=String(y.c).split(".")[0],K=by[k]=by[k]||{w:0,m:0};K.w+=y.w;K.m+=y.m*y.w});const ks=Object.values(by);return ks.reduce((n,K)=>n+K.m/K.w,0)/ks.length}
   return h.reduce((n,y)=>n+y.m*y.w,0)/w};
 // competences of some pieces: {k: {m, crit: {c: {m, w, src}}}}; a mark is the weighted average of the pieces that have one
 function compOfPieces(ps){const o={};ps.forEach(y=>{const k=String(y.c).split(".")[0],K=o[k]=o[k]||{w:0,sw:0,sm:0,crit:{}},C=K.crit[y.c]=K.crit[y.c]||{w:0,sw:0,sm:0,src:new Map(),ls:new Set()};if(y.ls)C.ls.add(y.ls);(C.pcs=C.pcs||[]).push(y);
@@ -2042,10 +2045,35 @@ function mxFix(id){const o=mxDays(),d=mxDay(),a=o[id]||[];if(a.includes(d))retur
   if(!AS&&!DEMO&&U){try{const all=JSON.parse(localStorage.getItem(MXK)||"{}");all[U.uid]=Object.assign(all[U.uid]||{},{[id]:o[id].join(" ")});localStorage.setItem(MXK,JSON.stringify(all))}catch(e){}
     F.setDoc(F.doc(ELCloud.db,"students",U.uid),{mist:{[id]:o[id].join(" ")}},{merge:true}).catch(e=>console.warn("mist",e))}
   return true}
-// the sentence of their text the mistake is in (or "" when it can't be found or is too long to be one sentence)
-function mxSent(orig,w){const s=String(orig||""),i=w?s.indexOf(w):-1;if(i<0)return "";
-  let a=i;while(a>0&&!/[.!?\n]/.test(s[a-1]))a--;let b=i+w.length;while(b<s.length&&!/[.!?\n]/.test(s[b]))b++;if(b<s.length&&s[b]!=="\n")b++;
-  const x=s.slice(a,b).trim();return x.length>4&&x.length<=240?x:""}
+// ✍️ where a writing mistake is in the student's text, with the text around it (Roger, 3 Dec 2026: "when correcting from my mistakes
+// (writings) give more context of the sentence to understand it better"): {sent: the sentence the mistake is in (cut around the mistake,
+// with …, only when it is very long), sw: the mistake's words as they are written in that sentence, pre / post: the sentence before and the
+// one after (shown in grey, never asked)}, or null. Found as written, else ignoring capitals, curly apostrophes and extra spaces, else
+// without the quotes or dots of the row; a recording (no text) or a mistake not found in the text: in the corrected text (✅ line,
+// changes in *…*), with the fix put back as their words.
+const mxNorm=s=>{let o="";const m=[];for(let i=0;i<s.length;i++){let c=s[i].toLowerCase().replace(/[’‘`´]/,"'").replace(/[“”]/,'"');
+  if(/\s/.test(c)){if(!o||o.endsWith(" "))continue;c=" "}o+=c;m.push(i)}return {o,m}};
+function mxFind(s,w){w=String(w||"").trim();if(!s||!w)return null;let i=s.indexOf(w);if(i>=0)return [i,i+w.length];const S=mxNorm(s);
+  for(const v of [w,w.replace(/^["'“”‘’«»(…\.\s]+|["'“”‘’«»)…\.\s]+$/g,"")]){const W=mxNorm(v).o.trim();if(W.length<1)continue;
+    const j=S.o.indexOf(W);if(j>=0)return [S.m[j],S.m[j+W.length-1]+1]}
+  return null}
+// the sentences of a text with where each starts and ends (a line break or . ! ? ends one)
+function mxSents(s){const o=[],re=/[^.!?\n]*(?:[.!?]+["'”’)\]]*|\n|$)/g;let m;while((m=re.exec(s))){if(!m[0]){re.lastIndex++;if(re.lastIndex>s.length)break;continue}
+  const t0=m[0].replace(/\s+$/,"");if(t0.trim())o.push({a:m.index+(t0.length-t0.trimStart().length),b:m.index+t0.length})}return o}
+const mxCut=(t,n,end)=>{t=t.trim();if(t.length<=n)return t;if(end){const c=t.slice(-n),k=c.indexOf(" ");return "…"+(k>=0&&k<25?c.slice(k+1):c)}
+  const c=t.slice(0,n),k=c.lastIndexOf(" ");return (k>n-25?c.slice(0,k):c)+"…"};
+function mxAround(s,ab){const ss=mxSents(s);let i=ss.findIndex(x=>x.b>ab[0]),j=ss.findIndex(x=>x.b>=ab[1]);if(i<0)return null;if(j<i)j=i;
+  let a=ss[i].a,b=ss[j].b,sw=s.slice(ab[0],ab[1]),pre=i>0?mxCut(s.slice(ss[i-1].a,ss[i-1].b),160,true):"",post=j+1<ss.length?mxCut(s.slice(ss[j+1].a,ss[j+1].b),160):"";
+  // a very long sentence (a text with no full stops): only its words around the mistake, and no other sentence
+  if(b-a>260){const L=s.slice(Math.max(a,ab[0]-110),ab[0]),R=s.slice(ab[1],Math.min(b,ab[1]+110));
+    const l=ab[0]-110>a?L.slice(L.indexOf(" ")+1):L,r=ab[1]+110<b?R.slice(0,R.lastIndexOf(" ")>0?R.lastIndexOf(" "):R.length):R;
+    return {sent:l+sw+r,sw,at:l.length,pre:ab[0]-110>a?"…":"",post:ab[1]+110<b?"…":"",cut:1}}
+  const raw=s.slice(a,b),lead=raw.length-raw.trimStart().length;return {sent:raw.trim(),sw,at:ab[0]-a-lead,pre,post}}
+function mxCtx(orig,w,fixed,fix){const s=String(orig||"");let ab=mxFind(s,w);if(ab)return mxAround(s,ab);
+  const F=String(fixed||"").replace(/^✅\s*/,"").replace(/\*/g,"");if(!F||!fix)return null;ab=mxFind(F,fix);if(!ab)return null;
+  // the fix must be one place of the corrected text (a short word like "a" or "the" can be anywhere)
+  if(String(fix).trim().length<4&&mxNorm(F).o.split(mxNorm(String(fix).trim()).o).length>2)return null;
+  const G=F.slice(0,ab[0])+String(w).trim()+F.slice(ab[1]);return mxAround(G,[ab[0],ab[0]+String(w).trim().length])}
 // 🎮 the class games' misses of an LS (the latest time each question was missed)
 function mxGames(l){const TH=window.EL_GAME_THEORY||{},out=new Map();
   Object.values(D.mg||{}).filter(g=>g&&g.ls===l.id).sort((a,b)=>(+a.sid||0)-(+b.sid||0)).forEach(g=>(g.miss||[]).forEach(m=>{if(!m||!m.q||!m.ok)return;
@@ -2054,14 +2082,14 @@ function mxGames(l){const TH=window.EL_GAME_THEORY||{},out=new Map();
   return [...out.values()]}
 // ✍️ the mistakes of the corrected writings and recordings of an LS, and of its exam writing once the results are out
 const MXROW=/^✗ ([\s\S]+?) → ([\s\S]+?)(?: — ([\s\S]*))?$/;
-function mxWrit(l){const out=[],seen=new Set(),add=x=>{if(!x.w||!x.fix||fxNorm(x.w)===fxNorm(x.fix)||seen.has(x.id))return;seen.add(x.id);out.push(x)};
+function mxWrit(l){const out=[],seen=new Set(),add=x=>{if(!x.w||!x.fix||fxNorm(x.w)===fxNorm(x.fix)||seen.has(x.id))return;seen.add(x.id);x.sent=x.ctx?x.ctx.sent:"";x.sw=x.ctx?x.ctx.sw:x.w;x.at=x.ctx?x.ctx.at:-1;out.push(x)};
   EL_CATALOG.filter(a=>a.ls===l.id&&!a.checkpoint).forEach(a=>{const x=D.rs[a.id];if(!x||!x.replies)return;const st=stateOf(a);
-    Object.entries(x.replies).forEach(([k,txt])=>{if(typeof txt!=="string")return;const h=(st.steps||{})[k],orig=h&&h.f&&h.f[0]?String(h.f[0].v||""):"";
+    Object.entries(x.replies).forEach(([k,txt])=>{if(typeof txt!=="string")return;const h=(st.steps||{})[k],orig=h&&Array.isArray(h.f)?h.f.map(f=>String(f&&f.v||"").trim()).filter(Boolean).join("\n"):"",fixed=txt.split("\n").find(l=>l.startsWith("✅ "))||"";
       const rows=txt.split("\n").map(line=>MXROW.exec(line.trim())).filter(m=>m&&!/^🔊/.test(m[2].trim())).map(m=>({w:m[1].trim(),fix:m[2].trim().replace(/\*/g,""),why:(m[3]||"").trim()}));
-      rows.forEach(r=>add(Object.assign({id:"w"+mxSig(a.id+"|"+k+"|"+r.w+"|"+r.fix),src:"w",l,sent:mxSent(orig,r.w),what:tabName(a.id,k)+(orig?"":" · "+t("gravació","recording")),rows},r)))})});
+      rows.forEach(r=>add(Object.assign({id:"w"+mxSig(a.id+"|"+k+"|"+r.w+"|"+r.fix),src:"w",l,ctx:mxCtx(orig,r.w,fixed,r.fix),what:tabName(a.id,k)+(orig?"":" · "+t("gravació","recording")),rows},r)))})});
   const wr=((D.rs[l.id+"/assessment"]||{}).report||{}).writing;
   const xr=(wr&&wr.errors||[]).map(e=>({w:String(e.orig||"").trim(),fix:String(e.fix||"").trim(),why:e.why||""}));
-  xr.forEach(r=>add(Object.assign({id:"x"+mxSig(l.id+"|"+r.w+"|"+r.fix),src:"w",l,sent:mxSent(wr.original,r.w),what:t("Writing de l'examen","Exam writing"),rows:xr},r)));
+  xr.forEach(r=>add(Object.assign({id:"x"+mxSig(l.id+"|"+r.w+"|"+r.fix),src:"w",l,ctx:mxCtx(wr.original,r.w,wr.corrected,r.fix),what:t("Writing de l'examen","Exam writing"),rows:xr},r)));
   return out}
 // 📝 the learning path questions whose first check was wrong (ELItems: the same reading of state.items as the teacher's question analysis)
 function mxActs(l){const v=(S.mxA||{})[l.id];if(Array.isArray(v))return v;
@@ -2075,14 +2103,17 @@ function mxActs(l){const v=(S.mxA||{})[l.id];if(Array.isArray(v))return v;
     if(window.ELItems)go();else{const sc=document.createElement("script");sc.src="shared/js/el-items.js?v=20261128";sc.onload=go;sc.onerror=()=>{S.mxA[l.id]=[]};document.head.appendChild(sc)}}
   return null}
 // the sentence with every mistake of that text corrected (the one asked about underlined, the others fixed too)
-const mxFull=x=>{let s=x.sent;if(!s)return x.fix;s=s.replace(x.w,"\u0000");(x.rows||[]).forEach(r=>{if(r.w!==x.w&&s.includes(r.w))s=s.replace(r.w,r.fix)});return s.replace("\u0000",x.fix)};
+const mxHtml=(x,tg)=>mxSwap(x,w=>"\u0001"+w+"\u0002").split(/([\u0001\u0002])/).map(p=>p==="\u0001"?`<${tg}>`:p==="\u0002"?`</${tg}>`:esc(p)).join("");
+// the sentence with its mistake (the one at x.at, not an earlier same word) replaced by f(their words)
+const mxSwap=(x,f)=>{const s=x.sent,i=s.substr(x.at,x.sw.length)===x.sw?x.at:s.indexOf(x.sw);return i<0?s:s.slice(0,i)+f(x.sw)+s.slice(i+x.sw.length)};
+const mxFull=x=>{let s=x.sent;if(!s)return x.fix;s=mxSwap(x,()=>"\u0000");(x.rows||[]).forEach(r=>{if(r.w!==x.w&&s.includes(r.w))s=s.replace(r.w,r.fix)});return s.replace("\u0000",x.fix)};
 // a question met both in a class game and in an activity is asked once (the game's)
 function mxAll(ls){const r={g:[],w:[],a:[],wait:false};ls.forEach(l=>{r.g.push(...mxGames(l));r.w.push(...mxWrit(l));const a=mxActs(l);if(a)r.a.push(...a);else r.wait=true});
   const gq=new Set(r.g.map(x=>fxNorm(mxPlain(x.q))));r.a=r.a.filter(x=>!gq.has(fxNorm(x.q)));return r}
 const mxIco={g:"🎮",w:"✍️",a:"📝"};
 const mxPill=id=>{const n=mxN(id);return n>=2?`<span class="mxp p2">${t("après","learnt")} ✓</span>`:n?`<span class="mxp p1">${t("1 de 2","1 of 2")}</span>`:`<span class="mxp p0">${t("per corregir","to fix")}</span>`};
 // what a mistake looks like in My list and on its card: a question as it is asked; a writing mistake as its sentence with the mistake crossed out
-const mxLine=x=>x.src==="w"?(x.sent?esc(x.sent).replace(esc(x.w),`<s>${esc(x.w)}</s>`):`<s>${esc(x.w)}</s>`):esc(x.q);
+const mxLine=x=>x.src==="w"?(x.sent?mxHtml(x,"s"):`<s>${esc(x.w)}</s>`):esc(x.q);
 // 🔍 the Dictionary here too (Roger, 1 Dec 2026, a 4ESO A student's idea: "al dar doble click a la palabra podria salir el significado.
 // ademàs no veo el dicionario"; Roger: "yes add it"): shared/js/el-dict.js, as on the learning path steps (type a word or double-click one),
 // with the word list of the student's newest LS. It shows only on this page, and a Catalan word whose English is the answer to one of the
@@ -2137,8 +2168,13 @@ function mxOpts(x){let o=null;if(x.src==="g")o=x.m.opts||(x.m.a&&fxNorm(x.m.a)!=
   if(!o||o.length<2)return null;const r=mxSig(x.id).charCodeAt(0)%o.length;return o.slice(r).concat(o.slice(0,r))}
 const mxRight=x=>x.src==="g"?x.ok:x.src==="w"?x.fix:x.it.o?mxPlain(x.it.o[0]):mxPlain((x.it.a||[])[0]);
 const mxWhy=x=>x.src==="w"?x.why:x.src==="a"?(EN?x.it.en:x.it.ca||x.it.en)||"":"";
+// the other right versions a writing's "why" names in quotes ("We say “the match is over” or “the match finishes”"), never one after "not" (problem report, 2ESOB, 3 Dec 2026)
+function mxAlts(x){const out=[x.fix],why=String(x.why||""),re=/[“"]([^”"]{2,80})[”"]/g;let m;
+  while((m=re.exec(why))){const q=m[1].trim(),pre=why.slice(Math.max(0,m.index-6),m.index).toLowerCase();
+    if(!q||q.length<3||/^-/.test(q)||/\b(not|no|never)\s*$/.test(pre)||fxNorm(q)===fxNorm(x.w)||out.some(o=>fxNorm(o)===fxNorm(q)))continue;out.push(q)}
+  return out}
 function mxCheck(x,v){const a=fxNorm(v);if(!a)return false;
-  if(x.src==="w"){const f=fxNorm(x.fix);if(a===f)return true;if(!x.sent)return false;const s=fxNorm(x.sent.replace(x.w,x.fix));return a===s||a===fxNorm(mxFull(x))||(a.length>=s.length*.6&&a.includes(f)&&!a.includes(fxNorm(x.w)))}
+  if(x.src==="w")return mxAlts(x).some(fix=>{const y=Object.assign({},x,{fix}),f=fxNorm(fix);if(a===f)return true;if(!x.sent)return false;const s=fxNorm(mxSwap(x,()=>fix));return a===s||a===fxNorm(mxFull(y))||(a.length>=s.length*.6&&a.includes(f)&&!a.includes(fxNorm(x.w)))});
   const q=x.src==="g"?x.q:x.it.q,ks=x.src==="g"?[x.ok]:(x.it.a||[]);
   return ks.some(k=>{const f=fxNorm(mxPlain(k)),s=fxNorm(mxPlain(q).replace(/_{2,}/,mxPlain(k)));return a===f||a===s||a===fxNorm(mxPlain(q).replace(/_{2,}/,mxPlain(k)).replace(/\s*\([^)]*\)/g,""))})}
 function mxDraw(){const M=S.mx,el=$("#mxq");if(!M||!el)return;const n=M.xs.length;
@@ -2148,8 +2184,11 @@ function mxDraw(){const M=S.mx,el=$("#mxq");if(!M||!el)return;const n=M.xs.lengt
   const x=M.xs[M.i],done=M.state==="ok"||M.state==="show",ord=x.src==="w"||(x.src==="g"&&/_{2,}/.test(x.q))||(x.src==="a"&&!x.it.o&&!(x.it.opts&&x.choose))?null:mxOpts(x),why=mxWhy(x),right=mxRight(x);
   const tag=`<span class="mxtag">${mxIco[x.src]} ${x.src==="g"?t("D'un joc de classe","From a class game"):x.src==="w"?t("Del teu writing","From your writing"):t("D'una activitat","From an activity")}${x.what?" · "+esc(x.what):""}</span>`;
   let ask;
-  if(x.src==="w")ask=x.sent?`<h4>${t("Escriu la frase de nou, sense l'error:","Write the sentence again without the mistake:")}</h4><p class="mxs">${esc(x.sent).replace(esc(x.w),`<u>${esc(x.w)}</u>`)}</p>`
-    :`<h4>${t("Escriu-ho bé:","Write it correctly:")}</h4><p class="mxs"><u>${esc(x.w)}</u></p>`;
+  if(x.src==="w"){const c=x.ctx||{},cx=c.pre||c.post;
+    ask=x.sent?`<h4>${cx?t("Escriu de nou la frase marcada, sense l'error:","Write the highlighted sentence again without the mistake:"):t("Escriu la frase de nou, sense l'error:","Write the sentence again without the mistake:")}</h4>`
+      +(cx?`<p class="mxs mxctx"><span class="mxo">${esc(c.pre||"")}</span> <mark>${mxHtml(x,"u")}</mark> <span class="mxo">${esc(c.post||"")}</span></p>`
+        :`<p class="mxs">${mxHtml(x,"u")}</p>`)
+    :`<h4>${t("Escriu-ho bé:","Write it correctly:")}</h4><p class="mxs"><u>${esc(x.w)}</u></p>`}
   else{const q=mxPlain(x.src==="g"?x.q:x.it.q);ask=`<h4>${ord?t("Tria la resposta correcta:","Choose the right answer:"):t("Escriu el que falta:","Write what's missing:")}</h4><p class="mxs">${esc(q).replace(/_{2,}/,done?`<span class="fxgap ok">${esc(right)}</span>`:`<span class="fxgap">____</span>`)}</p>`}
   const inp=ord?`<div class="fxopts">${ord.map((o,j)=>`<button type="button" class="fxopt${done&&fxNorm(o)===fxNorm(right)?" ok":""}${M.state==="no"&&M.pick===j?" no":""}" data-do="mxpick" data-j="${j}"${done?" disabled":""}>${esc(o)}</button>`).join("")}</div>`
     :`<form class="fxform" data-mx="1"><input id="mxin" autocomplete="off" spellcheck="false" ${done?"disabled":""} value="${esc(M.typed||"")}" aria-label="${t("La teva resposta","Your answer")}"><button class="sub" type="submit" ${done?"disabled":""}>✓ ${t("Comprova","Check")}</button></form>`;
