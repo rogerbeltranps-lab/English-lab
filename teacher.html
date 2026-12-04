@@ -2032,9 +2032,29 @@ function attLoad(gid,force){if(!force&&ATT.g===gid&&(ATT.list||ATT.busy))return;
 // is copied to attMe/{email} (el-attend.js attPub). Nothing else is read.
 function attSyncAll(){if(DEMO)return;let last=0;try{last=+localStorage.getItem("el_attsync")||0}catch(e){}if(Date.now()-last<2*3600e3)return;
   try{localStorage.setItem("el_attsync",String(Date.now()))}catch(e){}
-  F.getDocs(F.query(F.collection(db(),"attendance"),F.where("start",">=",Date.now()-15*864e5))).then(q=>q.docs.forEach(d=>{const r=Object.assign({id:d.id},d.data());
-    if(!(r.pub>=Math.max(r.at||0,r.ct||0)))attPub(attApi(),r.id,r).catch(e=>console.warn("attendance",e))}))
-    .catch(e=>{console.warn("attendance sync",e);try{localStorage.removeItem("el_attsync")}catch(x){}})}
+  const from=Date.now()-15*864e5,api=attApi(),fail=e=>{console.warn("attendance sync",e);try{localStorage.removeItem("el_attsync")}catch(x){}};
+  Promise.all([F.getDocs(F.query(F.collection(db(),"attendance"),F.where("start",">=",from))),
+    F.getDocs(F.query(F.collection(db(),"classPerf"),F.where("s",">=",from)))]).then(([q,cp])=>{
+    const recs=q.docs.map(d=>Object.assign({id:d.id},d.data()));
+    recs.forEach(r=>{if(!(r.pub>=Math.max(r.at||0,r.ct||0)))attPub(api,r.id,r).catch(e=>console.warn("attendance",e))});
+    // a class finished in class mode with no attendance saved (Roger, 4 Dec 2026, on an empty 🙋 My classes: "Nothing in here"; "We said
+    // the last two weeks"): before 4 Dec 2026 attendance was saved only by hand, and a class whose panel was never open has none either.
+    // Its 📈 class performance record (classPerf, written at ✔ Finished: rows = every student connected in that class) gives the same
+    // list the automatic attendance takes: connected = there, never connected = absent. Saved once (auto, from: "classPerf"), then copied;
+    // the register's cells still correct it. A group whose student list is not on this computer yet waits for the next sync.
+    const have=new Set(recs.map(r=>r.group+"_"+r.day)),by={},P=Object.values(S.P||{}),off=new Set(P.filter(s=>s.tester||s.away).map(s=>String(s.email||"").toLowerCase()));
+    // only a record written in the class (✔ Finished within 3 hours of its start: one finished days later counts everyone seen since)
+    cp.docs.forEach(d=>{const c=d.data(),w=c&&c.at&&c.at.toMillis?c.at.toMillis():0;if(!c||!c.group||!c.day||!c.s||have.has(c.group+"_"+c.day)||!w||w-c.s>3*3600e3)return;
+      const o=by[c.group+"_"+c.day]||(by[c.group+"_"+c.day]={g:c.group,d:c.day,s:c.s,here:new Set()});o.s=Math.min(o.s,c.s);
+      (c.rows||[]).forEach(r=>{if(r&&r.e)o.here.add(String(r.e).toLowerCase())})});
+    let wait=false;
+    Object.values(by).forEach(o=>{const ro=fsRoster(o.g).filter(r=>r.e&&!off.has(r.e.toLowerCase()));if(!ro.length){wait=true;return}
+      if(o.here.size<ro.length/3)return;   // under a third of the group connected: a try or a record that is not the class (4ESO A, 30 Nov: none)
+      const sl=window.elSlotNow&&elSlotNow(elTT(o.g),o.s+5*60e3),start=sl&&attYmd(sl.start)===o.d?sl.start:Math.floor(o.s/60e3)*60e3;
+      const absent={},names={};ro.forEach(r=>{names[r.e]=r.name;if(!o.here.has(r.e.toLowerCase()))absent[r.e]=r.name});
+      const id=attId(o.g,start),rec={group:o.g,day:o.d,start,absent,late:{},names,n:ro.length,at:Date.now(),auto:true,from:"classPerf"};
+      F.setDoc(F.doc(db(),"attendance",id),rec,{merge:true}).then(()=>attPub(api,id,rec)).catch(e=>console.warn("attendance",e))});
+    if(wait)try{localStorage.removeItem("el_attsync")}catch(x){}}).catch(fail)}
 const attSt=(r,e)=>(r.late||{})[e]?"late":(r.absent||{})[e]?"abs":"ok";
 function attPage(grp){attLoad(grp.id);
   const head=`<div class="bar"><button class="g" data-do="attre">🔄 Update</button> <span class="muted">Taken by itself 10 minutes into each class from who is connected (or with 🙋 Save attendance on the class panel). The % under a mark is the time that student was connected in the class. Tap a cell to change it: ✓ here → ✗ absent → ⏰ late.</span></div>`;
