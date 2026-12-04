@@ -92,6 +92,22 @@ tfoot tr.avg td{background:#f1f5f9;border-top:2px solid #94a3b8}
 .indrub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px}.ir{border:1.5px solid;border-radius:9px;padding:6px 8px;font-size:12.5px;line-height:1.35;color:#334155}.ir b{display:block;font-size:12px;margin-bottom:2px}.ir b small{font-weight:600;color:#64748b}.ir-na{border-color:#fca5a5;background:#fef2f2}.ir-na b{color:#991b1b}.ir-as{border-color:#86efac;background:#f0fdf4}.ir-as b{color:#166534}.ir-an{border-color:#93c5fd;background:#eff6ff}.ir-an b{color:#1e40af}.ir-ae{border-color:#c4b5fd;background:#f5f3ff}.ir-ae b{color:#5b21b6}@media (max-width:900px){.indrub{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 📊 Class results */
 .vtabs{display:flex;gap:6px;margin:0 0 12px}.vtabs button{border:1.5px solid #cbd5e1;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;color:#0f172a}.vtabs button.on{background:#0f766e;border-color:#0f766e;color:#fff}
+/* 👀 Monitor (Roger, 4 Dec 2026): one group on the whole screen for an iPad on the desk; no menu or bars (body.monfoc). Landscape: In · Left ·
+   Not in side by side; an iPad upright: Left and Not in on top, In under them across the width; a phone: one under the other. */
+body.monfoc{max-width:none!important}body.monfoc .tshell{grid-template-columns:minmax(0,1fr)!important}body.monfoc #tabs,body.monfoc #mtbar,body.monfoc #classnow,body.monfoc #loadbar,body.monfoc #fsctl,body.monfoc #fspeek,body.monfoc #el-cloud-bar,body.monfoc #tptabs,body.monfoc #tptop{display:none!important}body.monfoc{padding-bottom:0!important}
+.mon{padding:2px 2px 20px}.mbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.mgs{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}.mgs .chip{font-size:15px;padding:8px 14px}
+.mclock{font:700 17px system-ui,sans-serif;color:#475569}.mx{border:0;border-radius:999px;padding:9px 16px;background:#1e293b;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer}
+.mhead h1{margin:2px 0 0;font-size:1.6rem;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.mtot{font-size:1.1rem;color:#166534;font-weight:600}.mtot b{font-size:1.6rem}.mhead p{margin:2px 0 12px;color:#64748b}
+.mcols{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-areas:"in left nh";gap:12px;align-items:start}
+.mcol{background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:10px 12px;min-width:0}.mcol.in{grid-area:in;border-color:#86efac}.mcol.left{grid-area:left;border-color:#fca5a5;background:#fff7f7}.mcol.nh{grid-area:nh}
+.mcol h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:1.15rem;color:#0f172a}.mcol h2 b{font-size:1.7rem}.mcol.in h2 b{color:#166534}.mcol.left h2 b{color:#b91c1c}.mcol.nh h2 b{color:#64748b}
+.mcol ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.mcol.left ul,.mcol.nh ul{grid-template-columns:1fr}
+.mt{border-radius:10px;padding:7px 10px;line-height:1.25;min-width:0}.mt b{display:block;font-size:16px;overflow-wrap:anywhere}.mt small{display:block;font-size:12.5px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpct{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;color:#fff;font-size:12px;font-weight:800;vertical-align:2px}.attt .atpct{display:block;font-size:10.5px;font-weight:700;line-height:1}
+.mt.ok{background:#dcfce7;color:#14532d}.mt.ok.warn{background:#fef3c7;color:#78350f}.mt.ok.dim{opacity:.6}.mt.bad{background:#fee2e2;color:#7f1d1d}.mt.bad small{color:#991b1b;white-space:normal}.mt.no{background:#f1f5f9;color:#334155}
+.mempty{color:#64748b;margin:4px 2px}
+@media(orientation:portrait) and (min-width:641px){.mcols{grid-template-columns:1fr 1fr;grid-template-areas:"left nh" "in in"}}
+@media(max-width:640px){.mcols{grid-template-columns:1fr;grid-template-areas:"left" "nh" "in"}.mhead h1{font-size:1.3rem}}
 .vsum{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.vsum span{flex:1 1 200px}.vbig{font-size:1.8rem;color:#16a34a}.vchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.vcount{font-weight:600;color:#475569;font-size:.85rem;margin-left:6px}
 .vt{width:100%;border-collapse:collapse;font-size:14px}.vt th{text-align:left;font-size:12px;color:#64748b;font-weight:700;padding:6px 8px;border-bottom:1.5px solid #e2e8f0}.vt td{text-align:left;padding:7px 8px;}.vt td.nw{white-space:nowrap}.vt td{border-bottom:1px solid #f1f5f9;vertical-align:top}
 .vt .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#0f172a;cursor:pointer;text-align:left}.vt .lnk:hover{color:#0f766e;text-decoration:underline}.vt a{color:#0369a1;text-decoration:none}.vt a:hover{text-decoration:underline}
@@ -173,7 +189,7 @@ tfoot tr.avg td{background:#f1f5f9;border-top:2px solid #94a3b8}
 .hwkn{display:inline-flex;gap:4px}.hwkall{margin-left:auto;font-size:13px}.hwkg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
 .hwd{border:1px solid #e2e8f0;border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:6px;min-width:0;background:#fff}.hwd.today{border:2px solid #2563eb}.hwd.past{background:#f8fafc}
 .hwd h4{margin:0;font-size:13px;color:#334155}.hwc,.hwc *{text-decoration:none!important}.hwc{display:flex;flex-direction:column;gap:2px;border-left:4px solid #2563eb;background:#eff6ff;border-radius:8px;padding:5px 7px;font-size:12px;line-height:1.35;color:#0f172a;text-decoration:none}
-.hwc.c2eso{border-left-color:#16a34a;background:#ecfdf3}.hwc:hover{filter:brightness(.97)}.hwc>b{font-size:12.5px}.hwl{display:flex;gap:4px}.hwl i{font-style:normal;flex:none;width:17px;text-align:center}.hwl.say span{font-style:italic}
+.hwc.c2eso{border-left-color:#16a34a;background:#ecfdf3}.hwc.hwo{border-left-color:#94a3b8;background:#f1f5f9;color:#334155}.hwc.hwo>b{font-weight:600;font-size:12px}.hwow{color:#64748b;font-size:11.5px}.hwc:hover{filter:brightness(.97)}.hwc>b{font-size:12.5px}.hwl{display:flex;gap:4px}.hwl i{font-style:normal;flex:none;width:17px;text-align:center}.hwl.say span{font-style:italic}
 .hwl.ex{color:#991b1b;font-weight:700}.hwl.nog span{color:#9a3412;background:#ffedd5;border-radius:6px;padding:0 4px;font-weight:700}.hwok{color:#15803d;font-weight:800}.hwrep{font-style:normal;color:#9a3412;background:#ffedd5;border-radius:6px;padding:0 4px;font-size:11px;white-space:nowrap}
 .hwks{display:none}.hwx{background:#fee2e2;border-left:4px solid #dc2626;border-radius:8px;padding:4px 7px;font-size:12px;font-weight:700;color:#991b1b}.hwkk{margin:6px 0 0;font-size:12px}
 .brf .bls{display:inline-flex;gap:4px;flex:none;align-self:center}.brf .bls .chip{font-size:12px;padding:3px 9px}
@@ -344,7 +360,7 @@ details.how{margin:4px 0 10px}details.how>summary{color:#3157d5;font-weight:700;
 @media (max-width:980px){.tshell{grid-template-columns:1fr;gap:6px}.tside{position:sticky;top:0;z-index:20;flex-direction:row;overflow-x:auto;max-height:none;padding:8px 0;background:rgba(248,250,252,.96);backdrop-filter:blur(10px);border-bottom:1px solid #e5e7eb}
   .tside .brand,.tside .sep,.tside .lab{display:none}.tside .nv{white-space:nowrap;background:#fff;border:1px solid #e2e8f0}.tside .nv.ann{margin:0}.hgrid{grid-template-columns:1fr}.cont .ct{font-size:23px}}
 @media(max-width:640px){body:has(#fsctl .fsrow) .tshell{padding-top:40px}}
-.tt .tttab{border-collapse:collapse;width:100%;margin:8px 0}.tt .tttab th,.tt .tttab td{text-align:left;padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:top}.tt .ttslot{display:inline-flex;gap:4px;align-items:center;margin:0 10px 6px 0;padding:4px 6px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}.tt select,.tt input{font:inherit;padding:3px 4px}.tt button.ttx{background:none;border:0;color:#b91c1c;cursor:pointer;padding:2px 4px}.tt button.ttadd{background:#eef2ff;color:#3730a3;border:1px dashed #a5b4fc;border-radius:10px;padding:5px 10px;cursor:pointer;font-weight:700}.tt .ttlen input{width:70px}.tt .ttmsg{font-weight:700;color:#166534}.tt button[disabled]{opacity:.5;cursor:default}
+.tt .tttab{border-collapse:collapse;width:100%;margin:8px 0}.tt .tttab th,.tt .tttab td{text-align:left;padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:top}.tt .ttslot{display:inline-flex;gap:4px;align-items:center;margin:0 10px 6px 0;padding:4px 6px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}.tt select,.tt input{font:inherit;padding:3px 4px}.tt button.ttx{background:none;border:0;color:#b91c1c;cursor:pointer;padding:2px 4px}.tt button.ttadd{background:#eef2ff;color:#3730a3;border:1px dashed #a5b4fc;border-radius:10px;padding:5px 10px;cursor:pointer;font-weight:700}.tt .ttlen input{width:70px}.tt .ttmsg{font-weight:700;color:#166534}.tt .ttoth{display:flex;flex-direction:column;align-items:flex-start}.tt .ttoth .ttslot{flex-wrap:wrap}.tt button[disabled]{opacity:.5;cursor:default}
 .agbars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;margin:0 0 14px}.agpw{display:flex;align-items:center;gap:12px;margin-top:6px}.agpc{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center}.agpc span{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;color:#334155}.agpl2{display:flex;flex-direction:column;gap:3px;font-size:13px;white-space:nowrap}.agpl2>span{display:flex;align-items:center;gap:5px}.agpl2 i{width:10px;height:10px;border-radius:3px;display:inline-block}.agpl2 .agiw{cursor:default;margin:0}.agiw.hw{cursor:default;opacity:.7;border-style:dashed}.agiw.fix{cursor:default}.agbar{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:10px 14px;min-width:0}
 .agbt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.agbt small{color:#64748b}
 .agbs{display:flex;height:26px;border-radius:999px;overflow:hidden;background:#f1f5f9}.agbs span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
@@ -432,7 +448,7 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261201cs"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261204v"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -480,7 +496,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 import {replyText,replyColor,replyMsgs,otherLabel,MSG_MAX} from "./shared/js/el-reply.js";
 import {ANN_MAX,annMs,annLast,annHtml,annText,annTranslate,annCardHtml,annCardStyle,lateHold} from "./shared/js/el-announce.js";
 import {writing} from "./shared/js/el-corrections.js";
-import {attClass,attWatch,attView,attClick,attLate,attId,ymd as attYmd,hm as attHm} from "./shared/js/el-attend.js";
+import {attClass,attWatch,attView,attClick,attLate,attId,attPub,ymd as attYmd,hm as attHm} from "./shared/js/el-attend.js";
 // Demo mode: a page that defines window.EL_DEMO_DATA before this script gets sample data and no Firebase.
 const DEMO=window.EL_DEMO_DATA;let F=null,db=null;
 if(!DEMO){await import("./shared/js/el-cloud.js");F=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");db=()=>ELCloud.db;
@@ -517,7 +533,7 @@ const LV_NAME=Object.fromEntries(EL_LEVELS.map(l=>[l.id,l.name])),
   lvCourse=()=>{try{return ((EL_LS.find(x=>x.id===S.ls)||{}).course)||((EL_GROUPS.find(g=>g.id===S.g)||{}).course)||null}catch(e){return null}},
   LV=new Proxy(LV_NAME,{get:(t,k)=>{const n=t[k];if(n===undefined)return n;const c=lvCourse(),x=c&&window.elCefr?elCefr(c,k):"";return x?n+" "+x:n}}),
   resKey=a=>a.replace("/","__");
-const S={gsub:{},g:GR[0].id,route:"all",tutor:"all",ls:null,folded:new Set(),unf:new Set(),open:new Set(["lpopen"]),D:null,P:{},zero:true,term:elTerm(),wk:null,tips:(()=>{try{return localStorage.getItem("el_t_tips")!=="off"}catch(e){return true}})()};   // P: people on screen (see people()); zero: missing work counts 0 in the LS grade; term: of the team points
+const S={mon:{auto:true,g:null},gsub:{},g:GR[0].id,route:"all",tutor:"all",ls:null,folded:new Set(),unf:new Set(),open:new Set(["lpopen"]),D:null,P:{},zero:true,term:elTerm(),wk:null,tips:(()=>{try{return localStorage.getItem("el_t_tips")!=="off"}catch(e){return true}})()};   // P: people on screen (see people()); zero: missing work counts 0 in the LS grade; term: of the team points
 // Back to where you were (Roger, 30 Oct 2026: "si vaig al dashboard, vull anar al curs del dashboard d'on vinc"): the last tab is remembered (el_t_last),
 // and a link from a course, LS or game page (?course=, ?ls=, ?g=; el-cloud.js and lab/game/host.js) opens a group of that course, the one used last.
 // The LS comes from ?ls= or from the last visit (within 3 hours); otherwise the group's current LS by the time plan, as before.
@@ -533,13 +549,14 @@ const TAB_BACK=(()=>{try{const v=sessionStorage.getItem("el_t_tab");sessionStora
   // the teacher's menu on the other pages (elTeacherMenu, el-catalog.js) opens a place of the dashboard: ?g= a group or a menu item
   // (plan = 🏠 Home, corr, lss…), ?p= a Home place (week, msgs, tt), ?do= annnew (📣 Announcement) or mtdlg (🛠 Maintenance), ?more=1
   // (the phone's More sheet)
-  const TABS=["plan","corr","flg","rlab","inc","qa","cres","online","mat","pres","how","ref","lss","none","tn"];
+  const TABS=["plan","corr","flg","rlab","inc","qa","cres","online","mon","mat","pres","how","ref","lss","none","tn"];
   if(gOf(q.get("g")))S.g=q.get("g");
   else if(TABS.includes(q.get("g"))){S.g=q.get("g");if(S.g==="plan"&&["week","msgs","tt"].includes(q.get("p")))CLS.place=q.get("p")}
   else if(q.has("do")||q.has("more"))S.g=TAB_BACK&&(gOf(LAST.g)||TABS.includes(LAST.g))?LAST.g:"plan";
   else if(c&&GR.some(g=>g.course===c))S.g=gOf(cs[c])&&gOf(cs[c]).course===c?cs[c]:GR.find(g=>g.course===c).id;
   else if(TAB_BACK&&(gOf(LAST.g)||TABS.includes(LAST.g)))S.g=LAST.g;
   else S.g="plan";   // a new visit (sign-in, new tab) opens on 🏠 Home; a reload in the same tab goes back where you were (Roger, 8 Nov 2026)
+  if(q.get("g")==="mon"&&gOf(q.get("mg")))S.mon={g:q.get("mg"),auto:false};   // 👀 Monitor of one group (a bookmark on the iPad)
   if(ls){S.ls=ls.id;S.lsHand=true}else if(LAST.t&&Date.now()-LAST.t<3*3600e3){S.year=!!LAST.year;if(LAST.ls&&LAST.hand){S.ls=LAST.ls;S.lsHand=true}}   // render() swaps an LS of another course for the group's current one; an LS only kept if Roger picked it (S.lsHand), else the group's current one
   CLS.link=["course","ls","g","p","do","more"].some(k=>q.has(k));
   CLS.todo=["annnew","mtdlg","finish"].includes(q.get("do"))?q.get("do"):q.has("more")?"more":null;   // done once the dashboard is drawn (firstDraw)
@@ -1564,7 +1581,8 @@ const FSW={g:null,stop:null,stopL:null,stopH:null,fs:null,x:undefined,list:[],he
 // in force now: the ⛶ switch (FSW.fs), written by 🎓 Class mode (elFsEff in el-catalog.js; never by the timetable alone, Roger 24 Nov 2026)
 const fsEff=gid=>elFsEff(FSW.g===gid?FSW.fs:null,elTT(gid));
 const fsW=()=>elClassWatch(Object.assign({},FSW.x,{fs:fsEff(FSW.g)}),FSW.list,FSW.here);
-function fsWatch(gid){if(DEMO||gid===FSW.g)return;[FSW.stop,FSW.stopL,FSW.stopH].forEach(f=>f&&f());FSW.stop=FSW.stopL=FSW.stopH=null;FSW.g=gid;FSW.fs=null;FSW.x=undefined;FSW.list=[];FSW.here=[];if(!gid)return fsDraw();
+function fsWatch(gid){if(DEMO&&DEMO.live&&DEMO.live.g===gid&&FSW.g!==gid){const L=DEMO.live;Object.assign(FSW,{g:gid,x:L.x,fs:(L.x||{}).fs||null,list:L.list||[],here:L.here||[]})}   // a class going on in demo data (previews and checks)
+  if(DEMO||gid===FSW.g)return;[FSW.stop,FSW.stopL,FSW.stopH].forEach(f=>f&&f());FSW.stop=FSW.stopL=FSW.stopH=null;FSW.g=gid;FSW.fs=null;FSW.x=undefined;FSW.list=[];FSW.here=[];if(!gid)return fsDraw();
   FSW.stop=F.onSnapshot(F.doc(db(),"live",gid),s=>{const was=cmOf(gid);FSW.x=s.exists()?s.data():null;FSW.fs=(FSW.x&&FSW.x.fs)||null;ttHeal(gid,FSW.x||{});fsListen();fsDraw();if(!!was!==!!cmOf(gid))render()},e=>console.warn("live",e))}
 function fsListen(){const gid=FSW.g,on=!DEMO&&!!gid&&fsW().active;
   if(on&&!FSW.stopL){FSW.stopL=F.onSnapshot(F.collection(db(),"live",gid,"fsLeft"),c=>{FSW.list=c.docs.map(d=>Object.assign({e:d.id},d.data()));fsDraw()},e=>console.warn("fsLeft",e));
@@ -1574,7 +1592,7 @@ const fsHm=t=>{const d=t&&t.toDate?t.toDate():typeof t==="number"?new Date(t):nu
 // fixed at the top right on every tab and while scrolling (Roger, 5 Nov 2026: "this message should be fixed everywhere I go and always visible
 // (even if they are back to fullscreen) and even if I scroll down"): the group tab open, or else the last group shown (or the group in class);
 // everyone who left during this full screen stays listed, also once they are back in full screen.
-const fsGroup=()=>GR.some(x=>x.id===S.g)?S.g:FSW.g||((window.ELWeek&&ELWeek.classAt())||{}).gid||null;
+const fsGroup=()=>S.g==="mon"?monG():GR.some(x=>x.id===S.g)?S.g:FSW.g||((window.ELWeek&&ELWeek.classAt())||{}).gid||null;
 // 👁 Student view (Roger, 6 Nov 2026: "I want to have a button to see the web as student on the top bar"): next to 🔓 Release all,
 // it opens a list of a group's students (the group in class or open, other groups one tap away); a name opens that student's board
 // in a new tab in the read-only student view (today.html?student=…, el-cloud.js el_as): every page then shows the site as they see it.
@@ -1633,12 +1651,12 @@ function fsDraw(){const n=document.getElementById("fsctl");if(!n)return;const g=
   const box=(w.active||!!cmOf(g.id))&&!FSWL.hide;n.className=box?"on":"";fsPad(n);
   // 🙋 attendance of this class (el-attend.js): who has no beat is "not here" until it is saved, then "absent"; out = only who left
   const aS=w.active&&!DEMO?attClass(g.id,elTT(g.id),ef,w):0;FSW.att={g:g.id,start:aS,w};const aR=aS?attWatch(attApi(),g.id,aS,fsDraw):undefined;
-  if(aS)attLate(attApi(),g.id,aS,w);const av=aS?attView(w,aR,false):undefined;
+  const cp=w.active?elConnSample(g.id,w):null;FSW.conn={g:g.id,pct:cp||{}};if(aS)attLate(attApi(),g.id,aS,w,fsRoster(g.id),cp);const av=aS?attView(w,aR,false):undefined;
   // one short line of counts, the names only when a count is tapped (Roger, 10 Nov 2026: "this was too big and I couldn't see the screen";
   // elWhoLine in el-catalog.js): nothing pops up by itself any more, so leaving and coming back no longer puts a name on the screen
   const wl=w.active?elWhoLine(w,{open:FSWL.open,av,why:fsWhy,hm:fsHm}):null;
   n.innerHTML=`<div class="fsrow">${svBtn()}${cmBtn(g)}<!-- no full screen button (Roger, 7 Nov 2026): on only while class mode is on (Roger, 24 Nov 2026) -->${w.active?`<button type="button" class="fsbtn fsmin" data-do="fshide" title="${FSWL.hide?"Show who is in, who left and who is not here":"Hide this message (the buttons stay)"}">${FSWL.hide?`👥 ${w.inn.length}/${w.n}`:"✕ Hide"}</button>`:""}</div>${svPop()}${FSWL.hide?"":cmInfo(g)}`
-    +(w.active&&!FSWL.hide?`<div class="fsinfo">${w.game?`🎮 Class game: ${esc(w.title)}${on?" · ":""}`:""}${on?`⛶ Full screen until ${fsHm(ef.until)}${cls&&ef.until===elClassEnd(g.id,ef.at)?" (end of the class)":""}`:""}</div>${wl.line}${wl.list}`:"");svKeep(n)}
+    +(w.active&&!FSWL.hide?`<div class="fsinfo">${w.game?`🎮 Class game: ${esc(w.title)}${on?" · ":""}`:""}${on?`⛶ Full screen until ${fsHm(ef.until)}${cls&&ef.until===elClassEnd(g.id,ef.at)?" (end of the class)":""}`:""}</div>${wl.line}${wl.list}`:"");svKeep(n);monDraw()}
 const attApi=()=>({db:db(),doc:F.doc,setDoc:F.setDoc,onSnapshot:F.onSnapshot,deleteField:F.deleteField});
 document.addEventListener("click",e=>{const c=e.target.closest("#fsctl [data-wl]");if(c){e.preventDefault();FSWL.open=FSWL.open===c.dataset.wl?null:c.dataset.wl;fsDraw();return}
   const b=e.target.closest("#fsctl [data-att]");if(!b||!FSW.att)return;e.preventDefault();const a=FSW.att;
@@ -1668,7 +1686,7 @@ function render(){
   const inTop={};document.querySelectorAll("#main .tp2s .agl+.agr").forEach(n=>{inTop["r|"+aglKey(n.previousElementSibling)]=[n.scrollTop,0]});
   {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w)inTop.w=[w.scrollTop,w.scrollLeft]}
   try{autoTicks();render0()}catch(e){renderFail(e)}document.querySelectorAll("#main aside.agl").forEach(n=>{const v=aglTop[aglKey(n)];if(v)n.scrollTop=v;const r=n.nextElementSibling,q=inTop["r|"+aglKey(n)];if(q&&r&&r.classList.contains("agr"))r.scrollTop=q[0]});
-  {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));[tp2Foc,navSync,keepLast,annDue,ptSync,progSync,bestSync,doneLater,()=>setTimeout(wxAuto,2500),loadBar,()=>setTimeout(()=>autoDay().then(autoGroup),1500),gtCenter,()=>fsWatch(fsGroup()),fsDraw,
+  {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));[tp2Foc,navSync,keepLast,annDue,ptSync,progSync,bestSync,doneLater,()=>setTimeout(wxAuto,2500),loadBar,()=>setTimeout(()=>autoDay().then(autoGroup),1500),gtCenter,()=>fsWatch(fsGroup()),fsDraw,monFoc,
     ()=>{if(CLS.ready)classCheck()},()=>{if(CLS.ready&&liveOn()&&LIVE.gid!==S.g)setTimeout(()=>liveTick(),0)},phoneBar].forEach(f=>{try{f()}catch(e){console.error("after render",e);(window.EL_ERRS||[]).push((f.name||"after render")+": "+(e&&e.message||e))}});   // 🛟 one that fails never stops the rest (the phone's tab bar last)
 
   if(VIEW.hold){if(Date.now()<VIEW.hold.until)viewPin(VIEW.hold.a);else VIEW.hold=null}}
@@ -1742,7 +1760,7 @@ function tphMore(){const m=document.getElementById("tpmore");if(!m)return;m.hidd
     +`<h2>To check</h2><div class="tpl">${(n=>r('data-tph="msgs"',"📥","Inbox"+(n?` <b class="tpn">${n>99?"99+":n}</b>`:""),"messages, ⚠️ problem reports (the 🔔), ideas, comments, level requests"))(S.D?msgsN():0)}${(n=>r('data-do="tab" data-g="flg"',"🚩","Possible problems",n?n+" possible cop"+(n===1?"y":"ies")+" waiting for you":"redo, possible copies, odd checkpoints and exams"))(flgN())}</div>`
     +`<h2>Teaching</h2><div class="tpl">${r('data-tph="week"',"📅","Time plan · all groups","every group's week and exam day")}${r('data-do="tab" data-g="lss"',"🧭","Learning situations","every LS by course: learning paths, groups, materials")}${r('data-do="tab" data-g="qa"',"🔎","Questions","answered well or badly the first time")}${r('data-do="tab" data-g="cres"',"📊","Class results","grammar and reading together, lesson by lesson")}${r('data-do="tab" data-g="rlab"',"📄","Report lab","every group's term reports at once")}${r('data-do="tab" data-g="inc"',"🤝","Inclusion","PSI, newcomers and other needs: what the site does for each student")}</div>`
     +`<h2>Resources</h2><div class="tpl">${r('data-do="tab" data-g="mat"',"📚","Materials","class games, worksheets, study PDFs")}${r('data-do="tab" data-g="pres"',"📽","Presentations","grammar, Expressions and reading together, without class mode")}<a href="lab/practice.html#deck"><i aria-hidden="true">🧠</i><span>Flashcards<small>every LS at every level, with your own statistics</small></span></a>${r('data-do="tab" data-g="ref"',"📖","Reference","competences, criteria, grammar and lexicon")}</div>`
-    +`<h2>Tools</h2><div class="tpl">${r('data-tph="tt"',"🗓","Timetable","your classes with each group, days off")}${r('data-do="tab" data-g="online"',"🟢","Online","who is on the site now, visit history")}${r('data-do="tab" data-g="how"',"🎬","How it works","guides for teachers and students")}${r('data-do="mtdlg"',"🛠","Maintenance",mtOn()?"ON: students see the maintenance message":"off")}${none?r('data-do="tab" data-g="none"',"❔",listed()?"Not on the list":"No group",""):""}</div>`
+    +`<h2>Tools</h2><div class="tpl">${r('data-tph="tt"',"🗓","Timetable","your classes with each group, other hours, days off")}${r('data-do="tab" data-g="online"',"🟢","Online","who is on the site now, visit history")}${r('data-do="tab" data-g="mon"',"👀","Who is in class","one group on the whole screen: who is in, who left")}${r('data-do="tab" data-g="how"',"🎬","How it works","guides for teachers and students")}${r('data-do="mtdlg"',"🛠","Maintenance",mtOn()?"ON: students see the maintenance message":"off")}${none?r('data-do="tab" data-g="none"',"❔",listed()?"Not on the list":"No group",""):""}</div>`
     +((window.TN_LS||[]).length&&!DEMO?`<h2>Mine</h2><div class="tpl">${r('data-do="tab" data-g="tn"',"✦","Towards Nativeness","your own course: progress, Roig's corrections, your mistakes")}</div>`:"")
     // the box that floated above the tab bar (name, ⚠️ Problem, 🔔, Sign out) lives here now (Roger, 29 Nov 2026: "it should be part of the more option")
     +`<h2>${esc(window.EL_WHO_NAME||"Account")}</h2><div class="tpl">${r('data-tph="prob"',"⚠️","Report a problem","something on this page doesn't work: Beltran looks at it straight away")}${r('data-tph="out"',"🚪","Sign out","")}</div>`
@@ -1926,14 +1944,16 @@ function ttSave(T){const st=elTTStore(T),ps=[F.setDoc(F.doc(db(),"settings","tim
 function ttHeal(gid,x){if(DEMO||(S.D&&S.D.copy)||!x||!window.EL_TIMETABLE)return;const st=elTTStore(EL_TIMETABLE),want={slots:st.groups[gid]||[],off:st.off,len:st.len};
   if(JSON.stringify(x.tt||null)!==JSON.stringify(want))F.setDoc(F.doc(db(),"live",gid),{tt:want},{merge:true}).catch(e=>console.warn("timetable",e))}
 const TTE={d:null,msg:""};   // the draft being edited
-const ttDraft=()=>TTE.d||(TTE.d={groups:Object.fromEntries(GR.map(g=>[g.id,((EL_TIMETABLE.groups||{})[g.id]||[]).slice()])),off:elOffList(EL_TIMETABLE.off).map(o=>o.slice()),len:+EL_TIMETABLE.len||60});
+const ttDraft=()=>TTE.d||(TTE.d={groups:Object.fromEntries(GR.map(g=>[g.id,((EL_TIMETABLE.groups||{})[g.id]||[]).slice()])),off:elOffList(EL_TIMETABLE.off).map(o=>o.slice()),len:+EL_TIMETABLE.len||60,other:(EL_TIMETABLE.other||[]).map(o=>Object.assign({},o))});
 const ttSort=a=>a.sort((x,y)=>{const f=v=>{const m=String(v).match(/^(\w{3}) (\d{1,2}):(\d\d)$/);return m?TT_DAYS.indexOf(m[1])*1440+ +m[2]*60+ +m[3]:1e9};return f(x)-f(y)});
 function ttPage(){const d=ttDraft(),dirty=JSON.stringify(elTTStore(d))!==JSON.stringify(elTTStore(EL_TIMETABLE));
   const slot=(gid,i,v)=>{const m=String(v).match(/^(\w{3}) (\d{1,2}):(\d\d)$/)||[],day=m[1]||"Mon",tm=m[2]?String(m[2]).padStart(2,"0")+":"+m[3]:"08:30";
     return `<span class="ttslot"><select data-tt="day" data-gid="${gid}" data-i="${i}">${TT_DAYS.map(x=>`<option ${x===day?"selected":""}>${x}</option>`).join("")}</select><input type="time" data-tt="time" data-gid="${gid}" data-i="${i}" value="${tm}" step="300"><button type="button" class="ttx" data-do="ttdel" data-gid="${gid}" data-i="${i}" title="Remove this class">✕</button></span>`};
-  return placeHead("Home","tt")+`<div class="box tt"><p class="muted">Your classes with each group. During each class its students' pages go <b>full screen by themselves</b> and leave it when the class ends; class mode ends then too. The dashboard opens on the group you have now.</p>`
+  return placeHead("Home","tt")+`<div class="box tt"><p class="muted">Your classes with each group. The dashboard opens on the group you have now, and class mode ends when the class ends. Students' pages go full screen only when you start 🎓 Class mode.</p>`
     +`<table class="tttab"><tr><th>Group</th><th>Classes (day and start time)</th></tr>${GR.map(g=>`<tr><td><b>${esc(g.name)}</b></td><td>${(d.groups[g.id]||[]).map((v,i)=>slot(g.id,i,v)).join("")}<button type="button" class="ttadd" data-do="ttadd" data-gid="${g.id}">＋ Add a class</button></td></tr>`).join("")}</table>`
     +`<p class="ttlen"><label>A class lasts <input type="number" min="20" max="180" step="5" data-tt="len" value="${d.len}"> minutes</label></p>`
+    +`<h3>🕐 Other hours</h3><p class="muted">The rest of your timetable (guard duties, tutoring, meetings, other classes…). They show in grey on Home › 📅 This week. Only you see them.</p><div class="ttoth">${(d.other||[]).map((o,i)=>{const hm=v=>{const m=String(v||"").match(/^(\d{1,2}):(\d\d)$/);return m?m[1].padStart(2,"0")+":"+m[2]:""};
+      return `<span class="ttslot"><select data-tt="oday" data-i="${i}">${TT_DAYS.map(x=>`<option ${x===o.d?"selected":""}>${x}</option>`).join("")}</select><input type="time" data-tt="ofrom" data-i="${i}" value="${hm(o.from)}" step="300" title="From"> to <input type="time" data-tt="oto" data-i="${i}" value="${hm(o.to)}" step="300" title="To"><input type="text" data-tt="owhat" data-i="${i}" value="${esc(o.what||"")}" placeholder="What (e.g. Guàrdia)" size="18"><input type="text" data-tt="owhere" data-i="${i}" value="${esc(o.where||"")}" placeholder="Where or with whom" size="18"><button type="button" class="ttx" data-do="ttodel" data-i="${i}" title="Remove this hour">✕</button></span>`}).join("")}<button type="button" class="ttadd" data-do="ttoadd">＋ Add an hour</button></div>`
     +`<h3>Days without classes</h3><p class="muted">Holidays and days off: no class, no full screen.</p><div class="ttoff">${d.off.map(([a,b],i)=>`<span class="ttslot"><input type="date" data-tt="from" data-i="${i}" value="${a}"> to <input type="date" data-tt="to" data-i="${i}" value="${b}"><button type="button" class="ttx" data-do="ttoffdel" data-i="${i}" title="Remove">✕</button></span>`).join("")}<button type="button" class="ttadd" data-do="ttoffadd">＋ Add days off</button></div>`
     +`<div class="bar"><button data-do="ttsave" ${dirty?"":"disabled"}>💾 Save the timetable</button>${dirty?` <button class="g" data-do="ttundo">Undo changes</button>`:""}${TTE.msg?` <span class="ttmsg">${TTE.msg}</span>`:""}</div></div>`}
 S.place="home";
@@ -2002,18 +2022,29 @@ addEventListener("popstate",e=>{const h=e.state&&e.state.el;if(!h||!S.D)return;c
 const ATT={g:null,list:null,busy:false,err:""};
 function attLoad(gid,force){if(!force&&ATT.g===gid&&(ATT.list||ATT.busy))return;ATT.g=gid;ATT.list=null;ATT.err="";
   if(DEMO){ATT.list=[];return}ATT.busy=true;
-  F.getDocs(F.query(F.collection(db(),"attendance"),F.where("group","==",gid))).then(q=>{if(ATT.g===gid)ATT.list=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>a.start-b.start)},
+  F.getDocs(F.query(F.collection(db(),"attendance"),F.where("group","==",gid))).then(q=>{if(ATT.g===gid)ATT.list=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>a.start-b.start);
+      // 🙋 My classes: each student's copy (attMe, el-attend.js attPub) of the classes of the last 15 days changed since it was last copied
+      const from=Date.now()-15*864e5;(ATT.list||[]).filter(r=>r.start>=from&&!(r.pub>=Math.max(r.at||0,r.ct||0))).forEach(r=>attPub(attApi(),r.id,r).then(()=>{r.pub=Date.now()}).catch(e=>console.warn("attendance",e)))},
     e=>{console.warn("attendance",e);if(ATT.g===gid){ATT.err=e.code||e.message||String(e);ATT.list=[]}}).then(()=>{ATT.busy=false;if(["att","roster","one"].includes(S.place)&&S.g===gid)render()})}
+// 🙋 My classes for every group without opening the register (Roger, 4 Dec 2026: "No veig l'agenda amb la mascota": the students' copies
+// were written only when the 🙋 Attendance register of their group was opened). When the dashboard opens, at most every 2 hours on this
+// computer: the classes of the last 15 days of every group (one query, ~6 classes a group) and each one not copied since its last change
+// is copied to attMe/{email} (el-attend.js attPub). Nothing else is read.
+function attSyncAll(){if(DEMO)return;let last=0;try{last=+localStorage.getItem("el_attsync")||0}catch(e){}if(Date.now()-last<2*3600e3)return;
+  try{localStorage.setItem("el_attsync",String(Date.now()))}catch(e){}
+  F.getDocs(F.query(F.collection(db(),"attendance"),F.where("start",">=",Date.now()-15*864e5))).then(q=>q.docs.forEach(d=>{const r=Object.assign({id:d.id},d.data());
+    if(!(r.pub>=Math.max(r.at||0,r.ct||0)))attPub(attApi(),r.id,r).catch(e=>console.warn("attendance",e))}))
+    .catch(e=>{console.warn("attendance sync",e);try{localStorage.removeItem("el_attsync")}catch(x){}})}
 const attSt=(r,e)=>(r.late||{})[e]?"late":(r.absent||{})[e]?"abs":"ok";
 function attPage(grp){attLoad(grp.id);
-  const head=`<div class="bar"><button class="g" data-do="attre">🔄 Update</button> <span class="muted">Saved from the class panel at the start of each class (🙋 Save attendance). Tap a cell to change it: ✓ here → ✗ absent → ⏰ late.</span></div>`;
+  const head=`<div class="bar"><button class="g" data-do="attre">🔄 Update</button> <span class="muted">Taken by itself 10 minutes into each class from who is connected (or with 🙋 Save attendance on the class panel). The % under a mark is the time that student was connected in the class. Tap a cell to change it: ✓ here → ✗ absent → ⏰ late.</span></div>`;
   if(!ATT.list)return head+`<div class="box"><p class="muted">Loading the register…</p></div>`;
   const L=ATT.list,who=new Map(fsRoster(grp.id).map(r=>[r.e,r.name]));
   L.forEach(r=>{Object.entries(r.absent||{}).forEach(([e,n])=>{if(!who.has(e))who.set(e,n)});Object.keys(r.late||{}).forEach(e=>{if(!who.has(e))who.set(e,(r.names||{})[e]||e.split("@")[0])})});
   const rows=[...who].sort((a,b)=>a[1].localeCompare(b[1]));
-  if(!L.length)return head+`<div class="box"><p>${ATT.err?"⚠️ Could not read the register: "+esc(ATT.err):"No attendance saved for "+esc(grp.name)+" yet."}</p><p class="muted">During a class, the panel at the top right lists who is not here with <b>🙋 Save attendance</b>. Students who connect later are marked late by themselves.</p></div>`;
+  if(!L.length)return head+`<div class="box"><p>${ATT.err?"⚠️ Could not read the register: "+esc(ATT.err):"No attendance saved for "+esc(grp.name)+" yet."}</p><p class="muted">In class mode, attendance is taken by itself 10 minutes into the class from who is connected (or with <b>🙋 Save attendance</b> on the panel at the top right). Students who connect later are marked late by themselves.</p></div>`;
   const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],th=r=>{const d=new Date(r.start);return `<th title="${esc(r.day)} ${attHm(r.start)}">${DN[d.getDay()]}<br>${d.getDate()}/${d.getMonth()+1}<br><small>${attHm(r.start)}</small></th>`};
-  const cell=(r,e)=>{const s=attSt(r,e),t=s==="late"?"⏰ "+attHm(r.late[e]):s==="abs"?"✗":"✓";return `<td class="at-${s}"><button type="button" data-do="attcell" data-id="${esc(r.id)}" data-e="${esc(e)}" title="${s==="ok"?"Here":s==="abs"?"Absent":"Late"}: tap to change">${t}</button></td>`};
+  const cell=(r,e)=>{const s=attSt(r,e),t=s==="late"?"⏰ "+attHm(r.late[e]):s==="abs"?"✗":"✓",c=s!=="abs"&&r.conn&&r.conn[e]!=null?r.conn[e]:null;return `<td class="at-${s}"><button type="button" data-do="attcell" data-id="${esc(r.id)}" data-e="${esc(e)}" title="${s==="ok"?"Here":s==="abs"?"Absent":"Late"}${c!=null?` · connected ${c} % of the class`:""}: tap to change">${t}${c!=null?`<small class="atpct" style="color:${elPctCol(c)}">${c} %</small>`:""}</button></td>`};
   const tot=e=>{const a=L.filter(r=>attSt(r,e)==="abs").length,l=L.filter(r=>attSt(r,e)==="late").length;return `<td class="att-tot">${a?`<b class="at-a">✗ ${a}</b>`:""}${a&&l?" · ":""}${l?`<b class="at-l">⏰ ${l}</b>`:""}${a||l?"":`<span class="muted">—</span>`}</td>`};
   return head+`<div class="box"><div class="wrap attw"><table class="attt"><tr><th class="stu">Student</th><th>Total</th>${L.map(th).join("")}</tr>`
     +rows.map(([e,n])=>`<tr><td class="stu">${esc(n)}</td>${tot(e)}${L.map(r=>cell(r,e)).join("")}</tr>`).join("")
@@ -2022,7 +2053,7 @@ function attCell(id,e){const r=(ATT.list||[]).find(x=>x.id===id);if(!r)return;co
   const nm=fsRoster(r.group).find(x=>x.e===e),name=(nm&&nm.name)||(r.names||{})[e]||(r.absent||{})[e]||e.split("@")[0];
   r.absent=Object.assign({},r.absent);r.late=Object.assign({},r.late);delete r.absent[e];delete r.late[e];
   const w={absent:{[e]:D},late:{[e]:D}};if(nx==="abs"){r.absent[e]=name;w.absent[e]=name}if(nx==="late"){r.late[e]=r.start;w.late[e]=r.start}
-  render();F.setDoc(F.doc(db(),"attendance",id),w,{merge:true}).catch(x=>{console.warn("attendance",x);alert("Not saved: "+(x.code||x.message||x));attLoad(r.group,true)})}
+  render();F.setDoc(F.doc(db(),"attendance",id),w,{merge:true}).then(()=>attPub(attApi(),id,r)).catch(x=>{console.warn("attendance",x);alert("Not saved: "+(x.code||x.message||x));attLoad(r.group,true)})}
 // 🎮 Games and theory (Roger, 8 Nov 2026: "in here, I need to see their games and theory statistics button"): 📈 Progress › 🎮 Class games
 // and theory on the group page (a tile until 28 Nov 2026), opening the class games' results of this group and LS (lab/game/results.html: who played each game, % right, every answer and the
 // 📝 theory notes) in a new tab. The LS filter there is the games' own LS name (EL_GAMES .ls), found as in gamesOf below.
@@ -2246,6 +2277,14 @@ S.hwkOff=0;S.hwkShut=(()=>{try{return localStorage.getItem("el_t_hwk")==="0"}cat
 const NUMS=["①","②","③","④","⑤","⑥","⑦","⑧","⑨"];
 // the group's plan (with its agenda) that has day d, else null
 function hwkPlan(gid,d){for(const x of ELWeek.plans(gid)){if(!AGOK(x.ls))continue;const xa=Object.assign({gid},x),ag=agOf(xa);if(ag&&(((ag.days||{})[d]||[]).length||ag.exam===d))return xa}return null}
+// 🕐 the rest of Roger's timetable on day d (Roger, 4 Dec 2026: "Posa les altres hores q surten al meu horari"): guard duties, tutoring,
+// meetings, other classes… from 🗓 Timetable › 🕐 Other hours (settings/timetable.other, teacher only). Grey and plain: no class mode, no
+// Time plan; a click opens 🗓 Timetable to change them. Not on a day without classes.
+const hwkMin=v=>{const m=String(v||"").match(/(\d{1,2}):(\d\d)/);return m?+m[1]*60+ +m[2]:1e4};
+const hwkOther=d=>{const T=window.EL_TIMETABLE,dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d+"T12:00").getDay()];
+  return ((T&&T.other)||[]).filter(o=>o&&o.what&&o.d===dn).sort((a,b)=>hwkMin(a.from)-hwkMin(b.from))};
+const hwkOIc=w=>window.elOtherIcon?elOtherIcon(w):"🕐";
+const hwkOBox=o=>`<a class="hwc hwo" href="#" data-do="hplace" data-p="tt" title="From your timetable: a click opens 🗓 Timetable to change it"><b>${esc(o.from)}${o.to?"–"+esc(o.to):""} · ${hwkOIc(o.what)} ${esc(o.what)}</b>${o.where?`<span class="hwow">${esc(o.where)}</span>`:""}</a>`;
 function hwkTime(gid,d){const T=window.EL_TIMETABLE,dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d+"T12:00").getDay()],s=((T&&T.groups&&T.groups[gid])||[]).find(v=>String(v).startsWith(dn+" "));return s?String(s).slice(4):""}
 // 🔁 the last class day in the 4 weeks before d when the group had the same saying, or null
 function hwkSame(gid,d,say){if(!say)return null;
@@ -2286,12 +2325,13 @@ function hwkCard(){const o=wkOpen(),wd=(new Date(o+"T12:00").getDay()+6)%7,mon=E
   const sel=days.includes(S.hwkDay)?S.hwkDay:days.includes(t)?t:(days.find(d=>!off(d)&&clsOf(d).length)||days[0]);
   const cell=d=>{const cls=clsOf(d);
     const ex=xs.filter(e=>e.d===d).map(e=>`<span class="hwx">📝 ${esc(e.g.name)} · ${esc(exTitle(e))}</span>`).join("");
-    return `<div class="hwd ${d===t?"today":""} ${d<t?"past":""} ${d===sel?"sel":""}" data-d="${d}"><h4>${esc(ELWeek.date(d))}${d===t?" · today":""}</h4>${ex}${off(d)?`<span class="muted">🎉 No classes</span>`:cls.map(g=>hwkClass(g,d)).join("")||`<span class="muted">No English classes</span>`}</div>`};
+    const all=cls.map(g=>[hwkMin(hwkTime(g.id,d)),hwkClass(g,d)]).concat(hwkOther(d).map(o=>[hwkMin(o.from),hwkOBox(o)])).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("");
+    return `<div class="hwd ${d===t?"today":""} ${d<t?"past":""} ${d===sel?"sel":""}" data-d="${d}"><h4>${esc(ELWeek.date(d))}${d===t?" · today":""}</h4>${ex}${off(d)?`<span class="muted">🎉 No classes</span>`:(cls.length?"":`<span class="muted">No English classes</span>`)+all}</div>`};
   return `<div class="box hwk"><div class="hwkh"><button type="button" class="hwkt" data-do="hwkfold" aria-expanded="true" title="Fold the week away">▾ <b>📅 ${esc(ttl)}</b></button>`
     +`<span class="hwkn"><button type="button" class="chip" data-do="hwkgo" data-v="-1" title="The week before">‹</button><button type="button" class="chip ${S.hwkOff===0?"on":""}" data-do="hwkgo" data-v="0">${esc(ELWeek.date(days[0]))} – ${esc(ELWeek.date(days[4]))}</button><button type="button" class="chip" data-do="hwkgo" data-v="1" title="The week after">›</button></span>`
     +`<a class="hwkall" href="#" data-do="hplace" data-p="week" title="Every group's week on the Time plan">Open the Time plan ›</a></div>`
     +hwkStrip(days,sel,t,off,clsOf,xs)+`<div class="hwkg">${days.map(cell).join("")}</div>`
-    +`<p class="muted hwkk">💬 saying of the day (🔁 the group had it in the last 4 weeks) · 🔥 warm-up game · 🗣 shadowing · ① ② the activities · 🎮 closing game (grammar or vocabulary; “No closing game yet” when a coming class has none) · ✓ done in class. All from your 📅 Time plan; a click opens it.</p></div>`}
+    +`<p class="muted hwkk">💬 saying of the day (🔁 the group had it in the last 4 weeks) · 🔥 warm-up game · 🗣 shadowing · ① ② the activities · 🎮 closing game (grammar or vocabulary; “No closing game yet” when a coming class has none) · ✓ done in class. All from your 📅 Time plan; a click opens it.${(EL_TIMETABLE.other||[]).length?` In grey, the rest of your timetable (🗓 Timetable).`:""}</p></div>`}
 // 📅 the whole week at a glance on a phone (Roger, 29 Nov 2026, iPhone: "Here I want to see the week the entire week and when I press a day
 // I see it like the picture"): as phone calendars do (a week strip on top, the chosen day's list under it), Mon to Fri side by side, each
 // class a small pill (group and time, in the course's colour; red with 📝 on an exam, dashed when nothing is planned yet, an orange dot
@@ -2303,7 +2343,7 @@ function hwkStrip(days,sel,t,off,clsOf,xs){const sh=g=>String(g.name).replace(/E
     return `<span class="hwsc c${g.course} ${ex?"ex":""} ${x?"":"none"}"><b>${ex?"📝 ":""}${esc(sh(g))}${nog?`<i class="hwsw" title="No closing game yet"></i>`:""}</b>${tm?`<small>${esc(tm)}</small>`:""}</span>`};
   return `<div class="hwks" role="tablist" aria-label="The week: tap a day to see its classes">${days.map((d,i)=>{const dt=new Date(d+"T12:00");
     const ex=xs.filter(e=>e.d===d).map(e=>`<span class="hwsc ex"><b>📝 ${esc(sh(e.g))}</b></span>`).join("");
-    return `<button type="button" role="tab" aria-selected="${d===sel}" class="hws ${d===sel?"sel":""} ${d===t?"today":""} ${d<t?"past":""}" data-do="hwkday" data-d="${d}" title="${esc(ELWeek.date(d))}"><span class="hwsd">${["Mon","Tue","Wed","Thu","Fri"][i]}</span><b class="hwsn">${dt.getDate()}</b>${ex}${off(d)?`<span class="hwso">🎉</span>`:clsOf(d).map(g=>pill(g,d)).join("")}</button>`}).join("")}</div>`}
+    return `<button type="button" role="tab" aria-selected="${d===sel}" class="hws ${d===sel?"sel":""} ${d===t?"today":""} ${d<t?"past":""}" data-do="hwkday" data-d="${d}" title="${esc(ELWeek.date(d))}"><span class="hwsd">${["Mon","Tue","Wed","Thu","Fri"][i]}</span><b class="hwsn">${dt.getDate()}</b>${ex}${off(d)?`<span class="hwso">🎉</span>`:clsOf(d).map(g=>[hwkMin(hwkTime(g.id,d)),pill(g,d)]).concat(hwkOther(d).map(o=>[hwkMin(o.from),`<span class="hwsc oth" title="${esc(o.what+(o.where?" · "+o.where:""))}"><b>${hwkOIc(o.what)}</b><small>${esc(o.from)}</small></span>`])).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("")}</button>`}).join("")}</div>`}
 function render0(){
   const D=S.D;S.P=people();
   const studs=Object.values(S.P),inGr=g=>studs.filter(s=>!s.tester&&(s.group||"none")===g&&!(g==="none"&&((S.D.acc||{}).hidden||{})[s.uid])),n=g=>inGr(g).length,cnt=g=>listed()?inGr(g).filter(s=>!s.away).length+"/"+n(g):n(g);
@@ -2331,8 +2371,9 @@ function render0(){
   if(S.g==="qa"){$("#main").innerHTML=qaTab();return}
   if(S.g==="cres"){$("#main").innerHTML=crPage();return}
   if(S.g==="tn"){$("#main").innerHTML=tnPage();return}
-  if(S.g!=="online")visUnwatch();
+  if(S.g!=="online"&&S.g!=="mon")visUnwatch();
   if(S.g==="online"){$("#main").innerHTML=onlinePage();return}
+  if(S.g==="mon"){$("#main").innerHTML=monPage();return}
   if(S.g==="how"){$("#main").innerHTML=howTo(matA);return}
   if(S.g==="mat"){$("#main").innerHTML=matTab();return}
   if(S.g==="pres"){$("#main").innerHTML=presPage();return}
@@ -3870,9 +3911,9 @@ const visList=q=>q.docs.map(d=>Object.assign({id:d.id},d.data()));
 function visWatch(){if(VIS.stop||document.visibilityState!=="visible")return;
   if(DEMO){VIS.live=(DEMO.visits||[]).filter(x=>x.day===visDay(Date.now()));return}
   VIS.stop=F.onSnapshot(F.query(F.collection(db(),"visits"),F.where("day","==",visDay(Date.now()))),q=>{VIS.live=visList(q);VIS.days[visDay(Date.now())]=VIS.live;
-    clearTimeout(VIS.t);VIS.t=setTimeout(()=>{if(S.g==="online")render()},400)},e=>{console.warn("visits",e);VIS.err=true;VIS.live=VIS.live||[];if(S.g==="online")render()})}
+    clearTimeout(VIS.t);VIS.t=setTimeout(()=>{if(S.g==="online")render();else monDraw()},400)},e=>{console.warn("visits",e);VIS.err=true;VIS.live=VIS.live||[];if(S.g==="online")render();else monDraw()})}
 function visUnwatch(){if(VIS.stop){VIS.stop();VIS.stop=null}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")visUnwatch();else if(S.D&&S.g==="online"&&S.on.v==="now")visWatch()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")visUnwatch();else if(S.D&&(S.g==="online"&&S.on.v==="now"||S.g==="mon"))(S.g==="mon"?monDraw:visWatch)()});
 setInterval(()=>{if(S.D&&S.g==="online"&&S.on.v==="now"&&document.visibilityState==="visible"&&!document.querySelector("#dlg[open]"))render()},30e3);   // "2 min ago" moves on
 function visDayLoad(day){if(VIS.days[day]||(VIS.busy||{})[day])return;VIS.busy=VIS.busy||{};
   if(DEMO){VIS.days[day]=(DEMO.visits||[]).filter(x=>x.day===day);return}
@@ -3902,7 +3943,7 @@ function visGroups(list,gsel){const gs=GR.filter(g=>gsel==="all"||g.id===gsel).m
 const visChips=(gsel,f)=>`<div class="vchips">${[["all","Every group"]].concat(GR.map(g=>[g.id,g.name])).map(([id,n])=>`<button class="chip ${gsel===id?"on":""}" data-do="vg" data-g="${id}">${esc(n)}</button>`).join(" ")}</div>`;
 function onlinePage(){const v=S.on.v,gsel=S.on.g;
   if(v==="now")visWatch();else visUnwatch();
-  const tabs=`<div class="vtabs"><button class="${v==="now"?"on":""}" data-do="vv" data-v="now">🟢 Online now</button><button class="${v==="hist"?"on":""}" data-do="vv" data-v="hist">🕘 Visit history</button></div>`;
+  const tabs=`<div class="vtabs"><button class="${v==="now"?"on":""}" data-do="vv" data-v="now">🟢 Online now</button><button class="${v==="hist"?"on":""}" data-do="vv" data-v="hist">🕘 Visit history</button><button data-do="tab" data-g="mon" title="One group on the whole screen: who is in, who left and who is not in, live. Made for an iPad on your desk">👀 Who is in class</button></div>`;
   const head=`<div class="ph"><h1>${v==="now"?"🟢 Online now":"🕘 Visit history"}</h1><p class="sub">${v==="now"?"Students with a page of English Lab open on screen in the last 6 minutes, and the page they are on. It updates by itself.":"When each student was on English Lab, for how long and on which pages, day by day."}</p></div>`+tabs;
   return head+(v==="now"?visNow(gsel):S.on.stu?visStu(S.on.stu):visHist(gsel))}
 function visNow(gsel){
@@ -3947,6 +3988,56 @@ function visStu(uid){visStuLoad(uid);const list=VIS.stu[uid],s=(S.P||{})[uid];
     +(L.length?`<table class="vt"><thead><tr><th>Day</th><th>From – to</th><th>Time</th><th>Visits</th><th></th></tr></thead><tbody>${L.map(o=>{const open=S.on.open===o.x.id;
       return `<tr class="vrow ${open?"on":""}" data-do="vopen" data-id="${esc(o.x.id)}"><td><b>${esc(new Date(o.x.day+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}))}</b>${visNb(o.sum)}</td><td class="nw">${visT(o.sum.first)}–${visT(o.sum.lastSeen)}</td><td class="nw"><b>${visDur(o.sum.sec)}</b></td><td>${o.sum.vs.length}</td><td class="crx">${open?"▲":"▼"}</td></tr>`
         +(open?`<tr class="vdet"><td colspan="5">${visDetail(o.sum)}</td></tr>`:"")}).join("")}</tbody></table>`:`<p class="muted">No visits saved yet.</p>`)+`</div>`}
+/* ---- 👀 Monitor (Roger, 4 Dec 2026: "I want to use my ipad to monitor who is in the webstie and who isnt. so maybe there could be a mode
+   where I see only who is in who's left"): one group on the whole screen, in three columns: 🟢 In · 🔴 Left · ⚪ Not in, live, for an iPad
+   on the desk (portrait or landscape). No menu, no bars: S.g "mon", body.monfoc. Two sources, never a new kind of read:
+   • 🎓 class mode or a class game on: the class panel's own roll (elClassRoll: live/{group}, its fsLeft and here docs, the same listeners
+     as the panel at the top right). In = on the class page in full screen; Left = out of full screen, screen closed or another window,
+     lost connection (with the time); Not in = not connected in this class.
+   • otherwise: 🟢 Online's visits of today (visWatch, the same listener as 🟢 Online now). In = a page of English Lab on screen in the last
+     6 minutes (and the page); Left = was on the site in this class (or today, outside class time) but not now; Not in = not today / this class.
+   The group: the one in class mode or in class now (🔄 Follow my class, the default), or the one picked. ?g=mon&mg=4ESOA opens one group.
+   The screen stays awake while it shows (Wake Lock, where the browser has it). */
+const MON={prev:"plan",lock:null};
+const monG=()=>{const ids=GR.map(g=>g.id);if(!S.mon.auto&&ids.includes(S.mon.g))return S.mon.g;
+  const cm=GR.find(g=>FSW.g===g.id&&cmOf(g.id)),now=((window.ELWeek&&ELWeek.classAt())||{}).gid;
+  return (cm&&cm.id)||(ids.includes(now)?now:null)||(ids.includes(S.mon.g)?S.mon.g:null)||(GR.find(g=>g.id===LAST.g)||GR[0]||{}).id};
+const monWhy=y=>y.why==="full"?"out of full screen"+(y.left&&y.left.at?" · "+fsHm(y.left.at):""):y.why==="closed"?"screen closed / other window · "+fsHm(y.seen):"lost connection · "+fsHm(y.seen);
+function monData(g){const ef=fsEff(g.id),ro=fsRoster(g.id),w=FSW.g===g.id?elClassRoll(Object.assign({},FSW.x,{fs:ef}),FSW.list,FSW.here,ro):{active:false};
+  if(w.active){visUnwatch();const {gone,never}=elWhoLeft(w),cm=cmOf(g.id),cp=FSW.conn&&FSW.conn.g===g.id?FSW.conn.pct:{},cpOf=e=>cp[e]!=null?cp[e]:null;
+    return {src:"class",what:w.game?"🎮 Class game"+(w.title?": "+w.title:""):cm?"🎓 Class mode":"⛶ Full screen",since:w.t0+60e3,n:w.n,
+      inn:w.inn.map(y=>({name:y.name,pct:cpOf(y.e),note:y.left?"↩ came back"+((y.left.n||0)>1?" · left "+y.left.n+"×":"")+(y.left.at?" · "+fsHm(y.left.at):""):"",warn:!!y.left})),
+      left:gone.map(y=>({name:y.name,pct:cpOf(y.e),note:monWhy(y)})),nh:never.map(y=>({name:y.name}))}}
+  visWatch();const now=Date.now(),slot=elSlotNow(elTT(g.id)),d0=new Date();d0.setHours(0,0,0,0);const from=slot?slot.start:d0.getTime();
+  const live=VIS.live||[],P=S.P||{},mail=x=>(x.email||((P[x.uid]||{}).email)||((P[x.uid]||{}).rid)||"").toLowerCase();
+  const tester=new Set(Object.values(P).filter(s=>s.tester).map(s=>(s.email||s.rid||"").toLowerCase()));
+  const who=new Map(ro.filter(r=>!tester.has(r.e)).map(r=>[r.e.toLowerCase(),{name:r.name}]));
+  live.forEach(x=>{const e=mail(x);if(e&&!who.has(e)&&!tester.has(e)&&!x.tester&&visGroup(x)===g.id)who.set(e,{name:visName(x)})});
+  const by={};live.forEach(x=>{const e=mail(x);if(e)by[e]=x});
+  const inn=[],left=[],nh=[];
+  for(const [e,o] of who){const x=by[e],sum=x?visSum(x):null,last=x?Math.max(visMs(x.last),sum.lastSeen||0):0;
+    if(x&&now-visMs(x.last)<ON_MS)inn.push({name:o.name,note:x.title||"",dim:now-visMs(x.last)>4.5*60e3});
+    else if(x&&last>=from)left.push({name:o.name,note:"last seen "+visT(last),t:last});
+    else nh.push({name:o.name})}
+  left.sort((a,b)=>b.t-a.t);
+  return {src:"web",what:slot?"🌐 On the website, this class":"🌐 On the website today",since:from,n:who.size,inn,left,nh,loading:!VIS.live,err:VIS.err&&!live.length}}
+function monPage(){const g=GR.find(x=>x.id===monG());if(!g)return `<div class="box"><p class="muted">No groups yet.</p></div>`;
+  const D=monData(g),az=(a,b)=>a.name.localeCompare(b.name,"ca");if(D.src==="class"){D.inn.sort(az);D.nh.sort(az)}else{D.inn.sort(az);D.nh.sort(az)}
+  const tile=(o,c)=>`<li class="mt ${c}${o.warn?" warn":""}${o.dim?" dim":""}"><b>${esc(o.name)}${o.pct!=null?` <span class="mpct" style="background:${elPctCol(o.pct)}" title="Connected ${o.pct} % of the class so far">${o.pct} %</span>`:""}</b>${o.note?`<small>${esc(o.note)}</small>`:""}</li>`;
+  const col=(k,ic,lb,arr,c,empty)=>`<section class="mcol ${k}"><h2><span>${ic} ${lb}</span><b>${arr.length}</b></h2>${arr.length?`<ul>${arr.map(o=>tile(o,c)).join("")}</ul>`:`<p class="mempty">${empty}</p>`}</section>`;
+  const clock=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"});
+  return `<div class="mon"><div class="mbar"><div class="mgs">${GR.map(x=>`<button type="button" class="chip ${x.id===g.id?"on":""}" data-do="monpick" data-g="${x.id}">${esc(x.name)}</button>`).join("")}<button type="button" class="chip ${S.mon.auto?"on":""}" data-do="monauto" title="Show the group in class mode or in class now, and change by itself when the next class starts">🔄 Follow my class</button></div>
+    <span class="mclock">🕒 ${clock}</span><button type="button" class="mx" data-do="monexit" title="Back to the dashboard">✕ Exit</button></div>
+    <div class="mhead"><h1>👀 ${esc(g.name)} <span class="mtot"><b>${D.inn.length}</b> / ${D.n} in</span></h1><p>${esc(D.what)} · since ${fsHm(D.since)} · updates by itself${D.src==="class"?" · % = time connected in this class":""}</p></div>`
+    +(D.loading?`<p class="muted">Loading who is on the website…</p>`:D.err?`<p class="muted">Could not read who is online. Reload the page and try again.</p>`:"")
+    +`<div class="mcols">${col("in","🟢","In",D.inn,"ok",D.src==="class"?"Nobody is in yet: they tap their screen to go full screen.":"Nobody of this group is on the website now.")}${col("left","🔴","Left",D.left,"bad","Nobody has left. 👍")}${col("nh","⚪","Not in",D.nh,"no","Everybody is here.")}</div></div>`}
+function monDraw(){if(S.g!=="mon"||!S.D)return;const m=$("#main");if(!m)return;const y=scrollY;m.innerHTML=monPage();if(y)scrollTo(0,y)}
+function monFoc(){const on=S.g==="mon";if(!on)MON.prev=S.g;document.body.classList.toggle("monfoc",on);
+  // the screen stays on while the monitor shows (an iPad would lock after a few minutes)
+  if(on&&!MON.lock&&navigator.wakeLock&&document.visibilityState==="visible")navigator.wakeLock.request("screen").then(l=>{MON.lock=l;l.addEventListener("release",()=>{if(MON.lock===l)MON.lock=null})}).catch(()=>{});
+  else if(!on&&MON.lock){MON.lock.release().catch(()=>{});MON.lock=null}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.g==="mon")monFoc()});
+setInterval(()=>{if(S.g==="mon"&&document.visibilityState==="visible")monDraw()},30e3);   // "last seen" and the clock move on, who stopped beating
 function qaTab(){
   const lss=EL_LS.filter(l=>!((window.EL_GRADING||{})[l.id]||{}).only);
   if(!lss.some(l=>l.id===S.qa.ls))S.qa.ls=(lss.filter(l=>(S.D.ls[l.id]||{}).status==="open").pop()||lss[lss.length-1]).id;
@@ -8736,7 +8827,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
       goPlace(k.p);if(k.lp)requestAnimationFrame(()=>{const t=document.querySelector("#main .lpall"),h=[...document.querySelectorAll("#main th.lp[data-a]")].find(x=>x.dataset.a===k.lp);
         if(t)t.scrollIntoView({block:"start"});if(h)h.scrollIntoView({block:"nearest",inline:"center"})})},lsone:()=>{e.preventDefault();S.g="lss";S.ls=k.ls;goPlace("one")},hplace:()=>{e.preventDefault();S.g="plan";S.tutor="all";goPlace(k.p)},tp2go:()=>{e.preventDefault();if(k.g){S.g=k.g;S.tutor="all";S.ls=k.ls||null;S.year=S.reps=false}if(k.prog){S.tp2prog=true;S.tp2one=S.g}else S.tp2one=k.one?S.g:"";S.tp2back=k.one?k.back||"week":"";if(k.one){if(tp2Phone())S.tp2foc=true;else tp2Full(true)}goPlace("plan2")},tp2prog:()=>{S.tp2prog=!S.tp2prog;render()},nosum:()=>nosum(),allacts:()=>{S.allActs=!S.allActs;try{localStorage.setItem("el_t_allacts",S.allActs?"1":"0")}catch(e){}render()},shortnm:()=>shortnm(),showt:()=>{S.showT=!S.showT;try{localStorage.setItem("el_t_showtester",S.showT?"1":"0")}catch(e){}render()},tp2one:()=>{S.tp2one=k.g;render()},tp2pg:()=>{if(S.g!==k.g){S.g=k.g;S.tutor="all";render()}},tp2fs:()=>tp2Full(),tp2x:()=>{const bk=S.tp2back||"plan";S.tp2foc=false;S.tp2prog=false;S.tp2one="";S.tp2back="";tp2Full(false);if(bk==="week"){S.g="plan";S.tutor="all"}goPlace(bk)},cov:()=>{if(k.k==="gaps")S.cov.gaps=t.checked;else S.cov[k.k]=k.v;render()},
     covgo:()=>{Object.assign(S.cov,{t:k.t,v:"ls",gaps:false});render();const r=[...document.querySelectorAll("#main tr[data-cvk]")].find(x=>x.dataset.cvk===k.k);
-      if(r){r.scrollIntoView({behavior:"smooth",block:"center"});r.classList.remove("cvflash");void r.offsetWidth;r.classList.add("cvflash")}},route:()=>{S.route=k.r;render()},vysort:()=>{S.vySort=k.s;render()},prsk:()=>{S.prSk=k.s;render()},fdtre:()=>{Object.keys(FDT.d).forEach(u=>{if((S.P[u]||{}).group===k.g)delete FDT.d[u]});render()},spkyear:()=>{S.spkYear=!!k.v;render()},spkstu:()=>{e.preventDefault();S.spkU=k.u;render();scrollTo(0,0)},stuopen:()=>{e.preventDefault();S.place="one";S.stuU=k.u;S.stuT="ov";render();scrollTo(0,0)},stutab:()=>{e.preventDefault();S.stuT=k.t;render()},fdtall:()=>{Promise.all(Object.values(S.P).filter(s=>s.group===k.g&&s.uid&&!s.away&&!(s.uid in FDT.d)).map(fdtLoad)).then(render)},
+      if(r){r.scrollIntoView({behavior:"smooth",block:"center"});r.classList.remove("cvflash");void r.offsetWidth;r.classList.add("cvflash")}},route:()=>{S.route=k.r;render()},vysort:()=>{S.vySort=k.s;render()},monpick:()=>{S.mon={g:k.g,auto:false};render()},monauto:()=>{const g=monG();S.mon.auto=!S.mon.auto;S.mon.g=g;render()},monexit:()=>{S.g=MON.prev&&MON.prev!=="mon"?MON.prev:"plan";render();scrollTo(0,0)},prsk:()=>{S.prSk=k.s;render()},fdtre:()=>{Object.keys(FDT.d).forEach(u=>{if((S.P[u]||{}).group===k.g)delete FDT.d[u]});render()},spkyear:()=>{S.spkYear=!!k.v;render()},spkstu:()=>{e.preventDefault();S.spkU=k.u;render();scrollTo(0,0)},stuopen:()=>{e.preventDefault();S.place="one";S.stuU=k.u;S.stuT="ov";render();scrollTo(0,0)},stutab:()=>{e.preventDefault();S.stuT=k.t;render()},fdtall:()=>{Promise.all(Object.values(S.P).filter(s=>s.group===k.g&&s.uid&&!s.away&&!(s.uid in FDT.d)).map(fdtLoad)).then(render)},
     spkrun:()=>{S.spkDone=null;spkRun(SPK.todo||[],SPK.gid)},spkstop:()=>{if(SPK.run)SPK.run.stop=true;t.disabled=true},
     spkagain:async()=>{const a=byId(k.a),s=S.P[k.u],x=a&&k.s!=="fp"&&(((pstate(k.u,a)||{}).steps||{})[k.s]),r=k.s==="fp"?a&&s&&spkFpRec(s,a):x&&x.audio&&{u:k.u,s,a,k:k.s,ls:a.ls,fid:x.audio.id,secs:x.audio.s||null,at:x.date||null,title:x.title||""};
       if(!r)return;t.disabled=true;t.textContent="⏳ Roig is listening…";
@@ -8821,8 +8912,11 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     ttdel:()=>{e.preventDefault();ttDraft().groups[k.gid].splice(+k.i,1);TTE.msg="";render()},
     ttoffadd:()=>{e.preventDefault();const t=ELWeek.today();ttDraft().off.push([t,t]);TTE.msg="";render()},
     ttoffdel:()=>{e.preventDefault();ttDraft().off.splice(+k.i,1);TTE.msg="";render()},
+    ttoadd:()=>{e.preventDefault();const d=ttDraft(),l=d.other=d.other||[],last=l[l.length-1];l.push({d:last?last.d:"Mon",from:last?last.to:"8:30",to:"",what:"",where:""});TTE.msg="";render()},
+    ttodel:()=>{e.preventDefault();ttDraft().other.splice(+k.i,1);TTE.msg="";render()},
     ttundo:()=>{e.preventDefault();TTE.d=null;TTE.msg="";render()},
     ttsave:()=>{e.preventDefault();const d=ttDraft();Object.values(d.groups).forEach(ttSort);d.off.sort((a,b)=>a[0]<b[0]?-1:1);
+      d.other=(d.other||[]).filter(o=>String(o.what||"").trim()).sort((a,b)=>TT_DAYS.indexOf(a.d)-TT_DAYS.indexOf(b.d)||hwkMin(a.from)-hwkMin(b.from));
       const T=elTTRead(elTTStore(d));TTE.msg="Saving…";render();
       (DEMO?Promise.resolve():ttSave(T)).then(()=>{window.EL_TIMETABLE=T;TTE.d=null;TTE.msg="✓ Saved: students' pages use it from now on";render()},x=>{TTE.msg="✗ Not saved: "+esc(x.message);render()})},
     fshide:()=>{e.preventDefault();FSWL.hide=!FSWL.hide;try{localStorage.setItem("el_t_fshide",FSWL.hide?"1":"0")}catch(x){}fsDraw()},
@@ -8984,6 +9078,7 @@ document.addEventListener("change",e=>{const t=e.target,k=t.dataset;
     v=+v||0;agSave(x,g=>{g.min=Object.assign({},g.min);const q=k.d+"|"+k.it;if(v)g.min[q]=v;else delete g.min[q]});return}
   if(k.tt){const d=ttDraft();TTE.msg="";
     if(k.tt==="day"||k.tt==="time"){const row=t.closest(".ttslot"),dy=row.querySelector("select").value,[h,m]=(row.querySelector("input").value||"08:30").split(":");d.groups[k.gid][+k.i]=dy+" "+(+h)+":"+m}
+    else if(/^o(day|from|to|what|where)$/.test(k.tt)){const o=d.other[+k.i],f=k.tt.slice(1),v=t.value;if(o){if(f==="day")o.d=v;else if(f==="from"||f==="to")o[f]=v?String(+v.split(":")[0])+":"+v.split(":")[1]:"";else o[f]=v.trim()}}
     else if(k.tt==="len"){const v=Math.round(+t.value);if(v>=20&&v<=180)d.len=v}
     else if(k.tt==="from"||k.tt==="to"){const o=d.off[+k.i],v=t.value;if(v){if(k.tt==="from"){o[0]=v;if(o[1]<v)o[1]=v}else{o[1]=v;if(o[0]>v)o[0]=v}}}
     render();return}
@@ -9025,8 +9120,8 @@ const start=async(hello)=>{$("#app").hidden=false;$("#msg").textContent=hello;
 // the first time: during a class, open on its group, unless a link asked for a group, course or LS (then the bar asks)
 function firstDraw(){
   if(CLS.place){S.place=CLS.place;CLS.place=null}   // ?p= from the teacher's menu on another page (S.place is set to home after the link is read)
-  if(!CLS.ready){CLS.ready=true;const c=classNow();if(c&&CLS.done!==c.key&&!CLS.link&&S.g!==c.gid&&GR.some(g=>g.id===c.gid)){classGo(c);if(hashPb()!=null)toProbs(hashPb());tmTodo();return}}
-  render();corrFresh();if(hashPb()!=null)toProbs(hashPb());tmTodo()}
+  if(!CLS.ready){CLS.ready=true;const c=classNow();if(c&&CLS.done!==c.key&&!CLS.link&&S.g!==c.gid&&GR.some(g=>g.id===c.gid)){classGo(c);attSyncAll();if(hashPb()!=null)toProbs(hashPb());tmTodo();return}}
+  render();corrFresh();attSyncAll();if(hashPb()!=null)toProbs(hashPb());tmTodo()}
 // 📣 Announcement, 🛠 Maintenance or the phone's More, asked from the teacher's menu on another page (?do=, ?more=1)
 function tmTodo(){const w=CLS.todo;CLS.todo=null;if(w==="finish"){if(GR.some(g=>g.id===S.g)&&finDay(S.g))cmFinish(S.g)}else if(w==="annnew")annDialog();else if(w==="mtdlg")mtDialog();else if(w==="more"&&document.getElementById("tpmore")){TPH.more=true;tphMore()}}
 // the light part read while the page shows the copy: then the page is drawn again from it (as liveDraw does: never while typing or

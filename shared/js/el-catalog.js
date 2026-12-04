@@ -512,8 +512,14 @@ window.elFsOn=f=>!!(f&&f.on&&f.at&&Date.now()<(f.until||f.at+70*60e3));
 window.elTT=gid=>{const T=window.EL_TIMETABLE;return T&&T.groups&&T.groups[gid]?{slots:T.groups[gid],off:T.off||[],len:T.len||60}:null};
 // days off as [from, to] pairs: "YYYY-MM-DD", ["from", "to"] or "from/to" (Firestore keeps no arrays inside arrays, so stored ones use "from/to")
 window.elOffList=off=>(off||[]).map(o=>Array.isArray(o)?[o[0],o[1]||o[0]]:String(o).includes("/")?String(o).split("/"):[String(o),String(o)]);
-window.elTTStore=T=>({groups:Object.assign({},T.groups),off:elOffList(T.off).map(([a,b])=>a===b?a:a+"/"+b),len:+T.len||60});
-window.elTTRead=o=>({groups:Object.assign({},o.groups),off:elOffList(o.off).map(([a,b])=>a===b?a:[a,b]),len:+o.len||60});
+// 🕐 other: the teacher's other hours (Roger, 4 Dec 2026: "Posa les altres hores q surten al meu horari"): guard duties, tutoring, meetings,
+// forums, other classes… [{d:"Mon", from:"8:15", to:"8:30", what:"Fòrum 15'", where:"4ESO A"}]. Only in settings/timetable (teacher only),
+// never in a group's live/{group}.tt; shown on Home › 📅 This week beside the English classes.
+const elOther=l=>(Array.isArray(l)?l:[]).filter(o=>o&&o.what).map(o=>({d:String(o.d||"Mon"),from:String(o.from||""),to:String(o.to||""),what:String(o.what),where:String(o.where||"")}));
+window.elTTStore=T=>Object.assign({groups:Object.assign({},T.groups),off:elOffList(T.off).map(([a,b])=>a===b?a:a+"/"+b),len:+T.len||60},elOther(T.other).length?{other:elOther(T.other)}:{});
+window.elTTRead=o=>Object.assign({groups:Object.assign({},o.groups),off:elOffList(o.off).map(([a,b])=>a===b?a:[a,b]),len:+o.len||60},elOther(o.other).length?{other:elOther(o.other)}:{});
+// the icon of another hour, from its name
+window.elOtherIcon=w=>{w=String(w||"").toLowerCase();return /gu[àa]rdia/.test(w)?"🛡️":/tutor/.test(w)?"🤝":/reuni|claustre|meeting/.test(w)?"👥":/f[òo]rum/.test(w)?"🗨️":/cercle/.test(w)?"⭕":/pati|break/.test(w)?"🌳":/dinar|migdia|lunch/.test(w)?"🍽️":/angl[èe]s|class|classe/.test(w)?"📘":"🕐"};
 // the class going on at `at` (ms): {start, end} in ms, from 5 minutes before it starts until it ends, or null (no class, a day off)
 window.elSlotNow=function(tt,at){if(!tt||!tt.slots)return null;const d=new Date(at||Date.now()),len=+tt.len||60;
   const ymd=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -559,6 +565,19 @@ window.elClassRoll=function(x,left,here,roster){const w=elClassWatch(x,left,here
 // " · ↗ left the page 3× (1 min 5 s)", or "" when they never did
 window.elAwayNote=l=>{if(!l||!(+l.aw>0))return "";const s=Math.max(1,Math.round((+l.awMs||0)/1000));
   return " · ↗ left the page "+(+l.aw)+"× ("+(s<60?s+" s":Math.floor(s/60)+" min"+(s%60?" "+s%60+" s":""))+")"};
+// ⏱ % of the class each student was connected (Roger, 4 Dec 2026: "I want a percentage of the time that each student has been conected in
+// the class"): every teacher page that shows the class panel (the dashboard, 👀 Who is in class, the class tab) samples the roll each time
+// it draws (at least every 30 s): the time since the last sample (at most 90 s, so a page closed for a while counts nothing) goes to every
+// student of the group, and to their "in" time when they are In (in the class page, in full screen). Kept on that device only
+// (localStorage el_conn_{group}_{t0}, shared by its tabs, so two tabs never count twice); no read, no write. The class's 🙋 attendance
+// document gets the %s every 5 minutes (el-attend.js), so the register keeps them. pct = in ÷ counted time, from class mode's start.
+window.elConnSample=function(g,w){if(!g||!w||!w.active||!w.t0)return null;const k="el_conn_"+g+"_"+Math.round(w.t0),now=Date.now();let o=null;
+  try{o=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}
+  if(!o||typeof o!=="object")o={last:0,s:{}};const dt=o.last?Math.min(Math.max(now-o.last,0),90e3):0;o.last=now;
+  if(dt){(w.inn||[]).forEach(y=>{const a=o.s[y.e]||(o.s[y.e]=[0,0]);a[0]+=dt;a[1]+=dt});(w.out||[]).forEach(y=>{const a=o.s[y.e]||(o.s[y.e]=[0,0]);a[1]+=dt})}
+  try{localStorage.setItem(k,JSON.stringify(o));
+    if(Math.random()<.05)Object.keys(localStorage).filter(x=>x.startsWith("el_conn_")&&x!==k).forEach(x=>{try{if(now-(JSON.parse(localStorage.getItem(x))||{}).last>2*864e5)localStorage.removeItem(x)}catch(e){localStorage.removeItem(x)}})}catch(e){}
+  const pct={};Object.entries(o.s).forEach(([e,a])=>{if(a[1]>=60e3)pct[e]=Math.round(100*a[0]/a[1])});return pct};
 window.elWhoLeft=w=>({gone:(w.out||[]).filter(y=>y.why!=="never"),back:(w.inn||[]).filter(y=>y.left),never:(w.out||[]).filter(y=>y.why==="never")});
 // One short line of counts, names only on a tap (Roger, 10 Nov 2026: "this was too big and I couldn't see the screen! And during the games
 // students played to log in and out so that their name appeared. I only need … who is in the class and who is not and see the numbers
@@ -924,8 +943,9 @@ window.EL_TMENU=[
   ["games","🎲","Games",{href:"lab/"},"The vocabulary and grammar games"],
   ["ref","📖","Reference",{g:"ref"},"Competences, criteria (also cross-curricular), grammar and lexicon across 1r–4t ESO, and the LS where each is worked"],
   "lab:Tools",
-  ["tt","🗓","Timetable",{p:"tt"},"Your classes with each group, days off"],
+  ["tt","🗓","Timetable",{p:"tt"},"Your classes with each group, other hours, days off"],
   ["online","🟢","Online",{g:"online"},"Who is on English Lab now, and the history of visits: when, for how long, which pages"],
+  ["mon","👀","Who is in class",{g:"mon"},"One group on the whole screen, live: who is in, who left and who is not in. Made for an iPad on your desk"],
   ["mt","🛠","Maintenance",{do:"mtdlg"},"Close the site to students for a while: they see a maintenance message with worksheets to print"],
   ["how","🎬","How it works",{g:"how"},"Guides for teachers and students"],
   "tn"
