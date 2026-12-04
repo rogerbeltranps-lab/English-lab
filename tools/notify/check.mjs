@@ -159,7 +159,9 @@ for (const [name, size] of [['chromebook', CHROMEBOOK], ['phone', PHONE]]) {
     const row = page.locator('#elpme [data-pk="nbell"]');
     ok(await row.count(), 'phone: the 👤 Me sheet has no 📬 row');
     ok(!n0 || (await row.innerText().catch(() => '')).includes(n0), `phone: the Me sheet's 📬 row does not show the red number ${n0}`);
-    await row.click();
+    // a late card (the problem answer's, on GitHub's slow runners) can still land over the sheet: close it, and press the row itself if it stays
+    await closeCards(page);
+    await row.click({ timeout: 5000 }).catch(() => page.evaluate(() => document.querySelector('#elpme [data-pk="nbell"]')?.click()));
   } else await bell.click();
   await page.waitForTimeout(500);
   // the card loads add their items a moment later on a slow machine (GitHub's runners are several times slower than a Chromebook and
