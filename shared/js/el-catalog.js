@@ -886,7 +886,7 @@ if(typeof document!=="undefined"&&!window.elMenuToggle){window.elMenuToggle=1;
 // The phone's bottom tab bar for students (Roger, 8 Nov 2026: "la visió del mòbil necessita un gran remodelació … no ha de tenir
 // exactament el mateix que la visió web però sí la mateixa funcionalitat"; mockup option A): the same five tabs on every student page,
 // shown only at ≤640 px wide (shared/css/el-phone.css); a computer or a Chromebook never sees it. Home · To do · LSn (the LS page) ·
-// Practise (Practise and Games) · Me (the board's #me place: level, marks, books, help, problem, idea). The board keeps the To do and
+// Practise (Practise and Games) · Me (the account sheet: el-cloud.js pmeShow; without it the board's #me place). The board keeps the To do and
 // Homework counts in localStorage (el_ptabs) so the other pages show the same badge with no Firestore read.
 // o: {root (site root URL), board (the board's URL, ?student= in the teacher's student view), ls (the LS object or id the LS tab opens),
 // here: "home"|"todo"|"ls"|"practise"|"me", ca (Catalan labels), todo (badge; default the board's last count)} → puts nav.elptabs on the page
@@ -903,7 +903,12 @@ window.elPhoneTabs=function(o){
   let b=document.querySelector("nav.elptabs");
   if(!b){b=document.createElement("nav");b.className="elptabs";document.body.append(b)}
   b.setAttribute("aria-label",t("Menú","Menu"));
-  b.innerHTML=it.map(([k,h,l])=>{const on=k===o.here;return `<a href="${h}"${on?' class="on" aria-current="page"':""}><span class="pi">${sv(I[k])}</span><span class="pl">${l}</span>${k==="todo"&&n?`<b>${n>99?"99+":n}</b>`:""}</a>`}).join("");
+  // Me opens the account sheet over the page (el-cloud.js pmeShow, 4 Dec 2026) once the account bar is ready; until then, or with no
+  // sheet, it goes to the board's Me place as before. Its red number = the 📬 notifications not seen yet (window.EL_PME_N)
+  const nm=window.EL_PME_N||0;
+  b.innerHTML=it.map(([k,h,l])=>{const on=k===o.here;return `<a href="${h}"${on?' class="on" aria-current="page"':""}${k==="me"?' data-me aria-haspopup="dialog"':""}><span class="pi">${sv(I[k])}</span><span class="pl">${l}</span>${k==="todo"&&n?`<b>${n>99?"99+":n}</b>`:k==="me"&&nm?`<b>${nm>99?"99+":nm}</b>`:""}</a>`}).join("");
+  if(!window.elPmeTap){window.elPmeTap=1;document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("nav.elptabs a[data-me]");
+    if(a&&window.elPmeOpen){e.preventDefault();window.elPmeOpen()}})}
   document.body.classList.add("elptab");
   return b;
 };
