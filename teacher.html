@@ -10,7 +10,11 @@ let n=0;const t=setInterval(()=>{n++;const a=document.getElementById("app"),m=do
     +(EL_ERRS.length?"<ol>"+EL_ERRS.map(x=>"<li><small>"+es(x)+"</small></li>").join("")+"</ol>":"<p><small>No error was reported.</small></p>")
     +'<p><small>Page version 2026-11-29b · '+es(navigator.userAgent)+'</small></p><p><button onclick="location.reload()">↻ Try again</button> <button onclick="try{const r=indexedDB.deleteDatabase(\'el-teacher\');r.onsuccess=r.onerror=r.onblocked=()=>location.reload()}catch(x){location.reload()}">🧹 Clear this device\'s copy and reload</button></p></div>';clearInterval(t)},1500)})();</script>
 <title>Teacher dashboard · English Lab</title>
-<link rel="icon" type="image/png" href="/English-lab/favicon-192.png"><link rel="apple-touch-icon" href="/English-lab/apple-touch-icon.png"><link rel="manifest" href="/English-lab/site.webmanifest">
+<link rel="icon" href="/English-lab/favicon.ico?v=20261204" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/English-lab/favicon-32.png?v=20261204">
+<link rel="icon" type="image/png" sizes="192x192" href="/English-lab/favicon-192.png?v=20261204">
+<link rel="apple-touch-icon" sizes="180x180" href="/English-lab/apple-touch-icon.png?v=20261204">
+<link rel="manifest" href="/English-lab/site.webmanifest?v=20261204">
 <style>body{font:15px system-ui,sans-serif;max-width:none;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));background:#f8fafc;color:#0f172a}h1,h2{margin:.6em 0 .3em}h2{font-size:1.15rem}.box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin:12px 0}.muted{color:#64748b}small{font-weight:400}
 button{background:#0f766e;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}button.g{background:#e2e8f0;color:#0f172a}a[data-do]{color:#0f766e;cursor:pointer;text-decoration:underline dotted}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tab{background:#fff;color:#0f172a;border:2px solid #cbd5e1;border-radius:10px;padding:8px 16px;font-weight:600}.tab small{color:#64748b;margin-left:4px}.tab.c2eso.on{background:#16a34a;border-color:#16a34a;color:#fff}.tab.c4eso.on{background:#2563eb;border-color:#2563eb;color:#fff}.tab.cnone.on{background:#64748b;border-color:#64748b;color:#fff}.tab.on small{color:#fff}
