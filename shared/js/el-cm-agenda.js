@@ -159,7 +159,22 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 
 // ctx: {db, doc, setDoc, getDoc, getDocs, collection, query, where, deleteField, serverTimestamp, lsInfo, root, g (group id), gname,
 //   s (when this class mode started), token() (the teacher's idToken, for the school mail script), tester(email)}
-export function setup(ctx){C=ctx;enLoad();liveSync()}
+export function setup(ctx){C=ctx;enLoad();liveSync();crResume()}
+// 🙌 Work it out together takes the class to its tab first (Roger, 4 Dec 2026, 2ESO B: "class mode grammar I like... not working": 🙌 was
+// pressed in 📋 Today while the class tab was on the LS home, so the slides opened over it and the students, still on the LS home, never
+// got the boxes: they only follow the slides on the step's own page). On another page or tab, the class tab goes to the step as a click
+// on it does (go: the students follow), and the slides open once it is there, a moment later so the students arrive first. The step is
+// kept in sessionStorage el_cm_cr across the page change, for 30 s.
+const CR_K="el_cm_cr",CR_WAIT=2500;
+const crShow=y=>{const r=readingOf(y.a.path,y.p);if(r)openCorrect(C.root,Object.assign({tab:y.p,g:C.dry?"":C.g},r))};
+async function crGo(y,b){if(hereIs(y.a,y.p))return crShow(y);
+  try{sessionStorage.setItem(CR_K,JSON.stringify({u:y.a.path,p:y.p,at:Date.now()}))}catch(e){}
+  await go(y,b);
+  if(new URL(y.a.path,C.root).pathname===location.pathname){try{sessionStorage.removeItem(CR_K)}catch(e){}if(hereIs(y.a,y.p))setTimeout(()=>{if(hereIs(y.a,y.p))crShow(y)},CR_WAIT)}}
+function crResume(){let o=null;try{o=JSON.parse(sessionStorage.getItem(CR_K)||"null")}catch(e){}if(!o||!o.u||!o.p)return;
+  if(Date.now()-o.at>30000||new URL(o.u,C.root).pathname!==location.pathname){if(Date.now()-o.at>30000)try{sessionStorage.removeItem(CR_K)}catch(e){}return}
+  try{sessionStorage.removeItem(CR_K)}catch(e){}
+  const y={a:{path:o.u},p:o.p},t0=Date.now(),iv=setInterval(()=>{if(hereIs(y.a,y.p)){clearInterval(iv);setTimeout(()=>{if(hereIs(y.a,y.p))crShow(y)},CR_WAIT)}else if(Date.now()-t0>15000)clearInterval(iv)},300)}
 // 🧑‍🎓 / 📚 what the students are really in (problem: 2ESO B, 3 Dec 2026, "my students aren't being pulled in": Self study had been switched
 // on 7 s after class mode started, and a class tab that no longer had it in its sessionStorage showed 🧑‍🎓 Self study, not ✕ End self study,
 // so nothing on screen said the students were let go). The class tab reads live/{group}.go once and its buttons follow it. One read.
@@ -325,7 +340,7 @@ async function draw(){if(!box)return;
       (window.EL_SLIDES||[]).filter(z=>z.a===a.id).forEach(z=>{body+=`<button class="crt sl" data-sl="${E(z.href)}" title="Show it on the projector, over this tab (✕ Close comes back; the students stay where they are)">📽 ${E(z.title)}</button>`});
       g.its.forEach(it=>{const p=it.slice(it.indexOf("#")+1),n=its.push({ls:x,it,a,p})-1,m=mn(it),gm=isGame(p),now=!gm&&hereIs(a,p);tot+=m;
         const hw=live&&p&&!gm&&hwNext(x,D,it);
-        const cr=readingOf(a.path,p)?`<button class="crt" data-c="${n}" title="${(window.elIsGrammar?elIsGrammar(p):p==="grammar")?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence":"Work through this reading with the whole class on the projector: every level at once, question by question"} (the students stay where they are)">🙌 Work it out together</button>`:"";
+        const cr=readingOf(a.path,p)?`<button class="crt" data-c="${n}" title="${(window.elIsGrammar?elIsGrammar(p):p==="grammar")?"Explain this grammar and work it out with the whole class on the projector: every level at once, sentence by sentence":"Work through this reading with the whole class on the projector: every level at once, question by question"} (the class goes to this step first)">🙌 Work it out together</button>`:"";
         const btn=`<button class="it ${now?"now":""}" data-i="${n}" title="${gm?"Open the game board here (🎓 Back to class mode brings you back)":"Go there: "+E(C.gname)+" follows"}">${m?`<span class="m">${m} min</span>`:""}<span>${E(nos?lpLab(x,a):itName(a,p))}${hw?'<i class="hwb" title="Homework for next class">🏠</i>':""}</span><span class="go ${now||gm?"":"gt"}">${now?"● now":gm?"▶ Play":"Go →"}</span></button>`;
         if(!live||gm){body+=btn+cr;return}
         nTab++;const on=EN.has(it),nd=nextDay(D);
@@ -364,7 +379,7 @@ function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dat
     window.open(new URL(elPrintDay(its,C.gname,dLab(D)),C.root).href,"_blank","noopener");return}
   // ✅ Correct together (Roger, 12 Nov 2026): the reading's correction over this tab (shared/correct/open.js); nothing moves for the students
   if(b.dataset.sl)return slOpen(b.dataset.sl);
-  if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c],r=y&&readingOf(y.a.path,y.p);if(r)openCorrect(C.root,Object.assign({tab:y.p,g:C.dry?"":C.g},r));return}
+  if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c];if(y&&readingOf(y.a.path,y.p))crGo(y,b);return}
   if(b.dataset.add){ADD=true;MO=null;return draw()}
   if(b.dataset.back){ADD=false;return draw()}
   if(b.dataset.ad)return addStep((box._add||[])[+b.dataset.ad],b);
