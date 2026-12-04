@@ -693,7 +693,7 @@ function fsPanel(getG,redraw,owns){
     // 🙋 attendance of this class (el-attend.js, loaded only here): "not here" until saved, then "absent"; ✗ counts only who left
     if(!AT){AT={m:null};import("./el-attend.js").then(m=>{AT.m=m;redraw()}).catch(e=>console.warn("attendance",e))}
     const aS=AT.m?AT.m.attClass(g,P.tt(),P.eff(),w):0;AT.cur=aS;AT.w=w;const aR=aS?AT.m.attWatch(atApi(),g,aS,redraw):undefined;
-    if(aS)AT.m.attLate(atApi(),g,aS,w);
+    if(aS)AT.m.attLate(atApi(),g,aS,w,P.ro[g]||[],elConnSample(g,w));
     const bs="border:1px solid #1e293b;border-radius:999px;padding:3px 10px;cursor:pointer;font:700 12px system-ui;";
     const av=aS?AT.m.attView(w,aR,false):undefined,wl=elWhoLine(w,{open:P.wl.open,av,why:P.why,hm:P.hm});
     // ✕ Hide (Roger, 10 Nov 2026: "can I hide the message?"): only a small 👥 in/of chip stays, a tap shows the panel again (this tab only)

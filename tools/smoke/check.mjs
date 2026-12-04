@@ -140,6 +140,12 @@ for (const size of SIZES) {
     const key = s.text.slice(0, 2000);
     if (seen.has(key) && seen.get(key) !== g) extra.push(`opens the same page as "${items.find((x) => x.g === seen.get(key)).t}" (a wrong link?)`);
     seen.set(key, g);
+    // 👀 Monitor hides the menu (a screen of its own for the iPad): ✕ Exit must bring the dashboard back
+    if (await c.page.evaluate(() => document.body.classList.contains('monfoc'))) {
+      if (!(await c.page.locator('#main [data-do="monexit"]').count())) extra.push('👀 Monitor has no ✕ Exit');
+      else { await c.page.locator('#main [data-do="monexit"]').evaluate((e) => e.click()); await settle(c.page, 600);
+        if (await c.page.evaluate(() => document.body.classList.contains('monfoc'))) extra.push('👀 Monitor: ✕ Exit does not bring the menu back'); }
+    }
     await report(label('Dashboard', size, t), size, c, extra);
   }
   // A group's tiles open on the LS the group is doing now (Roger, 28 Nov 2026: every group's ⛵ voyage was on LS1): LS1 picked on 4ESO B,
