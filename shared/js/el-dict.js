@@ -6,8 +6,10 @@
 //  2. Then, if the word isn't there (or "More meanings"), free online sources, no key, nothing paid, no Claude: Google Translate's free
 //     endpoint (the same one the announcements use) for the translation, MyMemory when Google doesn't answer, and dictionaryapi.dev
 //     then Wiktionary for a short English meaning (22 Nov 2026). A word no source knows says "Not found", never "I can't reach…".
-// It never gives answers away: words, phrasal verbs or short expressions only (max 4 words online; up to 6 when the expression is on the
-// LS's list; 60 characters); hidden on Recall steps ("No notes"); a Catalan
+// It never gives answers away: from Catalan or Spanish only words, phrasal verbs or short expressions (max 4 words; up to 6 when the
+// expression is on the LS's list), never a whole sentence into English; an English sentence (5 to 30 words, 200 characters) is translated
+// into Catalan (Roger, 4 Dec 2026: "I want them to see the translation English to Catalan in this direction add sentences. I dont want them
+// to be able to translate cat/SP to English full sentences"); hidden on Recall steps ("No notes"); a Catalan
 // word whose English is an answer of an activity on this page shows "Try it yourself first" instead. Chrome page translate and
 // copy/paste stay blocked (el-nocopy.js). Nothing is saved in the cloud; the last 8 lookups stay in this browser (el_dict_recent).
 (function () {
@@ -443,7 +445,7 @@
   }
   function head() {
     return '<div class="eldict-h"><span>🔍 ' + t('Diccionari', 'Dictionary') + '</span><button type="button" class="eldict-x" aria-label="' + t('Tanca', 'Close') + '">✕</button></div>'
-      + '<form class="eldict-f" autocomplete="off"><input type="search" maxlength="' + (DECK ? 120 : 60) + '" spellcheck="false" placeholder="' + esc(MODE === 'en-ca' ? t('Escriu una paraula en anglès', 'Type an English word') : DECK ? t('Paraula o frase en anglès, català o castellà', 'A word or sentence in English, Catalan or Spanish') : t('Paraula en anglès o en català', 'A word in English or Catalan')) + '"><button type="submit">' + t('Busca', 'Look up') + '</button></form>'
+      + '<form class="eldict-f" autocomplete="off"><input type="search" maxlength="200" spellcheck="false" placeholder="' + esc(MODE === 'en-ca' ? t('Escriu una paraula en anglès', 'Type an English word') : t('Paraula, o frase en anglès', 'A word, or a sentence in English')) + '"><button type="submit">' + t('Busca', 'Look up') + '</button></form>'
       + '<div class="eldict-tools"><button type="button" class="eldict-irr">📋 ' + t('Verbs irregulars', 'Irregular verbs') + '</button></div>'
       + '<div class="eldict-tip dbl">' + t('Consell: fes doble clic a qualsevol paraula de la pàgina.', 'Tip: double-click any word on the page.') + '</div><div class="eldict-b" aria-live="polite"></div>';
   }
@@ -517,10 +519,10 @@
     if (!q) { showRecent(); return; }
     if (ELD.fc.front.indexOf(bare(q)) >= 0) { out.innerHTML = tryIt(); return; }   // the word on the flashcard, before it is turned over
     // phrasal verbs and expressions (Roger, 12 Nov 2026): up to 4 words online; longer expressions only when they are on the LS's list
-    var nw = q.split(' ').length, long = msg(t('Només paraules o expressions curtes (fins a 4 paraules). Per a frases senceres, busca-hi les paraules una a una.', 'Only words, phrasal verbs or short expressions (up to 4 words). For a whole sentence, look up its words one by one.'), true);
-    // a class deck on the projector (Roger, 1 Dec 2026): a short sentence in Catalan or Spanish is translated into English too (up to 12 words)
-    if (DECK) { if (nw > 12 || q.length > 120) { out.innerHTML = msg(t('Fins a 12 paraules.', 'Up to 12 words.'), true); return; } }
-    else if (nw > 6 || q.length > 60) { out.innerHTML = long; return; }
+    // English sentences go into Catalan; Catalan or Spanish only as words or short expressions (Roger, 4 Dec 2026; it replaces the class decks'
+    // 12-word Catalan or Spanish sentences into English of 1 Dec 2026)
+    var nw = q.split(' ').length;
+    if (nw > 30 || q.length > 200) { out.innerHTML = msg(t('Fins a 30 paraules: busca una frase cada vegada.', 'Up to 30 words: look up one sentence at a time.'), true); return; }
     var my = ++seq; out.innerHTML = '<div class="eldict-tip" style="padding:10px 2px">' + t('Buscant…', 'Looking up…') + '</div>';
     loaded.then(function () {
       if (my !== seq) return;
@@ -535,11 +537,42 @@
       var iv = irrHit(q); if (iv && irrForms(iv).some(fcAns)) { out.innerHTML = tryIt(); wire(); return; }
       if (iv) html = irrCard(iv) + html;   // went, gone… → the verb's three forms   // its English is an answer here: no online look-up either
       var exact = hits.some(function (h) { return h.s >= 4; });
-      if (nw > 4 && !DECK) { out.innerHTML = exact ? html : long; wire(); return; }
+      if (nw > 4 && MODE !== 'ls') { if (exact) { out.innerHTML = html; wire(); } else sentence(q); return; }
       if (MODE === 'ls') { out.innerHTML = html || msg(t('Aquesta paraula no és al vocabulari d’aquesta LS.', 'This word isn’t in this LS’s vocabulary.')); wire(); return; }
       if (hidden) { out.innerHTML = html; wire(); return; }
       if (html && exact) { out.innerHTML = html + '<button type="button" class="eldict-more" data-q="' + esc(q) + '">🌐 ' + t('Més significats', 'More meanings') + '</button>'; wire(); return; }
       out.innerHTML = html; web(q, !!html);
+    });
+  }
+  /* A sentence (5 words or more): only English into Catalan. Google says which language it is; when Google doesn't answer, MyMemory
+     translates it from English, but only when it really looks English (a few of its common words). Catalan or Spanish sentences never
+     come out in English. On the flashcard study screen a sentence holding the card's word or giving its answer says "Try to remember it first". */
+  var EN_COMMON = ' the a an is are was were be i you he she it we they my your his her our their to of in on at for with and but not do does did have has had can will would this that there what when where why how ';
+  var looksEn = function (q) { var w = norm(q).split(' '), n = w.filter(function (x) { return EN_COMMON.indexOf(' ' + x + ' ') >= 0; }).length; return n >= Math.max(1, Math.round(w.length / 6)); };
+  function sentence(q) {
+    var my = seq, nq = ' ' + norm(q) + ' ';
+    var onlyEn = function () { out.innerHTML = msg(t('Les frases només es tradueixen de l’anglès al català. En català o castellà, busca paraules o expressions curtes (fins a 4 paraules).', 'Sentences are only translated from English into Catalan. In Catalan or Spanish, look up words or short expressions (up to 4 words).'), true); };
+    if (ELD.fc.front.some(function (f) { return f.length > 2 && nq.indexOf(' ' + f + ' ') >= 0; })) { out.innerHTML = tryIt(); return; }
+    out.innerHTML = '<div class="eldict-tip" style="padding:10px 2px">' + t('Traduint la frase…', 'Translating the sentence…') + '</div>';
+    var show = function (ca) {
+      if (my !== seq) return;
+      if (!ca || norm(ca) === norm(q)) { onlyEn(); return; }
+      var nc = ' ' + norm(ca) + ' ';
+      if (ELD.fc.ans.some(function (a) { return a.length > 2 && nc.indexOf(' ' + a + ' ') >= 0; })) { out.innerHTML = tryIt(); return; }
+      out.innerHTML = '<div class="eldict-r"><div class="eldict-src">' + t('Frase · de l’anglès al català', 'Sentence · English → Catalan') + '</div>'
+        + '<div class="eldict-w"><b>' + esc(q) + '</b>' + sayBtn(q) + '</div><div class="eldict-tr">' + esc(ca) + '</div></div>';
+      wire();
+    };
+    gt(q, 'auto', 'ca').then(function (j) {
+      if (my !== seq) return;
+      if (j.src !== 'en') { onlyEn(); return; }
+      show((j.sentences || []).map(function (x) { return x.trans || ''; }).join('').trim());
+    }, function () {
+      if (my !== seq) return;
+      if (!looksEn(q)) { onlyEn(); return; }
+      mm(q, 'en', 'ca').then(function (x) { show(x && x.main); }, function () {
+        if (my === seq) out.innerHTML = msg(t('Ara no puc connectar amb el diccionari en línia. Torna-ho a provar d’aquí a una estona.', 'I can’t reach the online dictionary right now. Try again in a moment.'), true);
+      });
     });
   }
   function web(q, keep) {
