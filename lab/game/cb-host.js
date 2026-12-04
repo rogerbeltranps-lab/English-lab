@@ -63,7 +63,12 @@ const keep=()=>ss.set(H.sid?{ids:idsOf(H.games),tp:tpStr(H.tp),rn:H.rn,rs:H.rs,g
 const one=()=>H.games.length===1;
 // the 🔁 review games: the grammar games of the ticked points that are not this round's
 const rvIds=()=>H.tp?Object.keys(H.tp).filter(id=>!H.games.some(d=>d.id===id)):[];
-const wordDecks=()=>H.games.some(d=>d.kind==="vocab")||!H.games.length?[]:lpGames(lpKeyOf(H.games[0])).filter(d=>d.kind==="vocab").map(d=>d.id);
+// a grammar game alone takes its passwords from its learning path's 📚 vocabulary game; when that path has none (2 ESO LS2 LP4 · Likes and
+// screen tips), from the other vocabulary games of the same LS, then of the course (problem report, 4 Dec 2026: "they couldn't hack":
+// no password words = no 💻 hack file for anybody)
+const wordDecks=()=>{if(H.games.some(d=>d.kind==="vocab")||!H.games.length)return [];const g=H.games[0],L=window.EL_GAMES||[],v=L.filter(d=>d.kind==="vocab");
+  const own=lpGames(lpKeyOf(g)).filter(d=>d.kind==="vocab");if(own.length)return own.map(d=>d.id);
+  const ls=v.filter(d=>d.course===g.course&&d.ls===g.ls);return (ls.length?ls:v.filter(d=>d.course===g.course)).map(d=>d.id)};
 const meta=()=>H.games[0]||{};
 const lpName=()=>meta().lp||"";
 const gameName=()=>one()?elGameName(H.games[0]):lpName();
