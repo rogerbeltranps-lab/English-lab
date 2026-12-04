@@ -8922,7 +8922,7 @@ function firstDraw(){
   if(!CLS.ready){CLS.ready=true;const c=classNow();if(c&&CLS.done!==c.key&&!CLS.link&&S.g!==c.gid&&GR.some(g=>g.id===c.gid)){classGo(c);if(hashPb()!=null)toProbs(hashPb());tmTodo();return}}
   render();corrFresh();if(hashPb()!=null)toProbs(hashPb());tmTodo()}
 // 📣 Announcement, 🛠 Maintenance or the phone's More, asked from the teacher's menu on another page (?do=, ?more=1)
-function tmTodo(){const w=CLS.todo;CLS.todo=null;if(w==="finish"){if(gOf(S.g)&&finDay(S.g))cmFinish(S.g)}else if(w==="annnew")annDialog();else if(w==="mtdlg")mtDialog();else if(w==="more"&&document.getElementById("tpmore")){TPH.more=true;tphMore()}}
+function tmTodo(){const w=CLS.todo;CLS.todo=null;if(w==="finish"){if(GR.some(g=>g.id===S.g)&&finDay(S.g))cmFinish(S.g)}else if(w==="annnew")annDialog();else if(w==="mtdlg")mtDialog();else if(w==="more"&&document.getElementById("tpmore")){TPH.more=true;tphMore()}}
 // the light part read while the page shows the copy: then the page is drawn again from it (as liveDraw does: never while typing or
 // with a window open). Something that already replaced the copy (Update all, the daily update, a save's read-back) wins. Failed: again in 1 minute.
 async function freshen(){let D;try{D=await load()}catch(e){console.warn("load",e);S.copyErr=true;loadBar();setTimeout(freshen,60e3);return}
