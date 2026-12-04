@@ -496,7 +496,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 import {replyText,replyColor,replyMsgs,otherLabel,MSG_MAX} from "./shared/js/el-reply.js";
 import {ANN_MAX,annMs,annLast,annHtml,annText,annTranslate,annCardHtml,annCardStyle,lateHold} from "./shared/js/el-announce.js";
 import {writing} from "./shared/js/el-corrections.js";
-import {attClass,attWatch,attView,attClick,attLate,attId,ymd as attYmd,hm as attHm} from "./shared/js/el-attend.js";
+import {attClass,attWatch,attView,attClick,attLate,attId,attPub,ymd as attYmd,hm as attHm} from "./shared/js/el-attend.js";
 // Demo mode: a page that defines window.EL_DEMO_DATA before this script gets sample data and no Firebase.
 const DEMO=window.EL_DEMO_DATA;let F=null,db=null;
 if(!DEMO){await import("./shared/js/el-cloud.js");F=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");db=()=>ELCloud.db;
@@ -2020,7 +2020,9 @@ addEventListener("popstate",e=>{const h=e.state&&e.state.el;if(!h||!S.D)return;c
 const ATT={g:null,list:null,busy:false,err:""};
 function attLoad(gid,force){if(!force&&ATT.g===gid&&(ATT.list||ATT.busy))return;ATT.g=gid;ATT.list=null;ATT.err="";
   if(DEMO){ATT.list=[];return}ATT.busy=true;
-  F.getDocs(F.query(F.collection(db(),"attendance"),F.where("group","==",gid))).then(q=>{if(ATT.g===gid)ATT.list=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>a.start-b.start)},
+  F.getDocs(F.query(F.collection(db(),"attendance"),F.where("group","==",gid))).then(q=>{if(ATT.g===gid)ATT.list=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>a.start-b.start);
+      // 🙋 My classes: each student's copy (attMe, el-attend.js attPub) of the classes of the last 15 days changed since it was last copied
+      const from=Date.now()-15*864e5;(ATT.list||[]).filter(r=>r.start>=from&&!(r.pub>=Math.max(r.at||0,r.ct||0))).forEach(r=>attPub(attApi(),r.id,r).then(()=>{r.pub=Date.now()}).catch(e=>console.warn("attendance",e)))},
     e=>{console.warn("attendance",e);if(ATT.g===gid){ATT.err=e.code||e.message||String(e);ATT.list=[]}}).then(()=>{ATT.busy=false;if(["att","roster","one"].includes(S.place)&&S.g===gid)render()})}
 const attSt=(r,e)=>(r.late||{})[e]?"late":(r.absent||{})[e]?"abs":"ok";
 function attPage(grp){attLoad(grp.id);
@@ -2040,7 +2042,7 @@ function attCell(id,e){const r=(ATT.list||[]).find(x=>x.id===id);if(!r)return;co
   const nm=fsRoster(r.group).find(x=>x.e===e),name=(nm&&nm.name)||(r.names||{})[e]||(r.absent||{})[e]||e.split("@")[0];
   r.absent=Object.assign({},r.absent);r.late=Object.assign({},r.late);delete r.absent[e];delete r.late[e];
   const w={absent:{[e]:D},late:{[e]:D}};if(nx==="abs"){r.absent[e]=name;w.absent[e]=name}if(nx==="late"){r.late[e]=r.start;w.late[e]=r.start}
-  render();F.setDoc(F.doc(db(),"attendance",id),w,{merge:true}).catch(x=>{console.warn("attendance",x);alert("Not saved: "+(x.code||x.message||x));attLoad(r.group,true)})}
+  render();F.setDoc(F.doc(db(),"attendance",id),w,{merge:true}).then(()=>attPub(attApi(),id,r)).catch(x=>{console.warn("attendance",x);alert("Not saved: "+(x.code||x.message||x));attLoad(r.group,true)})}
 // 🎮 Games and theory (Roger, 8 Nov 2026: "in here, I need to see their games and theory statistics button"): 📈 Progress › 🎮 Class games
 // and theory on the group page (a tile until 28 Nov 2026), opening the class games' results of this group and LS (lab/game/results.html: who played each game, % right, every answer and the
 // 📝 theory notes) in a new tab. The LS filter there is the games' own LS name (EL_GAMES .ls), found as in gamesOf below.

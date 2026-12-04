@@ -50,6 +50,12 @@ service cloud.firestore {
     match /attendance/{id} {
       allow read, write: if isTeacher();
     }
+    // 🙋 My classes (Roger, 4 Dec 2026): each student's own line of every class-mode class (attMe/{email} = {g, c: {classId: {d, t, s, p, l}}},
+    // el-attend.js attPub), copied from attendance/* by the teacher's pages; the student reads only their own (today.html #classes)
+    match /attMe/{email} {
+      allow read: if isTeacher() || (school() && email == myEmail());
+      allow write: if isTeacher();
+    }
     // 🛠 maintenance mode (site/maintenance = {on, note, since}, the dashboard's switch): every page reads it, before or after sign-in; only the teacher writes it
     match /site/{id} {
       allow read: if true;

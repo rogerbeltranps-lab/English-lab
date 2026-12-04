@@ -79,11 +79,38 @@ const done=new Set();
 // ⏱ the % of the class each student was connected (elConnSample, el-catalog.js) goes into the class's document every 5 minutes, once the
 // attendance is saved: conn = {email: %}. The register shows it under each ✓ / ⏰.
 let connAt=0;
-function attConn(api,gid,start,pct){if(!pct||!L.rec||L.key!==attId(gid,start)||Date.now()-connAt<5*60e3||!Object.keys(pct).length)return;connAt=Date.now();
-  api.setDoc(api.doc(api.db,"attendance",attId(gid,start)),{conn:pct},{merge:true}).catch(e=>{connAt=0;console.warn("attendance",e)})}
-export function attLate(api,gid,start,w,roster,pct){if(gid&&start&&w&&w.active){attAuto(api,gid,start,w,roster);attConn(api,gid,start,pct)}
+// lv = {email: times they left the class page or the full screen in this class} (the fsLeft documents of the roll, w.left), for the
+// mascot's face in each student's 🙋 My classes (below); ct = when they were saved
+function attConn(api,gid,start,pct,w){if(!pct||!L.rec||L.key!==attId(gid,start)||Date.now()-connAt<5*60e3||!Object.keys(pct).length)return;connAt=Date.now();
+  const lv={};((w&&w.left)||[]).forEach(l=>{const n=Math.max(+l.n||0,+l.aw||0);if(l.e&&n>0)lv[l.e]=n});
+  api.setDoc(api.doc(api.db,"attendance",attId(gid,start)),{conn:pct,lv,ct:Date.now()},{merge:true}).catch(e=>{connAt=0;console.warn("attendance",e)})}
+export function attLate(api,gid,start,w,roster,pct){if(gid&&start&&w&&w.active){attAuto(api,gid,start,w,roster);attConn(api,gid,start,pct,w)}
+  if(gid&&start&&L.rec&&L.key===attId(gid,start))attPubSoon(api,attId(gid,start),L.rec);
   const rec=L.rec;if(!rec||!rec.absent||!gid||!start)return;
   const seen=new Map([...(w.inn||[]),...(w.out||[]).filter(y=>y.why!=="never")].map(y=>[y.e,y]));
   Object.keys(rec.absent).forEach(e=>{const y=seen.get(e),k=attId(gid,start)+e;if(!y||done.has(k)||(rec.late||{})[e])return;done.add(k);
     const t=y.seen||Date.now();
     api.setDoc(api.doc(api.db,"attendance",attId(gid,start)),{absent:{[e]:api.deleteField()},late:{[e]:t}},{merge:true}).catch(x=>{done.delete(k);console.warn("attendance",x)})})}
+// 🙋 My classes, each student's own copy (Roger, 4 Dec 2026: "I want student to get an attendence register … a calendar where they will be
+// able to see what we did during that class and a sad, worried, exceptic, normal and happy face of the mascot according to the their
+// attendance"; "només els dies que hagi fet classmode"). attendance/* stays teacher only (it holds the whole group), so each student gets
+// their own line of each class in attMe/{email} = {g: group, c: {classId: {d: day, t: start ms, s: "ok"|"late"|"abs", p: % connected,
+// l: times they left}}}: the teacher writes it, the student reads only their own (firestore.rules); today.html #classes shows it.
+// Written by the teacher's pages: during the class from the class panels (attLate: when a status changes, and with each 5-minute %),
+// from the 🙋 Attendance register (the classes of the last 15 days not copied since their last change, and after a tap on a cell). One
+// write per student of the group each time; nothing is read.
+export function attRows(rec){if(!rec||!rec.group||!rec.start)return {};const A=rec.absent||{},T=rec.late||{},C=rec.conn||{},V=rec.lv||{},o={};
+  new Set([...Object.keys(rec.names||{}),...Object.keys(A),...Object.keys(T),...Object.keys(C)]).forEach(e=>{if(!e||!e.includes("@"))return;
+    const s=T[e]?"late":Object.prototype.hasOwnProperty.call(A,e)?"abs":"ok",r={d:rec.day||ymd(rec.start),t:rec.start,s};
+    if(s!=="abs"&&C[e]!=null)r.p=Math.round(+C[e]);if(V[e])r.l=+V[e];o[e]=r});
+  return o}
+export async function attPub(api,id,rec){const rows=attRows(rec),es=Object.keys(rows);if(!es.length)return 0;
+  await Promise.all(es.map(e=>api.setDoc(api.doc(api.db,"attMe",e),{g:rec.group,c:{[id]:rows[e]}},{merge:true})));
+  await api.setDoc(api.doc(api.db,"attendance",id),{pub:Date.now()},{merge:true});return es.length}
+// during the class: a change of status at once, a change of % at most every 4 minutes; remembered on this device for every tab of it
+const PUBL=new Set();
+function attPubSoon(api,id,rec){if(PUBL.has(id))return;const rows=attRows(rec),st=JSON.stringify(Object.entries(rows).map(([e,r])=>e+r.s).sort()),all=JSON.stringify(rows);
+  let m=null;try{m=JSON.parse(localStorage.getItem("el_attpub_"+id)||"null")}catch(e){}
+  if(m&&m.all===all)return;if(m&&m.st===st&&Date.now()-(m.at||0)<4*60e3)return;
+  PUBL.add(id);attPub(api,id,rec).then(()=>{try{localStorage.setItem("el_attpub_"+id,JSON.stringify({st,all,at:Date.now()}))}catch(e){}})
+    .catch(e=>console.warn("attendance",e)).finally(()=>PUBL.delete(id))}

@@ -7,6 +7,8 @@
 const DAY = (d, h = 17) => new Date(`${d}T${String(h).padStart(2, '0')}:00:00`).getTime();
 const st = (done, at = {}, extra = {}) => JSON.stringify({ done: Object.fromEntries(done.map((k) => [k, true])), doneAt: at, ...extra });
 const all = (ks, d) => Object.fromEntries(ks.map((k) => [k, DAY(d)]));
+// 🙋 My classes (today.html#classes): the invented student's line of each class-mode class of the two weeks before 16 Nov
+const ATT = (g, days) => ({ g, c: Object.fromEntries(days.map(([d, h, s, p, l]) => [`${g}_${d}_${String(h).padStart(2, '0')}00`, { d, t: DAY(d, h), s, ...(p != null ? { p } : {}), ...(l ? { l } : {}) }])) });
 
 // ---------- 4 ESO · Core · English ----------
 function en(phase) {
@@ -74,6 +76,7 @@ function en(phase) {
       pg: { [LS2]: pg, [LS1]: {} },
       ls: { [LS1]: { status: 'closed' }, [LS2]: { status: 'open', open: { [G]: open }, push: end ? {} : { [G]: { a: P('write-to-the-head-teacher'), p: 'read', pn: 'Reading', t: 'LP6 Write to the head teacher', at: DAY('2026-11-16', 9) } } }, '2eso-my-real-routine': { status: 'hidden' }, '2eso-free-time-live': { status: 'hidden' } },
       pt: { t1: 18, t2: 6 }, tm: { best: { t1: 24, t2: 9 }, bestOk: { t1: 24, t2: 9 } },
+      att: ATT(G, [['2026-11-04', 9, 'ok', 97], ['2026-11-06', 8, 'ok', 84], ['2026-11-09', 9, 'late', 71], ['2026-11-11', 9, 'ok', 62, 2], ['2026-11-13', 8, 'abs'], ['2026-11-16', 9, 'ok', 100]]),
       ann: [{ id: 'a1', text: 'Remember: the LS2 exam is on Monday 23 November. Do the Sample exam learning path to prepare!', created: DAY('2026-11-13', 12), read: {} }],
     },
   };
@@ -169,6 +172,7 @@ function ca(phase) {
       pg: { [LS2]: pg, [LS1]: {} },
       ls: { [LS1]: { status: 'closed' }, [LS2]: { status: 'open', open: { [G]: open }, push: end ? {} : { [G]: { a: P('likes-and-screen-tips'), p: 'listen', pn: 'Listening', t: 'LP5 Likes and screen tips', at: DAY('2026-11-16', 9) } } }, '4eso-my-real-routine': { status: 'hidden' }, '4eso-seasons-and-celebrations': { status: 'hidden' } },
       pt: { t1: 15, t2: 5 }, tm: { best: { t1: 21, t2: 8 }, bestOk: { t1: 21, t2: 8 } },
+      att: ATT(G, [['2026-11-03', 11, 'ok', 95], ['2026-11-05', 10, 'ok', 45], ['2026-11-10', 11, 'ok', 88], ['2026-11-12', 10, 'late', 80], ['2026-11-16', 11, 'ok', 99]]),
       ann: [{ id: 'a1', text: "Recordeu: l'examen de la LS2 és el divendres 20 de novembre. Feu el learning path Sample exam per preparar-lo!", created: DAY('2026-11-13', 12), read: {} }],
     },
   };
