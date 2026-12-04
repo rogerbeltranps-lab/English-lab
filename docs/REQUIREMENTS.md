@@ -658,6 +658,8 @@ From ***How we make rubrics*** (27 Oct 2026), for every rubric: exam writings, f
 
 **Problem reports** (routine: [problem-reports-auto.md](general/problem-reports-auto.md); instant task `trig_019JfVaVpNJdhGnFTsMxcWYg`)
 
+- **Believe the student first** (Roger, 4 Dec 2026: "double check what student say, most of the times they are right"): before calling a report *not a bug*, reproduce what the student did the way they did it (their page, step, route, device size and class mode or not, with a real-use test where the bug needs sign-in) and look again at their screenshot. Only when that still works is it *not a bug*, and the note says what was tried.
+- **Roger can report from a student account** (Roger, 4 Dec 2026: "when I say im roger and [my code] it will be who is reporting from a sutdent account so you can trust me"): a report whose words carry Roger's private code is his own report, handled as *FROM ROGER, THE TEACHER* (section 9's teacher reports), never answered to that student account. The code is kept outside the repo (project files › private); it is never written in the repo, a PR or a commit, since the site is public.
 - **Technical bug** → fix it, add a real-use test that would have caught it (section 11, 🤖 Real-use tests), squash-merge without asking, answer the student in Roger's voice, and email Roger with an **⚠️ IMPORTANT** subject (8 Nov 2026).
 - **Design, pedagogy, marks, routes, deadlines, unclear, or LS1 content** → change nothing; leave it for Roger with a status (✅ fixed / 👍 not a bug / ✋ needs you), a note and a suggested reply in both languages.
 - Roger's own reports: "✅ Merge straight away" for small tweaks; big changes or "⏸ Don't merge yet" → a PR with preview or a plan, and a thread.
