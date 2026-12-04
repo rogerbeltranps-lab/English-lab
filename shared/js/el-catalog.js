@@ -519,7 +519,7 @@ const elOther=l=>(Array.isArray(l)?l:[]).filter(o=>o&&o.what).map(o=>({d:String(
 window.elTTStore=T=>Object.assign({groups:Object.assign({},T.groups),off:elOffList(T.off).map(([a,b])=>a===b?a:a+"/"+b),len:+T.len||60},elOther(T.other).length?{other:elOther(T.other)}:{});
 window.elTTRead=o=>Object.assign({groups:Object.assign({},o.groups),off:elOffList(o.off).map(([a,b])=>a===b?a:[a,b]),len:+o.len||60},elOther(o.other).length?{other:elOther(o.other)}:{});
 // the icon of another hour, from its name
-window.elOtherIcon=w=>{w=String(w||"").toLowerCase();return /gu[àa]rdia/.test(w)?"🛡️":/tutor/.test(w)?"🤝":/reuni|claustre|meeting/.test(w)?"👥":/f[òo]rum/.test(w)?"🗨️":/cercle/.test(w)?"⭕":/pati|break/.test(w)?"🌳":/dinar|migdia|lunch/.test(w)?"🍽️":/angl[èe]s|class|classe/.test(w)?"📘":"🕐"};
+window.elOtherIcon=w=>{w=String(w||"").toLowerCase();return /gu[àa]rdia|duty/.test(w)?"🛡️":/tutor/.test(w)?"🤝":/reuni|claustre|meeting/.test(w)?"👥":/f[òo]rum/.test(w)?"🗨️":/cercle|circle/.test(w)?"⭕":/pati|break|recess|esbarjo/.test(w)?(/lunch|dinar|migdia/.test(w)?"🍽️":"🌳"):/dinar|migdia|lunch/.test(w)?"🍽️":/free|lliure/.test(w)?"☕":/angl[èe]s|english|class|classe/.test(w)?"📘":"🕐"};
 // the class going on at `at` (ms): {start, end} in ms, from 5 minutes before it starts until it ends, or null (no class, a day off)
 window.elSlotNow=function(tt,at){if(!tt||!tt.slots)return null;const d=new Date(at||Date.now()),len=+tt.len||60;
   const ymd=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
