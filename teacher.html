@@ -325,6 +325,10 @@ table.cltab tbody tr:hover{background:#f8fafc}table.cltab .chip{padding:3px 10px
 .spic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#e2e8f0;color:#475569;font-weight:700;font-size:11px;letter-spacing:.02em;vertical-align:middle;margin-right:8px}
 .spic img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
 .spic.md{width:56px;height:56px;font-size:19px;margin-right:0}.spic.lg{width:92px;height:92px;font-size:30px;border-radius:18px;margin-right:0;box-shadow:0 1px 3px rgba(15,23,42,.18)}
+.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}.phc{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:8px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;font-size:13px;min-width:0}
+.phc.ch{border-color:#0d9488;box-shadow:0 0 0 2px #99f6e4}.phc b{line-height:1.2;overflow-wrap:anywhere}.phc small{overflow-wrap:anywhere;max-width:100%}.phc select{max-width:100%;font-size:12px}
+.phf{display:flex;align-items:center;justify-content:center;width:90px;height:120px;border-radius:10px;overflow:hidden;background:#e2e8f0;color:#475569;font-weight:700;font-size:26px;border:0;padding:0;cursor:pointer}
+.phf img{width:100%;height:100%;object-fit:cover;display:block}.phwarn{color:#b91c1c;font-weight:600}.phnew{color:#0f766e;font-weight:700}.phup{cursor:pointer}
 .sphr{display:flex;align-items:center;gap:16px}.sphr>div{min-width:0}h3.sdh{display:flex;align-items:center;gap:12px}
 .sph{margin:0 0 10px}.sph h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px}.sph .crumb{margin:0}.sacts{margin-top:8px;gap:6px}
 .gsubs.stabs{border-bottom:2px solid #e2e8f0;gap:2px;margin:6px 0 14px}.gsubs.stabs a{background:none;border-radius:8px 8px 0 0;margin-bottom:-2px;border-bottom:2px solid transparent}
@@ -1966,11 +1970,11 @@ const gtCenter=()=>document.querySelectorAll("#main .gtabs,#main .gsubs").forEac
 // 🗂 A group's 7 tabs and their sub-tabs (Roger, 28 Nov 2026, part 3 of the dashboard proposal): [id, icon, name, places]. Every sub-tab is
 // one of the old tiles' places, unchanged ("year" = 📆 Term and year marks, S.year; "games" = 🎮 Class games and theory, a new tab). A tab
 // opens the sub-tab last used in it (S.gsub), so another group in the menu keeps the same place, as before.
-const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att","lv1","inc","wg"]],
+const GTABS=[["ov","⭐","Overview",["home","voyage"]],["plan","📅","Plan",["plan","paths","cov"]],["stu","👥","Students",["roster","att","lv1","inc","wg","pho"]],
   ["prog","📈","Progress",["students","prog","spk","fd","games"]],["mark","✅","Marking",["todo","fp","exams"]],["rep","🎓","Marks and reports",["marks","year","reports"]],["msg","📥","Inbox",["msgs"]]];
 const GSUB={home:["⭐","Overview","the alerts, the class briefing and the ⛵ class map with 🧭 Class steps"],voyage:["⛵","Class voyage","every student by steps done and LS mark so far: who needs a push"],
   plan:["📅","Time plan","your agenda: drag learning paths to class days"],paths:["📈","Learning paths","open and lock, assessment criteria"],cov:["🎯","Coverage","criteria, competences, grammar and lexicon worked, this LS and the year"],
-  roster:["👥","Class list","one line per student: how they work, activities done, level, term mark, attendance, streak; Open › for their own page"],lv1:["🧭","Levels and student list","the levels from the LS1 exam (every student's route) and the student list (import, add, edit)"],att:["🙋","Attendance","who was absent or late in each class: the register"],inc:["🤝","Inclusion","PSI, newcomers and other needs: what each student has and what the site does for them (only you)"],wg:["👫","Groups","groups for activities done in groups: make them (yours, random mixed levels or same level) and see each group's shared draft"],
+  roster:["👥","Class list","one line per student: how they work, activities done, level, term mark, attendance, streak; Open › for their own page"],lv1:["🧭","Levels and student list","the levels from the LS1 exam (every student's route) and the student list (import, add, edit)"],att:["🙋","Attendance","who was absent or late in each class: the register"],pho:["📷","Class photos","your students' photos for the whole course: add or change one, or a whole class at once (only you see them)"],inc:["🤝","Inclusion","PSI, newcomers and other needs: what each student has and what the site does for them (only you)"],wg:["👫","Groups","groups for activities done in groups: make them (yours, random mixed levels or same level) and see each group's shared draft"],
   students:["📋","Activities done in class","every LS and term: progress, answers, exam, points, levels (it was 👥 Students' progress)"],prog:["🌱","Skills over time","skill mastery over time, skills radar, criteria: the group or one student"],
   spk:["🗣","Speaking","words said well and wrong, vocabulary, grammar, how they build the talk: only for you"],fd:["🧠","Flashcards","who studies them, and their decks as they see them"],
   games:["🎮","Class games and theory","the class games of this LS: % right, each student's answers and theory notes"],
@@ -2394,6 +2398,7 @@ function render0(){
     cov:()=>covPage(grp,ls),
     att:()=>attPage(grp),
     inc:()=>incStudents(grp.id),
+    pho:()=>phoPage(grp,studs),
     // 👫 Groups for activities done in groups (Roger, 1 Dec 2026; shared/js/el-groupwork.js): the group sets and each group's shared draft
     wg:()=>{const L=inG.filter(s=>!s.tester&&s.email).map(s=>{const n=nameOf(s)||{};return {email:String(s.email).toLowerCase(),first:n.first||String(s.name||s.email).split(/[ ,.]/)[0],full:fullName(s),level:s.away?((s.ro&&s.ro.route)||{}).level||null:level(s.uid,ls)}});
       setTimeout(()=>{const r=document.getElementById("gwRoot");if(r&&window.ELGroupWork)ELGroupWork.teacher(r,grp,L)},0);return `<div id="gwRoot"><div class="box"><p class="muted">Loading the groups…</p></div></div>`},
@@ -2423,7 +2428,7 @@ function render0(){
       return `<a href="#"${on} data-do="${q==="year"?"yearview":"place"}" data-p="${q}" title="${esc(u[2])}">${u[0]} ${u[1]}${bdg(subB[q])}</a>`}).join("")}</div>`:"");
   if(S.year){$("#main").innerHTML=headOf(false)+tabs+`<div class="bar">${filters.slice(lsSel.length).replace("· Route:","Route:")}</div>`+yearView(grp,shown);return}
   if(S.reps){$("#main").innerHTML=headOf(false)+tabs+repView(grp,shown);return}
-  if(S.place!=="home"){const wide=["students","roster","lv1","one","att","inc","wg","msgs","fd","reports","games"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
+  if(S.place!=="home"){const wide=["students","roster","lv1","one","att","inc","wg","pho","msgs","fd","reports","games"].includes(S.place);$("#main").innerHTML=headOf(!wide)+tabs+place[S.place]()}
   else{
     const al=lsWarn(ls,grp,mine(EL_LS.find(l=>l.id===ls)))
       +(nb?tAlert("plan","⏰",`${plural(nb,"earlier session")} not ticked`,"Tick them"):"")
@@ -7277,19 +7282,94 @@ function pbClaude(id){
 // 👁 student view, the projector or a marking sheet. They live in teacherPhotos/{group} = {p:{email:"data:image/jpeg;base64,…"}, at}
 // (firestore.rules: teacher only), written by tools/photos/apply.mjs on Roger's "apply" from the private crops in project files. One read
 // per group, the first time a page with photos opens (kept for the visit, never in the browser's storage); no photo = the initials.
-const PHO={d:{},busy:{}};
+const PHO={d:{},busy:{},err:{}};
 const phoOk=v=>typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:null;
 const phoKey=s=>String(s&&s.email||"").toLowerCase();
 function phoLoad(gid){if(!gid||gid in PHO.d||PHO.busy[gid])return;
   if(DEMO){PHO.d[gid]=(window.EL_DEMO_PHOTOS||{})[gid]||{};return}
   if(!F||!db)return;PHO.busy[gid]=true;
-  F.getDoc(F.doc(db(),"teacherPhotos",gid)).then(t=>{PHO.d[gid]=t.exists()&&t.data().p||{}},e=>{console.warn("photos",e);PHO.d[gid]={}})
-    .then(()=>{PHO.busy[gid]=false;phoFill(gid)})}
+  F.getDoc(F.doc(db(),"teacherPhotos",gid)).then(t=>{PHO.d[gid]=t.exists()&&t.data().p||{};delete PHO.err[gid]},e=>{console.warn("photos",e);PHO.d[gid]={};PHO.err[gid]=e.code||e.message||String(e)})
+    .then(()=>{PHO.busy[gid]=false;phoFill(gid);if(S.place==="pho")render()})}
 function phoFill(gid){const m=PHO.d[gid]||{};document.querySelectorAll(".spic[data-g]").forEach(el=>{const v=el.dataset.g===gid&&phoOk(m[el.dataset.pic]);
   if(v&&!el.querySelector("img"))el.innerHTML=`<img src="${v}" alt="">`})}
 const phoIni=s=>{const n=nameOf(s),w=n?[n.first,n.surname1]:String(fullName(s)).split(/[\s,]+/);return esc(w.map(x=>String(x||"").trim().charAt(0)).join("").toUpperCase()||"?")};
 function stuPic(s,cls){const g=s&&s.group||"";if(g)phoLoad(g);const v=g&&phoOk((PHO.d[g]||{})[phoKey(s)]);
   return `<span class="spic${cls?" "+cls:""}" data-g="${esc(g)}" data-pic="${esc(phoKey(s))}" aria-hidden="true">${v?`<img src="${v}" alt="">`:phoIni(s)}</span>`}
+// ---- 📷 Class photos page: Roger adds them himself (Roger, 29 Nov 2026: "make the possibility to upload the images by hand using a template
+// where I can add all the pictures for a course next year… the idea is that the web can work alone in the future"). A group's 👥 Students ›
+// 📷 Class photos is the template: every student of the course (both groups, since the groups change every year), one card each with their
+// photo or initials. Click a card (or drop a picture on it) to choose that student's photo; 📂 Add many photos at once takes a whole folder
+// and matches each file to a student by its name ("Garcia Lopez, Anna.jpg", "Anna Garcia.jpg" or the email's first part); a file it can't
+// match is listed with a menu to choose the student. ⬇ File names gives the list of names to call the files. Each picture is cut to the
+// card's shape (3 × 4, the face's upper part kept) and made small (120 × 160 JPEG) in the browser; nothing is saved until 💾 Save, which
+// writes one document per group changed (teacherPhotos/{group}, teacher only; never if that group's photos could not be read first, so a
+// failed read can never wipe them). Photos of minors: only on this page and the teacher's student cards, never in the repo or a student page.
+const PHN={p:{},files:[],busy:0,msg:""};   // pending changes {group:{email:dataURL|null}} and the files of 📂 that matched nobody
+const phoTok=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>1&&!/^\d+$/.test(w)&&!["img","jpg","jpeg","png","photo","foto","de","del","la","el","i","y"].includes(w));
+const phoCourse=(grp,studs)=>studs.filter(s=>!s.tester&&s.email&&(GR.find(g=>g.id===s.group)||{}).course===grp.course).sort(byName);
+function phoMatch(file,list){const f=phoTok(String(file).replace(/\.[a-z0-9]+$/i,""));if(!f.length)return null;
+  const sc=list.map(s=>{const n=nameOf(s),own=new Set(phoTok([n?[n.first,n.surname1,n.surname2].join(" "):fullName(s),String(s.email).split("@")[0]].join(" ")));
+    const hit=f.filter(w=>own.has(w)).length;return {s,hit,ok:hit===f.length&&hit>=Math.min(2,f.length)}}).filter(x=>x.ok).sort((a,b)=>b.hit-a.hit);
+  return sc.length&&(sc.length===1||sc[0].hit>sc[1].hit)?sc[0].s:null}
+// a picture file → a small JPEG data URL of the card's shape (3 × 4, centred; a tall photo keeps its upper part, where the face is)
+function phoShrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const W=120,H=160,r=W/H,w=im.naturalWidth,h=im.naturalHeight;let sw=w,sh=h,sx=0,sy=0;
+    if(w/h>r){sw=h*r;sx=(w-sw)/2}else{sh=w/r;sy=(h-sh)*0.25}
+    const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.imageSmoothingQuality="high";x.drawImage(im,sx,sy,sw,sh,0,0,W,H);
+    URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.85))};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error(file.name+": not a picture this browser can open (use JPEG or PNG)"))};im.src=u})}
+const phoNow=(g,e)=>{const p=(PHN.p[g]||{});return e in p?p[e]:(PHO.d[g]||{})[e]||null};
+const phoSet=(s,v)=>{(PHN.p[s.group]=PHN.p[s.group]||{})[phoKey(s)]=v};
+const phoN=()=>Object.values(PHN.p).reduce((a,o)=>a+Object.keys(o).length,0);
+function phoPage(grp,studs){const gs=GR.filter(g=>g.course===grp.course),all=phoCourse(grp,studs);gs.forEach(g=>phoLoad(g.id));PHO.list=all;
+  const wait=gs.some(g=>!(g.id in PHO.d)),n=phoN();
+  const card=s=>{const e=phoKey(s),v=phoOk(phoNow(s.group,e)),ch=e in (PHN.p[s.group]||{});
+    return `<div class="phc${ch?" ch":""}" data-phodrop="${esc(e)}"><button class="phf" data-pho="pick" data-e="${esc(e)}" title="Choose ${esc(fullName(s))}'s photo (or drop a picture here)">${v?`<img src="${v}" alt="">`:`<span>${phoIni(s)}</span>`}</button>`
+      +`<b>${name(s)}</b>${ch?`<small class="phnew">${v?"✨ new":"🗑 to remove"}</small>`:""}${v?`<button class="chip" data-pho="del" data-e="${esc(e)}" title="Take this photo away">🗑</button>`:""}</div>`};
+  const secs=gs.map(g=>{const L=all.filter(s=>s.group===g.id),has=L.filter(s=>phoOk(phoNow(g.id,phoKey(s)))).length;
+    return `<div class="box"><h2>${esc(g.name)} <small class="muted">${has} / ${L.length} with a photo</small></h2>${PHO.err[g.id]?`<p class="phwarn">⚠️ ${esc(g.name)}'s photos could not be read (${esc(PHO.err[g.id])}). Reload the page before saving: nothing is saved for this group until they are read.</p>`:""}`
+      +(L.length?`<div class="phg">${L.map(card).join("")}</div>`:'<p class="muted">No students on the list yet.</p>')+`</div>`}).join("");
+  const opts=`<option value="">Choose the student…</option>`+all.map(s=>`<option value="${esc(phoKey(s))}">${esc(fullName(s))} · ${esc((GR.find(g=>g.id===s.group)||{}).name||s.group)}</option>`).join("");
+  const un=PHN.files.length?`<div class="box"><h2>🤔 Photos I couldn't match <small class="muted">${PHN.files.length}</small></h2><p class="muted">Choose who each one is, or leave it out.</p><div class="phg">`
+    +PHN.files.map((f,i)=>`<div class="phc"><span class="phf"><img src="${f.v}" alt=""></span><small class="muted" title="${esc(f.name)}">${esc(f.name)}</small><select data-pho="who" data-i="${i}">${opts}</select><button class="chip" data-pho="skip" data-i="${i}">✕ Leave it out</button></div>`).join("")+`</div></div>`:"";
+  return `<div class="box"><h2>📷 Class photos · ${esc(grp.course.replace(/^(\d)eso$/i,"$1 ESO"))}</h2>`
+    +`<p>Only you see these photos: on 👥 Class list, each student's page and ⚙️ Details. Students, the 👁 student view and the projector never show them.</p>`
+    +`<p class="muted">One card per student of the course. <b>Click a card</b> (or drop a picture on it) to choose their photo. <b>📂 Add many photos at once</b> takes a whole folder: call each file after the student (<i>Garcia Lopez, Anna.jpg</i>, <i>Anna Garcia.jpg</i>, or the first part of their email) and each one goes to its card. ⬇ File names gives you the list. JPEG or PNG; each photo is cut to the card's shape and made small. Nothing is saved until 💾 Save.</p>`
+    +`<div class="bar"><label class="chip phup" title="Choose many pictures: each goes to the student its file name says">📂 Add many photos at once<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-pho="many" hidden></label>`
+    +`<button class="chip" data-pho="names" title="A list (CSV) of the course's students with the file name to give each photo">⬇ File names</button>`
+    +`<button class="g" data-pho="save"${n&&!PHN.busy?"":" disabled"}>💾 Save${n?` (${n} change${n>1?"s":""})`:""}</button>${n?`<button class="chip" data-pho="undo">↩ Undo the changes</button>`:""}`
+    +`${PHN.busy?' <span class="muted">Working…</span>':""}${PHN.msg?` <span class="${/⚠️/.test(PHN.msg)?"phwarn":"muted"}">${esc(PHN.msg)}</span>`:""}</div>`
+    +`<input type="file" accept="image/jpeg,image/png,image/webp" data-pho="one" hidden></div>`
+    +(wait?'<div class="box"><p class="muted">Loading the photos…</p></div>':un+secs)}
+const phoStu=e=>(PHO.list||[]).find(s=>phoKey(s)===e);
+async function phoAdd(files,e){PHN.busy++;PHN.msg="";render();let ok=0;const bad=[];
+  for(const f of files){try{const v=await phoShrink(f),s=e?phoStu(e):phoMatch(f.name,PHO.list||[]);if(s){phoSet(s,v);ok++}else PHN.files.push({name:f.name,v})}catch(x){bad.push(x.message)}}
+  PHN.busy--;PHN.msg=(files.length>1?`${ok} of ${files.length} photos matched.`:"")+(bad.length?" ⚠️ "+bad.join(" · "):"");render()}
+async function phoSave(){const gs=Object.keys(PHN.p).filter(g=>Object.keys(PHN.p[g]).length);
+  for(const g of gs)if(!(g in PHO.d)||PHO.err[g]){PHN.msg=`⚠️ ${g}'s photos were not read: reload the page and try again.`;render();return}
+  const out={};for(const g of gs){const m=Object.assign({},PHO.d[g]);Object.entries(PHN.p[g]).forEach(([e,v])=>{if(v)m[e]=v;else delete m[e]});
+    const kb=Math.round(JSON.stringify(m).length/1024);if(kb>900){PHN.msg=`⚠️ ${g}: ${kb} KB of photos, more than one group can hold (900 KB). Remove a few.`;render();return}out[g]=m}
+  PHN.busy++;render();
+  try{if(!DEMO)await Promise.all(gs.map(g=>F.setDoc(F.doc(db(),"teacherPhotos",g),{p:out[g],at:F.serverTimestamp()})));
+    gs.forEach(g=>{PHO.d[g]=out[g];delete PHN.p[g]});PHN.msg="✓ Saved."}
+  catch(x){console.warn("photos save",x);PHN.msg="⚠️ Not saved: "+(x.code||x.message||x)}
+  PHN.busy--;render()}
+function phoNames(){const L=PHO.list||[],q=v=>`"${String(v).replace(/"/g,'""')}"`,rows=[["Group","Student","Email","Call the photo"]].concat(L.map(s=>[(GR.find(g=>g.id===s.group)||{}).name||s.group,fullName(s),s.email,fullName(s)+".jpg"]));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"}));a.download="class-photos-file-names.csv";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pho]");if(!b||!$("#main")||!$("#main").contains(b))return;const k=b.dataset.pho;
+  if(k==="pick"){ev.preventDefault();const i=$('#main input[data-pho="one"]');i.dataset.e=b.dataset.e;i.value="";i.click()}
+  else if(k==="del"){ev.preventDefault();const s=phoStu(b.dataset.e);if(s){const g=s.group,e=phoKey(s);if((PHO.d[g]||{})[e])phoSet(s,null);else if(PHN.p[g])delete PHN.p[g][e];render()}}
+  else if(k==="skip"){PHN.files.splice(+b.dataset.i,1);render()}
+  else if(k==="undo"){PHN.p={};PHN.files=[];PHN.msg="";render()}
+  else if(k==="names")phoNames();
+  else if(k==="save")phoSave()});
+document.addEventListener("change",ev=>{const b=ev.target;if(!b.dataset||!b.dataset.pho)return;
+  if(b.dataset.pho==="one"&&b.files[0])phoAdd([b.files[0]],b.dataset.e);
+  else if(b.dataset.pho==="many"&&b.files.length)phoAdd([...b.files]);
+  else if(b.dataset.pho==="who"&&b.value){const f=PHN.files[+b.dataset.i],s=phoStu(b.value);if(f&&s){phoSet(s,f.v);PHN.files.splice(+b.dataset.i,1);render()}}});
+document.addEventListener("dragover",ev=>{if(ev.target.closest&&ev.target.closest("[data-phodrop]"))ev.preventDefault()});
+document.addEventListener("drop",ev=>{const c=ev.target.closest&&ev.target.closest("[data-phodrop]");if(!c)return;ev.preventDefault();const f=[...(ev.dataTransfer.files||[])].find(x=>/^image\//.test(x.type));if(f)phoAdd([f],c.dataset.phodrop)});
 // ---- 🖨 Print for students (Roger, 30 Nov 2026: "apart from being able to print the grammar that I'll explain in the class I want to be able
 // to print what is scheduled for a certain student or students taking into account their levels in case they dont have laptops"). One window,
 // opened from 👥 Class list, a student's own page and 🖨 Print on a Time plan class day: tick students (or All), then what: 📅 a class day of
