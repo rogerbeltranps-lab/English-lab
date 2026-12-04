@@ -2133,7 +2133,7 @@ const mxLine=x=>x.src==="w"?(x.sent?mxHtml(x,"s"):`<s>${esc(x.w)}</s>`):esc(x.q)
 function mxDict(ord){if(window.ELDict||document.getElementById("el-dict-js"))return;const l=ord.find(x=>!x.personal&&!/-my-real-routine$/.test(x.id));if(!l)return;
   window.EL_DICT_HOST={base:l.id.replace(/^(2eso|4eso)-/,"$1/")+"/",on:()=>placeNow()==="mistakes",ca:()=>!EN,
     answers:()=>{const R=mxAll(S.mx_||[]),o=[];[...R.g,...R.w,...R.a].forEach(x=>{o.push(mxRight(x));if(x.src==="a")(x.it.a||[]).forEach(k=>o.push(mxPlain(k)))});return o.filter(Boolean)}};
-  const sc=document.createElement("script");sc.id="el-dict-js";sc.src="shared/js/el-dict.js?v=10";document.head.appendChild(sc)}
+  const sc=document.createElement("script");sc.id="el-dict-js";sc.src="shared/js/el-dict.js?v=11";document.head.appendChild(sc)}
 function mistakesPlace(lss){if(!window.EL_GAME_THEORY&&!S.thLoading){S.thLoading=1;const sc=document.createElement("script");sc.src="lab/game/decks/theory.js";sc.onload=()=>render();document.head.appendChild(sc)}
   const n=l=>EL_LS.indexOf(l),ord=[...lss].filter(l=>l.course!=="2btx").sort((a,b)=>n(b)-n(a));
   if(!ord.some(l=>l.id===S.mls)&&S.mls!=="all")S.mls=(ord[0]||{}).id||"all";
