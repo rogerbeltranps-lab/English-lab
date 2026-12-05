@@ -34,6 +34,17 @@ service cloud.firestore {
     match /cpKeys/{key} {
       allow read, write: if isTeacher();
     }
+    // 🔒 the key that opens a web exam's locked papers (data/exam.js EL_EXAM.lock, tools/web-exam/build.mjs; Roger, 5 Dec 2026: the
+    // questions must stay hidden until ▶ Start). A student reads it only once the exam has started for their group: open, and ▶ Start
+    // pressed when exam mode is on (webExam[group].go), and only the students listed for a make-up (.only). The teacher and the tester always.
+    match /examSeal/{key} {
+      function sealGrp(ls) { return get(/databases/$(database)/documents/ls/$(ls)).data.get('webExam', {}).get(rosterGroup(), {}); }
+      function sealOpen(ls) { return signedIn() && lsOpen(ls) && sealGrp(ls).get('open', false) == true
+        && (sealGrp(ls).get('mode', false) != true || sealGrp(ls).get('go', null) != null)
+        && (sealGrp(ls).get('only', null) == null || myEmail() in sealGrp(ls).only); }
+      allow get: if isTeacher() || isTester() || sealOpen(resource.data.ls);
+      allow write: if isTeacher();
+    }
     // hashes of the accepted answers (teacher.html cpHashSync): a student reads them only after sending that checkpoint, to see the score at once
     match /cpHash/{key} {
       allow read: if isTeacher() || (signedIn() && exists(/databases/$(database)/documents/students/$(request.auth.uid)/checkpoints/$(key)));

@@ -1,14 +1,20 @@
 // Web exams (Roger, 17 Nov 2026: 2 ESO LS2 exam on the site; shared/js/el-web-exam.js). The source with the answers lives OUTSIDE the
 // repo (project files web-exam-2eso-ls2/source.mjs; Drive Teacher Studio): the repo is public, so the page data has no answers.
-//   node tools/web-exam/build.mjs <source.mjs> [--keys <keys.json>]
+//   node tools/web-exam/build.mjs <source.mjs> [--new-lock] [--open]
 // writes <ls folder>/data/exam.js (questions only; the options of each question in alphabetical order, the page shuffles them) and
 // the answer key as keys.json next to the source (cpKeys/{key}.web: {id: {a: [accepted], q, s: section, p: paper}}), which
 // tools/web-exam/upload-keys.mjs sends to Firestore (teacher only). The re-entry password is never stored: only a PBKDF2 hash of it
 // (env EXAM_PASSWORD, or the hash already in the old exam.js is kept).
+// 🔒 Locked until ▶ Start (Roger, 5 Dec 2026: "build it"; REQUIREMENTS § 6.8): the questions, texts, writing tasks and the listening's
+// title, about and script go into data/exam.js ENCRYPTED (EL_EXAM.lock, AES-256-GCM), so the public site shows nothing of the exam before
+// the day. The key goes in keys.json as `seal: {ls, k}` (kept from the last build, so rebuilding never changes it; --new-lock makes a
+// new one) and upload-keys.mjs writes it to examSeal/{key} on "apply", which a student reads only once their group's exam has started
+// (firestore.rules). --open writes the old readable file (never for a real exam).
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { lockExam, newLockKey } from "./lock.mjs";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const [src] = process.argv.slice(2).filter(a => !a.startsWith("--"));
 if (!src) { console.error("Usage: node tools/web-exam/build.mjs <source.mjs>"); process.exit(1); }
@@ -71,16 +77,24 @@ for (const [p, P] of Object.entries(S.papers)) {
 }
 // games for students who finish early: practice only, so their answers can be public (the right option is the first in the source)
 const games = S.games ? { words: S.games.words, quiz: S.games.quiz.map(x => ({ q: x.q, o: sortO(x.o), a: x.o[0] })) } : null;
-const data = Object.assign({ key: S.key, ls: S.ls, audio: S.audio, pass, papers }, S.lsShort ? { lsShort: S.lsShort } : {}, games ? { games } : {});
+const kf = path.join(path.dirname(path.resolve(src)), "keys.json");
+const OPEN = process.argv.includes("--open");
+let seal = null;
+if (!OPEN) {   // the key of the last build, unless --new-lock
+  try { const old = JSON.parse(fs.readFileSync(kf, "utf8"))[S.key]; if (old && old.seal && old.seal.k && !process.argv.includes("--new-lock")) seal = { ls: S.ls, k: old.seal.k }; } catch (e) {}
+  if (!seal) seal = { ls: S.ls, k: newLockKey() };
+}
+const plain = Object.assign({ key: S.key, ls: S.ls, audio: S.audio, pass, papers }, S.lsShort ? { lsShort: S.lsShort } : {}, games ? { games } : {});
+const data = OPEN ? plain : lockExam(plain, seal.k);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, "/* Web exam " + S.key + " (shared/js/el-web-exam.js): built by tools/web-exam/build.mjs from a source kept outside the repo.\n" +
-  "   No answers here: the key is in cpKeys/" + S.key + " (teacher only). pass = a PBKDF2 hash of the re-entry password, never the password. */\n" +
+  "   No answers here: the key is in cpKeys/" + S.key + " (teacher only). pass = a PBKDF2 hash of the re-entry password, never the password." +
+  (OPEN ? "" : "\n   lock = the papers and the listening's words, encrypted: they open only once the exam has started (examSeal/" + S.key + ", ELExamSeal.unlock).") + " */\n" +
   "window.EL_EXAM = " + JSON.stringify(data, null, 1) + ";\n");
 // the same games on the Games page (lab/index.html 🏗 Exam games; Roger, 21 Nov 2026: fast finishers "go to games (include the ones of
 // the exam)"): a file of their own next to exam.js, so the Games page never loads the exam's questions
 if (games) fs.writeFileSync(path.join(path.dirname(out), "exam-games.js"), "/* The web exam's games (Hangman, Quick quiz) for the Games page: built by tools/web-exam/build.mjs with exam.js.\n" +
   "   LS words and practice questions, never exam items. */\n(window.EL_EXAM_GAMES = window.EL_EXAM_GAMES || {})[" + JSON.stringify(S.ls) + "] = " + JSON.stringify(Object.assign({ key: S.key }, games), null, 1) + ";\n");
-const kf = path.join(path.dirname(path.resolve(src)), "keys.json");
-fs.writeFileSync(kf, JSON.stringify({ [S.key]: { web: keys } }, null, 1));
+fs.writeFileSync(kf, JSON.stringify({ [S.key]: Object.assign({ web: keys }, seal ? { seal } : {}) }, null, 1));
 const n = Object.values(papers).map(P => SECTIONS.map(s => P.sections[s].length).join("+"));
-console.log("✓ " + path.relative(ROOT, out) + " · " + Object.keys(papers).join(", ") + " · " + n.join(" | ") + "\n✓ " + kf + " · " + Object.keys(keys).length + " answers");
+console.log("✓ " + path.relative(ROOT, out) + (OPEN ? " (OPEN: readable by anyone)" : " (🔒 locked until ▶ Start)") + " · " + Object.keys(papers).join(", ") + " · " + n.join(" | ") + "\n✓ " + kf + " · " + Object.keys(keys).length + " answers");

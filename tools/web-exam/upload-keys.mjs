@@ -3,6 +3,8 @@
 // keys.json comes from tools/web-exam/build.mjs and stays outside the repo (project files web-exam-2eso-ls2/):
 //   node tools/web-exam/upload-keys.mjs <keys.json> [--apply]
 // Answers the teacher accepted on the dashboard (web.<id>.extra) are kept. Without --apply it only prints what would change.
+// 🔒 keys.json's `seal: {ls, k}` (build.mjs: the key of the locked papers in data/exam.js) goes to examSeal/{exam key}, which a student
+// reads only once their group's exam has started (firestore.rules; Roger, 5 Dec 2026). Upload it before the exam, with the answers.
 // Sign-in: FIREBASE_SERVICE_ACCOUNT (the cloud environment's secret), else the Firebase CLI login on Roger's computer (as tools/exam-marks).
 import fs from "node:fs";
 import os from "node:os";
@@ -44,6 +46,9 @@ const canon=x=>Array.isArray(x)?"["+x.map(canon).join(",")+"]":x&&typeof x==="ob
 
 let n=0;
 for(const [key,K] of Object.entries(KEYS)){
+  if(K.seal){const cur=await api("GET",DOCS+"examSeal/"+key,null,true),old=cur?dec({mapValue:{fields:cur.fields||{}}}):null,same=!!old&&old.k===K.seal.k&&old.ls===K.seal.ls;
+    console.log((same?"= ":apply?"✓ ":"→ ")+key+": 🔒 the key that opens the exam on ▶ Start"+(same?", up to date":old?", CHANGED (rebuilt with --new-lock)":", new"));
+    if(!same&&apply){await api("PATCH",DOCS+"examSeal/"+key,{fields:{ls:enc(K.seal.ls),k:enc(K.seal.k),updated:{timestampValue:new Date().toISOString()}}});n++}}
   if(!K.web){console.log("✗ "+key+": no `web` field, skipped");continue}
   const cur=await api("GET",DOCS+"cpKeys/"+key,null,true),old=cur?dec(cur.fields?.web)||{}:{};
   const web=Object.fromEntries(Object.entries(K.web).map(([id,it])=>[id,Object.assign({},it,old[id]&&old[id].extra?{extra:old[id].extra}:{})]));
