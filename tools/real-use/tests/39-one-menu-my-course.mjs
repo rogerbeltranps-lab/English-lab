@@ -25,11 +25,13 @@ export default [{
       if (size) t.ok(await p.evaluate(() => document.querySelector('.app>aside.side').classList.contains('elopen')), `${dev}: the first tap on the strip did not open it`);
       if (!t.ok(!!c, `${dev}: the student menu has no 🗂 My course card with its LSs`)) continue;
       t.ok(!c.link, `${dev}: 🗂 My course is still a link to another page`);
-      const tap = (x, y) => (size ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
+      const head = p.locator('.app>aside.side .nvg[data-g^="course:"]>.nv').first();
+      const under = (x, y) => p.evaluate(([a, b]) => { const e = document.elementFromPoint(a, b); return e ? `${e.tagName}.${[...e.classList].join('.')} "${(e.textContent || '').trim().slice(0, 40)}"` : 'nothing'; }, [x, y]);
+      const tap = async (x, y) => { if (size) return p.touchscreen.tap(x, y); try { await head.click({ timeout: 5000 }); } catch (e) { t.ok(false, `${dev}: My course can't be clicked: ${String(e.message).split('\n').find((l) => /intercept|visible|stable/.test(l)) || e.message.slice(0, 160)}`); } };
       const flip = (want) => p.waitForFunction((w) => [...document.querySelectorAll('.app>aside.side .nvg')].find((g) => /^course:/.test(g.dataset.g)).classList.contains('open') === w, want, { timeout: 3000 }).catch(() => {});
       await tap(c.x, c.y); await flip(!c.open);
       t.ok(/today\.html/.test(p.url()), `${dev}: pressing My course left the board (${p.url()})`);
-      t.ok((await isOpen(p)) !== c.open, `${dev}: pressing My course did not open or close its LSs`);
+      t.ok((await isOpen(p)) !== c.open, `${dev}: pressing My course did not open or close its LSs (under the point: ${await under(c.x, c.y)})`);
       const c2 = (await course(p)) || c; await tap(c2.x, c2.y); await flip(c.open);
       t.ok((await isOpen(p)) === c.open, `${dev}: pressing My course again did not put its LSs back`);
       t.ok(/today\.html/.test(p.url()), `${dev}: the second press on My course left the board`);
