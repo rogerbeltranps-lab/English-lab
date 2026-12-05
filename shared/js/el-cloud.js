@@ -951,8 +951,78 @@ function bar(){
       if(isTeacher(u)&&bellEl)el.append(bellEl," ");
       if(isTeacher(u)&&asPage()){const v=b("👁",()=>asPick());v.id="el-sv-btn";v.innerHTML='👁<span class="elsv-lg"> Student view</span>';v.setAttribute("aria-label","Student view");v.style.background="#dc2626";v.title="See this page as one of your students sees it (read-only: nothing is saved or changed). Turn it off with ✕.";el.append(v," ")}
       if(isTester(u))testerSel(u,el);
-      el.append(b("Sign out",logout))}};
+      el.append(b("Sign out",logout))}
+    // the bar's buttons by what they do, for the 📱 Me sheet (pmeDraw below), which presses them on a phone
+    {const K=[["⚠️","prob"],["💡","idea"],["🚪","out"],["⇄","asw"],["✕","asx"]];el.querySelectorAll(":scope>button").forEach(x=>{const k=K.find(([i])=>x.textContent.trim()===i);if(k)x.dataset.k=k[1]})}
+    pmeDraw(u)};
 }
+// 📱 ME, THE STUDENTS' ACCOUNT SHEET ON A PHONE (Roger, 4 Dec 2026, iPhone, circling the bar's card at the end of the page: "What I cercled
+// should be in the bar menu or in a section in a way that makes sense, organize the bottom bar and the icons like the best similar webs or
+// apwebs for phones do"). On a phone, a student's page (and the teacher's 👁 student view) has the five tabs of the bottom bar (Home · To do
+// · LSn · Practise · Me: elPhoneTabs, el-catalog.js), as the big apps keep at most five. The card is gone; what it had is in **Me**, a sheet
+// that slides up over the page, like the profile tab of those apps: who I am (name, group, level, the mascot with its ⚡ streak), 📬
+// Notifications (its red number also sits on the Me tab, like an app's badge), 📓 My notebook, my places (the side menu's), then Settings and
+// help: 🌙 Dark mode (a switch), ⚠️ Report a problem (about the page underneath), 💡 Suggest an idea and 🚪 Sign out. A learning path's step
+// view has no tab bar: its ⋯ opens the same sheet (el-app.js lpPhone). In the 👁 student view the teacher's 🔔 is in it too; ⇄ and ✕ stay
+// in the red tag at the top. The rows press the bar's own buttons (still on the page, hidden: el-phone.css 1b), so each does exactly what
+// it does on a computer. Computers and Chromebooks keep the bar as it was. No reads.
+let pmeOn=false;
+const pmeEsc=v=>rcEsc(v);
+const pmeN=()=>{const b=nbellEl&&nbellEl.querySelector("button b");return b?parseInt(b.textContent,10)||0:0};
+// the Me tab's red number: the 📬 notifications not seen yet (elPhoneTabs draws it again from EL_PME_N when a page redraws its tabs)
+function pmeBadge(){const n=window.EL_PME_N=pmeN();document.querySelectorAll("nav.elptabs a[data-me]").forEach(a=>{let x=a.querySelector("b");
+  if(!n){if(x)x.remove();return}if(!x){x=document.createElement("b");a.append(x)}x.textContent=n>99?"99+":String(n)})}
+function pmeDraw(u){
+  const stu=!!u&&!!(AS||isStudent(u)&&!isTeacher(u));
+  window.elPmeOpen=stu?(()=>pmeShow(true)):null;
+  document.documentElement.classList.toggle("el-pme",stu);
+  if(stu&&nbellEl&&!nbellEl.__pme&&window.MutationObserver){nbellEl.__pme=1;new MutationObserver(()=>{pmeBadge();if(pmeOn)pmeRender()}).observe(nbellEl,{subtree:true,childList:true,characterData:true})}
+  pmeBadge();if(pmeOn)stu?pmeRender():pmeShow(false)}
+function pmeShow(on){pmeOn=on;let m=document.getElementById("elpme");
+  if(!m){m=document.createElement("div");m.id="elpme";m.hidden=true;document.body.append(m);
+    m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-pmx]")){e.preventDefault();pmeShow(false);return}
+      const r=e.target.closest("[data-pk]");if(r){e.preventDefault();pmeAct(r.dataset.pk);return}
+      if(e.target.closest("a[href]"))pmeShow(false)});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pmeOn)pmeShow(false)})}
+  m.hidden=!on;document.documentElement.classList.toggle("el-pme-open",on);
+  // the Me tab lights up while the sheet is open, and the tab that was lit before comes back when it closes
+  document.querySelectorAll("nav.elptabs a").forEach(a=>{if(on){if(a.dataset.was==null)a.dataset.was=a.classList.contains("on")?"1":"";a.classList.toggle("on",a.hasAttribute("data-me"))}
+    else if(a.dataset.was!=null){a.classList.toggle("on",a.dataset.was==="1");delete a.dataset.was}
+    if(a.hasAttribute("data-me"))a.setAttribute("aria-expanded",on?"true":"false")});
+  if(on){pmeRender();const f=m.querySelector("[data-pmx]");if(f)f.focus({preventScroll:true})}else m.innerHTML=""}
+function pmeAct(k){const bar=document.getElementById("el-cloud-bar");
+  if(k==="dark"){const x=document.getElementById("el-dark-btn");if(x)x.click();pmeRender();return}   // the switch flips, the sheet stays
+  const x=bar&&bar.querySelector({nbell:"#el-nbell>button",bell:"#el-bell>button"}[k]||'[data-k="'+k+'"]');
+  pmeShow(false);if(x)setTimeout(()=>x.click(),0)}   // after this tap: a panel opened during it would close again at once
+function pmeRender(){const m=document.getElementById("elpme");if(!m||!pmeOn)return;
+  const ca=AS?elCa(myLevel||homeLevel):!repEn(),t=(c,e)=>ca?c:e,E=pmeEsc;
+  const g=AS?AS.group:myGroup,G=(window.EL_GROUPS||[]).find(x=>x.id===g),lv=myLevel||homeLevel,lvl=lv&&window.elLevelLabel?elLevelLabel(courseOf(g),lv):"";
+  const B=boardUrl(),R=ROOT.href,sq=AS?"?student="+encodeURIComponent(AS.uid):"",bar=document.getElementById("el-cloud-bar"),has=k=>!!(bar&&bar.querySelector('[data-k="'+k+'"]'));
+  const row=(a,i,l,sub,end)=>`<a ${a}><i aria-hidden="true">${i}</i><span>${l}${sub?`<small>${sub}</small>`:""}</span>${end||""}</a>`;
+  const go=(h,i,l,sub)=>row(`href="${E(h)}"`,i,l,sub),act=(k,i,l,sub,end,x)=>row(`href="#" role="button" data-pk="${k}"${x||""}`,i,l,sub,end);
+  const n=pmeN(),mz=bar&&bar.querySelector(".elcb-mz"),D=window.ELDark,dk=!!(D&&D.dark()),nb=nbA&&!nbA.hidden&&nbA.getAttribute("href");
+  const bl=bellEl&&bellEl.querySelector("button b"),bn=bl?parseInt(bl.textContent,10)||0:0,cnt=v=>v?`<b class="pmen">${v>99?"99+":v}</b>`:"";
+  m.innerHTML=`<div class="pmesh" role="dialog" aria-modal="true" aria-label="${t("Jo","Me")}">`
+    +`<div class="pmeh"><div class="pmeid"><b>${E(window.EL_WHO_NAME||"")}</b><small>${E([G&&G.name,lvl].filter(Boolean).join(" · "))}</small></div>`
+    +(mz?`<span class="pmemz">${mz.outerHTML}</span>`:"")+`<button type="button" class="pmex" data-pmx aria-label="${t("Tanca","Close")}">✕</button></div>`
+    +`<div class="pmel">`+(nbellEl?act("nbell","📬",t("Notificacions","Notifications"),n?t(n===1?"1 de nova":n+" de noves",n===1?"1 new":n+" new"):t("correccions, respostes i resultats","corrections, answers and results"),cnt(n)):"")
+    +(nb?go(nb,"📓",t("La meva llibreta","My notebook"),t("la teoria, el vocabulari i els teus apunts","theory, vocabulary and your notes")):"")
+    +go(B+"#progress","🎓",t("El meu progrés","My progress"),t("com treballes, habilitats, notes i informes","how you're working, skills, marks and reports"))+`</div>`
+    +`<h2>${t("Estudia","Study")}</h2><div class="pmel">`+go(B+"#mistakes","🔁",t("Aprèn dels teus errors","Learn from your mistakes"))
+    +go(R+"lab/practice.html"+sq,"🎯",t("Pràctica general","General practice"))+go(R+"lab/practice.html"+sq+"#deck","🧠",t("Targetes","Flashcards"))
+    +go(B+"#exam-practice","📝",t("Exàmens de prova","Mock exams"))+`</div>`
+    +`<h2>${t("Més","More")}</h2><div class="pmel">`+go(B+"#me","🎯",t("El meu nivell","My level"),E(lvl))+go(B+"#units","🗂",t("Les meves Learning Situations","My Learning Situations"))
+    +go(B+"#news","📣",t("Anuncis del professor","Announcements"))+go(B+"#books","📖",t("Llibres","Books"))
+    +go(B+"#language","🔤",t("Imprimeix la gramàtica i el vocabulari","Print your grammar and vocab"))+go(R+"lab/","🎲",t("Jocs","Games"))+go(B+"#help","❓",t("Ajuda","Help"))+`</div>`
+    +`<h2>${t("Configuració i ajuda","Settings and help")}</h2><div class="pmel">`
+    +(D?act("dark",dk?"☀️":"🌙",t("Mode fosc","Dark mode"),t("només en aquest dispositiu","on this device only"),`<span class="pmesw${dk?" on":""}" aria-hidden="true"></span>`,` aria-pressed="${dk}"`):"")
+    +(has("prob")?act("prob","⚠️",t("Avisa d'un problema","Report a problem"),t("alguna cosa d'aquesta pàgina no funciona","something on this page doesn't work")):"")
+    +(has("idea")?act("idea","💡",t("Suggereix una idea","Suggest an idea"),t("què milloraries de la web?","what would you improve on the website?")):"")
+    +`<span class="pmets"></span>`+(has("out")?act("out","🚪",t("Tanca la sessió","Sign out")):"")+`</div>`
+    +(AS&&bellEl?`<h2>Teacher</h2><div class="pmel">${act("bell","🔔","Problem reports","yours, as on the dashboard",cnt(bn))}</div>`:"")
+    +`</div>`;
+  // the tester's two view selects live in the bar: they move here while the sheet is open (the bar draws them again each time)
+  const ts=m.querySelector(".pmets"),sel=bar?[...bar.querySelectorAll(":scope>select")]:[];if(ts){if(sel.length)ts.append(...sel);else ts.remove()}}
 // 🧑‍🎨 The streak mascot in the bar (Roger, 25 Nov 2026, on the ✅ To do button and the bottom-right icons: "can they have the mascot here
 // too? with the numbers"): Roger's avatar in the mood of the student's 🧠 Flashcards streak with the ⚡ number, on every student page
 // except the board (where it sits beside 🎯 My level) and exams, recall checkpoints and the sample exam; a tap opens 🧠 Flashcards. No reads:

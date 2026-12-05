@@ -375,7 +375,9 @@
       const menu = on => { mm.hidden = !on; mo.setAttribute("aria-expanded", on ? "true" : "false"); };
       h.addEventListener("click", e => {
         if (e.target.closest(".inf")) { menu(false); info(!document.body.classList.contains("elpinfo")); }
-        else if (e.target.closest(".mo")) menu(mm.hidden);
+        // a student's ⋯ (and the 👁 student view's) opens the Me sheet of every page (el-cloud.js pmeShow, 4 Dec 2026): notifications,
+        // notebook, dark mode, problem, idea; the teacher's keeps its own short menu
+        else if (e.target.closest(".mo")) { if (who.role !== "teacher" && window.elPmeOpen) { menu(false); window.elPmeOpen(); } else menu(mm.hidden); }
         else { const b = e.target.closest("[data-w]"); if (!b) return; menu(false);
           const w = b.dataset.w === "idea" ? "💡" : "⚠️", x = $$("#el-cloud-bar button").find(z => z.textContent.startsWith(w)); if (x) x.click(); }
       });
@@ -400,9 +402,10 @@
     const inf = h.querySelector(".inf"), on = document.body.classList.contains("elpinfo");
     inf.setAttribute("aria-expanded", on ? "true" : "false");
     inf.setAttribute("aria-label", on ? t("Torna al pas", "Back to the step") : t("Sobre aquest learning path: com funciona, guia d'estudi, el meu objectiu", "About this learning path: how it works, study guide, my goal"));
-    // ⋯ only for a signed-in student (Problem and Idea) or the teacher (Problem only; Roger, 13 Nov 2026): the buttons of their account bar (el-cloud.js)
+    // ⋯ only for a signed-in student (the Me sheet of el-cloud.js; before it is ready, Problem and Idea) or the teacher (Problem only; Roger,
+    // 13 Nov 2026): the buttons of their account bar (el-cloud.js). The 👁 student view too (its Me sheet)
     const mo = h.querySelector(".mo"), tch = who.role === "teacher";
-    mo.hidden = !((who.role === "student" || tch) && !who.as); mo.setAttribute("aria-label", tch ? "More: report a problem" : t("Més: avisa d'un problema, envia una idea", "More: report a problem, send an idea"));
+    mo.hidden = !(who.role === "student" || (tch && !who.as)); mo.setAttribute("aria-label", tch ? "More: report a problem" : t("Jo: notificacions, llibreta, mode fosc, avisa d'un problema, envia una idea", "Me: notifications, notebook, dark mode, report a problem, send an idea"));
     h.querySelector(".mm").innerHTML = tch ? `<button type="button" data-w="pb"><i aria-hidden="true">⚠️</i>Report a problem</button>`
       : `<button type="button" data-w="pb"><i aria-hidden="true">⚠️</i>${t("Avisa d'un problema", "Report a problem")}</button><button type="button" data-w="idea"><i aria-hidden="true">💡</i>${t("Envia una idea", "Send an idea")}</button>`;
   }

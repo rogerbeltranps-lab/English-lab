@@ -47,10 +47,21 @@ export default [{
 {
   // Roger, 26 Nov 2026 ("this I want it here"): the 📓 button is an icon of the bottom-right bar, beside ⚠️ 💡 📬, no longer a round button
   // floating bottom left; on the board and a learning path, on the Chromebook and on the phone, it opens the notebook
-  name: 'Notebook: 📓 sits in the bottom-right bar with ⚠️ 💡 📬 (not floating bottom left) and opens My notebook',
+  // On a phone the bar's card gave way to the Me sheet (Roger, 4 Dec 2026): there 📓 is a row of Me (tests/33-phone-me-sheet.mjs)
+  name: 'Notebook: 📓 sits in the bottom-right bar with ⚠️ 💡 📬 (not floating bottom left) and opens My notebook; on a phone it is in Me',
   async run(t) {
     const { alex } = await school(t);
-    for (const size of [undefined, t.PHONE]) {
+    {
+      const d = await t.device(alex, { now: NOW, size: t.PHONE });
+      for (const page of ['today.html', LP3]) {
+        const p = await d.open(page);
+        await p.waitForFunction(() => !!window.elPmeOpen && !!document.getElementById('el-nbfab'), null, { timeout: 15000 }).catch(() => {});
+        await p.evaluate(() => window.elPmeOpen && window.elPmeOpen());
+        const href = await p.$eval('#elpme a[href*="#notes"]', (a) => a.getAttribute('href')).catch(() => '');
+        t.ok(/seasons-and-celebrations\/index\.html#notes$/.test(href), `on the phone, on ${page} the Me sheet has no 📓 My notebook row that opens the LS2 notebook (it has "${href}")`);
+      }
+    }
+    for (const size of [undefined]) {
       const where = size ? 'on the phone' : 'on the Chromebook';
       const d = await t.device(alex, { now: NOW, ...(size ? { size } : {}) });
       for (const page of ['today.html', LP3]) {

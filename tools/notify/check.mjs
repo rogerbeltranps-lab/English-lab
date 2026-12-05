@@ -152,7 +152,17 @@ for (const [name, size] of [['chromebook', CHROMEBOOK], ['phone', PHONE]]) {
   await page.locator('#el-cloud-bar').scrollIntoViewIfNeeded().catch(() => {});
   await shot(page, name + '-1-bar');
   if (SHOTS) { const r = await page.locator('#el-cloud-bar').boundingBox(); if (r) await shot(page, name + '-1b-bar-closeup', { x: Math.max(0, r.x - 30), y: Math.max(0, r.y - 70), width: Math.min(size[0] - Math.max(0, r.x - 30), r.width + 40), height: r.height + 80 }); }
-  await bell.click();
+  // on a phone the bar is folded into the 👤 Me sheet (el-cloud.js pmeDraw, Roger 4 Dec 2026): the 📬 is its first row, with the same red number
+  if (name === 'phone') {
+    await page.waitForFunction(() => !!window.elPmeOpen, null, { timeout: 20000 }).catch(() => {});
+    await page.evaluate(() => window.elPmeOpen && window.elPmeOpen());
+    const row = page.locator('#elpme [data-pk="nbell"]');
+    ok(await row.count(), 'phone: the 👤 Me sheet has no 📬 row');
+    ok(!n0 || (await row.innerText().catch(() => '')).includes(n0), `phone: the Me sheet's 📬 row does not show the red number ${n0}`);
+    // a late card (the problem answer's, on GitHub's slow runners) can still land over the sheet: close it, and press the row itself if it stays
+    await closeCards(page);
+    await row.click({ timeout: 5000 }).catch(() => page.evaluate(() => document.querySelector('#elpme [data-pk="nbell"]')?.click()));
+  } else await bell.click();
   await page.waitForTimeout(500);
   // the card loads add their items a moment later on a slow machine (GitHub's runners are several times slower than a Chromebook and
   // missed it twice at 4 s, on the phone pass): give the open list up to 15 s to hold the problem answer (it redraws while open)

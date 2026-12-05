@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/English-lab/favicon-192.png?v=20261204">
 <link rel="apple-touch-icon" sizes="180x180" href="/English-lab/apple-touch-icon.png?v=20261204">
 <link rel="manifest" href="/English-lab/site.webmanifest?v=20261204">
-<link rel="stylesheet" href="shared/css/el-app.css?v=20261204u">
+<link rel="stylesheet" href="shared/css/el-app.css?v=20261204w">
 <link rel="stylesheet" href="shared/css/el-notebook.css?v=20261113j">
 <style>body{font:15px system-ui,sans-serif;margin:0;background:#f8fafc;color:#0f172a}h1,h2{margin:.6em 0 .3em}h1{font-size:1.5rem}h2{font-size:1.15rem}.box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin:12px 0}.muted{color:#64748b}small{font-weight:400}
 button{background:#0f766e;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}button.g{background:#e2e8f0;color:#0f172a}button.sub{background:#15803d}a.go{background:#0f766e;color:#fff;text-decoration:none;border-radius:8px;padding:4px 10px;font-size:13px;white-space:nowrap;display:inline-block}a.go.off{background:#94a3b8;pointer-events:none}
@@ -752,7 +752,7 @@ function homeHtml(lss,ls,info){
   // 📊 My marks is in the left menu, right under My dashboard, on every page (Roger, 7 Nov 2026), not a card here any more
   const tiles=tile("#todo","✅",t("Per fer","To do"),ntd?t(`${nAct(ntd)} per acabar`,`${nAct(ntd)} to finish`):t("Ho tens tot fet","All done"),ntd||"","")
     +tile("#homework","📝",t("Deures","Homework"),hwOpen.length?t("Per al ","For ")+when(hwOpen[0].x.date):t("No tens deures","No homework"),hwOpen.length||"","hw")
-    +tile("#classes",`<img class="clsface" src="${clsFace()}" alt="">`,t("Les meves classes","My classes"),t("Aquesta setmana i la passada","This week and last week"),"","")
+    +tile("#classes",`<img class="clsface" src="${clsFace()}" alt="">`,t("Les meves classes","My classes"),t("Les dues últimes setmanes","The last two weeks"),"","")
     ;
   // no Learning Situations tile on the home: the LSs, Books and Grammar and vocabulary are in the left menu (Roger, 7 Nov 2026: "I dont want this here")
   // no Help tile on the home: Help is already in the side menu and the phone bar (Roger, 7 Nov 2026: "we dont need this here")
@@ -2814,9 +2814,10 @@ const attImg=f=>"shared/img/attend/"+f+".webp";
 // the face: absent → sad; late, or under 50 % of the class → worried; 50–79 % → skeptical; 80–89 % → normal; 90 % or more → happy;
 // leaving the class page twice or more takes it one face down (never to sad); no % known (before 4 Dec 2026) → as if 100 %
 const attFace=r=>{if(!r||r.s==="abs")return "sad";let k=r.s==="late"?1:r.p==null?4:r.p<50?1:r.p<80?2:r.p<90?3:4;if((r.l||0)>=2&&k>1)k--;return ATT_FACES[k]};
-// the student's classes of this week and last week, newest first
+// the student's classes of the last two weeks, newest first
 const attMon=d=>{const x=new Date(d+"T12:00:00");return ELWeek.add(d,-((x.getDay()+6)%7))};
-const attList=()=>{const c=(D.att||{}).c||{},from=ELWeek.add(attMon(ELWeek.today()),-7);   // this week and last week
+// the last two weeks: today and the 13 days before it (Roger, 4 Dec 2026: "We said the last two weeks")
+const attList=()=>{const c=(D.att||{}).c||{},from=ELWeek.add(ELWeek.today(),-13);
   return Object.entries(c).map(([id,r])=>Object.assign({id},r)).filter(r=>r&&r.d&&r.d>=from&&r.d<=ELWeek.today()).sort((a,b)=>b.t-a.t)};
 // always on the board, even before the first class is copied (Roger, 4 Dec 2026: "No veig l'agenda amb la mascota"): no class yet → the normal face
 const clsFace=()=>{const L=attList();return attImg(L.length?attFace(L[0]):"normal")};
@@ -2845,7 +2846,7 @@ function attHw(d){const g=D.me.group,out=[];
       out.push(`<li>🏠 ${esc(h.text)}${h.by?` <small class="muted">· ${t("per al","for")} ${when(h.by)}</small>`:""}${o?(o.done?` <span class="ok">✔ ${t("Fet","Done")}</span>`:o.href&&o.can?` <a class="go" href="${o.href}">${t("Obre","Open")} →</a>`:""):""}</li>`)})});
   return out}
 function classesPlace(lss){const L=attList();
-  const intro=`<p class="muted" style="margin:0 0 10px">${t("Les classes d'aquesta setmana i de la passada: si hi vas ser, què vam fer i els deures. La cara de la mascota diu com hi vas ser.","Your classes of this week and last week: whether you were there, what we did and the homework. The mascot's face shows how you were there.")}</p>`;
+  const intro=`<p class="muted" style="margin:0 0 10px">${t("Les classes de les dues últimes setmanes: si hi vas ser, què vam fer i els deures. La cara de la mascota diu com hi vas ser.","Your classes of the last two weeks: whether you were there, what we did and the homework. The mascot's face shows how you were there.")}</p>`;
   if(!L.length)return `<div class="box clsbox">${intro}<p class="muted">${t("Encara no hi ha cap classe aquí. Hi apareixeran les classes que fem en mode classe.","There are no classes here yet. The classes we do in class mode will appear here.")}</p></div>`;
   const n=s=>L.filter(r=>r.s===s).length,pc=L.filter(r=>r.s!=="abs"&&r.p!=null),avg=pc.length?Math.round(pc.reduce((a,r)=>a+r.p,0)/pc.length):null;
   const head=`<div class="clssum"><img src="${attImg(attFace(L[0]))}" alt="" class="clsbig"><div><b>${L.length} ${t(L.length===1?"classe":"classes",L.length===1?"class":"classes")}</b> · ✓ ${n("ok")} · ⏰ ${n("late")} · ✗ ${n("abs")}${avg!=null?` · ${t("connectat/da","connected")} <b style="color:${elPctCol(avg)}">${avg} %</b> ${t("de la classe","of the class")}`:""}`
