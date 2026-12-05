@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { CHROMEBOOK, CHROMEBOOK_FULL, PHONE, contextOptions } from '../devices.mjs';
+import { CHROMEBOOK, CHROMEBOOK_FULL, PHONE, IPAD, contextOptions } from '../devices.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -102,7 +102,7 @@ export async function user({ uid, email, password = 'test-pass-123', name = '' }
 
 // ---- a browser like a student's (Chromebook) or a phone ----
 // the students' real screens (tools/devices.mjs): Chromebook normal mode 1366 × 640 (the default), full screen 1366 × 768, ChromeOS
-export { CHROMEBOOK, CHROMEBOOK_FULL, PHONE };
+export { CHROMEBOOK, CHROMEBOOK_FULL, PHONE, IPAD };
 let browser = null;
 // RU_CHROME=path: another Chrome (to try a run with an older or newer browser than the one Playwright brings)
 export async function launch() { browser = browser || (await chromium.launch(process.env.RU_CHROME ? { executablePath: process.env.RU_CHROME } : {})); return browser; }
@@ -143,7 +143,7 @@ export async function device(who, { size = CHROMEBOOK, now, lang = 'en-GB', loca
       if (/real-use sign-in/.test(m.text())) keep(m.text()); });
     // the robot's mouse rests at the right edge, as a student's hand would be off the menu: Chrome starts a new page with the mouse at the
     // top left, over the LS's icon strip (.elrail), which opens on hover and then covers the learning path's tabs (seen on GitHub only)
-    const rest = () => (size.phone ? Promise.resolve() : page.mouse.move(size.width - 20, Math.round(size.height / 2))).catch(() => {});
+    const rest = () => ((size.phone || size.tablet) ? Promise.resolve() : page.mouse.move(size.width - 20, Math.round(size.height / 2))).catch(() => {});
     page.on('load', rest);
     await page.goto(SITE + url, { waitUntil: 'load' });
     await rest();

@@ -11,6 +11,8 @@
 export const CHROMEBOOK = { name: 'chromebook', label: 'Chromebook', width: 1366, height: 640, chromeos: true };
 export const CHROMEBOOK_FULL = { name: 'chromebook-full', label: 'Chromebook full screen', width: 1366, height: 768, chromeos: true };
 export const PHONE = { name: 'phone', label: 'phone', width: 390, height: 844, phone: true };
+// Roger's iPad lying down (Safari, touch only, no mouse: Roger, 5 Dec 2026, the 🧭 side menu opened with a tap)
+export const IPAD = { name: 'ipad', label: 'iPad', width: 1194, height: 834, tablet: true };
 export const CHROMEBOOKS = [CHROMEBOOK, CHROMEBOOK_FULL];
 
 // ChromeOS's own user agent, with the Chrome version of the browser that runs the check
@@ -23,6 +25,6 @@ export function chromeosUA(version = '130.0.0.0') {
 export function contextOptions(dev, browser, { scale } = {}) {
   const o = { viewport: { width: dev.width, height: dev.height }, deviceScaleFactor: scale || 1 };
   if (dev.chromeos) Object.assign(o, { userAgent: chromeosUA(browser && browser.version ? browser.version() : undefined), isMobile: false, hasTouch: false });
-  if (dev.phone) Object.assign(o, { isMobile: true, hasTouch: true });
+  if (dev.phone || dev.tablet) Object.assign(o, { isMobile: true, hasTouch: true });
   return o;
 }
