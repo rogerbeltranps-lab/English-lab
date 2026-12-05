@@ -492,7 +492,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=8"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-items.js"></script>
-<script src="shared/js/el-exam-seal.js?v=20261123b" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
+<script src="shared/js/el-exam-seal.js?v=20261205a" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
 <script src="lab/game/decks/index.js"></script>
 <script src="shared/print/lp-list.js"></script>
 <script src="shared/js/el-step-titles.js" defer></script><script src="shared/js/el-voyage.js?v=20261130a" defer></script><script src="shared/js/el-charts.js?v=20261129l" defer></script><!-- 🌱 Progress: the skill of each step (as the LS page) and the charts -->
@@ -4422,9 +4422,14 @@ async function wxLoad(ls){const c=wxCfg(ls);if(!c||DEMO)return;WX.busy=true;WX.l
     WX.docs=o;WX.old=old;WX.ls=ls;WX.at=Date.now()}catch(e){console.warn("web exams",e)}
   WX.busy=false;render();wxSync(ls).catch(e=>console.warn("exam sync",e))}   // 💾 the marks save themselves
 // the exam questions and texts (the page's data file), for the students' reports
-const wxData=c=>window.EL_EXAM&&EL_EXAM.key===c.key?Promise.resolve(EL_EXAM):new Promise(r=>{const s=document.createElement("script");s.src=c.page.replace(/[^/]*$/,"")+"data/exam.js";s.onload=()=>r(window.EL_EXAM||null);s.onerror=()=>r(null);document.head.append(s)});
+const wxData=c=>(window.EL_EXAM&&EL_EXAM.key===c.key?Promise.resolve(EL_EXAM):new Promise(r=>{const s=document.createElement("script");s.src=c.page.replace(/[^/]*$/,"")+"data/exam.js";s.onload=()=>r(window.EL_EXAM||null);s.onerror=()=>r(null);document.head.append(s)})).then(wxUnlock);
+// 🔒 a locked exam (EL_EXAM.lock, tools/web-exam/build.mjs; Roger, 5 Dec 2026: the questions stay hidden until ▶ Start): the teacher reads
+// its key (examSeal/{key}, teacher only until the group's exam starts) and opens the papers here, once
+let wxUnP=null;
+function wxUnlock(X){if(!X||!X.lock||X.papers||DEMO||!window.ELExamSeal)return Promise.resolve(X);
+  return wxUnP||(wxUnP=F.getDoc(F.doc(db(),"examSeal",X.key)).then(d=>d.exists()?ELExamSeal.unlock(X,d.data().k):X).catch(e=>{console.warn("exam lock",e);return X}).then(x=>{wxUnP=null;return x}))}
 const wxPlain=h=>String(h||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/p>/gi,"\n\n").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').trim();
-function wxReport(d,K,ls,X){const e=exOf(ls),P=X&&X.papers[d.paper],qs=[];let n=0;
+function wxReport(d,K,ls,X){const e=exOf(ls),P=X&&X.papers&&X.papers[d.paper],qs=[];let n=0;
   WXSEC.forEach(([k,part])=>{const ids=(d.order||{})[k]||[],pts=Math.round(secMax(e,k)/(ids.length||1)*100)/100;
     ids.forEach(id=>{const it=P&&P.sections[k].find(x=>x.id===id)||{},mine=String((d.answers||{})[id]||""),ok=wxOk(K,id,mine);
       qs.push({q:++n,part,pts,ok,got:ok?pts:0,text:it.q||(K[id]||{}).q||"",mine,right:(wxAcc(K,id)||[""])[0]})})});
@@ -4530,8 +4535,8 @@ function wxDlg(u,ls){const d=wxDoc(u),K=wxKey(ls),s=S.P[u];if(!d)return;const m=
 const wxWText=d=>{const id=wxWid(d);if(!id)return "";const t=String((d.answers||{})[id]||"").trim();
   return `<h4>✍️ Writing · ${wxWords(t)} words</h4><p class="muted">Marked apart with the C1–C4 rubric (Writing · task, grammar, vocabulary, organisation), not in this box.</p>`
     +`<div style="white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;line-height:1.6">${esc(t)||'<span class="muted">(blank)</span>'}</div>`};
-function wxWBox(u,ls,d){const w=wxW(u,ls,d);if(!w||!w.id)return "";const X=window.EL_EXAM&&EL_EXAM.key===(wxCfg(ls)||{}).key?EL_EXAM:null,
-    it=X&&X.papers[d.paper]&&(X.papers[d.paper].sections.writing||[]).find(x=>x.id===w.id),sn=(d.snaps||[])[0],before=sn?String((sn.answers||{})[w.id]||""):null;
+function wxWBox(u,ls,d){const w=wxW(u,ls,d);if(!w||!w.id)return "";const X=window.EL_EXAM&&EL_EXAM.key===(wxCfg(ls)||{}).key&&EL_EXAM.papers?EL_EXAM:null,
+    it=X&&X.papers&&X.papers[d.paper]&&(X.papers[d.paper].sections.writing||[]).find(x=>x.id===w.id),sn=(d.snaps||[])[0],before=sn?String((sn.answers||{})[w.id]||""):null;
   if(!X)wxData(wxCfg(ls)).then(x=>{if(x&&$("#dlg")&&$("#dlg").open&&!$("#dlg [data-wtask]"))wxDlg(u,ls)});
   const ind=((G()||{}).ind||{})["5.1"]||[];
   return `<h4>✍️ Writing · ${w.words} words${w.score!=null?` · <b>${f1(w.score)}/${w.max}</b>`:w.draft!=null?` · <span style="color:#b45309">≈ <b>${f1(w.draft)}/${w.max}</b> draft</span>`:""}</h4>`

@@ -91,11 +91,21 @@ async function names() {
 }
 
 // the exam page's data file of this key (the tasks): every <course>/<ls>/data/exam.js
-function examData(k) {
+async function examData(k) {
   for (const c of ["2eso", "4eso"]) for (const l of fs.readdirSync(path.join(ROOT, c), { withFileTypes: true })) {
     const f = path.join(ROOT, c, l.name, "data/exam.js"); if (!l.isDirectory() || !fs.existsSync(f)) continue;
-    const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(f, "utf8"), ctx); if (ctx.window.EL_EXAM && ctx.window.EL_EXAM.key === k) return ctx.window.EL_EXAM; }
+    const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(f, "utf8"), ctx); if (ctx.window.EL_EXAM && ctx.window.EL_EXAM.key === k) return unlockExam(ctx.window.EL_EXAM); }
   return null;
+}
+// 🔒 a locked exam (EL_EXAM.lock, build.mjs; Roger, 5 Dec 2026): its key from examSeal/{key} (one read), then AES-256-GCM as the page does
+async function unlockExam(X) {
+  if (!X.lock || X.papers) return X;
+  const d = await api("GET", DOCS + "examSeal/" + X.key, null, true), k = d && d.fields && d.fields.k && d.fields.k.stringValue;
+  if (!k) { console.log("✗ " + X.key + ": no examSeal key, so the writing tasks are not in the export"); return null; }
+  const crypto = await import("node:crypto"), all = Buffer.from(X.lock.ct, "base64url"), c = crypto.createDecipheriv("aes-256-gcm", Buffer.from(k, "base64url"), Buffer.from(X.lock.iv, "base64url"));
+  c.setAuthTag(all.subarray(all.length - 16));
+  const body = JSON.parse(Buffer.concat([c.update(all.subarray(0, all.length - 16)), c.final()]).toString("utf8"));
+  return Object.assign(X, { papers: body.papers, audio: Object.assign({}, X.audio || {}, body.audio || {}) });
 }
 async function exportOne(uid, d, X) {
   const id = wid(d); if (!id) return null;
@@ -110,7 +120,7 @@ if (cmd === "redo") {
   for (const r of Object.values(R || {})) {
     if (!r || !r.uid || !r.key) continue;
     const x = await api("GET", DOCS + "students/" + r.uid + "/exams/" + r.key, null, true); if (!x || !x.fields) { console.log("✗ " + r.uid + ": no exam " + r.key); continue; }
-    const one = await exportOne(r.uid, dec({ mapValue: { fields: x.fields } }), examData(r.key)); if (!one) continue;
+    const one = await exportOne(r.uid, dec({ mapValue: { fields: x.fields } }), await examData(r.key)); if (!one) continue;
     const cur = await api("GET", DOCS + "students/" + r.uid + "/results/" + encodeURIComponent(r.ls + "__assessment"), null, true);
     const map = one._map; delete one._map;
     out[r.uid] = Object.assign(one, { key: r.key, ls: r.ls, note: maskDeep(r.note || "", await names(), map), asked: r.at, before: maskDeep(cur && cur.fields && cur.fields.report ? (dec(cur.fields.report) || {}).writing || null : null, await names(), map) });
@@ -121,7 +131,7 @@ if (cmd === "redo") {
   process.exit(0);
 }
 if (cmd === "export") {
-  const X = examData(key), out = {};
+  const X = await examData(key), out = {};
   for (const { uid, d } of await exams()) {
     const one = await exportOne(uid, d, X); if (one) { delete one._map; out[uid] = one; }
   }

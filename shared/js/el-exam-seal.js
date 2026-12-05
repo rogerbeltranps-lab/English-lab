@@ -4,7 +4,12 @@
    deflate when the browser has it) and encrypted with AES-GCM, which also seals them, so changing a single letter makes the code fail to
    open. The teacher pastes the code in 📥 Open an emailed exam on the dashboard (teacher.html wxMailDlg), which opens it here.
    The site is public, so the passphrase is not a secret: this stops reading and editing in the email, not a skilled programmer.
-   ELExamSeal.seal(obj) → Promise<text block> · ELExamSeal.open(text) → Promise<obj> (throws 'nocode' / 'broken') · ELExamSeal.ok */
+   ELExamSeal.seal(obj) → Promise<text block> · ELExamSeal.open(text) → Promise<obj> (throws 'nocode' / 'broken') · ELExamSeal.ok
+   🔒 The exam itself, locked until ▶ Start (Roger, 5 Dec 2026: "build it", after the audit of 27 Nov: the questions, texts and listening
+   script were public from the day data/exam.js was merged). tools/web-exam/build.mjs puts the papers and the audio's title, about and
+   script in EL_EXAM.lock = {v: 1, iv, ct, papers: {paper: number of items}}: AES-256-GCM with a random key that lives only in Firestore
+   examSeal/{exam key}.k (firestore.rules: the teacher, the tester, and a student of a group whose exam has started). Unlike the emailed
+   code above, this key IS the secret: it is never in the repo. ELExamSeal.unlock(X, k) → Promise<X> with X.papers (throws 'broken'). */
 (function () {
   const PASS = 'English Lab · web exam seal · v1';
   const HEAD = '-----BEGIN ENGLISH LAB EXAM-----', FOOT = '-----END ENGLISH LAB EXAM-----';
@@ -32,5 +37,13 @@
     if (all[1] === 1) { if (!unzip) throw new Error('browser'); body = await pipe(body, DecompressionStream); }
     return JSON.parse(dec.decode(body));
   }
-  window.ELExamSeal = { seal, open, ok: !!cs };
+  // 🔒 the exam's papers: ct = ciphertext + GCM tag (as Node's aes-256-gcm writes it), base64url; the key k base64url (32 bytes)
+  async function unlock(X, k) {
+    if (!X || X.papers || !X.lock) return X;
+    let body; try { const K = await cs.importKey('raw', unb64(String(k || '')), 'AES-GCM', false, ['decrypt']);
+      body = JSON.parse(dec.decode(await cs.decrypt({ name: 'AES-GCM', iv: unb64(X.lock.iv) }, K, unb64(X.lock.ct)))); } catch (e) { throw new Error('broken'); }
+    X.papers = body.papers; X.audio = Object.assign({}, X.audio || {}, body.audio || {});
+    return X;
+  }
+  window.ELExamSeal = { seal, open, unlock, ok: !!cs };
 })();

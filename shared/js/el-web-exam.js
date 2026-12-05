@@ -49,12 +49,16 @@
   // Papers by level (REQUIREMENTS § 6.3): Core for Core, Plus and Pro, Base for Base (and no level), and Starter for Starter when the exam has
   // a starter paper (Roger, 25 Nov 2026: "I'll do 3 exams next time, core, base and starter"; 26 Nov 2026: "If I ever create a new kind of
   // test it must be included in the system like this"). An exam without starter-A… papers gives Starter the Base paper, as before.
-  const hasPaper = pl => Object.keys(X.papers || {}).some(k => k === pl || k.startsWith(pl + '-'));
+  // 🔒 a locked exam (EL_EXAM.lock, tools/web-exam/build.mjs; Roger, 5 Dec 2026: the questions stay hidden until ▶ Start) knows only its
+  // papers' names and sizes until unlock() fetches the key (examSeal/{key}, readable once the group's exam has started) and opens them
+  const PIDS = () => Object.keys(X.papers || (X.lock && X.lock.papers) || {});
+  const nItems = p => X.papers ? SECS.reduce((a, s) => a + (((X.papers[p] || {}).sections || {})[s] || []).length, 0) : +((X.lock || {}).papers || {})[p] || 0;
+  const hasPaper = pl => PIDS().some(k => k === pl || k.startsWith(pl + '-'));
   const paperOf = lvl => (lvl === 'safe' || lvl === 'daring' || lvl === 'native' ? 'core' : lvl === 'beginners' && hasPaper('starter') ? 'starter' : 'base');
   const levelOfPaper = p => String(p).startsWith('core') ? 'safe' : String(p).startsWith('starter') ? 'beginners' : 'insecure';
   const paperName = p => String(p).replace('starter', 'Starter').replace('base', 'Base').replace('core', 'Core').replace('-', ' ');
   const P = () => X.papers[S.paper];
-  const pick = (pl, v) => X.papers[pl + '-' + v] ? pl + '-' + v : pl + '-A';   // an exam with one version per level (a make-up) has only -A
+  const pick = (pl, v) => PIDS().includes(pl + '-' + v) ? pl + '-' + v : pl + '-A';   // an exam with one version per level (a make-up) has only -A
   const items = s => P().sections[s] || [];
   const byId = id => { for (const s of SECS) { const it = items(s).find(x => x.id === id); if (it) return it; } return null; };
   const words = v => (String(v || '').trim().match(/[A-Za-zÀ-ÿ’'0-9-]+/g) || []).length;
@@ -86,6 +90,32 @@
   const LK = () => 'el_webexam_' + X.key + '_' + (me ? me.uid : 'preview');
   const local = { get() { try { return JSON.parse(localStorage.getItem(LK()) || 'null'); } catch (e) { return null; } },
     set(v) { try { localStorage.setItem(LK(), JSON.stringify(v)); } catch (e) {} }, del() { try { localStorage.removeItem(LK()); } catch (e) {} } };
+
+  // ---------- 🔒 the locked papers ----------
+  const SK = () => 'el_wxk_' + X.key;   // this tab only (a reload, or an offline reload while turning in waits), never kept after the exam
+  const locked0 = () => !!(X.lock && !X.papers);
+  let unP = null;
+  function unlock() {
+    if (!locked0()) return Promise.resolve(true);
+    return unP || (unP = (async () => {
+      let k = null; try { k = sessionStorage.getItem(SK()); } catch (e) {}
+      if (!k && PV) k = PV.k || null;
+      for (let i = 0; !k && i < 4; i++) {   // ▶ Start reaches the page and the database a moment apart: try again for a few seconds
+        try { const F = await fsLib(), d = await F.getDoc(F.doc(C().db, 'examSeal', X.key)); k = d.exists() ? d.data().k : null; } catch (e) { if (i === 3) console.warn('exam lock', e); }
+        if (!k && i < 3) await new Promise(r => setTimeout(r, 1500));
+      }
+      try { if (!k || !window.ELExamSeal || !ELExamSeal.unlock) throw new Error('nokey'); await ELExamSeal.unlock(X, k); } catch (e) { unP = null; return false; }
+      if (mode === 'student') { try { sessionStorage.setItem(SK(), k); } catch (e) {} }
+      return true; })());
+  }
+  const forget = () => { try { sessionStorage.removeItem(SK()); } catch (e) {} };
+  // the key could not be read (no connection, or ▶ Start not pressed yet): nothing of the exam shows, only a button to try again
+  function noKey(again) {
+    root.innerHTML = '<div class="wx-card"><h2>⏳ ' + t('L’examen encara no s’ha pogut obrir', 'The exam couldn’t open yet') + '</h2><p>' +
+      t('Comprova que tens connexió. Si el professor encara no ha començat l’examen, espera que ho faci.', 'Check your connection. If your teacher hasn’t started the exam yet, wait until they do.') +
+      '</p><button class="wx-btn" id="wxKeyAgain">🔄 ' + t('Torna-ho a provar', 'Try again') + '</button></div>';
+    $('#wxKeyAgain').onclick = () => { $('#wxKeyAgain').disabled = true; again(); };
+  }
 
   // ---------- the page ----------
   const root = D.getElementById('exam'); if (!root) return;
@@ -144,10 +174,10 @@
 
   // ---------- start ----------
   function boot() {
-    if (PV) { me = { uid: PV.uid || 'preview-uid', email: PV.email || null }; mode = PV.teacher ? 'teacher' : 'student'; return PV.teacher ? teacherPick() : student(PV.level || 'insecure', PV.group || '2ESOA'); }
+    if (PV) { me = { uid: PV.uid || 'preview-uid', email: PV.email || null }; mode = PV.teacher ? 'teacher' : 'student'; return PV.teacher ? unlock().then(() => teacherPick()) : student(PV.level || 'insecure', PV.group || '2ESOA'); }
     root.innerHTML = '<div class="wx-card"><p>' + t('Carregant…', 'Loading…') + '</p></div>';
     const go = u => { if (!u) return; me = u; const c = C();
-      if (c.isTeacher(u) && !c.viewing) { mode = 'teacher'; return teacherPick(); }
+      if (c.isTeacher(u) && !c.viewing) { mode = 'teacher'; return unlock().then(ok => ok ? teacherPick() : noKey(() => location.reload())); }
       if (c.viewing) { mode = 'view'; me = c.viewing; }
       c.levels().then(lv => student((window.elRouteOf ? elRouteOf(lv, X.ls).level : null) || 'insecure', c.viewing ? c.viewing.group : c.group()))
         .catch(e => { console.warn('exam levels', e); student('insecure', c.group()); }); };
@@ -214,12 +244,14 @@
     // this browser nor a cloud copy with that start comes back; the student begins a new paper
     const rs = mode !== 'view' && me && ((((l || {}).webExam || {})[group] || {}).reset || {})[me.uid];
     if (rs) { if (loc && loc.started === rs) { local.del(); loc = null; } if (d && d.started === rs) d = null; }
-    if (mode === 'view') return viewOnly(d);
+    if (mode === 'view') return unlock().then(ok => ok ? viewOnly(d) : noKey(() => student(level, group)));
     if (d && d.status === 'done') { S = Object.assign({}, d); return handedIn(); }
     // started here or on another device: the cloud copy, unless this browser has newer answers that never reached it
     const cloudMs = d && d.updated ? (d.updated.toMillis ? d.updated.toMillis() : Date.parse(d.updated) || 0) : 0;
     const base = loc && loc.started && loc.paper && (!d || (loc.at || 0) > cloudMs) ? loc : d;
     if (base && base.started) {
+      // 🔒 an exam already started needs its papers (the key: this tab's copy, or the database while the exam is on)
+      if (!(await unlock())) return noKey(() => student(level, group));
       S = Object.assign({ exits: [], glances: [], changes: [], snaps: [], answers: {} }, base, { group: base.group || group });
       S.plays = Math.max(+(loc && loc.started === S.started && loc.plays) || 0, +(d && d.plays) || 0);   // listening plays used: never fewer than either copy
       // the exam was running when the page closed or reloaded: that is leaving it, so it locks (a reload in the first seconds with
@@ -245,7 +277,7 @@
   let tPaper = null;   // 🧪 the paper the tester chose
   function intro() {
     if (tPaper) { S.level = levelOfPaper(tPaper); ca = false; }
-    const pl = paperOf(S.level), n = SECS.reduce((a, s) => a + X.papers[pick(pl, 'A')].sections[s].length, 0);
+    const pl = paperOf(S.level), n = nItems(pick(pl, 'A'));
     root.innerHTML = '<div class="wx-card"><h2>📝 ' + t('Examen', 'Exam') + ' · ' + (X.lsShort || 'LS2') + ' · ' + (pl === 'core' ? 'Core' : 'Base') + '</h2>' +
       '<p>' + t('Té 5 parts: <b>🎧 Listening</b> (' + (selfAu() ? 'amb auriculars' : 'tots junts') + ', al principi), <b>📖 Reading</b>, <b>📚 Vocabulari</b>, <b>🧩 Gramàtica</b> i <b>✍️ Writing</b> (un text curt). ', 'It has 5 parts: <b>🎧 Listening</b> (' + (selfAu() ? 'with headphones' : 'all together') + ', at the start), <b>📖 Reading</b>, <b>📚 Vocabulary</b>, <b>🧩 Grammar</b> and <b>✍️ Writing</b> (a short text). ') + t((n - 1) + ' preguntes i un text.', (n - 1) + ' questions and one text.') + '</p>' +
       '<ul class="wx-rules"><li>' + (selfAu() ? t('El <b>Listening</b> es fa primer: amb els auriculars, poses l’àudio tu mateix (' + auMax() + ' vegades com a màxim, sense pausa). Quan acabi, prem <b>Listening acabat</b>: després ja no pots canviar aquestes respostes.', '<b>Listening</b> comes first: with your headphones, you play the audio yourself (' + auMax() + ' times at most, no pause). When it ends, press <b>Listening finished</b>: after that you can’t change those answers.') : t('El <b>Listening</b> es fa primer: el professor posa l’àudio dues vegades. Quan acabi, prem <b>Listening acabat</b>: després ja no pots canviar aquestes respostes.', '<b>Listening</b> comes first: your teacher plays the audio twice. When it ends, press <b>Listening finished</b>: after that you can’t change those answers.')) + '</li>' +
@@ -259,7 +291,7 @@
       '<label style="display:flex;gap:8px;align-items:center;font-weight:700;margin:12px 0"><input type="checkbox" id="wxRead"> ' + t('He llegit les instruccions', 'I have read the rules') + '</label>' +
       '<button class="wx-btn" id="wxStart" disabled>' + t('Comença l’examen', 'Start the exam') + '</button>' +
       (isTester() ? '<div class="wx-warn" style="background:#eef6ff;border-color:#bfdbfe">🧪 <b>Tester</b>: you can do it while it is closed for the groups. Paper: ' +
-        Object.keys(X.papers).map(p => '<button class="wx-btn sec" data-tp="' + p + '" style="margin:3px;padding:6px 11px' + ((tPaper || pick(paperOf(S.level), hash32(String(me.uid) + X.key) % 2 ? 'B' : 'A')) === p ? ';background:#174d3d;color:#fff' : '') + '">' + paperName(p) + '</button>').join('') +
+        PIDS().map(p => '<button class="wx-btn sec" data-tp="' + p + '" style="margin:3px;padding:6px 11px' + ((tPaper || pick(paperOf(S.level), hash32(String(me.uid) + X.key) % 2 ? 'B' : 'A')) === p ? ';background:#174d3d;color:#fff' : '') + '">' + paperName(p) + '</button>').join('') +
         '<br><small>Everything works as for a student (full screen, lock, password, saving, turn in, games). Your try shows as 🧪 in the dashboard’s Web exam box, in every group (it is never saved with the marks). 🧪 Tester: start again, at the end, deletes it.</small></div>' : '') + '</div>';
     root.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { tPaper = b.dataset.tp; intro(); });
     watchGo();   // ▶ Start and the end of exam mode, read live (the same live/{group} document el-cloud.js already listens to)
@@ -307,7 +339,9 @@
   D.addEventListener('webkitfullscreenchange', () => { if ($('#wxWait') && !goNow) waiting(); });
   async function begin() {
       if (S && S.started) return;
-      const pl = paperOf(S.level), vs = ['A', 'B', 'C', 'D'].filter(x => X.papers[pl + '-' + x]), v = vs.length ? vs[(hash32(String(me.uid) + X.key) + (MU ? 1 : 0)) % vs.length] : 'A', paper = PV && PV.paper || tPaper || pick(pl, v);   // as many versions as the exam has (4ESO LS2: A, B, C; Roger 19 Nov 2026 "so that students can't copy")
+      if (!(await unlock())) return noKey(begin);   // 🔒 the papers open now, once the exam has started
+      if (S && S.started) return;
+      const pl = paperOf(S.level), vs = ['A', 'B', 'C', 'D'].filter(x => PIDS().includes(pl + '-' + x)), v = vs.length ? vs[(hash32(String(me.uid) + X.key) + (MU ? 1 : 0)) % vs.length] : 'A', paper = PV && PV.paper || tPaper || pick(pl, v);   // as many versions as the exam has (4ESO LS2: A, B, C; Roger 19 Nov 2026 "so that students can't copy")
       const order = {}; SECS.forEach(s => order[s] = X.papers[paper].sections[s].map(x => x.id));   // in the paper's order: the audio's and the text's (Roger, 17 Nov 2026)
       const opts = {}; SECS.forEach(s => X.papers[paper].sections[s].forEach(it => { if (it.t === 'mc') opts[it.id] = shuffle(it.o.map((_, i) => i)); }));
       S = { group: S.group, level: S.level, paper, order, opts, answers: {}, started: now(), status: 'in', sec: 'listening', exits: [], glances: [], changes: [], snaps: [], tries: 0, env: envNow() };
@@ -326,6 +360,7 @@
   // ---------- running ----------
   let wrap = null;
   function run() {
+    if (locked0()) { unlock().then(ok => ok ? run() : noKey(run)); return; }   // 🔒 never draws a question without the papers
     unbind(); if (wrap) wrap.remove();
     wrap = D.createElement('div'); wrap.className = 'wx-run'; D.body.appendChild(wrap);
     wrap.innerHTML = '<div class="wx-top"><b class="wx-t">📝 ' + t('Examen', 'Exam') + ' ' + (X.lsShort || 'LS2') + ' · ' + paperName(S.paper).split(' ')[0] + '</b><div class="wx-tabs" id="wxTabs"></div><span class="wx-saved" id="wxSaved"></span></div><div class="wx-body" id="wxBody"></div>';
@@ -553,14 +588,14 @@
     if (wrap) wrap.remove(); wrap = null; exitFull(); handedIn();
   }
   function handedIn() {
-    window.EL_EXAM_LOCK = false;
+    window.EL_EXAM_LOCK = false; forget();
     root.innerHTML = '<div class="wx-card"><h2>✓ ' + t('Examen entregat', 'Exam turned in') + '</h2><p>' + t('Molt bé! Les teves respostes s’han enviat al professor.', 'Well done! Your answers have reached your teacher.') + ' ' + t('Veuràs la nota al teu tauler quan el professor la publiqui.', 'You will see your mark on your board when your teacher shares it.') + '</p>' + testerReset() + '</div><div id="wxGames"></div>';
     bindReset(); games();
   }
   // 🎮 games while the others finish (el-exam-games.js; practice only, points kept in this browser)
   function games() { const g = $('#wxGames'); if (g && X.games && window.ELExamGames) ELExamGames.mount(g, { words: X.games.words, quiz: X.games.quiz, ca, store: 'el_examgames_' + X.key + '_' + (me ? me.uid : 'preview') }); }
   function closedNow() {
-    unbind(); if (wrap) wrap.remove(); wrap = null; exitFull(); S.status = 'done'; keep();
+    forget(); unbind(); if (wrap) wrap.remove(); wrap = null; exitFull(); S.status = 'done'; keep();
     root.innerHTML = '<div class="wx-card"><h2>🔒 ' + t('El professor ha tancat l’examen', 'Your teacher has closed the exam') + '</h2><p>' + t('S’han desat les respostes fins a ', 'Your answers were saved up to ') + esc((S.cloudAt || S.started || '').slice(11, 16)) + '.</p></div>';
   }
 
@@ -652,6 +687,7 @@
 
   // ---------- the teacher (preview) and the student view ----------
   function teacherPick(note) {
+    if (locked0()) return unlock().then(ok => ok ? teacherPick(note) : noKey(() => teacherPick(note)));
     ca = false;
     root.innerHTML = '<div class="wx-card"><h2>📝 Exam preview (teacher)</h2>' + (note ? '<p class="wx-done">' + esc(note) + '</p>' : '') +
       '<p>Students see only their own paper: <b>Base</b> for Starter and Base, <b>Core</b> for Core and Plus, version A, B or C from their account, with the questions in order (as in the audio and the texts) and the options shuffled. Here you can try any paper; nothing is saved. Open and close the exam for each group, and see the answers, on the dashboard (📝 Exams).</p>' +
