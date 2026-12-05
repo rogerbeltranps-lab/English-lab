@@ -858,11 +858,15 @@ window.elStudentMenu=function(o){
   let keep=[];try{keep=JSON.parse(localStorage.getItem("el_menu_open")||"[]")||[]}catch(e){}
   const tg=t("Mostra o amaga","Show or hide");
   const car=`<span class="nvc" role="button" tabindex="0" aria-label="${tg}">▾</span>`;
-  const grp=(g,head,subs)=>{if(!subs)return head;const op=keep.includes(g)||/class="nv sub on"/.test(subs);
+  const grp=(g,head,subs)=>{if(!subs)return head;const op=keep.includes(g)||/class="nv sub on"/.test(subs)||here===g;
     return `<div class="nvg${op?" open":""}" data-g="${g}">${head.replace(/<\/a>$/,car+"</a>")}<div class="nvsubs">${subs}</div></div>`};
   return b("board","",bq,"🏠",t("El meu tauler","My dashboard"))
-    +cs.map(c=>grp("course:"+c,b("course:"+c,"",R+c+"/index.html","🗂",`${t("El meu curs","My course")} · ${CN[c]}`),
-      lss.filter(l=>l.course===c).map(l=>b("ls:"+l.id," sub",R+l.course+"/"+l.id.slice(l.course.length+1)+"/index.html",elLsNum(l)||"📚",q(String(l.title).replace(/^\S+ · /,"")))).join(""))).join("")
+    // 🗂 My course is a card that only opens and closes its LSs, like 📚 Study: a tap or click on it never leaves the page (Roger, 5 Dec
+    // 2026, iPad: "al tocar My course ja va a un lloc i el que hauria de passar és que sobre el desplegable només")
+    +cs.map(c=>{const subs=lss.filter(l=>l.course===c).map(l=>b("ls:"+l.id," sub",R+l.course+"/"+l.id.slice(l.course.length+1)+"/index.html",elLsNum(l)||"📚",q(String(l.title).replace(/^\S+ · /,"")))).join(""),
+      lb=`${t("El meu curs","My course")} · ${CN[c]}`;
+      return subs?grp("course:"+c,`<span class="nv grp${here==="course:"+c?" on":""}" role="button" tabindex="0"><span class="ic" aria-hidden="true">🗂</span><span class="lb">${lb}</span><span class="nvc" aria-hidden="true">▾</span></span>`,subs)
+        :b("course:"+c,"",R+c+"/index.html","🗂",lb)}).join("")
     // 🎓 My progress alone: 📊 My marks is one of its tabs, so it is no longer a sub-item (Roger, 28 Nov 2026: "we dont need my marks in
     // the left menu"); on #marks the board passes here "progress", so My progress is lit
     +b("progress","",bq+"#progress","🎓",t("El meu progrés","My progress"))

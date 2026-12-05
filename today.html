@@ -559,6 +559,18 @@ function nav(g,lss){
   // the same menu as every other student page: elStudentMenu in shared/js/el-catalog.js (Roger, 7 Nov 2026: "this should always be the same")
   const pl=placeNow(),here={examprep:"examprep",mistakes:"mistakes",home:"board",marks:"progress",progress:"progress",books:"books",lang:"lang",help:"help",phone:"phone"}[pl]||"";
   if(!all())try{localStorage.setItem("el_menu_ls",JSON.stringify(lss.map(l=>l.id)))}catch(e){}   // the other pages show the same LSs
+  // the teacher on his own board (not in a 👁 student view): the dashboard's menu, as on every other page he opens (elTeacherMenu,
+  // el-catalog.js; Roger, 5 Dec 2026, iPad: "tampoc entenc pq … depèn d'on vagi tinc dos menús diferents"): one menu per person on every
+  // page. The 👁 student view and testers keep the students' menu.
+  const tm=!DEMO&&!AS&&!!U&&ELCloud.isTeacher(U)&&!!window.elTeacherMenu,br=document.querySelector(".app>aside.side .brand");
+  if(br){if(br.dataset.en==null)br.dataset.en=br.textContent;br.textContent=tm?"Teacher dashboard":br.dataset.en}
+  document.querySelectorAll(".nvs,.nvs-m").forEach(n=>n.classList.toggle("eltm",tm));
+  if(tm){
+    const h=elTeacherMenu({root:""});document.querySelectorAll(".nvs,.nvs-m").forEach(n=>n.innerHTML=h);
+    const sd=document.querySelector(".app>aside.side"),top=sd&&sd.querySelector(":scope>.elmtop");
+    if(top){const b=top.querySelector(".brand");if(b)top.before(b);top.remove()}
+    if(sd)sd.classList.remove("elopen");document.body.classList.remove("elbd","elmini");return;
+  }
   const html=elStudentMenu({root:"",courses:cs,lss,ca:lang()==="ca",board:location.search||"today.html",here,app:APP()});
   document.querySelectorAll(".nvs,.nvs-m").forEach(n=>n.innerHTML=html);
   // the menu is a strip of icons that opens when the mouse is on it, as on the LS pages (Roger, 26 Nov 2026: "el menu es fa petit com
@@ -583,7 +595,7 @@ const helpGuide=()=>{
       t("A sota tens la teva <b>Learning Situation d'ara</b>: els seus learning paths i el teu repte (el producte final).","Below is your <b>Learning Situation now</b>: its learning paths and your challenge (the final product).")]),
     part("☰",t("El menú","The menu"),t("Per anar a qualsevol lloc de la web","To go anywhere on the website"),img("menu",t("El menú de l'esquerra","The menu on the left"),"narrow"),[
       t("El menú de l'esquerra és igual a totes les pàgines. Al mòbil el trobes a baix.","The menu on the left is the same on every page. On a phone it is at the bottom."),
-      t("<b>🏠 El meu tauler</b>: torna a l'inici. <b>🗂 El meu curs</b> i a sota cada <b>LS</b>: obre la pàgina d'una Learning Situation.","<b>🏠 My dashboard</b>: back to the start. <b>🗂 My course</b> and each <b>LS</b> below it: open the page of a Learning Situation."),
+      t("<b>🏠 El meu tauler</b>: torna a l'inici. <b>🗂 El meu curs</b> mostra o amaga les teves <b>LS</b>; cada LS obre la pàgina d'una Learning Situation.","<b>🏠 My dashboard</b>: back to the start. <b>🗂 My course</b> shows or hides your <b>LSs</b>; each LS opens the page of a Learning Situation."),
       t("<b>🎓 El meu progrés</b>: com avances, amb les seves pestanyes; una d'elles és <b>📊 Les meves notes</b>: les teves activitats, notes i exàmens.","<b>🎓 My progress</b>: how you are getting on, in tabs; one of them is <b>📊 My marks</b>: your activities, marks and exams."),
       t("<b>📚 Estudia</b>: <b>🎯 Pràctica general</b>, <b>🧠 Targetes</b> i <b>📝 Exàmens de prova</b>.","<b>📚 Study</b>: <b>🎯 General practice</b>, <b>🧠 Flashcards</b> and <b>📝 Mock exams</b>."),
       t("<b>📖 Llibres</b>, <b>🔤 Imprimeix la gramàtica i el vocabulari</b> (els resums per estudiar), <b>🎲 Jocs</b> i <b>❓ Ajuda</b> (aquesta pàgina, on també trobes <b>📱 Estudia amb el mòbil</b>).","<b>📖 Books</b>, <b>🔤 Print your grammar and vocab</b> (summaries to study), <b>🎲 Games</b> and <b>❓ Help</b> (this page, where you also find <b>📱 Study on your phone</b>).")]),
