@@ -8,7 +8,7 @@ const open = (p) => p.evaluate(() => !!document.querySelector('.app>aside.side.e
 const width = (p) => p.evaluate(() => Math.round(document.querySelector('.app>aside.side').getBoundingClientRect().width));
 const ready = (p) => p.waitForFunction(() => { const a = document.querySelector('.app>aside.side'); return a && a.dataset.elmini && a.querySelector('a.nv[href]'); }, null, { timeout: 20000 }).catch(() => {});
 // the first menu item that leaves the board (a real page, not the board itself)
-const item = (p) => p.evaluate(() => { const a = [...document.querySelectorAll('.app>aside.side a.nv[href]')].find((x) => x.offsetParent && !/today\.html(#|$)|^#/.test(x.getAttribute('href')));
+const item = (p) => p.evaluate(() => { const a = [...document.querySelectorAll('.app>aside.side a.nv[href]:not(.sub)')].find((x) => x.offsetParent && !/today\.html(#|$)|^#/.test(x.getAttribute('href')));
   if (!a) return null; a.setAttribute('data-ru-it', '1'); const r = a.getBoundingClientRect(); return { x: r.left + 24, y: r.top + r.height / 2, href: a.getAttribute('href') }; });
 
 export default [{
