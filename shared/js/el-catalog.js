@@ -1010,7 +1010,7 @@ window.elTeacherTabs=function(o){
 // "when students are on the LS, to see better the screen, I want the menu to hide and only show the emoji or logos of each side. If the
 // mouse goes on the section the menu gets bigger"). el-app.js (.elrail) and el-ls-home.js (aside.side) set body.elmini and call this with
 // the menu: it puts a ☰ button before the brand. The mouse opens the menu (el-app.css, section 3); ☰ opens or closes it with a tap (a
-// touch screen has no mouse to point with), a tap outside or Esc closes it. Calling it again after the menu is redrawn is fine.
+// touch screen has no mouse to point with), and so does a finger's tap anywhere on the closed strip; a tap outside or Esc closes it. Calling it again after the menu is redrawn is fine.
 window.elMiniRail=function(r){
   if(!r)return;
   if(!r.querySelector(":scope>.elmtop")){
@@ -1021,8 +1021,17 @@ window.elMiniRail=function(r){
   const set=o=>{r.classList.toggle("elopen",o);const b=r.querySelector(".elmt");if(b)b.setAttribute("aria-expanded",o?"true":"false")};
   set(r.classList.contains("elopen"));
   if(r.dataset.elmini)return;r.dataset.elmini="1";
+  // A finger (iPad, phone-size tablet, touch Chromebook) has no hover: the first tap anywhere on the closed strip opens the menu and
+  // keeps it open (it never opens the page under that icon), and the next tap outside it only closes it, so a tap meant to close the
+  // menu never presses a button of the page (Roger, 5 Dec 2026, iPad: "When I touch the menu I want it to open and keep open. Then when
+  // I touch the screen again the menu shrinks again"). A mouse keeps the hover of el-app.css and its clicks act at once.
+  let fin=0;const pt=e=>{fin=e.pointerType==="touch"||e.pointerType==="pen"?Date.now():0};
+  document.addEventListener("pointerdown",pt,true);
+  const mini=()=>matchMedia("(min-width:981px)").matches&&document.body.classList.contains("elmini");
   r.addEventListener("click",e=>{if(e.target.closest(".elmt")){e.preventDefault();set(!r.classList.contains("elopen"))}});
-  document.addEventListener("click",e=>{if(r.classList.contains("elopen")&&!r.contains(e.target))set(false)},true);
+  // on the window, so it comes before the menu's own handlers (elMenuToggle opens 📚 Study's sub-items on the document)
+  window.addEventListener("click",e=>{if(r.isConnected&&r.contains(e.target)&&!e.target.closest(".elmt")&&fin&&Date.now()-fin<1500&&mini()&&!r.classList.contains("elopen")){e.preventDefault();e.stopPropagation();set(true)}},true);
+  document.addEventListener("click",e=>{if(r.classList.contains("elopen")&&!r.contains(e.target)){set(false);if(fin&&Date.now()-fin<1500){e.preventDefault();e.stopPropagation()}}},true);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&r.classList.contains("elopen"))set(false)});
 };
 
