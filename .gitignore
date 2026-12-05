@@ -4,3 +4,4 @@ tools/model-video/out/
 .real-use-firebase.json
 real-use-shots/
 firestore-debug.log
+node_modules/
