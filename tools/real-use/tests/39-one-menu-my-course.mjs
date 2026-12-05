@@ -19,16 +19,18 @@ export default [{
       const dev = size ? 'iPad' : 'Chromebook';
       // open the strip first (finger: a tap on it; mouse: hover), then press My course
       if (size) { const r = await p.evaluate(() => { const a = document.querySelector('.app>aside.side'); const b = a.getBoundingClientRect(); return { x: b.left + 20, y: b.top + 200 }; }); await p.touchscreen.tap(r.x, r.y); await p.waitForTimeout(400); }
-      else await p.mouse.move(30, 300);
+      else { await p.mouse.move(30, 300); await p.waitForFunction(() => document.querySelector('.app>aside.side').classList.contains('elopen'), null, { timeout: 3000 }).catch(() => {}); }
+      await p.waitForLoadState('networkidle', { timeout: 2500 }).catch(() => {}); await p.waitForTimeout(700); // the strip has finished opening and the menu is drawn for good
       const c = await course(p);
       if (size) t.ok(await p.evaluate(() => document.querySelector('.app>aside.side').classList.contains('elopen')), `${dev}: the first tap on the strip did not open it`);
       if (!t.ok(!!c, `${dev}: the student menu has no 🗂 My course card with its LSs`)) continue;
       t.ok(!c.link, `${dev}: 🗂 My course is still a link to another page`);
       const tap = (x, y) => (size ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
-      await tap(c.x, c.y); await p.waitForTimeout(500);
+      const flip = (want) => p.waitForFunction((w) => [...document.querySelectorAll('.app>aside.side .nvg')].find((g) => /^course:/.test(g.dataset.g)).classList.contains('open') === w, want, { timeout: 3000 }).catch(() => {});
+      await tap(c.x, c.y); await flip(!c.open);
       t.ok(/today\.html/.test(p.url()), `${dev}: pressing My course left the board (${p.url()})`);
       t.ok((await isOpen(p)) !== c.open, `${dev}: pressing My course did not open or close its LSs`);
-      await tap(c.x, c.y); await p.waitForTimeout(500);
+      const c2 = (await course(p)) || c; await tap(c2.x, c2.y); await flip(c.open);
       t.ok((await isOpen(p)) === c.open, `${dev}: pressing My course again did not put its LSs back`);
       t.ok(/today\.html/.test(p.url()), `${dev}: the second press on My course left the board`);
     }
