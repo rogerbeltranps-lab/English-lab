@@ -87,6 +87,10 @@
   // PSI curricular + PSI metodològic ticked together read as ONE plan, 'cm' (Roger, 2 Dec 2026: "quan és metodològic i curricular s'hauria
   // d'indicar més que deixar per entès que si no hi ha res és les dos coses"): both are ticked, never left implied by an empty Plan.
   root.EL_INC_BOTH = ['PSI curricular + metodològic', 'Curricular and methodological plan: assessed with the plan’s own criteria, and other ways of working'];
+  // Every PSI curricular is also a PSI metodològic (Roger, 6 Dec 2026: "Fes q tots els pis curriculars tb siguin metodològics. El
+  // metodològics com estan ara només metodològics"): ticking PSI curricular ticks PSI metodològic too, and it stays ticked while
+  // PSI curricular is; a PSI metodològic alone stays as it is. Used by the dashboard's 🤝 window and tools/inclusion/apply.mjs.
+  root.elIncProfiles = profiles => { const p = (profiles || []).slice(); if (p.includes('cur') && !p.includes('met')) p.splice(p.indexOf('cur') + 1, 0, 'met'); return p; };
   root.elIncPlanKeys = profiles => { const pl = (profiles || []).filter(k => (root.EL_INC_PROFILES.find(p => p[0] === k) || [])[1] === 'plan');
     return pl.includes('cur') && pl.includes('met') ? ['cm'].concat(pl.filter(k => k !== 'cur' && k !== 'met')) : pl; };
   // tidy: only known switches that are on (what is saved in roster/{email}.inc); null when nothing is on
