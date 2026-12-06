@@ -223,6 +223,9 @@
 .tpseg,#tpmore{display:none}
 @media (max-width:640px){
   body.tph #tabs{display:none!important}
+  /* 📱 the Time plan's ✓ boxes, big enough for a finger (Roger, 6 Dec 2026: "I can't tick the classes done … on my cellphone"); the chips are not draggable on a phone (agPhoneTap, teacher.html) */
+  body.tph input[data-do="agtick"]{width:24px;height:24px;margin:0 4px 0 0;flex:none;cursor:pointer}
+  body.tph .agc,body.tph .aglh,body.tph .agh{cursor:default;touch-action:manipulation}
   body.tph .tpseg{display:flex;gap:4px;margin:0 0 10px;padding:4px;background:#e8ecf3;border-radius:14px}
   body.tph .tpseg a{flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;color:#475569;font-weight:700;font-size:15px;text-decoration:none}
   body.tph .tpseg a.on{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(15,23,42,.12)}

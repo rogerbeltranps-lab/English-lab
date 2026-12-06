@@ -966,7 +966,10 @@ function bar(){
 // view has no tab bar: its ⋯ opens the same sheet (el-app.js lpPhone). In the 👁 student view the teacher's 🔔 is in it too; ⇄ and ✕ stay
 // in the red tag at the top. The rows press the bar's own buttons (still on the page, hidden: el-phone.css 1b), so each does exactly what
 // it does on a computer. Computers and Chromebooks keep the bar as it was. No reads.
-let pmeOn=false;
+// 📚 Study (Roger, 6 Dec 2026: "This should be study no practice so we can choose flashcard…learn from your mistakes… like the web
+// version"): the tab that was Practise opens the same sheet in "study" mode, with the side menu's 📚 Study items in the same order
+// (🔁 Learn from your mistakes · 🎯 General practice · 🧠 Flashcards · 📝 Mock exams); they left the Me sheet, so nothing shows twice.
+let pmeOn=false,pmeMode="me";
 const pmeEsc=v=>rcEsc(v);
 const pmeN=()=>{const b=nbellEl&&nbellEl.querySelector("button b");return b?parseInt(b.textContent,10)||0:0};
 // the Me tab's red number: the 📬 notifications not seen yet (elPhoneTabs draws it again from EL_PME_N when a page redraws its tabs)
@@ -974,21 +977,22 @@ function pmeBadge(){const n=window.EL_PME_N=pmeN();document.querySelectorAll("na
   if(!n){if(x)x.remove();return}if(!x){x=document.createElement("b");a.append(x)}x.textContent=n>99?"99+":String(n)})}
 function pmeDraw(u){
   const stu=!!u&&!!(AS||isStudent(u)&&!isTeacher(u));
-  window.elPmeOpen=stu?(()=>pmeShow(true)):null;
+  window.elPmeOpen=stu?(m=>pmeShow(true,m)):null;
   document.documentElement.classList.toggle("el-pme",stu);
   if(stu&&nbellEl&&!nbellEl.__pme&&window.MutationObserver){nbellEl.__pme=1;new MutationObserver(()=>{pmeBadge();if(pmeOn)pmeRender()}).observe(nbellEl,{subtree:true,childList:true,characterData:true})}
   pmeBadge();if(pmeOn)stu?pmeRender():pmeShow(false)}
-function pmeShow(on){pmeOn=on;let m=document.getElementById("elpme");
+function pmeShow(on,mode){pmeOn=on;if(on)pmeMode=mode==="study"?"study":"me";let m=document.getElementById("elpme");
   if(!m){m=document.createElement("div");m.id="elpme";m.hidden=true;document.body.append(m);
     m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-pmx]")){e.preventDefault();pmeShow(false);return}
       const r=e.target.closest("[data-pk]");if(r){e.preventDefault();pmeAct(r.dataset.pk);return}
       if(e.target.closest("a[href]"))pmeShow(false)});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pmeOn)pmeShow(false)})}
   m.hidden=!on;document.documentElement.classList.toggle("el-pme-open",on);
-  // the Me tab lights up while the sheet is open, and the tab that was lit before comes back when it closes
-  document.querySelectorAll("nav.elptabs a").forEach(a=>{if(on){if(a.dataset.was==null)a.dataset.was=a.classList.contains("on")?"1":"";a.classList.toggle("on",a.hasAttribute("data-me"))}
+  // the Me (or Study) tab lights up while its sheet is open, and the tab that was lit before comes back when it closes
+  const mine=a=>a.hasAttribute(pmeMode==="study"?"data-study":"data-me");
+  document.querySelectorAll("nav.elptabs a").forEach(a=>{if(on){if(a.dataset.was==null)a.dataset.was=a.classList.contains("on")?"1":"";a.classList.toggle("on",mine(a))}
     else if(a.dataset.was!=null){a.classList.toggle("on",a.dataset.was==="1");delete a.dataset.was}
-    if(a.hasAttribute("data-me"))a.setAttribute("aria-expanded",on?"true":"false")});
+    if(a.hasAttribute("data-me")||a.hasAttribute("data-study"))a.setAttribute("aria-expanded",on&&mine(a)?"true":"false")});
   if(on){pmeRender();const f=m.querySelector("[data-pmx]");if(f)f.focus({preventScroll:true})}else m.innerHTML=""}
 function pmeAct(k){const bar=document.getElementById("el-cloud-bar");
   if(k==="dark"){const x=document.getElementById("el-dark-btn");if(x)x.click();pmeRender();return}   // the switch flips, the sheet stays
@@ -1002,15 +1006,18 @@ function pmeRender(){const m=document.getElementById("elpme");if(!m||!pmeOn)retu
   const go=(h,i,l,sub)=>row(`href="${E(h)}"`,i,l,sub),act=(k,i,l,sub,end,x)=>row(`href="#" role="button" data-pk="${k}"${x||""}`,i,l,sub,end);
   const n=pmeN(),mz=bar&&bar.querySelector(".elcb-mz"),D=window.ELDark,dk=!!(D&&D.dark()),nb=nbA&&!nbA.hidden&&nbA.getAttribute("href");
   const bl=bellEl&&bellEl.querySelector("button b"),bn=bl?parseInt(bl.textContent,10)||0:0,cnt=v=>v?`<b class="pmen">${v>99?"99+":v}</b>`:"";
+  if(pmeMode==="study"){m.innerHTML=`<div class="pmesh" role="dialog" aria-modal="true" aria-label="${t("Estudia","Study")}">`
+    +`<div class="pmeh pmest"><div class="pmeid"><b>📚 ${t("Estudia","Study")}</b><small>${t("Tria com vols estudiar","Choose how you want to study")}</small></div><button type="button" class="pmex" data-pmx aria-label="${t("Tanca","Close")}">✕</button></div>`
+    +`<div class="pmel">`+go(B+"#mistakes","🔁",t("Aprèn dels teus errors","Learn from your mistakes"),t("torna a fer les preguntes que vas fallar","try again the questions you got wrong"))
+    +go(R+"lab/practice.html"+sq,"🎯",t("Pràctica general","General practice"),t("vocabulari, gramàtica i les quatre habilitats","vocabulary, grammar and the four skills"))
+    +go(R+"lab/practice.html"+sq+"#deck","🧠",t("Targetes","Flashcards"),t("les paraules i la gramàtica de cada LS","the words and grammar of each LS"))
+    +go(B+"#exam-practice","📝",t("Exàmens de prova","Mock exams"),t("prepara't per a l'examen","get ready for the exam"))+`</div></div>`;return}
   m.innerHTML=`<div class="pmesh" role="dialog" aria-modal="true" aria-label="${t("Jo","Me")}">`
     +`<div class="pmeh"><div class="pmeid"><b>${E(window.EL_WHO_NAME||"")}</b><small>${E([G&&G.name,lvl].filter(Boolean).join(" · "))}</small></div>`
     +(mz?`<span class="pmemz">${mz.outerHTML}</span>`:"")+`<button type="button" class="pmex" data-pmx aria-label="${t("Tanca","Close")}">✕</button></div>`
     +`<div class="pmel">`+(nbellEl?act("nbell","📬",t("Notificacions","Notifications"),n?t(n===1?"1 de nova":n+" de noves",n===1?"1 new":n+" new"):t("correccions, respostes i resultats","corrections, answers and results"),cnt(n)):"")
     +(nb?go(nb,"📓",t("La meva llibreta","My notebook"),t("la teoria, el vocabulari i els teus apunts","theory, vocabulary and your notes")):"")
     +go(B+"#progress","🎓",t("El meu progrés","My progress"),t("com treballes, habilitats, notes i informes","how you're working, skills, marks and reports"))+`</div>`
-    +`<h2>${t("Estudia","Study")}</h2><div class="pmel">`+go(B+"#mistakes","🔁",t("Aprèn dels teus errors","Learn from your mistakes"))
-    +go(R+"lab/practice.html"+sq,"🎯",t("Pràctica general","General practice"))+go(R+"lab/practice.html"+sq+"#deck","🧠",t("Targetes","Flashcards"))
-    +go(B+"#exam-practice","📝",t("Exàmens de prova","Mock exams"))+`</div>`
     +`<h2>${t("Més","More")}</h2><div class="pmel">`+go(B+"#me","🎯",t("El meu nivell","My level"),E(lvl))+go(B+"#units","🗂",t("Les meves Learning Situations","My Learning Situations"))
     +go(B+"#news","📣",t("Anuncis del professor","Announcements"))+go(B+"#books","📖",t("Llibres","Books"))
     +go(B+"#language","🔤",t("Imprimeix la gramàtica i el vocabulari","Print your grammar and vocab"))+go(R+"lab/","🎲",t("Jocs","Games"))+go(B+"#help","❓",t("Ajuda","Help"))+`</div>`

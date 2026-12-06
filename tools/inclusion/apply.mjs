@@ -60,7 +60,7 @@ const nameOf=ro=>[ro.surname1,ro.surname2].filter(Boolean).join(" ")+", "+(ro.fi
 const todo=[],skip=[],bad=[];
 for(const t of ticks){
   const w=norm(t.who),hits=roster.filter(([,ro])=>GR.includes(ro.group)&&w.length&&w.every(x=>words(ro).has(x)));
-  const p=(t.p||[]).filter(k=>PK.includes(k)),unk=(t.p||[]).filter(k=>!PK.includes(k));
+  const p=W.elIncProfiles((t.p||[]).filter(k=>PK.includes(k))),unk=(t.p||[]).filter(k=>!PK.includes(k));
   if(hits.length!==1||unk.length){bad.push(`${t.who}: ${unk.length?"unknown profile "+unk.join(", "):hits.length?"fits "+hits.length+" students: "+hits.map(h=>nameOf(h[1])).join(" / "):"not on the student list of your groups"}`);continue}
   const [id,ro]=hits[0];
   if(!FORCE&&(ro.inc||P[id])){skip.push(`${ro.group} · ${nameOf(ro)}: already set on the dashboard, left as it is`);continue}

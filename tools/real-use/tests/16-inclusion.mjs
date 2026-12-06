@@ -26,7 +26,9 @@ export default [{
     t.ok(!/cur|PSI|plan/i.test(JSON.stringify(inc)), 'the student-list entry (which the student reads) names the plan: ' + JSON.stringify(inc));
     t.ok(ro && ro.group === '4ESOA' && ro.first === 'Alex', 'saving the adaptations damaged the student-list entry: ' + JSON.stringify(ro));
     const st = await t.until(() => t.read('settings/inclusion'), (x) => x && x.p && x.p[EMAIL], 15000);
-    t.ok(st && st.p && String(st.p[EMAIL]) === 'cur', 'the profile was not saved in settings/inclusion: ' + JSON.stringify(st));
+    // every PSI curricular is also metodològic (Roger, 6 Dec 2026): ticking curricular saves both, and brings 🤏 Almost there
+    t.ok(st && st.p && String(st.p[EMAIL]) === 'cur,met', 'PSI curricular was not saved with PSI metodològic in settings/inclusion: ' + JSON.stringify(st));
+    t.ok(inc.near, 'PSI curricular (also metodològic) did not bring 🤏 Almost there: ' + JSON.stringify(inc));
     t.ok(/PSI curricular/.test(await q.innerText('#main')), 'the Inclusion list does not show the student with their profile after saving');
 
     // the student, on their Chromebook: the reading opens with Aa Easy reading on, though they never pressed it
