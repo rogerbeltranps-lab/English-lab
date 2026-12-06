@@ -467,6 +467,14 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 <div id="pdf"></div>
 <script>window.EL_RAW_OPEN=true;   /* the dashboard sees and writes the open switches as they are; students see the Time plan's days too (elPlanLater) */</script>
 <script src="shared/js/el-catalog.js"></script>
+<script>/* 📱 tphEarly: the new tab bar from the very first moment on a phone (Roger, 6 Dec 2026: "Quan obro la app amb el mòbil es veu primer
+   el menu vell"). The dashboard's own script waits for the sign-in and the database code to download before it draws anything, and in that
+   time the phone showed the old bottom-right bar of el-cloud.js (🏠 Home · ⚠️ Problem · 🔔 · Sign out). So the bar Home · Groups · Corrections ·
+   ⚠️ Problem · More (elTeacherTabs, el-catalog.js, with the numbers the dashboard showed last on this phone) and the solid top strip are drawn
+   here at once; phoneBar() takes the same bar over when the page is drawn. Only a teacher who was signed in here last, only on a phone. */
+try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher"&&matchMedia("(max-width:640px)").matches&&window.elTeacherTabs){
+  const b=elTeacherTabs({root:""});b.id="tptabs";const h=b.querySelector("a");if(h){h.classList.add("on");h.setAttribute("aria-current","page")}
+  document.body.classList.add("tph");const t=document.createElement("div");t.id="tptop";t.setAttribute("aria-hidden","true");document.body.append(t)}}catch(e){}</script>
 <script>/* ✦ a personal LS (Roger's own Towards Nativeness, personal:true) is its own section of the dashboard (✦ in the side menu, tnPage),
    not one more LS of its course: everything else here works on EL_LS / EL_CATALOG without it. */
 window.TN_LS=(window.EL_LS||[]).filter(l=>l.personal);window.TN_CAT=(window.EL_CATALOG||[]).filter(a=>TN_LS.some(l=>l.id===a.ls));
@@ -1706,9 +1714,11 @@ function phoneBar(){
   if(GR.some(g=>g.id===S.g))TPH.g=S.g;
   if(!TPH.g){const l=GR.find(g=>g.id===LAST.g);TPH.g=(l||GR[0]).id}
   let n=document.getElementById("tptabs");
-  if(!n){n=document.createElement("nav");n.id="tptabs";n.className="elptabs";n.setAttribute("aria-label","Dashboard menu");document.body.append(n);
-    const m=document.createElement("div");m.id="tpmore";m.hidden=true;document.body.append(m);document.body.classList.add("elptab","tph");
-    const tt=document.createElement("div");tt.id="tptop";tt.setAttribute("aria-hidden","true");document.body.append(tt);   // 📱 the solid top under the clock (el-phone.css 8c)
+  // the bar drawn at the first moment (tphEarly, at the top of the page) is the same nav: it is kept and filled in, and only now gets its taps
+  if(!n){n=document.createElement("nav");n.id="tptabs";n.className="elptabs";n.setAttribute("aria-label","Dashboard menu");document.body.append(n)}
+  if(!TPH.init){TPH.init=true;document.body.classList.add("elptab","tph");
+    if(!document.getElementById("tpmore")){const m=document.createElement("div");m.id="tpmore";m.hidden=true;document.body.append(m)}
+    if(!document.getElementById("tptop")){const tt=document.createElement("div");tt.id="tptop";tt.setAttribute("aria-hidden","true");document.body.append(tt)}   // 📱 the solid top under the clock (el-phone.css 8c)
     document.addEventListener("click",e=>{const b=e.target.closest("[data-tph]"),inM=e.target.closest("#tpmore");
       if(b){e.preventDefault();const w=b.dataset.tph;
         if(w==="chip"){TPH.chip=b.dataset.u;TPH.more=true;tphMore();return}
@@ -1723,7 +1733,7 @@ function phoneBar(){
       if(TPH.more&&(!inM||e.target.closest("[data-do],a[href]")||e.target===inM)){TPH.more=false;TPH.chip=null;TPH.sv=null;tphMore()}});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&TPH.more){TPH.more=false;TPH.chip=null;TPH.sv=null;tphMore()}});
   }
-  const np=S.D?msgsN():0,cn=corrN().n||0;
+  const np=S.D?msgsN():0,cn=S.D?corrN().n||0:0;   // no numbers yet while the dashboard is still loading (phoneBar at boot, below)
   const isG=GR.some(g=>g.id===S.g),here=S.g==="plan"?(S.place==="msgs"?"more":"home"):isG?"groups":S.g==="corr"?"corr":"more";
   // ⚠️ Problem took 📥 Inbox's place (Roger, 29 Nov 2026: "inbox is not necessary there so put there report a problem"): Inbox is the
   // first line of More, and its number sits on More
@@ -9182,6 +9192,11 @@ function loadBar(){const e=$("#loadbar");if(!e||DEMO&&!window.EL_LIVE_DEMO&&!win
 document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-load]");if(!b)return;const m=b.dataset.load;
   document.querySelectorAll("[data-load]").forEach(x=>x.disabled=true);b.textContent="⏳ Fetching…";
   try{S.D=await load(m);TOUCHED.clear();LIVE.since={};render()}catch(e){console.warn("load",e);alert("Could not fetch: "+e.message);loadBar()}});
+// 📱 The new tab bar from the very first moment on a phone (Roger, 6 Dec 2026: "Quan obro la app amb el mòbil es veu primer el menu vell"):
+// before, the bar came only with the first drawing of the page, after sign-in and the copy of the students' work, so for a moment the
+// phone showed the old bottom-right bar of el-cloud.js (🏠 Home · ⚠️ Problem · 🔔 · Sign out). Now body.tph and Home · Groups ·
+// Corrections · ⚠️ Problem · More are there at once; until the page is drawn a tap on them waits (only ⚠️ Problem works), so nothing opens half-loaded.
+try{phoneBar();document.addEventListener("click",e=>{if(S.D)return;const b=e.target.closest("#tptabs a");if(b&&b.dataset.tph!=="prob"){e.preventDefault();e.stopImmediatePropagation()}},true)}catch(e){console.warn("phoneBar at boot",e)}
 if(DEMO)start("Preview with sample students: nothing is saved.");
 else ELCloud.onUser(u=>{if(u&&ELCloud.isTeacher(u)){start("Hello, "+(u.displayName||u.email)+".");return}
   // Nobody signed in on this browser (Google's sign-in had ended, or a bookmark to the dashboard): the welcome page, where everyone signs in
