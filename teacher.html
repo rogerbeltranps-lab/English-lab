@@ -452,7 +452,7 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261204v"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261206t"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -1691,7 +1691,7 @@ function render(){
   {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w)inTop.w=[w.scrollTop,w.scrollLeft]}
   try{autoTicks();render0()}catch(e){renderFail(e)}document.querySelectorAll("#main aside.agl").forEach(n=>{const v=aglTop[aglKey(n)];if(v)n.scrollTop=v;const r=n.nextElementSibling,q=inTop["r|"+aglKey(n)];if(q&&r&&r.classList.contains("agr"))r.scrollTop=q[0]});
   {const w=document.querySelector("#main .tp2s .lpall .wrap");if(w&&inTop.w){w.scrollTop=inTop.w[0];w.scrollLeft=inTop.w[1]}}document.body.classList.toggle("tp2on",!!document.querySelector("#main .tp2"));[tp2Foc,navSync,keepLast,annDue,ptSync,progSync,bestSync,doneLater,()=>setTimeout(wxAuto,2500),loadBar,()=>setTimeout(()=>autoDay().then(autoGroup),1500),gtCenter,()=>fsWatch(fsGroup()),fsDraw,monFoc,
-    ()=>{if(CLS.ready)classCheck()},()=>{if(CLS.ready&&liveOn()&&LIVE.gid!==S.g)setTimeout(()=>liveTick(),0)},phoneBar].forEach(f=>{try{f()}catch(e){console.error("after render",e);(window.EL_ERRS||[]).push((f.name||"after render")+": "+(e&&e.message||e))}});   // 🛟 one that fails never stops the rest (the phone's tab bar last)
+    agPhoneTap,()=>{if(CLS.ready)classCheck()},()=>{if(CLS.ready&&liveOn()&&LIVE.gid!==S.g)setTimeout(()=>liveTick(),0)},phoneBar].forEach(f=>{try{f()}catch(e){console.error("after render",e);(window.EL_ERRS||[]).push((f.name||"after render")+": "+(e&&e.message||e))}});   // 🛟 one that fails never stops the rest (the phone's tab bar last)
 
   if(VIEW.hold){if(Date.now()<VIEW.hold.until)viewPin(VIEW.hold.a);else VIEW.hold=null}}
 // ---- the dashboard on a phone (Roger, 8 Nov 2026: "la visió del mòbil necessita una gran remodelació"; mockup option A): a tab bar at the
@@ -6778,6 +6778,11 @@ function agCpGo(x,d,its,sid,to){const src=agOf(x);if(!src||!S.D.tkOk)return;cons
   agOpenSync(y,add.filter(it=>/#/.test(it)&&!/^note:/.test(it)),to)}
 function agTick(x,d,it,v){const ag=agOf(x);if(!ag)return;const tk={[itKey(d,it)]:v?ELWeek.today():false},on=i=>i===it?v:!!tkOf(x)[x.ls+"|"+itKey(d,i)],its=dayIts(ag,d),all=its.length>0&&its.every(on);
   if(!!tkOf(x)[x.ls+"|@"+d]!==all)tk["@"+d]=all?ELWeek.today():false;quick(api.ticks(x.gid,x.ls,tk))}
+// 📱 Ticking on a phone (Roger, 6 Dec 2026, iPhone: "I can't tick the classes done in the web app on my cellphone"): on iPhone Safari a
+// box inside a draggable chip never gets its tap (the finger starts the chip's drag instead), so on a phone the Time plan's chips and
+// learning path headings are not draggable (a phone has no room to drag a tab between days anyway; ⏭ Next class still moves them) and
+// each ✓ box is finger-sized (el-phone.css). Computers, Chromebooks and the iPad keep dragging as before.
+function agPhoneTap(){if(!matchMedia("(max-width:640px)").matches)return;document.querySelectorAll('#main [data-ag][draggable="true"]').forEach(n=>{n.draggable=false;n.setAttribute("draggable","false")})}
 // drag and drop (a laptop or desktop: HTML drag events)
 let AGD=null;
 document.addEventListener("dragstart",e=>{const el=e.target.closest&&e.target.closest("[data-ag]");if(!el)return;AGD=Object.assign({},el.dataset);e.dataTransfer.effectAllowed=agNote(AGD)?"copyMove":"move";try{e.dataTransfer.setData("text/plain",el.dataset.ag)}catch(_){}setTimeout(()=>document.body.classList.add("agdrag"),0)});
