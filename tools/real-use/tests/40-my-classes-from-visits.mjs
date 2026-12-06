@@ -10,12 +10,12 @@ export default [{
   name: '🙋 My classes: a class done on the website with no attendance shows, from who was on the website',
   async run(t) {
     // 2ESO A, Tue 24 Nov 12:00: Sam was on the website 40 minutes of the class, Pau never was
-    const s24 = at('2026-11-24', '12:02'), s23 = at('2026-11-23', '08:40');
+    const s24 = at('2026-11-24', '12:02'), s20 = at('2026-11-20', '13:10');
     const { roger } = await school(t, { extra: {
       'roster/sam.proba@ietramuntana.cat': { group: '2ESOA', first: 'Sam', surname1: 'Proba' },
       'visits/2026-11-24_u-sam': visit('u-sam', SAM, '2ESOA', '2026-11-24', s24, s24 + 40 * 60e3),
-      // 4ESO A, Mon 23 Nov 8:30: Alex opened one page for 2 minutes and nothing was ticked that day: not a class done on the website
-      'visits/2026-11-23_u-alex': visit('u-alex', AL, '4ESOA', '2026-11-23', s23, s23 + 2 * 60e3),
+      // 4ESO A, Fri 20 Nov 13:00: Alex opened one page for 2 minutes and nothing was ticked that day: not a class done on the website
+      'visits/2026-11-20_u-alex': visit('u-alex', AL, '4ESOA', '2026-11-20', s20, s20 + 2 * 60e3),
     } });
     await (await t.device(roger, { now: NOW })).open('teacher.html');
     const sam = await t.until(() => t.read('attMe/' + SAM), (x) => x && x.c && Object.keys(x.c).length, 30000);
