@@ -2843,7 +2843,9 @@ function attSay(r){const f=attFace(r),lv=r.l>=2?" "+t(`Vas sortir de la pàgina 
 function attDid(d){const g=D.me.group,did=[],seen=new Set(),games=[];
   EL_LS.filter(l=>D.ls[l.id]&&elLsForGroup(l,D.ls[l.id],g)).forEach(l=>{const info=D.ls[l.id]||{},dn=(info.done||{})[g]||{},ag=window.elAgendaOf?elAgendaOf(info,g):null,its=((ag&&ag.days&&ag.days[d])||[]).map(String);
     const ticked=Object.keys(dn).filter(k=>dn[k]===d),keys=ticked.length?[...its.filter(k=>ticked.includes(k)),...ticked.filter(k=>!its.includes(k))]:its;
-    const {p,gi}=planOf(l),lp=p&&gi>=0?lpNums(p,gi):()=>"";
+    const {p,gi}=planOf(l),lp=p&&gi>=0?lpNums(p,gi):()=>"",ex=(ag&&ag.exam)||(p&&gi>=0?ELWeek.exam(p,gi):null);
+    // the LS exam on that day (a class done on the website with no tab ticked: 6 Dec 2026)
+    if(ex===d)did.push(`<li>📝 ${t("Examen","Exam")} · ${lsName(l)}</li>`);
     keys.forEach(k=>{const i=k.indexOf("#");if(i<0||/^note:/.test(k))return;const id=k.slice(0,i),tab=k.slice(i+1);
       if(/^game:/.test(tab)){const dk=tab.slice(5);if(!games.includes(dk))games.push(dk);return}
       const a=EL_CATALOG.find(x=>x.id===id);if(!a||seen.has(k))return;seen.add(k);
