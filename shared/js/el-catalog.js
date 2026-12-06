@@ -890,10 +890,12 @@ if(typeof document!=="undefined"&&!window.elMenuToggle){window.elMenuToggle=1;
 // The phone's bottom tab bar for students (Roger, 8 Nov 2026: "la visió del mòbil necessita un gran remodelació … no ha de tenir
 // exactament el mateix que la visió web però sí la mateixa funcionalitat"; mockup option A): the same five tabs on every student page,
 // shown only at ≤640 px wide (shared/css/el-phone.css); a computer or a Chromebook never sees it. Home · To do · LSn (the LS page) ·
-// Practise (Practise and Games) · Me (the account sheet: el-cloud.js pmeShow; without it the board's #me place). The board keeps the To do and
+// Study (Roger, 6 Dec 2026: "This should be study no practice so we can choose flashcard…learn from your mistakes… like the web version":
+// it was Practise; it opens the Study sheet with the side menu's 📚 Study items, el-cloud.js pmeShow(true,"study"); without the sheet it goes
+// to 🎯 General practice as before) · Me (the account sheet: el-cloud.js pmeShow; without it the board's #me place). The board keeps the To do and
 // Homework counts in localStorage (el_ptabs) so the other pages show the same badge with no Firestore read.
 // o: {root (site root URL), board (the board's URL, ?student= in the teacher's student view), ls (the LS object or id the LS tab opens),
-// here: "home"|"todo"|"ls"|"practise"|"me", ca (Catalan labels), todo (badge; default the board's last count)} → puts nav.elptabs on the page
+// here: "home"|"todo"|"ls"|"study" ("practise" too)|"me", ca (Catalan labels), todo (badge; default the board's last count)} → puts nav.elptabs on the page
 window.elPhoneTabs=function(o){
   const R=o.root||"",t=(ca,en)=>o.ca?ca:en,bq=(o.board||R+"today.html").split("#")[0];
   const L=typeof o.ls==="string"?(window.EL_LS||[]).find(l=>l.id===o.ls):o.ls;
@@ -901,18 +903,19 @@ window.elPhoneTabs=function(o){
   let n=o.todo;if(n==null)try{n=(JSON.parse(localStorage.getItem("el_ptabs")||"{}")||{}).todo||0}catch(e){n=0}
   const sv=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',todo:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5-6"/>',
-    ls:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/>',practise:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    ls:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/>',study:'<path d="M22 9 12 4 2 9l10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>',
     me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
-  const it=[["home",bq,t("Inici","Home")],["todo",bq+"#todo",t("Per fer","To do")],["ls",lsH,lsN],["practise",R+"lab/practice.html",t("Practica","Practise")],["me",bq+"#me",t("Jo","Me")]];
+  const it=[["home",bq,t("Inici","Home")],["todo",bq+"#todo",t("Per fer","To do")],["ls",lsH,lsN],["study",R+"lab/practice.html"+((bq.match(/\?student=[^#&]*/)||[""])[0]),t("Estudia","Study")],["me",bq+"#me",t("Jo","Me")]];
   let b=document.querySelector("nav.elptabs");
   if(!b){b=document.createElement("nav");b.className="elptabs";document.body.append(b)}
   b.setAttribute("aria-label",t("Menú","Menu"));
   // Me opens the account sheet over the page (el-cloud.js pmeShow, 4 Dec 2026) once the account bar is ready; until then, or with no
   // sheet, it goes to the board's Me place as before. Its red number = the 📬 notifications not seen yet (window.EL_PME_N)
   const nm=window.EL_PME_N||0;
-  b.innerHTML=it.map(([k,h,l])=>{const on=k===o.here;return `<a href="${h}"${on?' class="on" aria-current="page"':""}${k==="me"?' data-me aria-haspopup="dialog"':""}><span class="pi">${sv(I[k])}</span><span class="pl">${l}</span>${k==="todo"&&n?`<b>${n>99?"99+":n}</b>`:k==="me"&&nm?`<b>${nm>99?"99+":nm}</b>`:""}</a>`}).join("");
-  if(!window.elPmeTap){window.elPmeTap=1;document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("nav.elptabs a[data-me]");
-    if(a&&window.elPmeOpen){e.preventDefault();window.elPmeOpen()}})}
+  const here=o.here==="practise"?"study":o.here;
+  b.innerHTML=it.map(([k,h,l])=>{const on=k===here;return `<a href="${h}"${on?' class="on" aria-current="page"':""}${k==="me"?' data-me aria-haspopup="dialog"':k==="study"?' data-study aria-haspopup="dialog"':""}><span class="pi">${sv(I[k])}</span><span class="pl">${l}</span>${k==="todo"&&n?`<b>${n>99?"99+":n}</b>`:k==="me"&&nm?`<b>${nm>99?"99+":nm}</b>`:""}</a>`}).join("");
+  if(!window.elPmeTap){window.elPmeTap=1;document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("nav.elptabs a[data-me],nav.elptabs a[data-study]");
+    if(a&&window.elPmeOpen){e.preventDefault();window.elPmeOpen(a.hasAttribute("data-study")?"study":"me")}})}
   document.body.classList.add("elptab");
   return b;
 };

@@ -172,9 +172,9 @@
     // and Practise and Games as the two halves of its Practise tab
     if (who.role === "student" && window.elPhoneTabs) {
       const board = who.as ? ROOT + "today.html?student=" + encodeURIComponent(who.as) : ROOT + "today.html";
-      // 🧠 Flashcards (lab/practice.html#deck) sits under 🎓 My progress, so on a phone it belongs to the Me tab, without the Practise / Games halves
+      // 🧠 Flashcards (lab/practice.html#deck) sits under 📚 Study, so on a phone it lights the Study tab, without the Practise / Games halves
       const fc = /practice\.html$/.test(path) && location.hash === "#deck";
-      elPhoneTabs({ root: ROOT, board, ls: curLs, here: fc ? "me" : mode === "lab" ? "practise" : mode === "lp" || mode === "games" ? "ls" : "", ca: CA });
+      elPhoneTabs({ root: ROOT, board, ls: curLs, here: fc ? "study" : mode === "lab" ? "study" : mode === "lp" || mode === "games" ? "ls" : "", ca: CA });
       if (mode === "lab" && !fc) {
         const main = $("main.content");
         let sg = $(".elpseg");

@@ -1302,12 +1302,12 @@ function bnav(place,lss){
   const miss=lss.length?(S.wtabs||0)+tabsMiss(lateList(lss)):0,it=[["home","#","🏠",t("Inici","Home")],["todo","#todo","✅",t("Per fer","To do")],["hw","#homework","📝",t("Deures","Homework")],["marks","#marks","📊",t("Notes","Marks")],["units","#units","📚","LS"],["help","#help","❓",t("Ajuda","Help")]];
   const ls=EL_LS.find(l=>l.id===S.ls),nt=lss.length?todoItems(lss).reduce((n,x)=>n+todoTabs(x),0):0,nh=ls?hwList(ls,D.ls[ls.id]||{}).filter(x=>!x.done).length:0;
   $("#bnav").innerHTML=lss.length?it.map(([k,h,i,l])=>`<a href="${h}" class="${place===k?"on":""}"${place===k?' aria-current="page"':""}><i>${i}</i>${l}${k==="todo"&&nt?`<b>${nt}</b>`:k==="hw"&&nh?`<b class="hw">${nh}</b>`:""}</a>`).join(""):"";
-  // the phone's tab bar (≤640 px; el-phone.css): Home · To do · LSn · Practise · Me (Roger, 8 Nov 2026, phone remodel); it replaces the bar
+  // the phone's tab bar (≤640 px; el-phone.css): Home · To do · LSn · Study · Me (Roger, 8 Nov 2026, phone remodel); it replaces the bar
   // above on a phone. The counts stay in this browser so the LS page and the learning paths show the same To do badge with no read.
   if(window.elPhoneTabs&&lss.length){if(!AS&&!DEMO)try{localStorage.setItem("el_ptabs",JSON.stringify({todo:nt,hw:nh}))}catch(e){}
     elPhoneTabs({root:"",board:location.search||"today.html",ls,here:place==="hw"?"todo":PLACE_TAB[place]||"me",ca:lang()==="ca",todo:nt})}
 }
-const PLACE_TAB={home:"home",todo:"todo",me:"me"};
+const PLACE_TAB={home:"home",todo:"todo",me:"me",mistakes:"study",examprep:"study"};   // 🔁 and 📝 Mock exams are under the 📚 Study tab
 // the phone's To do tab holds both lists: a switch on top of ✅ To do and 🏠 Homework (hidden on a computer, el-phone.css .pseg)
 const pseg=(on,lss,ls)=>{const nt=todoItems(lss).reduce((n,x)=>n+todoTabs(x),0),nh=hwList(ls,D.ls[ls.id]||{}).filter(x=>!x.done).length;
   return `<nav class="pseg" aria-label="${t("Mostra","Show")}"><a href="#todo"${on==="todo"?' class="on" aria-current="page"':""}>${t("Per fer","To do")}${nt?`<em>${nt}</em>`:""}</a><a href="#homework"${on==="hw"?' class="on" aria-current="page"':""}>${t("Deures","Homework")}${nh?`<em>${nh}</em>`:""}</a></nav>`};
