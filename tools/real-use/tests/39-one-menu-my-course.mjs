@@ -27,7 +27,8 @@ export default [{
       t.ok(!c.link, `${dev}: 🗂 My course is still a link to another page`);
       const head = p.locator('.app>aside.side .nvg[data-g^="course:"]>.nv').first();
       const under = (x, y) => p.evaluate(([a, b]) => { const e = document.elementFromPoint(a, b); return e ? `${e.tagName}.${[...e.classList].join('.')} "${(e.textContent || '').trim().slice(0, 40)}"` : 'nothing'; }, [x, y]);
-      const tap = async (x, y) => { if (size) return p.touchscreen.tap(x, y); try { await head.click({ timeout: 5000 }); } catch (e) { t.ok(false, `${dev}: My course can't be clicked: ${String(e.message).split('\n').find((l) => /intercept|visible|stable/.test(l)) || e.message.slice(0, 160)}`); } };
+      // the daily ✅ Finish all your activities card can pop up after the first clean (once the account's work is read): take it away before each press
+      const tap = async (x, y) => { await clean(p); if (size) return p.touchscreen.tap(x, y); try { await head.click({ timeout: 5000 }); } catch (e) { t.ok(false, `${dev}: My course can't be clicked: ${String(e.message).split('\n').find((l) => /intercept|visible|stable/.test(l)) || e.message.slice(0, 160)}`); } };
       const flip = (want) => p.waitForFunction((w) => [...document.querySelectorAll('.app>aside.side .nvg')].find((g) => /^course:/.test(g.dataset.g)).classList.contains('open') === w, want, { timeout: 3000 }).catch(() => {});
       await tap(c.x, c.y); await flip(!c.open);
       t.ok(/today\.html/.test(p.url()), `${dev}: pressing My course left the board (${p.url()})`);
