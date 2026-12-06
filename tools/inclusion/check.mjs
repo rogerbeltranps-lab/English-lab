@@ -19,6 +19,10 @@ for (const p of ['seg', 'dis', 'tdah', 'nb']) eq(`${p} alone doesn't`, !!elIncFr
 eq('kept when saved', !!(elIncClean({ best: true }) || {}).best, true);
 eq('never shown to students (not official)', !!EL_INC_SHOW.best, false);
 eq('safety net', elIncNet(4.2, { net: true }, 0), 5);
+eq('curricular is also methodological', elIncProfiles(['cur', 'dil']).join(), 'cur,met,dil');
+eq('methodological stays only methodological', elIncProfiles(['met']).join(), 'met');
+eq('curricular brings Almost there', !!elIncFrom(elIncProfiles(['cur'])).near, true);
+eq('curricular reads as one plan', elIncPlanKeys(elIncProfiles(['cur'])).join(), 'cm');
 eq('almost there', elIncNearOk(4.8, { near: true }, 8, 2, true), true);
 if (bad.length) { console.error('FAILED\n' + bad.join('\n')); process.exit(1) }
 console.log('OK: 🧭 Tends to helps, 🛟 safety net and 🤏 almost there (' + n + ' cases).');
