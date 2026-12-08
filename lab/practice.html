@@ -598,7 +598,9 @@ function fdSave(P) {
   try { localStorage.setItem(FKEY(), JSON.stringify(P)) } catch (e) {}
   fdSum(P);
   if (window.elMascotRefresh) elMascotRefresh();   // the ⚡ streak in the bottom-right bar follows at once
+  if (window.elPtsRefresh) elPtsRefresh();   // and the 🏆 points (a day studied is +1: el-points.js elFcPts)
   if (!fdCloudOn()) return;
+  fdDays(P);
   // the account's copy may have cards studied on another device since it was read (a phone, a tab left open): read it again first when the
   // last read is over 5 minutes old, merge, then write, so a save never wipes them (25 Nov 2026: students studied and their ⚡ stayed at 0)
   const put = Q => F.setDoc(fdRef(), { p: JSON.stringify(Q), at: F.serverTimestamp() }).catch(e => console.warn('flashcards save', e));
@@ -607,6 +609,20 @@ function fdSave(P) {
   F.getDoc(fdRef()).then(snap => { const cloud = snap.exists() ? JSON.parse(snap.data().p || '{}') : null;
     const m = cloud ? ELFlashDeck.merge(fdLoad(), cloud) : fdLoad(); try { localStorage.setItem(FKEY(), JSON.stringify(m)) } catch (e) {} put(m); if (cloud && fd) fd.reload(); })
     .catch(e => { console.warn('flashcards read', e); put(P); });
+}
+// 🧠 +1 point a day studied (Roger, 8 Dec 2026: "flashcards should also give points"; el-points.js elFcPts): the days studied go to the
+// student's own doc, students/{uid}.fcd ("YYYY-MM-DD …", the latest 200), where the dashboard counts them with the student list it already
+// reads. One small write the first time a day is studied (el_fcd_<uid> remembers the days already sent); never the teacher or a tester.
+function fdDays(P) {
+  if (all() || !U) return;
+  const on = new Set(); Object.values((P && P.decks) || {}).forEach(d => Object.entries((d && d.log) || {}).forEach(([k, a]) => { if (a && a[0] > 0) on.add(k); }));
+  const today = ELFlashDeck.dayKey(Date.now()), k = 'el_fcd_' + U.uid;
+  if (!on.has(today)) return;
+  let sent = ''; try { sent = localStorage.getItem(k) || ''; } catch (e) {}
+  if (sent.split(' ').includes(today)) return;
+  const days = [...on].sort().slice(-200).join(' ');
+  F.setDoc(F.doc(ELCloud.db, 'students', U.uid), { fcd: days }, { merge: true })
+    .then(() => { try { localStorage.setItem(k, days); } catch (e) {} }).catch(e => console.warn('flashcard days', e));
 }
 let fd = null, fdRead = null, fdReadAt = 0;
 const fdHost = document.createElement('div');
