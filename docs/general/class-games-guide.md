@@ -75,5 +75,6 @@ Tell Claude: "Make a class game for [course] [learning situation], [learning pat
 | Grammar · Likes and tips | 2 ESO | LS2 Free Time, Live!, LP4 Likes and screen tips (love / like / don't mind / hate + -ing, imperatives for tips, because / so; LS2 wrap-up week 1, 21 Nov 2026) |
 | Vocabulary · Planning an event | 4 ESO | LS2 Seasons & Celebrations, LP4 Plan the day (book, invite, set up, put up, run a stall, take place, be held; guests, family-friendly, inclusive; LS2 wrap-up week 1, 21 Nov 2026) |
 | Grammar · Future plans | 4 ESO | LS2 Seasons & Celebrations, LP4 Plan the day (going to, will, there will be; arrangements, timetables, predictions; going to with evidence; LS2 wrap-up week 1, 21 Nov 2026) |
+| 🎄 Christmas special | 4 ESO | LS2 Seasons & Celebrations, 🎉 Special themes (no learning path): Christmas words (wreath, stocking, carol, crackers, mistletoe, tinsel, reindeer, nativity scene, Tió, Christmas Eve, Boxing Day, unwrap) and the future forms of LP4 in Christmas sentences; 4ESO B, 9 Dec 2026 |
 
 One known limit: the deck files are public on the site, so a student who knows the address could read the answers. Nothing on the student side links to them.

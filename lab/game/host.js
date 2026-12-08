@@ -91,14 +91,14 @@ const tab={get(){try{return JSON.parse(sessionStorage.getItem("elGame")||"null")
 // the LS game (🧩 Grammar · LSn / 📚 Vocabulary · LSn): {ls: EL_LS id, kind}; H.deckId is then its newest learning path's game
 const kd0=d=>d.kind||(/-vocab$/.test(d.id)?"vocab":"grammar");
 // 📚🧩 mix: one deck per learning path, its grammar game (else its vocabulary game); the other one of the path comes with it (sib)
-const mixPrim=d=>kd0(d)==="grammar"||!(window.EL_GAMES||[]).some(x=>x.course===d.course&&x.ls===d.ls&&x.lp===d.lp&&kd0(x)==="grammar");
+const mixPrim=d=>kd0(d)!=="theme"&&(kd0(d)==="grammar"||!(window.EL_GAMES||[]).some(x=>x.course===d.course&&x.ls===d.ls&&x.lp===d.lp&&kd0(x)==="grammar"));
 const lsGames=(ls,kind)=>(window.EL_GAMES||[]).filter(d=>(kind==="mix"?mixPrim(d):kd0(d)===kind)&&lsOf(d)===ls).sort((a,b)=>String(a.lp).localeCompare(String(b.lp),"en",{numeric:true}));
 // A learning path's own game (host.html?deck= only: the 🎮 buttons on the learning path pages, 📓 ▶ Play, Materials) opens as its LS game
 // too, so every way in is the same 3 steps: group → points → Start, with 🎮/🕵️/🚀 beside Start (Roger, 18 Nov 2026, 4 ESO B: "yesterday we
 // agreed on another way of choosing the games", PR #687; the LP3 page's buttons still opened the old boards)
 const LSG0=(()=>{let ls=URLP.get("ls"),k=URLP.get("kind");
   if(!ls){const d=(window.EL_GAMES||[]).find(x=>x.id===URLP.get("deck"));if(d&&d.lp){ls=lsOf(d);k=d.kind||(/-vocab$/.test(d.id)?"vocab":"grammar")}}
-  return ls&&/^(grammar|vocab|mix)$/.test(k||"")&&lsGames(ls,k).length?{ls,kind:k}:null})();
+  return ls&&/^(grammar|vocab|mix|theme)$/.test(k||"")&&lsGames(ls,k).length?{ls,kind:k}:null})();
 const H={user:null,teacher:false,lsg:LSG0,deckId:URLP.get("deck")||(LSG0?lsGames(LSG0.ls,LSG0.kind).slice(-1)[0].id:""),deck:null,deck0:null,g:"",sid:0,i:-1,phase:"pick",step:0,keys:{},aw:{},names:{},pts:{},players:{},term:elTerm(),err:"",tg:"",tp:null,tsel:null};
 const saved=tab.get();
 if(saved&&saved.sid&&Date.now()-saved.sid<4*3600e3&&(!H.deckId||H.deckId===saved.deckId))Object.assign(H,{deckId:saved.deckId,g:saved.g,sid:saved.sid,i:saved.i,phase:saved.phase,step:saved.step||0,keys:saved.keys||{},aw:saved.aw||{},rp:saved.rp,tp:saved.tp||null,rvn:saved.rvn});
@@ -129,7 +129,7 @@ const gName=()=>isMix()?mixName():meta().lp?elGameName(H.deckId):H.deck.title;
 // 📚🧩 the mixed game's name: "LP2 · Vocabulary + Grammar"
 const mixName=()=>{const n=String(meta().lp||"").split(" · ")[0];return (n?n+" · ":"")+"Vocabulary + Grammar"};
 // the LS game's name on the board's screens before it starts: "🧩 Grammar · LS2 · Seasons & Celebrations"
-const lsgName=()=>{const d=meta();return (H.lsg.kind==="mix"?"📚🧩 Vocabulary + Grammar":H.lsg.kind==="vocab"?"📚 Vocabulary":"🧩 Grammar")+" · "+(d.ls||"")};
+const lsgName=()=>{const d=meta();return (H.lsg.kind==="mix"?"📚🧩 Vocabulary + Grammar":H.lsg.kind==="vocab"?"📚 Vocabulary":H.lsg.kind==="theme"?"🎉 Special themes":"🧩 Grammar")+" · "+(d.ls||"")};
 const boardName=()=>H.lsg?lsgName():gName();
 // the LS of the game (decks/index.js ls "LS2 · Free Time, Live!" → EL_LS id "2eso-free-time-live"), where the notes are shown
 const lsId=()=>{const m=meta(),c=m.course||(H.deck&&H.deck.course)||"",nm=String(m.ls||"").replace(/^[^·]*·\s*/,"").trim().toLowerCase();
@@ -224,6 +224,7 @@ function tpDefault(g){const out={};
     // earlier LSs start unticked (the list grows every LS): the teacher ticks the ones to review
     let ks=d.ls!==meta().ls?[]:P.filter(p=>p.tab&&info?!!doneDay(d,g,p):(d.id===H.deckId&&!H.lsg||!!pl)).map(p=>p.k);
     if(d.id===H.deckId&&!H.lsg&&!ks.length)ks=P.map(p=>p.k);
+    if(kindIs(d)==="theme")ks=d.ls===meta().ls?P.map(p=>p.k):[];
     out[d.id]=new Set(ks)});
   // an LS game with nothing done yet: its first learning path
   if(H.lsg&&!gDecks().concat(exDecks()).some(d=>d.ls===meta().ls&&out[d.id]&&out[d.id].size)){const f=gDecks().find(d=>d.ls===meta().ls);
@@ -559,9 +560,9 @@ function draw0(){
     // it opens on the last one used (a kind the LS has no game of: the first one it has)
     const oneCard=(c,l)=>{const ds=list.filter(d=>d.course===c&&(d.ls||"")===l).sort((a,b)=>String(a.lp).localeCompare(String(b.lp),"en",{numeric:true}));if(!ds.length)return "";
       const id=lsOf(ds[0]);if(!id)return "";const k=[lastKind(),"mix","grammar","vocab"].find(x=>lsGames(id,x).length);if(!k)return "";
-      const gs=(window.EL_GROUPS||[]).filter(g=>g.course===c),lps=[...new Set(ds.map(lpNum))];
+      const gs=(window.EL_GROUPS||[]).filter(g=>g.course===c),lps=[...new Set(ds.map(lpNum))].filter(Boolean);
       const pl=PL?`<br><small class="pl">${gs.map(g=>{const n=[...new Set(ds.filter(d=>(PL[d.id]||{})[g.id]).map(lpNum))];return n.length?`<span class="pl-y">✓ ${esc(g.name)}: ${esc(n.join(" "))}</span>`:`<span class="pl-n">✗ ${esc(g.name)}</span>`}).join(" ")}</small>`:"";
-      return `<button class="btn deckbtn mixbtn slidein" data-do="lsgame" data-ls="${esc(id)}" data-kind="${k}"><span class="e">🎮</span><span>Class game · ${esc(String(l).split(" · ")[0])}<br><small style="opacity:.7">${esc(lps.join(" · "))}: then choose 📚 Vocabulary, 🧩 Grammar or 📚🧩 Both</small>${pl}</span></button>`};loadPlayed();
+      return `<button class="btn deckbtn mixbtn slidein" data-do="lsgame" data-ls="${esc(id)}" data-kind="${k}"><span class="e">🎮</span><span>Class game · ${esc(String(l).split(" · ")[0])}<br><small style="opacity:.7">${esc(lps.join(" · "))}: then choose 📚 Vocabulary, 🧩 Grammar or 📚🧩 Both${lsGames(id,"theme").length?" · 🎉 Special themes":""}</small>${pl}</span></button>`};loadPlayed();
     const cols=by(list,"course").map(c=>{const g=list.filter(d=>d.course===c);
       return `<section class="course"><h2>${c==="2eso"?"2 ESO":c==="4eso"?"4 ESO":esc(c)}</h2>${by(g,"ls").map(l=>`${l?`<h3>${esc(l)}</h3>`:""}<div class="picks">${oneCard(c,l)}</div>`).join("")}</section>`}).join("");
     app$.innerHTML=`<div class="center"><div><h1 class="logo pop">🎮 Class game</h1><p class="sub">Choose the LS, then the group, then choose vocabulary, grammar or both, tick what goes in it and start.</p>${cols?`<div class="courses">${cols}</div>`:"<p>No games yet.</p>"}<p>${backBtn()}<a class="btn ghost" href="results.html" target="_blank" rel="noopener">📊 Results</a> <a class="btn ghost" href="../../teacher.html">← Dashboard</a></p></div></div>`;return}
@@ -644,8 +645,11 @@ const fmtSwitch=()=>`<span class="fsw" role="radiogroup" aria-label="How to play
 // grammar game, so its 🎮 button and Time plan item opened a grammar-only board). Every way in (the board's list, a learning path's 🎮, the
 // Time plan, 📋 Today) opens the LS game, and the ticks screen starts with this switch: the link's kind is chosen first (the board's list:
 // the last one used, el_game_kind), and a kind the LS has no game of is greyed out.
-const KINDS=[["vocab","📚","Vocabulary"],["grammar","🧩","Grammar"],["mix","📚🧩","Both"]];
-const lastKind=v=>{try{if(v)localStorage.setItem("el_game_kind",v);const k=localStorage.getItem("el_game_kind");return /^(grammar|vocab|mix)$/.test(k||"")?k:"mix"}catch(e){return v||"mix"}};
+// 🎉 Special themes (Roger, 8 Dec 2026: "I open games … I choose the course there I can check among vocabulary grammar (different options) and
+// special themes like christmas"): decks with kind "theme" (decks/index.js, e.g. 🎄 Christmas special), their own choice on the same switch;
+// never in 📚🧩 Both. Their points start ticked (they belong to no learning path tab).
+const KINDS=[["vocab","📚","Vocabulary"],["grammar","🧩","Grammar"],["mix","📚🧩","Both"],["theme","🎉","Special themes"]];
+const lastKind=v=>{try{if(v)localStorage.setItem("el_game_kind",v);const k=localStorage.getItem("el_game_kind");return /^(grammar|vocab|mix|theme)$/.test(k||"")?k:"mix"}catch(e){return v||"mix"}};
 const kindSwitch=()=>!H.lsg?"":`<span class="fsw ksw" role="radiogroup" aria-label="What goes in the game">${KINDS.map(([k,i,t])=>{const ok=lsGames(H.lsg.ls,k).length>0,on=H.lsg.kind===k;
   return `<button class="${on?"on":""}" role="radio" aria-checked="${on}" data-do="kind" data-k="${k}"${ok?"":` disabled title="This LS has no ${t.toLowerCase()} game yet"`}>${i} ${t}</button>`}).join("")}</span>`;
 async function setKind(k){if(!H.lsg||H.lsg.kind===k)return;const L=lsGames(H.lsg.ls,k);if(!L.length)return;lastKind(k);
@@ -654,7 +658,7 @@ async function setKind(k){if(!H.lsg||H.lsg.kind===k)return;const L=lsGames(H.lsg
   if(!await loadDeck(H.deckId))H.err="Could not load the game.";loadPoints();draw()}
 // 🧩 Which grammar? for the group H.tg: every grammar point of the course's grammar games, by LS and learning path, ticked by the Time plan
 function drawPoints(){
-  const g=H.tg,cb=ownPace(),head=`<h1 class="logo pop">${esc(boardName())}</h1>`,what=kindOf()==="mix"?"vocabulary and grammar":kindOf()==="vocab"?"vocabulary":"grammar";
+  const g=H.tg,cb=ownPace(),head=`<h1 class="logo pop">${esc(boardName())}</h1>`,what=kindOf()==="mix"?"vocabulary and grammar":kindOf()==="vocab"?"vocabulary":kindOf()==="theme"?"special theme":"grammar";
   if(!PL||!pointsReady()){loadPlayed();if(!pointsReady())loadPoints();app$.innerHTML=`<div class="center"><div>${head}<p class="sub">Loading the ${what} points…</p></div></div>`;return}
   if(!H.tsel)H.tsel=tpDefault(g);
   if(!GP[gpKey(g)])loadGp(g);
@@ -674,7 +678,7 @@ function drawPoints(){
   const meD=gDecks().find(d=>d.id===A||mx&&sameLp(d,gm(A)));
   const c=tpCount(sel,cb),n=H.rvn||rvN(),none=!Object.values(sel).some(x=>x.size),tot=c.own+c.rv;
   app$.innerHTML=`<div class="center tpwrap"><div style="width:100%">${head}
-    <p class="sub">${kindOf()==="mix"?"📚🧩":what==="vocabulary"?"📚":"🧩"} <b>Which ${what} for ${esc(groupName(g))}?</b> Ticked = done in class. Untick what you haven't taught yet. % = how the class did last time${GP[gpKey(g)]?"":" (loading…)"}.</p>
+    <p class="sub">${kindOf()==="mix"?"📚🧩":what==="vocabulary"?"📚":kindOf()==="theme"?"🎉":"🧩"} <b>Which ${what} for ${esc(groupName(g))}?</b> ${kindOf()==="theme"?"Tick the themes that go in the game.":"Ticked = done in class. Untick what you haven't taught yet."} % = how the class did last time${GP[gpKey(g)]?"":" (loading…)"}.</p>
     <div class="tpbar">${kindSwitch()}<span class="tpnum">🔁 Each earlier point:</span>${[1,2,3,99].map(k=>`<button class="btn${k===n?" go":" ghost"}" data-do="tpn" data-n="${k}">${k===99?"all":k} question${k>1?"s":""}</button>`).join("")}
       <b class="tptot">${none?"Tick at least one point":`${tot} question${tot===1?"":"s"}${c.rv?` (${c.own} from ${esc(lpNum(gm(A))||"this game")} + ${c.rv} review)`:""}${cb?" · "+paceIcon()+" each at their own pace":""}`}</b>
       ${fmtSwitch()}<button class="btn ${fmt()==="sr"?"srbtn":cb?"cbbtn":"go"}" data-do="tpgo"${none?" disabled":""} style="font-size:1.1em">${cb?paceIcon():"▶"} Start for ${esc(groupName(g))}</button></div>
@@ -692,7 +696,7 @@ app$.addEventListener("click",async e=>{
     history.replaceState(null,"","?ls="+encodeURIComponent(H.lsg.ls)+"&kind="+H.lsg.kind);if(!await loadDeck(H.deckId))H.err="Could not load the game.";draw();return}
   if(d==="deck"){H.lsg=null;H.tp=null;H.tg="";H.deckId=b.dataset.id;history.replaceState(null,"","?deck="+encodeURIComponent(H.deckId));if(!await loadDeck(H.deckId))H.err="Could not load the game.";draw()}
   if(d==="decks"){H.deck=H.deck0=null;H.deckId="";H.tp=null;H.tg="";H.lsg=null;history.replaceState(null,"",location.pathname);draw()}
-  if(d==="group"&&/^(grammar|vocab|mix)$/.test(kindOf())){H.tg=b.dataset.g;H.tsel=null;H.err="";loadPlayed();loadPoints();draw();window.scrollTo(0,0);return}
+  if(d==="group"&&/^(grammar|vocab|mix|theme)$/.test(kindOf())){H.tg=b.dataset.g;H.tsel=null;H.err="";loadPlayed();loadPoints();draw();window.scrollTo(0,0);return}
   if(d==="group"){if(ownPace()){keep();location.href=pacePage()+"?game="+encodeURIComponent(H.deckId)+"&g="+encodeURIComponent(b.dataset.g)+"&go=1"+(BACK?"&from="+encodeURIComponent(BACK):"");return}startGame(b.dataset.g)}
   if(d==="fmt"){fmt(b.dataset.f);draw()}
   if(d==="kind"){await setKind(b.dataset.k);return}

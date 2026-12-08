@@ -23,7 +23,7 @@ export default [{
       await p.waitForSelector('.ksw [data-k="vocab"]', { timeout: 20000 });
       await p.waitForSelector('.tpi', { timeout: 20000 });
       const k = await p.$$eval('.ksw button', (l) => l.map((b) => ({ k: b.dataset.k, on: b.classList.contains('on'), off: b.disabled })));
-      t.ok(k.length === 3 && k.every((x) => !x.off), `${size.name}: 📚 Vocabulary, 🧩 Grammar and 📚🧩 Both should all be there and usable (${JSON.stringify(k)})`);
+      t.ok(k.length === 4 && k.slice(0, 3).every((x) => !x.off) && k[3].k === 'theme' && k[3].off, `${size.name}: 📚 Vocabulary, 🧩 Grammar and 📚🧩 Both should be usable, and 🎉 Special themes greyed out (2 ESO has none yet) (${JSON.stringify(k)})`);
       t.ok((k.find((x) => x.on) || {}).k === 'grammar', `${size.name}: opened from a grammar button, 🧩 Grammar should be chosen first`);
       const r = await p.$eval('.ksw', (e) => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; });
       t.ok(r[0] >= 0 && r[1] <= size.width && r[2] >= 0 && r[3] <= size.height, `${size.name}: the switch should be whole on the screen (${r})`);
@@ -48,6 +48,18 @@ export default [{
       const cards = await p.$$eval('.courses .course', (l) => l.map((s) => [s.querySelector('h2').textContent, s.querySelectorAll('[data-do="lsgame"]').length]));
       t.ok(cards.length >= 2 && cards.every(([, n]) => n === 1), `${size.name}: the list should have one 🎮 card per LS in each course (${JSON.stringify(cards)})`);
       if (SHOT) await p.screenshot({ path: `${SHOT}/game-menu-list-${size.name}.png` });
+      // 3 · 🎉 Special themes (Roger, 8 Dec 2026): 4 ESO LS2's 🎄 Christmas special, its own choice, its points ticked, never in Both
+      await p.goto(new URL('host.html?ls=4eso-seasons-and-celebrations&kind=theme', p.url()).href);
+      await p.waitForSelector('[data-do="group"][data-g="4ESOB"]', { timeout: 20000 });
+      await p.click('[data-do="group"][data-g="4ESOB"]');
+      await p.waitForFunction(() => /special theme/.test((document.querySelector('.tpwrap .sub') || {}).textContent || '') && document.querySelector('.tpi'), null, { timeout: 20000 });
+      const th = await ticks(p);
+      t.ok(th.length >= 1 && th.every((x) => /Christmas/.test(x)), `${size.name}: 🎉 Special themes should list only the 🎄 Christmas points (${th.join(' | ')})`);
+      t.ok(await p.$eval('[data-do="tpgo"]', (b) => !b.disabled), `${size.name}: Start should be ready with the Christmas points ticked`);
+      if (SHOT) await p.screenshot({ path: `${SHOT}/game-menu-theme-${size.name}.png` });
+      await p.click('.ksw [data-k="mix"]');
+      await p.waitForFunction(() => /vocabulary and grammar/.test((document.querySelector('.tpwrap .sub') || {}).textContent || ''), null, { timeout: 20000 });
+      t.ok(!(await ticks(p)).some((x) => /Christmas/.test(x)), `${size.name}: 📚🧩 Both should not have the Christmas points`);
       await d.ctx.close().catch(() => {});
     }
   },

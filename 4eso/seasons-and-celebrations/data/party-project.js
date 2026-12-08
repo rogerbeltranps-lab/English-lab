@@ -83,7 +83,26 @@
             + (level === 'daring' || level === 'native' ? '<p>Plus and Pro: use at least three future forms (going to, will, Present Simple for the timetable) and one polite request with <em>Could you…?</em> or <em>Would it be possible…?</em></p>' : ''),
         frame: level => level === 'beginners'
           ? ['Salutació: <em>Dear Ms Puig,</em>', 'Per què escrivim: <em>We are writing to propose a ___ party.</em>', 'El pla: <em>The party is going to be on ___. It starts at ___. There will be ___.</em>', 'Què demanem: <em>We would need ___. Could you ___, please?</em>', 'Comiat: <em>I look forward to your reply. Yours sincerely,</em> + els vostres noms']
-          : ['Greeting: <em>Dear Ms Puig,</em>', 'Why we are writing: <em>We are writing to propose… / to ask for…</em>', 'The plan: <em>The party is going to be on… It starts at… There will be…</em>', 'What we ask for: <em>We would need… Could you…, please?</em>', 'Closing: <em>I look forward to your reply. Yours sincerely,</em> + your full names'] }
+          : ['Greeting: <em>Dear Ms Puig,</em>', 'Why we are writing: <em>We are writing to propose… / to ask for…</em>', 'The plan: <em>The party is going to be on… It starts at… There will be…</em>', 'What we ask for: <em>We would need… Could you…, please?</em>', 'Closing: <em>I look forward to your reply. Yours sincerely,</em> + your full names'] },
+      // Day 3 (Roger, 8 Dec 2026, 4ESO B: "tomorrow, I want to finish, I want to tell them to prepare the final letter"; no video, no presentations):
+      // each student writes their own final letter on the website, from the group's draft and Beltran's feedback on it, and hands it in.
+      // Beltran corrects it in the weekday run (5.1 level), like every writing. Individual work.
+      { id: 'final', type: 'writing', tab: { ca: 'Dia 3 · La meva carta final', en: 'Day 3 · My final letter' }, title: { ca: 'Dia 3 · La meva carta final a Ms Puig', en: 'Day 3 · My final letter to Ms Puig' },
+        intro: { ca: 'Ara cadascú escriu la seva carta, tot sol. Parteix de l’esborrany del teu grup i dels meus comentaris (pestanya ✍️ L’esborrany de la carta del grup).', en: 'Now each of you writes your own letter, on your own. Start from your group’s draft and my feedback on it (the ✍️ Our group letter draft tab).' },
+        task: {
+          beginners: 'Escriu la teva carta formal a la directora, Ms Puig (50–100 paraules): demana-li permís per fer la festa del teu grup i explica-li el pla. Fes servir les 5 parts de la pauta i l’esborrany del teu grup, i corregeix el que et vaig marcar.',
+          insecure: 'Write your own formal letter to the head teacher, Ms Puig (60–120 words): ask for permission to hold your group’s party and explain the plan. Use the 5 parts, your group’s draft and fix what I marked in my feedback.',
+          safe: 'Write your own formal letter to the head teacher, Ms Puig (80–150 words): ask for permission to hold your group’s party and explain the plan. Use the 5 parts, going to, will, the Present Simple for the timetable and one polite request. Fix what I marked in my feedback.',
+          daring: 'Write your own formal letter to the head teacher, Ms Puig (100–150 words): ask for permission to hold your group’s party and explain the plan. Use the 5 parts, at least three future forms (going to, will, the Present Simple for the timetable), one polite request (Could you…? / Would it be possible…?) and formal words, with no contractions. Fix what I marked in my feedback.' },
+        frame: {
+          beginners: '<strong>Pauta:</strong><br>1 Salutació: <em>Dear Ms Puig,</em><br>2 Per què escric: <em>I am writing to propose a ___ party.</em><br>3 El pla: <em>The party is going to be on ___. It starts at ___. There will be ___.</em><br>4 Què demano: <em>We would need ___. Could you ___, please?</em><br>5 Comiat: <em>I look forward to your reply. Yours sincerely,</em> + el teu nom i cognom',
+          insecure: '<strong>The 5 parts:</strong><br>1 Greeting: <em>Dear Ms Puig,</em><br>2 Why I am writing: <em>I am writing to propose… / to ask for…</em><br>3 The plan: <em>The party is going to be on… It starts at… There will be…</em><br>4 What I ask for: <em>We would need… Could you…, please?</em><br>5 Closing: <em>I look forward to your reply. Yours sincerely,</em> + your full name' },
+        min: { beginners: 50, insecure: 60, safe: 80, daring: 100 },
+        checklist: {
+          beginners: ['Dear Ms Puig, … Yours sincerely, + el meu nom', 'I am writing to…', 'El pla: quan, on i què hi haurà', 'Una petició: Could you…, please?', 'He corregit el que em vas marcar'],
+          insecure: ['Dear Ms Puig, … Yours sincerely, + my full name', 'Why I am writing in the first sentence', 'The plan: when, where, the timetable and activities', 'One polite request: Could you…, please?', 'No contractions or informal words', 'I fixed what my teacher marked'],
+          safe: ['Formal greeting and closing + my full name', 'Why I am writing in the first sentence', 'The plan: when, where, the timetable and activities', 'going to · will · Present Simple for the timetable', 'One polite request', 'No contractions or informal words', 'I fixed what my teacher marked'],
+          daring: ['Formal greeting and closing + my full name', 'Purpose, plan, request, closing', 'At least three future forms, each for the right reason', 'One polite request (Could you…? / Would it be possible…?)', 'Formal words, no contractions', 'I fixed what my teacher marked'] } }
     ]
   };
 })();
