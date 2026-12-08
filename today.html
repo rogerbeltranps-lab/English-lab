@@ -52,6 +52,8 @@ button.mkr:hover{background:#f8fafc}.mki{width:34px;height:34px;border-radius:10
 .mklate b{font-size:14.5px}.mklate small{color:#7f1d1d;font-size:13px;grid-column:1}.mklate small a{color:inherit;text-decoration:underline;font-weight:600}.mklate a.mkdo{grid-row:1/3;grid-column:2;background:#b91c1c;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:7px 14px;font-size:14px;white-space:nowrap}
 .mkopen{font-size:14px;color:#475569;margin:10px 0 0}.mkopen a{font-weight:700}
 #ptbox>.mkpts{margin:0 0 16px!important}
+.mxptl{margin:-8px 0 14px}.mxptl .mxpt{margin-left:0}.mxpt{display:inline-block;background:#fef3c7;color:#78350f;border:1px solid #f59e0b;border-radius:999px;padding:0 8px;font-weight:800;font-size:.9em;margin-left:4px}
+.mxpts{display:inline-block;background:#fef3c7;color:#78350f;border:1px solid #f59e0b;border-radius:10px;padding:4px 12px;font-weight:800;margin:6px 0}
 .mkpts{margin-top:16px!important;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:12px 20px}.mkp b{font-size:24px;color:#b45309}.mkp{font-weight:700}.mkb b{font-size:17px;color:#6d28d9}
 .mklock{font-size:14px;color:#991b1b;background:#fef2f2;border-radius:999px;padding:4px 12px}.mkunl{font-size:14px;color:#166534;background:#dcfce7;border-radius:999px;padding:4px 12px}
 .mkhow{margin-left:auto;font-size:14px}.mkhow summary{cursor:pointer;font-weight:600;color:var(--c-dark,#2443ad)}.mkhow[open]{flex-basis:100%;margin-left:0}
@@ -445,7 +447,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=9"></script>
+<script src="shared/js/el-points.js?v=20261208a"></script><script src="shared/js/el-inclusion.js?v=9"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -1379,11 +1381,14 @@ function wireAnn(){document.querySelectorAll("li[data-annid]").forEach(li=>annWi
 // 2026: the page had too much information): the points, the bonus, why it is locked or that it counts, and the rules folded.
 // best = the best student of my group with all the work done (teams/{group}.bestOk, kept by the dashboard; Roger, 30 Oct 2026),
 // or the best of everyone while the dashboard has not saved it yet
-const ptBestOf=id=>{const p=D.pt||{},tm=D.tm||{},ok=tm.bestOk||{};return Math.max(ok[id]!=null?+ok[id]:+(tm.best||{})[id]||0,+p[id]||0)},
+// my points of a term = the class games and presentations (points/{email}) + 🔁 Learn from your mistakes (elMxPts, el-points.js; Roger,
+// 8 Dec 2026): the fix days of my own students/{uid}.mist and of this browser (mxDays), so a fix shows at once
+const ptMx=id=>{try{return elMxPts(mxDays(),id)}catch(e){return 0}},ptGame=id=>+(D.pt||{})[id]||0,ptMine=id=>ptGame(id)+ptMx(id);
+const ptBestOf=id=>{const tm=D.tm||{},ok=tm.bestOk||{};return Math.max(ok[id]!=null?+ok[id]:+(tm.best||{})[id]||0,ptMine(id))},
   ptMissOf=id=>all()?[]:elMissing(D.me.group,id,isDone,ls=>D.ls[ls],tabsLeft);
 // my bonus of a term ("t1"…), in the term mark (Roger, 25 Nov 2026: "the final marks of the term should include the 0,5 if they done all
 // the activities that were due to before the Monday exam"): {b: what counts, could: what it would be with nothing missing, miss}
-const myBonus=id=>{const could=elBonus(+(D.pt||{})[id]||0,ptBestOf(id)),miss=could>0?ptMissOf(id):[];return {b:miss.length?0:could,could,miss}};
+const myBonus=id=>{const could=elBonus(ptMine(id),ptBestOf(id)),miss=could>0?ptMissOf(id):[];return {b:miss.length?0:could,could,miss}};
 // a term mark with my bonus, capped at 10 (n = 1, 2, 3; only a term that has started)
 // 🛟 the safety net (🤝 Inclusion, el-inclusion.js "net"): under 5 with every activity due in the term done = 5 (teacher.html termFinal)
 const withBonus=(m,n,ps)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIndex(x=>x.id===elTerm())+1<n)return {m,b:0};const x=myBonus(T.id);
@@ -1394,16 +1399,16 @@ const withBonus=(m,n,ps)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIn
     if(elIncNearOk(m,INC(),due,ptMissOf(T.id).length,ps&&f.length?f.some(y=>y.m!=null&&y.m>0):null))m=5}catch(e){}
   return {m:Math.min(10,m+x.b),base:m,b:x.b,x}};
 function pointsLine(){
-  const p=D.pt||{},bestOf=ptBestOf,missOf=ptMissOf;
+  const p={},bestOf=ptBestOf,missOf=ptMissOf;EL_TERMS.forEach(x=>p[x.id]=ptMine(x.id));
   if(!EL_TERMS.some(x=>+p[x.id]>0)&&!bestOf(elTerm()))return "";   // no points in my group yet
-  const L=lang(),term=elTerm(),mine=+p[term]||0,best=bestOf(term),miss=missOf(term),could=elBonus(mine,best),bonus=miss.length?0:could,nm=tabsMiss(miss);
+  const L=lang(),term=elTerm(),mine=+p[term]||0,best=bestOf(term),miss=missOf(term),could=elBonus(mine,best),bonus=miss.length?0:could,nm=tabsMiss(miss),gm=ptGame(term),mx=ptMx(term);
   const past=EL_TERMS.filter(x=>x.id<term&&+p[x.id]>0).map(x=>`${elTermName(x.id,L)}: ${p[x.id]} ${t("punts","points")} → +${elNum(missOf(x.id).length?0:elBonus(+p[x.id],bestOf(x.id)),L)}`);
   const lock=!miss.length?`<span class="mkunl">✓ ${t("Compta: tens la feina al dia","It counts: your work is up to date")}</span>`
     :could>0?`<span class="mklock">🔒 ${nm===1?t(`Fes l'activitat endarrerida i recuperes +${elNum(could,L)}`,`Do the late activity and get +${elNum(could,L)} back`):t(`Fes les ${nm} endarrerides i recuperes +${elNum(could,L)}`,`Do the ${nm} late ones and get +${elNum(could,L)} back`)}</span>`
     :`<span class="mklock">🔒 ${t("Amb activitats endarrerides no hi ha bonus","No bonus with late activities")}</span>`;
-  return `<section class="box mkc mkpts"><span class="mkp"><span aria-hidden="true">🏆</span> <b>${mine}</b> ${t("punts","points")}</span>`
+  return `<section class="box mkc mkpts"><span class="mkp"><span aria-hidden="true">🏆</span> <b>${mine}</b> ${t("punts","points")}${mx?` <small class="muted">(🎮 ${gm} ${t("jocs","games")} · 🔁 ${mx} ${t("errors corregits","mistakes fixed")})</small>`:""}</span>`
     +`<span class="mkb">➕ ${t("Bonus al trimestre:","Term bonus:")} <b>+${elNum(bonus,L)}</b> <span class="muted">${t("de","of")} +${elNum(EL_POINTS_BONUS,L)}</span></span>${lock}`
-    +`<details class="mkhow"><summary>${t("Com funciona","How it works")}</summary><p class="muted">${t("Guanyes punts responent bé a classe. Si no tens cap activitat endarrerida, sumen un bonus a la nota del trimestre.","You win points by answering well in class. If you have no late activities, they add a bonus to your term grade.")}${best?" "+t(`El màxim de la classe sense res endarrerit: ${best}.`,`Top score in your class with nothing late: ${best}.`):""}</p>`
+    +`<details class="mkhow"><summary>${t("Com funciona","How it works")}</summary><p class="muted">${t("Guanyes punts responent bé als jocs de classe i corregint errors a 🔁 Aprèn dels teus errors. Si no tens cap activitat endarrerida, sumen un bonus a la nota del trimestre.","You win points by answering well in the class games and by fixing mistakes in 🔁 Learn from your mistakes. If you have no late activities, they add a bonus to your term grade.")}${best?" "+t(`El màxim de la classe sense res endarrerit: ${best}.`,`Top score in your class with nothing late: ${best}.`):""}</p>`
     +`<ul class="fv-tiles">${elPointsRules().map(r=>`<li><i aria-hidden="true">${r.icon}</i><span>${EN?r.en:r.ca}</span></li>`).join("")}</ul></details>${past.length?`<span class="mkpast">✅ ${past.join(" · ")} ${t("(ja a la nota del trimestre)","(already in that term's mark)")}</span>`:""}</section>`}
 // My work this term (Roger, 2 Nov 2026; elDueWork, the same rule as the bonus): the paths that count so far by the time plan and the late
 // ones (past their day in the class plan: elMissing + lateList, the home banner's number), in tabs, not learning paths (Roger, 7 Nov 2026).
@@ -1445,7 +1450,7 @@ async function goLive(){
     i.push=d.push||{};if(window.elNoMarkSync)elNoMarkSync(l.id,d.noMark||{});if(window.elSqSync&&elSqAct(l.id))elSqSync(l.id,d.sq||{});if(d.open)i.open=d.open;if(d.done)i.done=d.done;if(d.planEdits)i.planEdits=d.planEdits;if(d.homework)i.homework=d.homework;if(d.exams)i.exams=d.exams;if(d.secLocked)i.secLocked=d.secLocked;if(d.cpShown)i.cpShown=d.cpShown;if(d.cpClosed)i.cpClosed=d.cpClosed;pdraw()},e=>console.warn("pull",e)));   // the agenda too, so a tab dragged to today opens on the board (elPlanLater)
   // my points and the teams' scores change during the class (✓ Right · +1): show them at once
   const ptDraw=()=>{const n=$("#ptbox");if(n)n.innerHTML=pointsLine()};
-  F.onSnapshot(F.doc(db,"points",(U.email||"").toLowerCase()),x=>{D.pt=x.exists()?x.data():null;ptDraw()},e=>console.warn("points",e));
+  F.onSnapshot(F.doc(db,"points",(U.email||"").toLowerCase()),x=>{D.pt=x.exists()?x.data():null;ptDraw();if(window.elPtsSave)elPtsSave(U.uid,D.pt)},e=>console.warn("points",e));   // 🏆 the bar's copy too
   F.onSnapshot(F.doc(db,"teams",g),x=>{D.tm=x.exists()?x.data():null;ptDraw()},e=>console.warn("teams",e));
 }
 // Self-practice by level (Roger, 31 Oct 2026): lab/practice.html, with the student's level recommended.
@@ -2072,6 +2077,7 @@ const mxN=id=>(mxDays()[id]||[]).length;
 function mxFix(id){const o=mxDays(),d=mxDay(),a=o[id]||[];if(a.includes(d))return false;o[id]=[...a,d].sort().slice(-2);
   if(!AS&&!DEMO&&U){try{const all=JSON.parse(localStorage.getItem(MXK)||"{}");all[U.uid]=Object.assign(all[U.uid]||{},{[id]:o[id].join(" ")});localStorage.setItem(MXK,JSON.stringify(all))}catch(e){}
     F.setDoc(F.doc(ELCloud.db,"students",U.uid),{mist:{[id]:o[id].join(" ")}},{merge:true}).catch(e=>console.warn("mist",e))}
+  if(window.elPtsRefresh)elPtsRefresh();   // 🏆 +1 point in the bar at once (el-cloud.js ptsBar; at most EL_MX_DAY a day)
   return true}
 // ✍️ where a writing mistake is in the student's text, with the text around it (Roger, 3 Dec 2026: "when correcting from my mistakes
 // (writings) give more context of the sentence to understand it better"): {sent: the sentence the mistake is in (cut around the mistake,
@@ -2162,7 +2168,7 @@ function mistakesPlace(lss){if(!window.EL_GAME_THEORY&&!S.thLoading){S.thLoading
       +`<span class="mxn">${wait?"…":nl}<small> ${wait?t("carregant","loading"):nl?t("per aprendre","to learn"):xs.length?t("tots apresos","all learnt")+" ✓":t("cap error","no mistakes")}</small></span></button>`};
   const list=its.slice().sort((a,b)=>mxN(a.id)-mxN(b.id)),max=S.mxMore?list.length:12;
   const tab=(id,lab,cls)=>`<button type="button" class="${cls||""}${S.mls===id?" on":""}" data-do="mxls" data-ls="${id}">${lab}</button>`;
-  return `<div class="mxw" data-c="${c}"><p class="xplead">${t("Els teus errors dels jocs de classe, dels teus writings i de les teves activitats. Corregeix cada error dues vegades, en dos dies diferents, i ja l'has après ✓.","Your mistakes from class games, your writings and your activities. Fix each one twice, on two different days, and it's learnt ✓.")}</p>`
+  return `<div class="mxw" data-c="${c}"><p class="xplead">${t("Els teus errors dels jocs de classe, dels teus writings i de les teves activitats. Corregeix cada error dues vegades, en dos dies diferents, i ja l'has après ✓.","Your mistakes from class games, your writings and your activities. Fix each one twice, on two different days, and it's learnt ✓.")}</p><p class="mxptl"><span class="mxpt">🏆 ${t(`+1 punt per cada error corregit (fins a ${EL_MX_DAY} al dia)`,`+1 point for each mistake you fix (up to ${EL_MX_DAY} a day)`)}</span></p>`
     +`<div class="mxtabs">${ord.map(l=>tab(l.id,esc(elLsNum(l)+" · "+String(l.title).replace(/^\S+ · /,"")))).join("")}${ord.length>1?tab("all","🔀 "+t("Tot barrejat","All mixed"),"mx"):""}</div>`
     +`<div class="mxcards"><div class="mxc go"><span class="mxi" aria-hidden="true">▶</span><b>${t("Practica 10 errors","Practise 10 mistakes")}</b><small>${t("Barrejats: jocs, writings i activitats","Mixed: games, writings and activities")}</small>`
       +`<span class="mxn">${num(left(its))}<small> ${t("per aprendre","to learn")} · ${lrn} ${t("apresos","learnt")} ✓</small></span><button type="button" class="mxgo" data-do="mxgo" data-k=""${left(its)?"":" disabled"}>▶ ${t("Comença","Start")}</button></div>`
@@ -2207,7 +2213,7 @@ function mxCheck(x,v){const a=fxNorm(v);if(!a)return false;
   return ks.some(k=>{const f=fxNorm(mxPlain(k)),s=fxNorm(mxPlain(q).replace(/_{2,}/,mxPlain(k)));return a===f||a===s||a===fxNorm(mxPlain(q).replace(/_{2,}/,mxPlain(k)).replace(/\s*\([^)]*\)/g,""))})}
 function mxDraw(){const M=S.mx,el=$("#mxq");if(!M||!el)return;const n=M.xs.length;
   if(M.state==="end"){el.innerHTML=`<div class="mxend"><span class="fxbig">🎉</span><b>${M.right===n?t("Perfecte! Els has corregit tots.","Perfect! You fixed them all."):t(`Fet! N'has corregit ${M.right} de ${n}.`,`Done! You fixed ${M.right} of ${n}.`)}</b>`
-    +`<p class="muted">${M.learnt?t(`${M.learnt===1?"1 error après":M.learnt+" errors apresos"} del tot ✓. `,`${M.learnt===1?"1 mistake":M.learnt+" mistakes"} learnt for good ✓. `):""}${t("Els altres, torna-hi un altre dia.","The others: come back another day.")}</p>`
+    +(M.pts?`<p class="mxpts">🏆 +${M.pts} ${M.pts===1?t("punt","point"):t("punts","points")} ${t("per al bonus del trimestre","for your term bonus")}</p>`:"")+`<p class="muted">${M.learnt?t(`${M.learnt===1?"1 error après":M.learnt+" errors apresos"} del tot ✓. `,`${M.learnt===1?"1 mistake":M.learnt+" mistakes"} learnt for good ✓. `):""}${t("Els altres, torna-hi un altre dia.","The others: come back another day.")}</p>`
     +`<div class="row"><button class="sub" data-do="mxdone">${t("Fet","Done")} ✓</button></div></div>`;return}
   const x=M.xs[M.i],done=M.state==="ok"||M.state==="show",ord=x.src==="w"||(x.src==="g"&&/_{2,}/.test(x.q))||(x.src==="a"&&!x.it.o&&!(x.it.opts&&x.choose))?null:mxOpts(x),why=mxWhy(x),right=mxRight(x);
   const tag=`<span class="mxtag">${mxIco[x.src]} ${x.src==="g"?t("D'un joc de classe","From a class game"):x.src==="w"?t("Del teu writing","From your writing"):t("D'una activitat","From an activity")}${x.what?" · "+esc(x.what):""}</span>`;
@@ -2221,7 +2227,7 @@ function mxDraw(){const M=S.mx,el=$("#mxq");if(!M||!el)return;const n=M.xs.lengt
   const inp=ord?`<div class="fxopts">${ord.map((o,j)=>`<button type="button" class="fxopt${done&&fxNorm(o)===fxNorm(right)?" ok":""}${M.state==="no"&&M.pick===j?" no":""}" data-do="mxpick" data-j="${j}"${done?" disabled":""}>${esc(o)}</button>`).join("")}</div>`
     :`<form class="fxform" data-mx="1"><input id="mxin" autocomplete="off" spellcheck="false" ${done?"disabled":""} value="${esc(M.typed||"")}" aria-label="${t("La teva resposta","Your answer")}"><button class="sub" type="submit" ${done?"disabled":""}>✓ ${t("Comprova","Check")}</button></form>`;
   const full=x.src==="w"?mxFull(x):right;
-  const fb=M.state==="ok"?`<div class="mxfb ok"><b>✓ ${t("Correcte!","Right!")}</b>${why?" "+esc(why):""}<br><span class="muted">${M.now===2?t("Après del tot ✓!","Learnt for good ✓!"):M.now===1?t("Corregeix-lo una altra vegada un altre dia i ja l'hauràs après.","Fix it once more on another day and it's learnt."):t("Avui ja l'havies corregit: torna-hi un altre dia.","You already fixed it today: come back another day.")}</span></div>`
+  const fb=M.state==="ok"?`<div class="mxfb ok"><b>✓ ${t("Correcte!","Right!")}</b>${M.pt>0?` <span class="mxpt">🏆 +1 ${t("punt","point")}</span>`:""}${why?" "+esc(why):""}<br>${M.pt<0?`<span class="muted">🏆 ${t(`Avui ja tens els ${EL_MX_DAY} punts d'errors. Continua practicant: t'ajuda igual!`,`You already have today's ${EL_MX_DAY} mistake points. Keep practising: it still helps!`)}</span><br>`:""}<span class="muted">${M.now===2?t("Après del tot ✓!","Learnt for good ✓!"):M.now===1?t("Corregeix-lo una altra vegada un altre dia i ja l'hauràs après.","Fix it once more on another day and it's learnt."):t("Avui ja l'havies corregit: torna-hi un altre dia.","You already fixed it today: come back another day.")}</span></div>`
     :M.state==="no"?`<div class="mxfb no"><b>✗ ${t("Encara no.","Not yet.")}</b> ${why?"💡 "+esc(why):t("Torna-ho a provar.","Try again.")}</div>`
     :M.state==="show"?`<div class="mxfb show">💡 ${t("La resposta correcta","The right answer")}: <b>${esc(full)}</b>${why?`<br>${esc(why)}`:""}</div>`:"";
   const rule=x.slides&&x.slides.length&&(M.state==="no"||M.state==="show")?`<details class="fxrule" open><summary>📖 ${t("Recorda la regla","Remember the rule")}</summary>${fxRule(x.slides)}</details>`:"";
@@ -2229,7 +2235,9 @@ function mxDraw(){const M=S.mx,el=$("#mxq");if(!M||!el)return;const n=M.xs.lengt
     +tag+ask+inp+fb+rule+`<div class="row"><button class="g" data-do="mxdone">${t("Para","Stop")}</button>${done?`<button class="sub" data-do="mxnext">${M.i+1<n?t("Següent","Next")+" →":t("Acaba","Finish")+" ✓"}</button>`:""}</div>`;
   const i=$("#mxin");if(i&&!done)setTimeout(()=>i.focus({preventScroll:true}),30);else setTimeout(()=>$('[data-do="mxnext"]')?.focus({preventScroll:true}),30)}
 function mxAnswer(ok,pick){const M=S.mx,x=M.xs[M.i];M.pick=pick;
-  if(ok){M.state="ok";M.right++;const b=mxN(x.id);mxFix(x.id);M.now=mxN(x.id)>b?mxN(x.id):0;if(M.now===2)M.learnt++}
+  if(ok){M.state="ok";M.right++;const b=mxN(x.id);mxFix(x.id);M.now=mxN(x.id)>b?mxN(x.id):0;if(M.now===2)M.learnt++;
+    // 🏆 +1 point for a fix on a new day, up to EL_MX_DAY a day (Roger, 8 Dec 2026; el-points.js elMxPts)
+    M.pt=M.now&&window.elMxDays?((elMxDays(mxDays())[mxDay()]||0)<=EL_MX_DAY?1:-1):0;if(M.pt>0)M.pts=(M.pts||0)+1}
   else{M.tries++;M.state=M.tries>=2?"show":"no"}
   mxDraw()}
 document.addEventListener("submit",e=>{if(!e.target.matches("form[data-mx]"))return;e.preventDefault();const M=S.mx;if(!M)return;const v=$("#mxin").value;if(!v.trim())return;M.typed=v;mxAnswer(mxCheck(M.xs[M.i],v))});

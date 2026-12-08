@@ -452,7 +452,7 @@ table.shortnm .stu{min-width:72px;width:72px;max-width:72px;box-sizing:border-bo
 @media(max-width:900px){.tp2s .tp2col{position:static;height:auto;display:block}.tp2s .agw{display:grid}.tp2s .agr{overflow:visible}.tp2s{grid-template-columns:1fr}.tp2sr{position:static;max-height:none}.tp2sr .lpall .wrap{max-height:75vh}}
 @media(max-width:1100px){.agw{grid-template-columns:1fr}.agl{position:static;max-height:none}}
 </style>
-<link rel="stylesheet" href="shared/css/el-phone.css?v=20261206t"></head><body>
+<link rel="stylesheet" href="shared/css/el-phone.css?v=20261208a"></head><body>
 <div id="fsctl"></div>
 <div class="tshell" id="shell"><nav class="tside" id="tabs" hidden></nav><div class="tpage">
 <div class="dhead"><h1>Teacher dashboard</h1></div><p class="muted" id="msg">Sign in with your teacher account (button at the bottom right).</p><script>/* the teacher who was signed in here last (el_who, el-cloud.js) sees it is loading, not a sign-in request (Roger, 7 Nov 2026) */try{const w=JSON.parse(localStorage.getItem("el_who")||"null");if(w&&w.role==="teacher")document.getElementById("msg").textContent="⏳ Loading your dashboard…"}catch(e){}</script>
@@ -497,7 +497,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference-data.js"></script>
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
-<script src="shared/js/el-points.js?v=20261130c"></script><script src="shared/js/el-inclusion.js?v=9"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
+<script src="shared/js/el-points.js?v=20261208a"></script><script src="shared/js/el-inclusion.js?v=9"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261205a" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
@@ -4275,7 +4275,10 @@ function cpDone(ok){const k=S.cp;if(!k)return;const a=byId(k.aid),done=ok?"accep
 // ---- points (shared/js/el-points.js; root AGENTS.md "Points"): each student's points per term from the class presentations.
 // Here the teacher corrects one student's points (an absent student, a mistake). A change also saves the group's best of the term
 // (teams/{group}.best), which the student board needs for the bonus.
-const pkey=s=>s.rid||(s.email||"").toLowerCase(),ptOf=s=>S.D.pt[pkey(s)]||{},ptOn=s=>+ptOf(s)[S.term]||0;
+// 🔁 the points of Learn from your mistakes (elMxPts, el-points.js; Roger, 8 Dec 2026) count with the game points: ptGame = the class games
+// and presentations (points/{email}), ptMx = the mistakes fixed in the term (students/{uid}.mist, already read with the student list), ptOn = both
+const pkey=s=>s.rid||(s.email||"").toLowerCase(),ptOf=s=>S.D.pt[pkey(s)]||{},ptGame=s=>+ptOf(s)[S.term]||0,
+  ptMx=s=>{const st=s.uid&&S.D.st[s.uid];return st&&st.mist?elMxPts(st.mist,S.term):0},ptOn=s=>ptGame(s)+ptMx(s);
 const ptStuds=g=>Object.values(S.P).filter(s=>s.group===g&&!s.tester&&pkey(s)).sort(byName);
 const ptBest=g=>Math.max(0,...ptStuds(g).map(ptOn));
 // activities of the term missing for the bonus (elMissing in el-points.js; Roger, 30 Oct 2026: without all the work done, no bonus)
@@ -4302,8 +4305,8 @@ const pt={
 // Export: the group's points and bonuses this term as a CSV (semicolons and decimal commas, so a Catalan spreadsheet opens it as numbers).
 function ptCsv(g){
   const studs=ptStuds(g),best=ptBestOk(g),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const rows=[["Student","Email","Points","All work done","Missing","Bonus"]].concat(studs.map(s=>{const p=ptOn(s),m=ptMiss(s);
-    return [fullName(s),s.email||"",p,!m?"not signed in":m.length?"no":"yes",ptTabs(s,m).map(([a,,ns])=>a.title+(ns.length?" ("+ns.join(", ")+")":"")).join(" · "),elNum(ptGets(s,best,m),"ca")]}));
+  const rows=[["Student","Email","Points","Class games","Learn from your mistakes","All work done","Missing","Bonus"]].concat(studs.map(s=>{const p=ptOn(s),m=ptMiss(s);
+    return [fullName(s),s.email||"",p,ptGame(s),ptMx(s),!m?"not signed in":m.length?"no":"yes",ptTabs(s,m).map(([a,,ns])=>a.title+(ns.length?" ("+ns.join(", ")+")":"")).join(" · "),elNum(ptGets(s,best,m),"ca")]}));
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"}));
   a.download=`points-${g}-${S.term}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);
 }
@@ -4311,7 +4314,7 @@ function ptCsv(g){
 // the points in the same table".
 function ptHow(g){const term=S.term,best=ptBestOk(g),top=ptBest(g),studs=ptStuds(g),ok=studs.filter(ptOk).length;
   return (S.D.ptErr?'<p><b>The team points could not be read.</b> Publish the Firestore rules (they publish when the change reaches main) and reload.</p>':"")
-    +`<p class="muted">Points from the <a href="lab/game/host.html" target="_blank">🎮 class games</a> (<a href="lab/game/results.html?g=${encodeURIComponent(g)}" target="_blank">📊 results by game and student</a>) and the class presentations: every right answer a student taps is +1. Use − and + in the table for an absent student or a mistake (for that student only). Bonus on the term grade = ${elNum(EL_POINTS_BONUS)} × the student's points ÷ the points of the best student in the group with all the work done (${best} in ${elTermName(term)}; the top score of everyone is ${top}), so it only adds; every term starts at 0. Students see their points and their bonus on their board.</p>`
+    +`<p class="muted">Points from the <a href="lab/game/host.html" target="_blank">🎮 class games</a> (<a href="lab/game/results.html?g=${encodeURIComponent(g)}" target="_blank">📊 results by game and student</a>) and the class presentations: every right answer a student taps is +1. Plus <b>🔁 Learn from your mistakes</b>: every mistake a student fixes right on a new day is +1, at most ${EL_MX_DAY} a day (the table shows 🎮 games · 🔁 mistakes under the total). Use − and + in the table for an absent student or a mistake (for that student only). Bonus on the term grade = ${elNum(EL_POINTS_BONUS)} × the student's points ÷ the points of the best student in the group with all the work done (${best} in ${elTermName(term)}; the top score of everyone is ${top}), so it only adds; every term starts at 0. Students see their points in the 🏆 of their bottom bar and their bonus on 🎓 My progress.</p>`
     +`<p class="muted"><b>All work:</b> only a student who has done every activity due so far in the term gets the bonus (activities of the time plan whose due day is past, in learning paths you opened for the group, in every LS of the term; done late still counts; the final product and homework do not). Hover “missing” for the list. ${ok} of ${studs.length} with all the work done in ${elTermName(term)}.</p>`
     +(studs.length?`<div class="bar"><button class="chip" data-do="ptcsv" title="Download this group's points and bonuses (CSV, opens in a spreadsheet)">⬇ Export ${esc(elTermName(term))}</button></div>`:"")}
 // the points columns of one student row (Points − n +, All work, Bonus) for the term on screen; best = ptBestOk(group), worked out once
@@ -4319,7 +4322,8 @@ function ptCols(s,best){if(s.tester||!pkey(s))return `<td class="first pt cx-pts
   const p=ptOn(s),k=esc(pkey(s)),m=ptMiss(s),b=elBonus(p,best),n=m&&m.length?ptTabsN(s,m):0;
   const work=!m?'<span class="muted" title="Not signed in yet: no work saved">–</span>':!m.length?'<span class="ptok">✓ All done</span>'
     :`<a class="late ptm" role="button" data-do="ptmiss" data-u="${s.uid}" title="${esc(ptTabs(s,m).map(([a,d,ns])=>a.title+" · due "+ELWeek.date(d)+(ns.length?": "+ns.join(", "):"")).join("\n"))}\nClick: the list, with each tab to open">✗ ${n} ${n===1?"tab":"tabs"} missing</a>`;
-  return `<td class="first pt ptn cx-pts"><button class="lv" data-do="ptadd" data-k="${k}" data-d="-1" ${p>0?"":"disabled"} aria-label="Remove a point">−</button> <b>${p}</b> <button class="lv" data-do="ptadd" data-k="${k}" data-d="1" aria-label="Add a point">+</button></td>`
+  const mx=ptMx(s),pg=ptGame(s);
+  return `<td class="first pt ptn cx-pts"><button class="lv" data-do="ptadd" data-k="${k}" data-d="-1" ${pg>0?"":"disabled"} aria-label="Remove a point">−</button> <b title="${mx?`🎮 ${pg} from the class games + 🔁 ${mx} from Learn from your mistakes`:"🎮 from the class games"}">${p}</b> <button class="lv" data-do="ptadd" data-k="${k}" data-d="1" aria-label="Add a point">+</button>${mx?`<br><small class="muted" title="🎮 class games + 🔁 Learn from your mistakes">🎮 ${pg} · 🔁 ${mx}</small>`:""}</td>`
     +`<td class="pt cx-work">${work}</td><td class="pt cx-bonus">${m&&m.length&&b?`<s class="muted" title="No bonus until all the work is done">+${elNum(b)}</s> <b>+0</b>`:`<b>+${elNum(ptGets(s,best,m))}</b>`}</td>`}
 // ✗ n tabs missing opens the list (Roger, 9 Nov 2026: "when I press missing I should be able to see it"): every learning path due so far
 // in the term with the tabs still missing, oldest first, each tab a link to that tab in the read-only student view (what they did so far)
