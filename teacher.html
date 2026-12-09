@@ -498,7 +498,7 @@ window.EL_LS=(window.EL_LS||[]).filter(l=>!l.personal);window.EL_CATALOG=(window
 <script src="shared/js/el-reference.js"></script>
 <script src="shared/js/el-coverage.js"></script>
 <script src="shared/js/el-points.js?v=20261208b"></script><script src="shared/js/el-inclusion.js?v=9"></script><script src="shared/js/el-groupwork.js?v=20261203q"></script>
-<script src="shared/js/el-term-report.js?v=20261130a"></script>
+<script src="shared/js/el-term-report.js?v=20261209a"></script>
 <script src="shared/js/el-items.js"></script>
 <script src="shared/js/el-exam-seal.js?v=20261205a" defer></script><!-- 📥 Open an emailed exam (wxMailDlg) -->
 <script src="lab/game/decks/index.js"></script>
@@ -5492,7 +5492,7 @@ async function trepLps(course){if(TREP_LPS[course])return TREP_LPS[course];const
       if(w.LP&&w.LP.key&&w.LP.panels)o[w.LP.key]=w.LP}catch(e){}}));
   return TREP_LPS[course]=o}
 const TREP_SK={read:"reading",listen:"listening",again:"listening",grammar:"grammar",mixed:"grammar",grammarPrep:"grammar",grammarRel:"grammar",grammarComp:"grammar",grammarFeel:"grammar",vocabEx:"vocabulary",words:"vocabulary"};
-function trepFirstLatest(pg,lps){const o={},st=key=>{for(const l of Object.values(pg||{})){const v=l&&l[key];if(v){try{return typeof v==="string"?JSON.parse(v):v}catch(e){return null}}}return null};
+function trepFirstLatest(pg,lps){const o={},st=key=>elPgState(pg,key);
   Object.keys(lps).forEach(k=>{const s=st(k);if(!s)return;Object.entries(TREP_SK).forEach(([pid,sk])=>{const f=(s.tries||{})[pid],l=(s.last||{})[pid]||f;if(!f||!f.max)return;
     const y=o[sk]=o[sk]||{f:0,l:0,m:0};y.f+=+f.score||0;y.l+=+(l.score??f.score)||0;y.m+=+f.max})});
   Object.values(o).forEach(y=>{y.first=Math.round(y.f/y.m*100);y.latest=Math.round(y.l/y.m*100)});return o}

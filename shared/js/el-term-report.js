@@ -14,6 +14,12 @@
      {g: "deck title"}                      the class games of that deck (its latest play)
    A point's % is the average of its sources that have data; null when none has. Only the steps taught to the group count (ctx.taught).
    A term with no text here gets its points from the class games the group played (elTrepWorked, below). */
+// A page store from the student's progress docs (pg = {lsId: {storeKey: state}}): the copy in its own LS's doc first. An older copy of the
+// same key can sit in another LS's doc (a 4ESOA student's LS1 doc kept an LS2 store from before she started it), and it must never hide
+// the real one (problem report, 4ESOA, 9 Dec 2026: "i have 5 activities to do, but i did all of them": 📋 How I'm working read the old copy).
+window.elPgState = function (pg, key) { const P = pg || {}, par = v => { if (!v) return null; try { return typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return null; } };
+  const a = (window.EL_CATALOG || []).find(x => (x.keys || []).includes(key)), own = a && P[a.ls] && par(P[a.ls][key]); if (own) return own;
+  for (const l of Object.values(P)) { const v = par(l && l[key]); if (v) return v; } return null; };
 (function () {
   const T1 = {
     "2eso": {
@@ -117,7 +123,7 @@
 
   // A point's % for one student. ctx = {pg: {lsId: {storeKey: state (string or object)}}, rs: {activity: result}, games: [{title, r, of}],
   // held: lsId => true while that exam's results are held}. Returns {pct, n} (n = sources with data) or {pct: null, n: 0}.
-  const st = (ctx, key) => { for (const l of Object.values(ctx.pg || {})) { const v = l && l[key]; if (v) { try { return typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return null; } } } return null; };
+  const st = (ctx, key) => window.elPgState(ctx.pg, key);
   function one(s, ctx) {
     // only the steps taught to the group: a step still 🔒 locked for the group is left out, never 0 (problem report, 2ESOB, 27 Nov 2026;
     // Roger, 27 Nov 2026). ctx.taught(key, step) → bool (elTrepTaught), or ctx.due(key) = Set of the step ids taught
@@ -160,7 +166,7 @@
   const lc = s => /^(La |Halloween|Diwali|Free |My |Seasons)/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
   const short = p => strip(p).split(/[:(]/)[0].trim().replace(/\.$/, "");
   const parse = v => { if (!v) return null; try { return typeof v === "string" ? JSON.parse(v) : v; } catch (e) { return null; } };
-  const st = (ctx, key) => { for (const l of Object.values(ctx.pg || {})) { const v = parse(l && l[key]); if (v) return v; } return null; };
+  const st = (ctx, key) => window.elPgState(ctx.pg, key);
   const actOfKey = key => (window.EL_CATALOG || []).find(a => (a.keys || []).includes(key)) || null;
 
   window.elTrepTaught = function (gid, infoOf, upTo) {
