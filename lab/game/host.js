@@ -226,7 +226,8 @@ function tpDefault(g){const out={};
     // earlier LSs start unticked (the list grows every LS): the teacher ticks the ones to review
     let ks=d.ls!==meta().ls?[]:P.filter(p=>p.tab&&info?!!doneDay(d,g,p):(d.id===H.deckId&&!H.lsg||!!pl)).map(p=>p.k);
     if(d.id===H.deckId&&!H.lsg&&!ks.length)ks=P.map(p=>p.k);
-    if(kindIs(d)==="theme")ks=d.ls===meta().ls?P.map(p=>p.k):[];
+    // 🎉 themes: only the theme being opened (the Time plan's game, else the newest) starts ticked, so two themes never mix by themselves
+    if(kindIs(d)==="theme")ks=d.id===H.deckId?P.map(p=>p.k):[];
     out[d.id]=new Set(ks)});
   // an LS game with nothing done yet: its first learning path
   if(H.lsg&&!gDecks().concat(exDecks()).some(d=>d.ls===meta().ls&&out[d.id]&&out[d.id].size)){const f=gDecks().find(d=>d.ls===meta().ls);
