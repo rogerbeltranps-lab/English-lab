@@ -1548,7 +1548,7 @@ function cmStart(gid,href,ls,aid,p,tr,day){const now=Date.now(),until=elClassEnd
 // ↩ Back to class keeps class mode on; nothing planned today stops at once.
 let cmStopping=false;
 async function cmWrap(gid,o){const g=GR.find(x=>x.id===gid)||{},c=cmOf(gid)||{};
-  const m=await import("./shared/js/el-cm-agenda.js?v=20261209a");
+  const m=await import("./shared/js/el-cm-agenda.js?v=20261209b");
   const no=async()=>{},Z=DEMO?{doc:(...a)=>a,setDoc:no,getDoc:async()=>({exists:()=>false,data:()=>({})}),getDocs:async()=>({docs:[],size:0,forEach(){}}),collection:(...a)=>a,
     query:(...a)=>a,where:(...a)=>a,deleteField:()=>null,serverTimestamp:()=>Date.now()}:F;   // the demo saves nothing
   m.setup({db:DEMO?null:db(),doc:Z.doc,setDoc:Z.setDoc,getDoc:Z.getDoc,getDocs:Z.getDocs,collection:Z.collection,query:Z.query,where:Z.where,deleteField:Z.deleteField,
