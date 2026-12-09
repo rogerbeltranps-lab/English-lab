@@ -5,7 +5,8 @@ import { tabDone } from './01-hand-in.mjs';
 const LP3 = '4eso/seasons-and-celebrations/where-traditions-come-from.html', KEY = 'ls2Traditions4ESO', RES = 'students/u-alex/results/4eso__ls2-where-traditions-come-from';
 const TEXT = 'Diwali is celebrated in October or November. First, people clean their homes. Then, they light lamps and candles. Finally, families share sweets. ' +
   'It comes from India and it is a festival of light. People used to make lamps from clay. I like it because it is colourful and everybody is together. ' +
-  'My group chose it because we love sweets, music and lights. We think it is the most beautiful celebration of the year.';
+  'My group chose it because we love sweets, music and lights. We think it is the most beautiful celebration of the year. ' +
+  'In our town we celebrate the local festival in summer, whereas Diwali is in autumn. Both festivals have music, food and lights, but our festival is outside in the streets and Diwali is mostly at home with the family.';
 const HANDED = '2026-11-24T10:00:00.000Z';
 const work = () => { const s = JSON.parse(ALEX_WORK.ls2Traditions4ESO);
   s.texts = { write_safe: TEXT }; s.steps = { write: { level: 'safe', title: 'Piece 2: our celebration', w: 1, ty: { p: 0, k: 640, s: 900, n: TEXT.length }, f: [{ l: 'My text', v: TEXT }], rate: [], avg: null, comment: '', date: HANDED } };
