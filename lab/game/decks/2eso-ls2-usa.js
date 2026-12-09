@@ -1,7 +1,7 @@
 // Class game: 2 ESO · 🇺🇸 Idioms & American life (Roger, 9 Dec 2026: "I want a game with idioms, american culture, and expressions").
 // A 🎉 Special themes deck (kind "theme", decks/index.js), not a learning path's pair: fun for any class, in American English (Roger aims
 // for US English, REQUIREMENTS §1). Core level for 2 ESO (functional A2): American culture (the Fourth of July, Thanksgiving, Halloween,
-// the Big Apple, the Super Bowl), easy idioms (a piece of cake, break a leg, raining cats and dogs, hang out, once in a blue moon, I'm all
+// the Big Apple, the Super Bowl), easy idioms (a piece of cake, break a leg, hit the sack, hang out, once in a blue moon, I'm all
 // ears) and American words and greetings (fall, candy, soccer, vacation, How's it going?, awesome). The 4 ESO deck (4eso-ls2-usa) is harder.
 // Deck format (AGENTS.md, "Class games"): theory {theory, point, lines}, question {q, img, options, why} (FIRST option right), written {q, img, write, why}.
 ELGameDeck({
@@ -19,11 +19,11 @@ ELGameDeck({
     {q:"The Super Bowl is the final of American ___.",img:"🏈",options:["football","basketball","baseball","soccer"],why:"The **Super Bowl** = the final of **American football**, in February."},
     {theory:"Idioms",point:"💬 Idioms (a piece of cake, break a leg…)",pointCa:"💬 Frases fetes (a piece of cake, break a leg…)",img:"💬",lines:[
       "**It's a piece of cake** = it's very easy · **Break a leg!** = good luck! (before a show)",
-      "**It's raining cats and dogs** = it's raining a lot · **hang out** = spend time with friends",
+      "**hit the sack** = go to bed · **hang out** = spend time with friends",
       "**once in a blue moon** = almost never · **I'm all ears** = I'm listening"]},
     {q:"The test was a piece of ___! I finished in ten minutes.",img:"🍰",write:["cake"],why:"**a piece of cake** = very easy (bufar i fer ampolles)."},
     {q:"Before your show, your friend says: \"Break a ___!\"",img:"🎭",options:["leg","arm","nose","foot"],why:"**Break a leg!** = Good luck! (Molta sort!)"},
-    {q:"Take an umbrella! It's raining cats and ___.",img:"☔",write:["dogs"],why:"**It's raining cats and dogs** = plou a bots i barrals."},
+    {q:"I'm so tired! It's time to hit the ___.",img:"😴",options:["sack","ball","wall","floor"],why:"**hit the sack** = go to bed (anar a dormir)."},
     {q:"My cousin visits us once in a blue moon. She visits us…",img:"🌙",options:["almost never","every day","on the weekend","at night"],why:"**once in a blue moon** = almost never (de Pasqua a Rams)."},
     {q:"On Saturdays I ___ out with my friends at the mall.",img:"🛍️",options:["hang","put","take","give"],why:"**hang out** = spend time with friends (passar l'estona)."},
     {q:"\"Tell me about your weekend. I'm all ___!\"",img:"👂",write:["ears"],why:"**I'm all ears** = I'm listening carefully (sóc tot orelles)."},
