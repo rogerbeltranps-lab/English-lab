@@ -21,6 +21,7 @@
   var FC = window.EL_DICT_FC === true;
   var MODE = 'both';   // 'both': EN ↔ CA, LS list + online · 'en-ca': English → Catalan only · 'ls': this LS's word list only
   var d = document, path = location.pathname, here = path.split('/').pop() || 'index.html';
+  var ME = d.currentScript && d.currentScript.src;   // to find shared/dict/ (💬 expressions)
   var base = path.slice(0, path.lastIndexOf('/') + 1);
   // A class deck on the projector (lab/project/…) names its LS folder in window.EL_DICT_LS, e.g. '../../2eso/free-time-live/' (Roger, 30 Nov 2026:
   // a dictionary on the panel while groups work, looked up by the group's English checker).
@@ -230,7 +231,7 @@
     + '.eldict-r{border:1px solid #d8e6df;border-radius:14px;padding:11px 13px;margin-top:9px}.eldict-r.ls{background:#f6fbf8}.eldict-src{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#66766f;margin-bottom:4px}'
     + '.eldict-w{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eldict-w b{font-size:1.12rem}.eldict-ph{color:#66766f;font-size:.9rem}.eldict-say{border:0;background:var(--soft,#e9f5ef);border-radius:9px;padding:3px 8px;cursor:pointer;font-size:.95rem}'
     + '.eldict-tr{margin-top:3px;font-size:1.02rem}.eldict-tr em{font-style:normal;color:#66766f;font-size:.86rem}.eldict-ex{margin-top:5px;font-size:.9rem;color:#4b5b55;font-style:italic}'
-    + '.eldict-def{margin-top:6px;font-size:.9rem;line-height:1.4}.eldict-def i{color:#66766f}.eldict-more{margin-top:10px;border:1px solid #d8e6df;background:#fff;border-radius:11px;padding:7px 12px;font-weight:750;font-family:inherit;cursor:pointer;color:var(--dark,#174d3d)}'
+    + '.eldict-def{margin-top:6px;font-size:.9rem;line-height:1.4}.eldict-r.idi{background:#fbf8ef;border-color:#eadfbf}.eldict-wk{margin-top:6px;font-size:.7rem;color:#8a948f}.eldict-wk a{color:inherit}.eldict-def i{color:#66766f}.eldict-more{margin-top:10px;border:1px solid #d8e6df;background:#fff;border-radius:11px;padding:7px 12px;font-weight:750;font-family:inherit;cursor:pointer;color:var(--dark,#174d3d)}'
     + '.eldict-msg{margin-top:10px;padding:11px 13px;border-radius:13px;background:#fff8e1;border:1px solid #f3d27a;color:#5b4300;font-size:.95rem;line-height:1.4}.eldict-msg.no{background:#fdecec;border-color:#f3b4b4;color:#7a1d1d}'
     + '.eldict-rec{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.eldict-rec span{font-size:.78rem;color:#66766f;width:100%}.eldict-rec button{border:1px solid #d8e6df;background:#fff;border-radius:999px;padding:4px 10px;font-family:inherit;cursor:pointer;color:#20312b}'
     + 'body.elslpfs .eldict-fab{bottom:76px}body.elslpfs .eldict{bottom:134px}'
@@ -445,7 +446,7 @@
   }
   function head() {
     return '<div class="eldict-h"><span>🔍 ' + t('Diccionari', 'Dictionary') + '</span><button type="button" class="eldict-x" aria-label="' + t('Tanca', 'Close') + '">✕</button></div>'
-      + '<form class="eldict-f" autocomplete="off"><input type="search" maxlength="200" spellcheck="false" placeholder="' + esc(MODE === 'en-ca' ? t('Escriu una paraula en anglès', 'Type an English word') : t('Paraula, o frase en anglès', 'A word, or a sentence in English')) + '"><button type="submit">' + t('Busca', 'Look up') + '</button></form>'
+      + '<form class="eldict-f" autocomplete="off"><input type="search" maxlength="200" spellcheck="false" placeholder="' + esc(MODE === 'en-ca' ? t('Escriu una paraula en anglès', 'Type an English word') : t('Paraula, expressió o frase en anglès', 'A word, an expression or an English sentence')) + '"><button type="submit">' + t('Busca', 'Look up') + '</button></form>'
       + '<div class="eldict-tools"><button type="button" class="eldict-irr">📋 ' + t('Verbs irregulars', 'Irregular verbs') + '</button></div>'
       + '<div class="eldict-tip dbl">' + t('Consell: fes doble clic a qualsevol paraula de la pàgina.', 'Tip: double-click any word on the page.') + '</div><div class="eldict-b" aria-live="polite"></div>';
   }
@@ -513,6 +514,58 @@
     [].forEach.call(out.querySelectorAll('[data-irr]'), function (b) { b.onclick = function () { showIrr(''); }; });
     var m = out.querySelector('.eldict-more:not([data-irr])'); if (m) m.onclick = function () { m.remove(); web(m.getAttribute('data-q'), true); };
   }
+  /* 💬 Expressions dictionary (Roger, 9 Dec 2026: "can you add a expression dictionary (theres a free source) in our dictionary like the one
+     I used for Lumo"): an idiom, phrasal verb or set phrase comes out the way Catalan says it, never word by word ("out of the blue" →
+     "de sobte", not "fora del blau"). shared/dict/idioms-ca.json, the same source as LumoUp: its ~200 common idioms first, then the Catalan
+     translation tables of English Wiktionary (CC BY-SA 4.0, named on every card). Downloaded once (≈250 KB, static file, no reads) at the
+     first look-up. English → Catalan from 2 to 8 words, with "gave up", "broke the ice", "change my mind", "drive me crazy" found as
+     "give up", "break the ice", "change one's mind", "drive someone crazy"; Catalan → English only a whole expression of 2 to 4 words that
+     is one of the Catalan equivalents ("bufar i fer ampolles" → a piece of cake), never one whose English is an answer on the page. */
+  var IDI = null, IDI_REV = null, idiP = null;
+  function idioms() {
+    if (IDI || !ME || MODE === 'ls') return Promise.resolve(IDI);
+    return idiP || (idiP = fetch(new URL('../dict/idioms-ca.json?v=1', ME).href).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
+      IDI = j || {}; IDI_REV = {};   // Catalan → English; "a piece of cake" once, not also "piece of cake"
+      Object.keys(IDI).forEach(function (k) { IDI[k].split(/\s*[;,]\s*/).forEach(function (c) { c = norm(c.replace(/\([^)]*\)/g, ' ')); if (c.length > 3 && c.split(' ').length >= 2 && c.split(' ').length <= 6) { var l = IDI_REV[c] = IDI_REV[c] || [], kb = k.replace(/^(a|an|the|to) /, ''); if (!l.some(function (x) { return x.replace(/^(a|an|the|to) /, '') === kb; })) l.push(k); } }); });
+      return IDI;
+    }).catch(function () { idiP = null; return null; }));   // not reached: the rest of the dictionary works as before, and it tries again next time
+  }
+  var BE = { am: 1, is: 1, are: 1, was: 1, were: 1, been: 1, being: 1, "i'm": 1, "you're": 1, "we're": 1, "they're": 1, "he's": 1, "she's": 1, "it's": 1 };
+  function idiomKeys(q) {
+    var o = [], add = function (x) { x = String(x).replace(/\s+/g, ' ').trim(); if (x && o.indexOf(x) < 0) o.push(x); };
+    var n = norm(q).replace(/\.+$/, '');
+    [n, n.replace(/^to /, ''), n.replace(/^(a|an|the) /, ''), n.replace(/^(i|you|he|she|we|they|it) (?!$)/, '')].forEach(function (b) {   // "I changed my mind" → change one's mind
+      var w = b.split(' '), rest = w.slice(1).join(' '), heads = [w[0]], iv = irrHit(w[0]);
+      if (iv) heads.push(iv.b); if (BE[w[0]]) heads.push('be'); stems(w[0]).forEach(function (h) { if (heads.indexOf(h) < 0) heads.push(h); });
+      heads.forEach(function (h) {
+        var x = (h + ' ' + rest).trim(), y = x.replace(/\b(my|your|his|her|our|their)\b/g, "one's").replace(/\b(myself|yourself|himself|herself|ourselves|yourselves|themselves)\b/g, 'oneself');
+        [x, y].forEach(function (z) { add(z); add(z.replace(/\b(me|you|him|her|us|them|somebody)\b/, 'someone')); add(z.replace(/\b(me|you|him|her|us|them|somebody|someone)\b/, 'something')); add('be ' + z); });
+      });
+    });
+    return o;
+  }
+  function idiomHits(q, nw) {   // [{ en, ca, dir }]
+    if (!IDI || nw < 2) return [];
+    if (nw <= 8) { var k = idiomKeys(q).filter(function (x) { return IDI[x]; })[0]; if (k) return [{ en: k, ca: IDI[k], dir: 'en' }]; }
+    if (nw > 4) return [];
+    var n = norm(q).replace(/^(el|la|els|les|un|una) /, '');
+    return (IDI_REV[norm(q)] || IDI_REV[n] || []).slice(0, 3).map(function (k) { return { en: k, ca: IDI[k], dir: 'ca' }; });
+  }
+  function idiomCard(h) {
+    return '<div class="eldict-r ls idi"><div class="eldict-src">💬 ' + t('Expressió', 'Expression') + (h.dir === 'ca' ? t(' · del català', ' · from Catalan') : '') + '</div>'
+      + '<div class="eldict-w"><b>' + esc(h.en) + '</b>' + sayBtn(h.en.replace(/\bone's\b/g, 'your').replace(/\boneself\b/g, 'yourself')) + '</div>'
+      + '<div class="eldict-tr">' + esc(h.ca.replace(/\s*;\s*/g, ' · ')) + '</div>'
+      + '<div class="eldict-idm" data-en="' + esc(h.en) + '"></div><div class="eldict-wk">' + t('Font: ', 'Source: ') + '<a href="https://en.wiktionary.org/wiki/' + encodeURIComponent(h.en.replace(/ /g, '_')) + '" target="_blank" rel="noopener">Wiktionary</a> · CC BY-SA</div></div>';
+  }
+  function idiomMeanings() {   // the English meaning under each expression, from the free online dictionaries; nothing when they don't know it
+    var my = seq;
+    [].forEach.call(out.querySelectorAll('.eldict-idm[data-en]'), function (el) {
+      meaning(el.getAttribute('data-en')).then(function (m) {
+        if (my !== seq || !m || !m.defs.length) return;
+        el.innerHTML = '<div class="eldict-def"><i>' + t('en anglès', 'meaning') + '</i> · ' + esc(m.defs[0].d) + (m.defs[0].ex ? '<div class="eldict-ex">' + esc(m.defs[0].ex) + '</div>' : '') + '</div>';
+      }, function () {});
+    });
+  }
   var seq = 0;
   function look(q) {
     q = String(q || '').replace(/\s+/g, ' ').trim(); last = q;
@@ -524,7 +577,7 @@
     var nw = q.split(' ').length;
     if (nw > 30 || q.length > 200) { out.innerHTML = msg(t('Fins a 30 paraules: busca una frase cada vegada.', 'Up to 30 words: look up one sentence at a time.'), true); return; }
     var my = ++seq; out.innerHTML = '<div class="eldict-tip" style="padding:10px 2px">' + t('Buscant…', 'Looking up…') + '</div>';
-    loaded.then(function () {
+    Promise.all([loaded, MODE === 'ls' || nw < 2 ? null : idioms()]).then(function () {
       if (my !== seq) return;
       remember(q);
       var hits = inList(q).filter(function (h) { return MODE !== 'en-ca' || h.dir === 'en'; }), html = '', hidden = 0;
@@ -537,6 +590,15 @@
       var iv = irrHit(q); if (iv && irrForms(iv).some(fcAns)) { out.innerHTML = tryIt(); wire(); return; }
       if (iv) html = irrCard(iv) + html;   // went, gone… → the verb's three forms   // its English is an answer here: no online look-up either
       var exact = hits.some(function (h) { return h.s >= 4; });
+      if (MODE !== 'ls') {   // 💬 an expression: the way Catalan says it, then 🌐 More meanings for the online translator (often word by word)
+        var idh = idiomHits(q, nw), idAll = idh.length;
+        idh = idh.filter(function (h) { return !fcAns(h.en) && !(h.dir === 'ca' && isAnswer(h.en)); });
+        if (idAll && !idh.length && !html) { out.innerHTML = tryIt(); wire(); return; }
+        if (idh.length) {
+          out.innerHTML = html + idh.map(idiomCard).join('') + (nw <= 4 && !exact ? '<button type="button" class="eldict-more" data-q="' + esc(q) + '">🌐 ' + t('Més significats', 'More meanings') + '</button>' : '');
+          wire(); idiomMeanings(); return;
+        }
+      }
       if (nw > 4 && MODE !== 'ls') { if (exact) { out.innerHTML = html; wire(); } else sentence(q); return; }
       if (MODE === 'ls') { out.innerHTML = html || msg(t('Aquesta paraula no és al vocabulari d’aquesta LS.', 'This word isn’t in this LS’s vocabulary.')); wire(); return; }
       if (hidden) { out.innerHTML = html; wire(); return; }
