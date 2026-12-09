@@ -118,6 +118,8 @@ export function studentBell({uid,en,ro}){
     add(items){if(!items||!items.length)return;for(const x of items){const i=st.log.findIndex(y=>y.k===x.k);const o={k:x.k,ic:x.ic,t:x.t,s:x.s||"",h:x.h||"",at:x.at||Date.now(),full:x.full||""};
         if(i>=0)st.log[i]=o;else st.log.push(o)}
       st.log.sort((a,c)=>(c.at||0)-(a.at||0));st.log=st.log.slice(0,KEEP);save();draw()},
+    // taken out of the history (a 🧠 flashcards nudge once a card was studied that day: el-cloud.js nbNudges)
+    drop(k){const n=st.log.length;st.log=st.log.filter(x=>x.k!==k);if(st.log.length!==n){save();draw()}},
     // seen on its own card (OK): every item whose key starts with the prefix
     seen(pre){let ch=false;for(const x of all())if(x.k.startsWith(pre)&&!st.seen[x.k]){st.seen[x.k]=1;ch=true}if(ch){save();draw()}}};
   draw();

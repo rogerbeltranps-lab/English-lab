@@ -447,7 +447,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-term-report.js?v=20261130a"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261208a"></script><script src="shared/js/el-inclusion.js?v=9"></script>
+<script src="shared/js/el-points.js?v=20261208b"></script><script src="shared/js/el-inclusion.js?v=9"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -718,10 +718,14 @@ function mzLine(lss,x,mood,mile,sad){const n=x.st.n,left=x.left;
   let late=0;try{late=(S.wtabs||0)+tabsMiss(lateList(lss))}catch(e){}
   const L=[],sh=tab(/^shadow/),bk=tab(/^book$/);
   if(!x.st.today){
-    if(left>0)L.push({h:t(`Tens <b>${left} ${left===1?"targeta":"targetes"}</b> esperant. Fes les targetes, t'ho prometo, funciona! 😉`,`<b>${left} ${left===1?"card is":"cards are"}</b> waiting. Do your flashcards, I promise it works! 😉`),href:"lab/practice.html#deck"});
-    else if(left==null)L.push({h:t("Prova les <b>🧠 Targetes</b>: cinc minuts al dia. T'ho prometo, funciona!","Try the <b>🧠 Flashcards</b>: five minutes a day. I promise it works!"),href:"lab/practice.html#deck"})}
+    if(left>0)L.push({h:t(`Tens <b>${left} ${left===1?"targeta":"targetes"}</b> esperant. Fes les targetes i guanya 🏆 +1 punt avui. T'ho prometo, funciona! 😉`,`<b>${left} ${left===1?"card is":"cards are"}</b> waiting. Do your flashcards and win 🏆 +1 point today. I promise it works! 😉`),href:"lab/practice.html#deck"});
+    else if(left==null)L.push({h:t("Prova les <b>🧠 Targetes</b>: cinc minuts al dia i 🏆 +1 punt cada dia. T'ho prometo, funciona!","Try the <b>🧠 Flashcards</b>: five minutes a day and 🏆 +1 point every day. I promise it works!"),href:"lab/practice.html#deck"})}
   if(sh)L.push({h:t("Encara tens <b>🗣 Shadowing</b> per fer. Fes una mica de shadowing, t'ho prometo, funciona!","You still have <b>🗣 Shadowing</b> to do. Do some shadowing, I promise it works!"),href:sh});
   if(bk)L.push({h:t("Llegeix un capítol del <b>📖 llibre</b>. T'ho prometo, funciona!","Read a chapter of <b>📖 the book</b>. I promise it works!"),href:bk});
+  // 🔁 Learn from your mistakes gives points (Roger, 8 Dec 2026: "every now an then I want notifications telling students to learn from ur
+  // mistake to gain points!"): one of the lines the mascot takes turns with, until a mistake is fixed today
+  let mxToday=0;try{mxToday=(elMxDays(mxDays())[mxDay()]||0)}catch(e){}
+  if(!mxToday)L.push({h:t(`Corregeix uns quants errors a <b>🔁 Aprèn dels teus errors</b>: cada un és 🏆 +1 punt per al bonus del trimestre (fins a +${elNum(EL_POINTS_BONUS,"ca")})!`,`Fix some mistakes in <b>🔁 Learn from your mistakes</b>: each one is 🏆 +1 point for your term bonus (up to +${elNum(EL_POINTS_BONUS,"en")})!`),href:"#mistakes"});
   if(late)L.push({h:t(`Tens <b>${late} ${late===1?"activitat endarrerida":"activitats endarrerides"}</b>. Acaba'n una avui!`,`You have <b>${late} late ${late===1?"activity":"activities"}</b>. Finish one today!`),href:"#marks"});
   if(!L.length&&mood==="sleeping")return {h:t("Tot fet per avui. Fins demà! 😴","All done for today. See you tomorrow! 😴")};
   if(!L.length&&x.st.today&&n>1)return {h:t(`<b>${n} dies seguits!</b> Continua així ⚡`,`<b>${n} days in a row!</b> Keep going ⚡`)};
@@ -1383,7 +1387,12 @@ function wireAnn(){document.querySelectorAll("li[data-annid]").forEach(li=>annWi
 // or the best of everyone while the dashboard has not saved it yet
 // my points of a term = the class games and presentations (points/{email}) + 🔁 Learn from your mistakes (elMxPts, el-points.js; Roger,
 // 8 Dec 2026): the fix days of my own students/{uid}.mist and of this browser (mxDays), so a fix shows at once
-const ptMx=id=>{try{return elMxPts(mxDays(),id)}catch(e){return 0}},ptGame=id=>+(D.pt||{})[id]||0,ptMine=id=>ptGame(id)+ptMx(id);
+// + 🧠 Flashcards (elFcPts; Roger, 8 Dec 2026: "flashcards should also give points"): +1 a day studied, from students/{uid}.fcd and this
+// browser's flashcards copy (el_flash_<uid>), so a day studied on this device shows before lab/practice.html has saved it
+function fcDays(){const o=new Set(String((D.me||{}).fcd||"").split(" ").filter(Boolean));
+  if(!AS&&U&&window.elFcDaysOf)try{elFcDaysOf(JSON.parse(localStorage.getItem("el_flash_"+U.uid)||"{}")).forEach(d=>o.add(d))}catch(e){}return [...o]}
+const ptMx=id=>{try{return elMxPts(mxDays(),id)}catch(e){return 0}},ptFc=id=>{try{return elFcPts(fcDays(),id)}catch(e){return 0}},
+  ptGame=id=>+(D.pt||{})[id]||0,ptMine=id=>ptGame(id)+ptMx(id)+ptFc(id);
 const ptBestOf=id=>{const tm=D.tm||{},ok=tm.bestOk||{};return Math.max(ok[id]!=null?+ok[id]:+(tm.best||{})[id]||0,ptMine(id))},
   ptMissOf=id=>all()?[]:elMissing(D.me.group,id,isDone,ls=>D.ls[ls],tabsLeft);
 // my bonus of a term ("t1"…), in the term mark (Roger, 25 Nov 2026: "the final marks of the term should include the 0,5 if they done all
@@ -1401,14 +1410,14 @@ const withBonus=(m,n,ps)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIn
 function pointsLine(){
   const p={},bestOf=ptBestOf,missOf=ptMissOf;EL_TERMS.forEach(x=>p[x.id]=ptMine(x.id));
   if(!EL_TERMS.some(x=>+p[x.id]>0)&&!bestOf(elTerm()))return "";   // no points in my group yet
-  const L=lang(),term=elTerm(),mine=+p[term]||0,best=bestOf(term),miss=missOf(term),could=elBonus(mine,best),bonus=miss.length?0:could,nm=tabsMiss(miss),gm=ptGame(term),mx=ptMx(term);
+  const L=lang(),term=elTerm(),mine=+p[term]||0,best=bestOf(term),miss=missOf(term),could=elBonus(mine,best),bonus=miss.length?0:could,nm=tabsMiss(miss),gm=ptGame(term),mx=ptMx(term),fc=ptFc(term);
   const past=EL_TERMS.filter(x=>x.id<term&&+p[x.id]>0).map(x=>`${elTermName(x.id,L)}: ${p[x.id]} ${t("punts","points")} → +${elNum(missOf(x.id).length?0:elBonus(+p[x.id],bestOf(x.id)),L)}`);
   const lock=!miss.length?`<span class="mkunl">✓ ${t("Compta: tens la feina al dia","It counts: your work is up to date")}</span>`
     :could>0?`<span class="mklock">🔒 ${nm===1?t(`Fes l'activitat endarrerida i recuperes +${elNum(could,L)}`,`Do the late activity and get +${elNum(could,L)} back`):t(`Fes les ${nm} endarrerides i recuperes +${elNum(could,L)}`,`Do the ${nm} late ones and get +${elNum(could,L)} back`)}</span>`
     :`<span class="mklock">🔒 ${t("Amb activitats endarrerides no hi ha bonus","No bonus with late activities")}</span>`;
-  return `<section class="box mkc mkpts"><span class="mkp"><span aria-hidden="true">🏆</span> <b>${mine}</b> ${t("punts","points")}${mx?` <small class="muted">(🎮 ${gm} ${t("jocs","games")} · 🔁 ${mx} ${t("errors corregits","mistakes fixed")})</small>`:""}</span>`
+  return `<section class="box mkc mkpts"><span class="mkp"><span aria-hidden="true">🏆</span> <b>${mine}</b> ${t("punts","points")}${mx||fc?` <small class="muted">(🎮 ${gm} ${t("jocs","games")} · 🔁 ${mx} ${t("errors corregits","mistakes fixed")} · 🧠 ${fc} ${t(fc===1?"dia de targetes":"dies de targetes",fc===1?"day of flashcards":"days of flashcards")})</small>`:""}</span>`
     +`<span class="mkb">➕ ${t("Bonus al trimestre:","Term bonus:")} <b>+${elNum(bonus,L)}</b> <span class="muted">${t("de","of")} +${elNum(EL_POINTS_BONUS,L)}</span></span>${lock}`
-    +`<details class="mkhow"><summary>${t("Com funciona","How it works")}</summary><p class="muted">${t("Guanyes punts responent bé als jocs de classe i corregint errors a 🔁 Aprèn dels teus errors. Si no tens cap activitat endarrerida, sumen un bonus a la nota del trimestre.","You win points by answering well in the class games and by fixing mistakes in 🔁 Learn from your mistakes. If you have no late activities, they add a bonus to your term grade.")}${best?" "+t(`El màxim de la classe sense res endarrerit: ${best}.`,`Top score in your class with nothing late: ${best}.`):""}</p>`
+    +`<details class="mkhow"><summary>${t("Com funciona","How it works")}</summary><p class="muted">${t("Guanyes punts responent bé als jocs de classe, corregint errors a 🔁 Aprèn dels teus errors i estudiant les 🧠 Targetes (+1 cada dia). Si no tens cap activitat endarrerida, sumen un bonus a la nota del trimestre.","You win points by answering well in the class games, by fixing mistakes in 🔁 Learn from your mistakes and by studying 🧠 Flashcards (+1 each day). If you have no late activities, they add a bonus to your term grade.")}${best?" "+t(`El màxim de la classe sense res endarrerit: ${best}.`,`Top score in your class with nothing late: ${best}.`):""}</p>`
     +`<ul class="fv-tiles">${elPointsRules().map(r=>`<li><i aria-hidden="true">${r.icon}</i><span>${EN?r.en:r.ca}</span></li>`).join("")}</ul></details>${past.length?`<span class="mkpast">✅ ${past.join(" · ")} ${t("(ja a la nota del trimestre)","(already in that term's mark)")}</span>`:""}</section>`}
 // My work this term (Roger, 2 Nov 2026; elDueWork, the same rule as the bonus): the paths that count so far by the time plan and the late
 // ones (past their day in the class plan: elMissing + lateList, the home banner's number), in tabs, not learning paths (Roger, 7 Nov 2026).
