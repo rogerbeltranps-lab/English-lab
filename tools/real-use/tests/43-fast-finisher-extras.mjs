@@ -61,10 +61,15 @@ const teacher = {
     let n = 0;
     const tick = () => q.clock.setFixedTime(new Date(NOW + (++n) * 700)).catch(() => {});
     await t.until(async () => { await tick(); return q.locator('#el-cmchip [data-ag]').count(); }, (x) => x > 0, 20000);
-    if (!(await q.locator('#el-cmag [data-ffa]').count())) await q.locator('#el-cmchip [data-ag]').click();
-    await t.until(() => q.locator('#el-cmag [data-ffa]').count(), (x) => x > 0, 20000);
-    t.ok(/For fast finishers/.test(await q.locator('#el-cmag').innerText()), '📋 Today has no ⚡ For fast finishers box');
-    await q.locator('#el-cmag [data-ffa]').click();
+    // 📋 Today can redraw (or close and open) while class mode settles: open it again if it went away.
+    const box = async () => {
+      if (!(await q.locator('#el-cmag [data-ffa]').count())) await q.locator('#el-cmchip [data-ag]').first().click({ timeout: 3000 }).catch(() => {});
+      return q.locator('#el-cmag [data-ffa]').count();
+    };
+    await t.until(async () => { await tick(); return box(); }, (x) => x > 0, 30000);
+    const txt = await t.until(() => q.locator('#el-cmag').first().innerText({ timeout: 2000 }).catch(() => ''), (x) => /For fast finishers/.test(x), 20000);
+    t.ok(/For fast finishers/.test(txt || ''), '📋 Today has no ⚡ For fast finishers box');
+    await t.until(async () => { await box(); return q.locator('#el-cmag [data-ffa]').first().click({ timeout: 2000 }).then(() => 1, () => 0); }, (x) => x === 1, 20000);
     await t.until(() => q.locator('#el-cmag [data-ffp]').count(), (x) => x > 0, 20000);
     const det = q.locator('#el-cmag details', { hasText: 'Plan the day' }).first();
     if (await det.count()) { await det.locator('summary').click().catch(() => {}); }
