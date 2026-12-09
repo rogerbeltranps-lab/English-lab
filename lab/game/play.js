@@ -15,17 +15,21 @@ import {report,wakeFixer} from "../../shared/js/el-report.js";
 import {awayWatch,awayCount} from "../../shared/js/el-away.js";   // 🎓 leaving the game for other windows, tabs, apps
 
 const G=window.ELGame,{esc,md,pic}=G;
-const app=getApps()[0]||initializeApp(CONFIG),auth=A.getAuth(app),db=S.getFirestore(app);
+// 🎟 a guest (guests.js; Roger, 9 Dec 2026): ?guest=1, from the join page (join/index.html), signed in anonymously in its own Firebase app
+// for this tab only, so a student signed in on the same browser stays signed in. GU = {code, nm, g} from the join page.
+const GUEST=new URLSearchParams(location.search).get("guest")==="1";
+const GU=(()=>{try{return JSON.parse(sessionStorage.getItem("el_guest")||"null")}catch(e){return null}})();
+const app=GUEST?(getApps().find(a=>a.name==="el-guest")||initializeApp(CONFIG,"el-guest")):(getApps().find(a=>a.name==="[DEFAULT]")||initializeApp(CONFIG)),auth=A.getAuth(app),db=S.getFirestore(app);
 const app$=document.getElementById("app");G.bg();
 addEventListener("scroll",()=>{if(scrollX||scrollY)scrollTo(0,0)});   // 📌 the page itself never scrolls: the top bar stays on the screen (play.html)
-const P=new URLSearchParams(location.search),FROM=(P.get("from")||"").startsWith("/")?P.get("from"):new URL("../../today.html",location.href).pathname;
+const P=new URLSearchParams(location.search),FROM=GUEST?new URL("../../join/",location.href).pathname:(P.get("from")||"").startsWith("/")?P.get("from"):new URL("../../today.html",location.href).pathname;
 let joined=null,CBP=null;   // 🕵️ Code Breakers (cb-play.js): what this game's answers doc held when the student joined (a reload goes on from there)
 let user=null,group=(P.get("g")||"").replace(/[^\w-]/g,""),x=null,ref=null,mySid=0,mine={},tester=false,stop=null,shown="",draft={k:"",v:""};
 
 const fresh=at=>{const ms=at&&(at.toMillis?at.toMillis():+at);return !!ms&&Date.now()-ms<10*60e3};
 const gameOn=()=>!!(x&&x.game&&x.on&&fresh(x.at));
 const score=()=>Object.entries((x&&x.keys)||{}).filter(([i,ok])=>Array.isArray(ok)?G.right(mine[i],ok):mine[i]===ok).length;
-const first=()=>((user&&user.displayName)||"").split(" ")[0]||(user&&user.email||"").split("@")[0];
+const first=()=>GUEST?((user&&user.displayName)||"Guest"):((user&&user.displayName)||"").split(" ")[0]||(user&&user.email||"").split("@")[0];
 
 // 🎓 Back to the class only when the teacher says so (Roger, 9 Nov 2026: "students when they get out of the game [...] should only be able
 // to go to the class where they had been pulled up and when I say so"). While the group is in class mode (live/{group}.go, el-cloud.js
@@ -33,7 +37,7 @@ const first=()=>((user&&user.displayName)||"").split(" ")[0]||(user&&user.email|
 // the class", until the teacher's 🎓 Back to class mode on the board (live/{group}.cmBack, host.js) or the class tab moving on after
 // the game (go.at): then they go to the class page by themselves. The student pages send a student who was in the game and left it
 // before that back here (el-cloud.js gamePush, localStorage el_game_in). It ends with the class mode (⏹ Stop or the end of the class).
-const cmOn=()=>{const g=x&&x.go;return !!(g&&g.cm&&g.u&&g.at&&g.lock&&Date.now()<(g.until||g.at+70*60e3))};
+const cmOn=()=>{if(GUEST)return false;const g=x&&x.go;return !!(g&&g.cm&&g.u&&g.at&&g.lock&&Date.now()<(g.until||g.at+70*60e3))};
 const playing=()=>gameOn()&&x.phase!=="end";
 // Also when the game is switched off without that (■ End or Finish on an older board, the board closed: on:false, or no beat for
 // 10 minutes) for 10 s (a reload of the board puts it back on at once): nobody stays stuck in a game that is over (Roger, 16 Nov 2026:
@@ -46,11 +50,13 @@ let cmGone=false;
 function cmBack(){if(cmGone||!cmFree())return;cmGone=true;try{localStorage.removeItem("el_game_in")}catch(e){}
   const u=new URL("../../"+x.go.u,location.href);u.hash=x.go.p||"";
   bye=true;Promise.resolve(saveNotes()).finally(()=>location.replace(u.href))}
-const top=()=>`<div class="top">${(!gameOn()||x.phase==="end")&&!cmOn()?`<a class="btn go" href="${esc(FROM)}">← Back</a>`:""}<span class="pill">🎮 ${esc(x&&gameOn()?x.title:"Class game")}</span>${x&&gameOn()&&x.qt?`<span class="pill">✓ ${score()}</span>`:""}<span class="sp"></span>${user?`<span class="pill" title="${esc(user.email)}">👤 ${esc(first())}</span>`:""}
+const top=()=>`<div class="top">${(!gameOn()||x.phase==="end")&&!cmOn()?`<a class="btn go" href="${esc(FROM)}">← Back</a>`:""}<span class="pill">🎮 ${esc(x&&gameOn()?x.title:"Class game")}</span>${x&&gameOn()&&x.qt?`<span class="pill">✓ ${score()}</span>`:""}<span class="sp"></span>${user?`<span class="pill" title="${esc(GUEST?"Guest":user.email)}">${GUEST?"🎟":"👤"} ${esc(first())}</span>`:""}
   ${repBtn()}<button class="btn ghost" data-do="mute" aria-label="Sound">${G.sound()?"🔊":"🔇"}</button></div>`;
 const page=(h,cls)=>{app$.innerHTML=top()+`<div class="main"><div class="center ${cls||""}"><div>${h}</div></div></div>`};
 
 function draw(){
+  if(GUEST&&!user)return page(gOut?`<div class="card msg pop"><h2>🎟 Class game</h2><p>${esc(gOut)}</p><p><a class="btn go" href="${esc(JOIN)}">Join with a code</a></p></div>`:`<p class="big">🎟 Joining…</p>`);
+  if(GUEST&&gOut)return page(`<div class="emo pop">🏁</div><p class="big">${esc(gOut)}</p><p><a class="btn go" href="${esc(JOIN)}">Join another game</a></p>`);
   if(!user)return page(`<div class="card msg pop"><h2>🎮 Class game</h2><p>Sign in with your school email and password to join the game.<br><span class="note">Entra amb el correu de l'institut i la contrasenya.</span></p><p><button class="btn go" data-do="signin">Sign in · Entra</button></p></div>`);
   if(TEACHERS.includes((user.email||"").toLowerCase()))return page(`<div class="card msg pop"><h2>🎮 Class game</h2><p>This is the students' screen. The game starts from the board.</p><p><a class="btn go" href="host.html">Open the board</a></p></div>`);
   if(!group)return page(`<div class="card msg pop"><h2>🎮 Class game</h2><p>You are not on a class list yet. Ask your teacher.</p></div>`);
@@ -64,12 +70,12 @@ function draw(){
   if(!gameOn())return page(`<div class="emo pop">⏳</div><p class="big">${x&&x.game&&x.phase==="end"?"The game is over":"Waiting for your teacher…"}</p>${cmWait||'<p class="mid">The game opens here by itself.</p>'}`);
   const ph=x.phase,i=String(x.i),q=x.q||{},n=(q.opts||[]).length;
   if(NT.dirty&&!(ph==="notes"&&x.sid+":"+i===NT.k))saveNotes();   // the teacher went on: what they wrote is saved
-  if(ph==="notes")return notesView();
+  if(ph==="notes")return GUEST?page(`<div class="emo pop">📝</div><p class="big">Look at the board</p><p class="mid">The class is taking notes.</p>`):notesView();
   if(ph==="lobby")return page(`<div class="emo pop">🎉</div><p class="big">You're in, ${esc(first())}!</p><p class="mid">Look for your name on the board.</p>`);
   if(ph==="theory")return page(`<div class="emo pop">${pic(x.th&&x.th.img)||"👀"}</div><p class="big">Look at the board</p><p class="mid">${md(x.th&&x.th.title)}</p>`);
   if(ph==="end"){const s=score(),t=x.qt||0;
     if(shown!==x.sid+":end"){shown=x.sid+":end";G.fx("fanfare");if(s>0)G.confetti()}
-    return page(`<div class="emo pop">${s>=t*.8?"🏆":s>=t/2?"⭐":"💪"}</div><p class="big">You got ${s} / ${t} right</p><p class="mid">+${s} point${s===1?"":"s"} · Well done!</p>${typeof x.cp==="number"?G.ring(x.cp,"👥 "+T("The class got right","La classe ha encertat"),"min(26vh,190px)"):""}${cmWait}`)}
+    return page(`<div class="emo pop">${s>=t*.8?"🏆":s>=t/2?"⭐":"💪"}</div><p class="big">You got ${s} / ${t} right</p><p class="mid">${GUEST?"Thanks for playing!":`+${s} point${s===1?"":"s"} · Well done!`}</p>${typeof x.cp==="number"?G.ring(x.cp,"👥 "+T("The class got right","La classe ha encertat"),"min(26vh,190px)"):""}${cmWait}`)}
   if(ph==="q"&&q.write&&mine[i]==null){const k=x.sid+":"+i,v=draft.k===k?draft.v:"";
     app$.innerHTML=top()+`<div class="main"><div class="card qcard slidein">${md(q.text)}</div>
       <form class="wform slidein" data-k="${esc(k)}"><label for="wa">✏️ Write the missing words <span class="note">Escriu només les paraules que falten</span></label>
@@ -123,7 +129,7 @@ function noteState(st){if(st!=null)NT.st=st;const e=document.getElementById("nts
   e.textContent=NT.st==="saving"?T("Saving…","Desant…"):NT.st==="saved"?T("✓ Saved on your LS page, in 📝 Your notes","✓ Desat a la pàgina de la LS, a 📝 Els teus apunts")
     :NT.st==="err"?T("⚠ Not saved yet: keep writing, it tries again","⚠ Encara no s'ha desat: continua escrivint, ho torna a provar"):T("Saved by itself while you write.","Es desa sol mentre escrius.")}
 async function saveNotes(){
-  clearTimeout(NT.t);if(!NT.dirty||!user||!NT.meta||!NT.meta.deck)return;NT.dirty=false;
+  clearTimeout(NT.t);if(GUEST||!NT.dirty||!user||!NT.meta||!NT.meta.deck)return;NT.dirty=false;
   const m=NT.meta,text=NT.v.slice(0,3000),k=NT.k,i=NT.i,now=S.serverTimestamp();noteState("saving");
   const part={topic:(m.topics||[]).join(" · ").slice(0,200),text,at:now};
   try{await S.setDoc(noteRef(m.deck),{ls:m.ls||"",course:m.course||"",deck:m.deck,title:m.title||"",lp:m.lp||"",parts:{[NT.pk]:part},updated:now},{merge:true});
@@ -180,8 +186,8 @@ app$.addEventListener("click",async e=>{
 // window as the bottom bar of the other pages (el-report.js; this page has no bottom bar), saved the same way (problems/{id}, a screenshot
 // in problemShots/{id}) and starting the same instant task (wakeFixer). It also says which game and, in Code Breakers / Space rescue, the
 // question on screen and the student's last answer (cb-play.js where()), so "a correct answer is marked wrong" can be checked.
-const repBtn=()=>user&&group&&!isT()?`<button class="btn ghost rep" data-do="report" title="${esc(T("Report a problem","Avisa d'un problema"))}" aria-label="${esc(T("Report a problem","Avisa d'un problema"))}">⚠️</button>`:"";
-function reportIt(kind){if(!user||!group||isT())return;
+const repBtn=()=>user&&group&&!isT()&&!GUEST?`<button class="btn ghost rep" data-do="report" title="${esc(T("Report a problem","Avisa d'un problema"))}" aria-label="${esc(T("Report a problem","Avisa d'un problema"))}">⚠️</button>`:"";
+function reportIt(kind){if(!user||!group||isT()||GUEST)return;
   const title=(x&&x.title)||"Class game",w=x&&x.mode==="cb"&&CBP?CBP.where():(x&&x.q&&x.q.text?"Q: "+x.q.text:"");
   report({en:CA!=="1",where:("🎮 "+title+(w?" › "+w:"")).slice(0,120),save:o=>{
     const {shot,shotFrom}=o,r=S.doc(S.collection(db,"problems")),b=S.writeBatch(db);delete o.shot;delete o.shotFrom;
@@ -206,7 +212,21 @@ async function join(){
   if(join.busy===sid){mySid=sid;try{localStorage.setItem("el_game_in",String(sid))}catch(e){}draw()}
 }
 
+// 🎟 the guest: anonymous sign-in (this tab only), their nickname in live/{group}/guests/{uid} (the code must be the game's: firestore.rules),
+// then the game as a student sees it. A code that stopped working, or a guest the teacher took out: "The game is over".
+const JOIN=new URL("../../join/",location.href).pathname;let gOut="";
+async function guestAuth(u){
+  if(!GU||!GU.code||!GU.g||!GU.nm){gOut="Type the game's code to join.";return draw()}
+  if(!u){try{await A.setPersistence(auth,A.browserSessionPersistence);await A.signInAnonymously(auth)}catch(e){console.warn("guest",e);gOut="Could not join: "+(e.code||e.message);draw()}return}
+  user={uid:u.uid,email:"guest_"+u.uid,displayName:GU.nm,isAnonymous:true};group=String(GU.g).replace(/[^\w-]/g,"");
+  try{await S.setDoc(S.doc(db,"live",group,"guests",u.uid),{code:String(GU.code),nm:GU.nm,at:S.serverTimestamp()})}
+  catch(e){console.warn("guest",e);gOut="This code doesn't work any more. Ask your teacher for the new one.";return draw()}
+  ref=S.doc(db,"live",group,"answers","guest_"+u.uid);
+  stop=S.onSnapshot(S.doc(db,"live",group),s=>{x=s.exists()?s.data():null;if(!x||!x.guest||String(x.guest.code)!==String(GU.code)||(x.guest.out||[]).includes(u.uid)){gOut="The game is over. Thanks for playing!";if(stop)stop();stop=null;return draw()}
+    if(gameOn()&&x.sid!==mySid){mine={};join()}draw()},e=>{console.warn("live",e);gOut="The game is over. Thanks for playing!";draw()});
+  draw()}
 A.onAuthStateChanged(auth,async u=>{
+  if(GUEST){if(stop)stop();stop=null;ref=null;mySid=0;mine={};x=null;user=null;return guestAuth(u)}
   user=u;if(stop)stop();stop=null;ref=null;mySid=0;mine={};x=null;
   if(!u||TEACHERS.includes((u.email||"").toLowerCase()))return draw();
   const em=(u.email||"").toLowerCase();tester=TESTERS.includes(em);
@@ -234,7 +254,7 @@ const fsOnG=f=>!!(f&&f.on&&f.at&&Date.now()<(f.until||f.at+70*60e3));
 const pullKey=()=>fsOnG(x&&x.fs)?x.fs.at:x&&x.sid;
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
 let fsWas=false,bye=false;addEventListener("beforeunload",()=>{bye=true});addEventListener("pagehide",()=>{bye=true});   // ← Back: not leaving
-const fsWanted=()=>!!(user&&group&&!isT()&&fsCan()&&(gameOn()&&x.phase!=="end"||cmOn()));   // in class mode it stays on after the game too
+const fsWanted=()=>!!(user&&group&&!isT()&&!GUEST&&fsCan()&&(gameOn()&&x.phase!=="end"||cmOn()));   // in class mode it stays on after the game too
 // fsLeft(false): a leave of the page (el-away.js below), not of the full screen; every write carries both counts (n, aw/awMs)
 function fsLeft(fs=true){const pk=pullKey();if(!pk)return;const k="el_fs_"+pk+"_n",n=(+ss(k)||0)+(fs?1:0);if(fs)ss(k,String(n));const c=awayCount(pk);
   S.setDoc(S.doc(db,"live",group,"fsLeft",(user.email||"").toLowerCase()),{name:user.displayName||user.email||"",at:S.serverTimestamp(),pull:pk,n,aw:c.aw,awMs:c.awMs},{merge:true}).catch(e=>console.warn("full screen",e))}
@@ -259,13 +279,13 @@ fsOnCh(()=>fsCheck());
 // live/{group}/here/{email} = {name, seen, off} once a minute, and off:true at once when the page is hidden (lid closed, another window).
 // The board and the dashboard list who stopped beating (elClassWatch in el-catalog.js, host.js).
 let beatAt=0,beatSid=0;
-function beat(off){if(!user||!group||isT())return;beatAt=Date.now();
+function beat(off){if(!user||!group||isT()||GUEST)return;beatAt=Date.now();
   S.setDoc(S.doc(db,"live",group,"here",(user.email||"").toLowerCase()),{name:user.displayName||user.email||"",seen:S.serverTimestamp(),off:!!off,fs:!fsWanted()||fsIs()}).catch(e=>console.warn("here",e))}
 // 🎓 Other windows, tabs and apps during the game (Roger, 17 Nov 2026; el-away.js, as on the other pages of the class in el-cloud.js): the
 // player is covered ("Come back to the class!"), coming back needs a tap, and each leave is counted in live/{group}/fsLeft/{email}.aw/.awMs.
 let awOff=false;
 awayWatch({FD,ca:()=>CA==="1",z:60,key:pullKey,
-  on:()=>!!(user&&group&&!isT()&&(gameOn()&&x.phase!=="end"||cmOn())),
+  on:()=>!!(user&&group&&!isT()&&!GUEST&&(gameOn()&&x.phase!=="end"||cmOn())),
   off:y=>{if(!gameOn()||x.phase==="end")return;if(y){if(!awOff&&FD.visibilityState==="visible"){awOff=true;beat(true)}}else if(awOff){awOff=false;beat(false)}},
   back:()=>fsLeft(false),fsNeed:()=>fsWanted()&&!fsIs(),fsGo});
 let okWas=null;   // in or out of full screen: sent at once when it changes

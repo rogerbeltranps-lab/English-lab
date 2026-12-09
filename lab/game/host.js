@@ -42,6 +42,7 @@ import * as A from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"
 import * as S from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {CONFIG,TEACHERS} from "../../shared/js/el-firebase.js";
 import {cmAfter} from "./cm-after.js";
+import {isGuest,guestCode,guestClear,guestStart,guestKeep,guestStop,guestKick,guestListen,guestName,guestBox,guestChip,GUEST_CSS} from "./guests.js";   // 🎟 guests with a code (9 Dec 2026)
 
 const G=window.ELGame,{esc,md,pic}=G,$=s=>document.querySelector(s);
 const app=getApps()[0]||initializeApp(CONFIG),auth=A.getAuth(app),db=S.getFirestore(app);
@@ -99,10 +100,10 @@ const lsGames=(ls,kind)=>(window.EL_GAMES||[]).filter(d=>(kind==="mix"?mixPrim(d
 const LSG0=(()=>{let ls=URLP.get("ls"),k=URLP.get("kind");
   if(!ls){const d=(window.EL_GAMES||[]).find(x=>x.id===URLP.get("deck"));if(d&&d.lp){ls=lsOf(d);k=d.kind||(/-vocab$/.test(d.id)?"vocab":"grammar")}}
   return ls&&/^(grammar|vocab|mix|theme)$/.test(k||"")&&lsGames(ls,k).length?{ls,kind:k}:null})();
-const H={user:null,teacher:false,lsg:LSG0,deckId:URLP.get("deck")||(LSG0?lsGames(LSG0.ls,LSG0.kind).slice(-1)[0].id:""),deck:null,deck0:null,g:"",sid:0,i:-1,phase:"pick",step:0,keys:{},aw:{},names:{},pts:{},players:{},term:elTerm(),err:"",tg:"",tp:null,tsel:null};
+const H={user:null,teacher:false,lsg:LSG0,deckId:URLP.get("deck")||(LSG0?lsGames(LSG0.ls,LSG0.kind).slice(-1)[0].id:""),deck:null,deck0:null,g:"",sid:0,i:-1,phase:"pick",step:0,keys:{},aw:{},names:{},pts:{},players:{},gn:{},guest:"",term:elTerm(),err:"",tg:"",tp:null,tsel:null};
 const saved=tab.get();
-if(saved&&saved.sid&&Date.now()-saved.sid<4*3600e3&&(!H.deckId||H.deckId===saved.deckId))Object.assign(H,{deckId:saved.deckId,g:saved.g,sid:saved.sid,i:saved.i,phase:saved.phase,step:saved.step||0,keys:saved.keys||{},aw:saved.aw||{},rp:saved.rp,tp:saved.tp||null,rvn:saved.rvn});
-const keep=()=>tab.set(H.sid?{deckId:H.deckId,g:H.g,sid:H.sid,i:H.i,phase:H.phase,step:H.step,keys:H.keys,aw:H.aw,rp:H.rp,tp:H.tp,rvn:H.rvn}:null);
+if(saved&&saved.sid&&Date.now()-saved.sid<4*3600e3&&(!H.deckId||H.deckId===saved.deckId))Object.assign(H,{deckId:saved.deckId,g:saved.g,sid:saved.sid,i:saved.i,phase:saved.phase,step:saved.step||0,keys:saved.keys||{},aw:saved.aw||{},rp:saved.rp,tp:saved.tp||null,rvn:saved.rvn,guest:saved.guest||""});
+const keep=()=>tab.set(H.sid?{deckId:H.deckId,g:H.g,sid:H.sid,i:H.i,phase:H.phase,step:H.step,keys:H.keys,aw:H.aw,rp:H.rp,tp:H.tp,rvn:H.rvn,guest:H.guest}:null);
 // Catalan help on the theory slides (Roger, 5 Nov 2026: the grammar games explain the grammar "so that students understand it"):
 // off by default (the games are at Safe level, in English); CA on the board or the C key shows a slide's ca lines. Kept in this browser.
 // how the teacher plays the class games: "quiz" (this board), "cb" (🕵️ Code Breakers) or "sr" (🚀 Space rescue, Roger 17 Nov 2026: the
@@ -144,7 +145,8 @@ const order=i=>{const s=slides()[i];return s.keep?[...s.options.keys()]:G.shuffl
 const okAt=i=>order(i).indexOf(0);   // the deck's first option is the right one
 const answered=i=>Object.values(H.players).filter(a=>a[i]!=null);
 const groupName=g=>((window.EL_GROUPS||[]).find(x=>x.id===g)||{}).name||g;
-const nameOf=em=>H.names[em]||em.split("@")[0];
+const nameOf=em=>H.names[em]||(isGuest(em)?guestName(H.gn,em):em.split("@")[0]);
+const FB={S,db};   // 🎟 guests.js
 
 /* ---------- the deck file ---------- */
 // A deck is loaded only for the teacher, so nothing on a student's device ever loads the answers.
@@ -224,7 +226,8 @@ function tpDefault(g){const out={};
     // earlier LSs start unticked (the list grows every LS): the teacher ticks the ones to review
     let ks=d.ls!==meta().ls?[]:P.filter(p=>p.tab&&info?!!doneDay(d,g,p):(d.id===H.deckId&&!H.lsg||!!pl)).map(p=>p.k);
     if(d.id===H.deckId&&!H.lsg&&!ks.length)ks=P.map(p=>p.k);
-    if(kindIs(d)==="theme")ks=d.ls===meta().ls?P.map(p=>p.k):[];
+    // 🎉 themes: only the theme being opened (the Time plan's game, else the newest) starts ticked, so two themes never mix by themselves
+    if(kindIs(d)==="theme")ks=d.id===H.deckId?P.map(p=>p.k):[];
     out[d.id]=new Set(ks)});
   // an LS game with nothing done yet: its first learning path
   if(H.lsg&&!gDecks().concat(exDecks()).some(d=>d.ls===meta().ls&&out[d.id]&&out[d.id].size)){const f=gDecks().find(d=>d.ls===meta().ls);
@@ -331,7 +334,7 @@ async function taken(){if(!H.g||!H.sid)return false;try{const r=S.doc(db,"live",
   if(x.on===false&&+x.offBy===H.sid)await S.setDoc(r,{on:true,offBy:S.deleteField(),at:S.serverTimestamp()},{merge:true});return true}catch(e){console.warn("live",e);return false}}
 async function stepAside(){if(!H.g||!H.sid)return;const gn=groupName(H.g);clearInterval(liveBeat);if(ansStop)ansStop();ansStop=null;whoStop();G.music("");
   if(H.phase!=="lobby")try{await saveResults()}catch(e){console.warn("results",e)}   // what they answered still counts
-  Object.assign(H,{g:"",sid:0,i:-1,phase:"pick",keys:{},aw:{},players:{},rp:undefined,tp:null,deck:H.deck0||H.deck});keep();H.note=`⏹ ${gn} is playing another game now (started on another screen), so this board stopped.`;draw()}
+  Object.assign(H,{g:"",sid:0,i:-1,phase:"pick",keys:{},aw:{},players:{},guest:"",rp:undefined,tp:null,deck:H.deck0||H.deck});keep();H.note=`⏹ ${gn} is playing another game now (started on another screen), so this board stopped.`;draw()}
 async function startGroup(){
   if(await taken())return stepAside();
   const g=H.g;H.err="";H.players={};
@@ -354,7 +357,8 @@ async function startGroup(){
   // ⛶ 📴 who left full screen in this game and who is not connected (Roger, 6 Nov 2026): live/{group}/fsLeft (at after the game started)
   // and live/{group}/here (the players' beats, play.js); pills in the top bar, the names when the teacher taps them
   whoStop();
-  WHO.stops=[S.onSnapshot(S.collection(db,"live",g,"fsLeft"),c=>{WHO.left=c.docs.map(d=>Object.assign({e:d.id},d.data()));drawTop()},e=>console.warn("fsLeft",e)),
+  H.gn={};
+  WHO.stops=[guestListen(FB,g,o=>{H.gn=o;draw()}),S.onSnapshot(S.collection(db,"live",g,"fsLeft"),c=>{WHO.left=c.docs.map(d=>Object.assign({e:d.id},d.data()));drawTop()},e=>console.warn("fsLeft",e)),
     S.onSnapshot(S.collection(db,"live",g,"here"),c=>{WHO.here={};c.docs.forEach(d=>WHO.here[d.id]=d.data());drawTop()},e=>console.warn("here",e))];
   clearInterval(liveBeat);liveBeat=setInterval(async()=>{if(await taken())return stepAside();live()},60e3);   // every minute too: the students' devices know the game is still on
   live();draw();
@@ -364,10 +368,11 @@ async function award(i){
   if(H.aw[i])return;const w=isW(slides()[i]),ok=w?accepted(i):okAt(i),hit=Object.entries(H.players).filter(([,a])=>w?G.right(a[i],ok):a[i]===ok).map(([em])=>em);
   H.aw[i]=hit;H.keys[i]=ok;keep();
   if(!hit.length)return;
-  hit.forEach(em=>H.pts[em]=(H.pts[em]||0)+1);
+  const own=hit.filter(em=>!isGuest(em));if(!own.length)return;   // 🎟 a guest never gets a point
+  own.forEach(em=>H.pts[em]=(H.pts[em]||0)+1);
   const best=Math.max(0,...Object.keys(H.names).map(em=>H.pts[em]||0));   // students on the list only: a tester's points never set the best
   try{const w=S.writeBatch(db),now=S.serverTimestamp();
-    hit.forEach(em=>w.set(S.doc(db,"points",em),{[H.term]:S.increment(1),updated:now},{merge:true}));
+    own.forEach(em=>w.set(S.doc(db,"points",em),{[H.term]:S.increment(1),updated:now},{merge:true}));
     w.set(S.doc(db,"teams",H.g),{best:{[H.term]:best},updated:now},{merge:true});
     await w.commit();
   }catch(e){console.warn("points",e);H.err="⚠ Points not saved: "+e.message;draw()}
@@ -411,20 +416,22 @@ async function saveResults(){
   markPlayed();
   if(!H.g||!H.sid||savedSid===H.sid||!H.deck)return;
   // a question nobody answered was skipped (Roger, 6 Nov 2026): it is not saved and never counts
-  const qs=qList(),shown=qs.filter(i=>H.aw[i]&&answered(i).length);if(!shown.length&&!slides().some((s,i)=>isN(s)&&answered(i).length))return;
+  // 🎟 guests are never in the results: only the students' answers are saved
+  const PL=Object.entries(H.players).filter(([e])=>!isGuest(e)),ans=i=>PL.filter(([,a])=>a[i]!=null),awS=i=>(H.aw[i]||[]).filter(e=>!isGuest(e));
+  const qs=qList(),shown=qs.filter(i=>H.aw[i]&&ans(i).length);if(!shown.length&&!slides().some((s,i)=>isN(s)&&ans(i).length))return;
   const meta=(window.EL_GAMES||[]).find(d=>d.id===H.deckId)||{},num=i=>qs.indexOf(i)+1;
   // each student's own answers (Roger, 6 Nov 2026: "I want to be able to see the answers of each student, their performance and their
   // notes of the LS"): ans {n: the option they tapped or what they wrote}, notes {p<k>: what they wrote on the 📝 notes slides}
   const nIdx=slides().map((s,i)=>isN(s)?i:-1).filter(i=>i>=0);
   const said=(i,v)=>{const s=slides()[i];if(v==null)return null;if(isW(s))return String(v).slice(0,80);const k=order(i)[v];return k==null?null:String(s.options[k]).replace(/\*\*/g,"").slice(0,80)};
-  const stu=Object.entries(H.players).map(([e,a])=>{const miss=shown.filter(i=>!H.aw[i].includes(e)).map(num),ans={},notes={};
+  const stu=PL.map(([e,a])=>{const miss=shown.filter(i=>!H.aw[i].includes(e)).map(num),ans={},notes={};
     shown.forEach(i=>{const v=said(i,a[i]);if(v!=null)ans[num(i)]=v});
     nIdx.forEach(i=>{if(typeof a[i]==="string"&&a[i].trim())notes["p"+slides()[i].notes]=a[i].slice(0,3000)});
     return {e,r:shown.length-miss.length,a:shown.filter(i=>a[i]!=null).length,miss,ans,notes}});
   const d=new Date(H.sid),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const doc={group:H.g,course:meta.course||H.deck.course||"",deck:H.deckId,title:isMix()?mixName():H.deck.title,kind:isMix()?"mixed":meta.kind||"mixed",...(isMix()?{mix:true}:{}),ls:meta.ls||"",lp:meta.lp||"",
     sid:H.sid,day,term:H.term,at:S.serverTimestamp(),qn:qs.length,done:shown.length,
-    qs:shown.map(i=>({n:num(i),q:String(slides()[i].q).replace(/\*\*/g,"").slice(0,160),ok:String(isW(slides()[i])?slides()[i].write[0]:slides()[i].options[0]).replace(/\*\*/g,"").slice(0,80),right:H.aw[i].length,of:answered(i).length,...(slides()[i]._rv?{d:slides()[i]._rv.d}:{})})),
+    qs:shown.map(i=>({n:num(i),q:String(slides()[i].q).replace(/\*\*/g,"").slice(0,160),ok:String(isW(slides()[i])?slides()[i].write[0]:slides()[i].options[0]).replace(/\*\*/g,"").slice(0,80),right:awS(i).length,of:ans(i).length,...(slides()[i]._rv?{d:slides()[i]._rv.d}:{})})),
     nts:nIdx.map(i=>({k:"p"+slides()[i].notes,topic:slides()[i].topics.join(" · ").slice(0,200)})),stu,...(H.tp?{tp:H.tp}:{})};
   savedSid=H.sid;
   gpForget(H.g);   // 📊 the ticks screen reads this group's results again
@@ -505,7 +512,7 @@ addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,sele
 
 async function startGame(g,again){
   H.note="";H.tg="";H.rk="";try{sessionStorage.removeItem("elCB");sessionStorage.removeItem("elSR")}catch(e){}   // a Code Breakers / Space rescue round of this tab is over
-  H.g=g;H.sid=Date.now();H.i=-1;H.phase="lobby";H.keys={};H.aw={};H.rp=again?true:undefined;H.ag=!!again;if(!H.tp)H.rvn=undefined;else if(!again)H.rvn=rvN();await build();decideRp();keep();G.music("lobby");startGroup();
+  H.g=g;H.sid=Date.now();H.i=-1;H.phase="lobby";H.keys={};H.aw={};H.rp=again?true:undefined;H.ag=!!again;if(!H.tp)H.rvn=undefined;else if(!again)H.rvn=rvN();await build();decideRp();if(H.guest)guestKeep(FB,g,H.sid,H.guest);else guestClear(FB,g);keep();G.music("lobby");startGroup();
 }
 // ■ End and Finish also send a group in class mode back to the class (cmBack, as 🎓 Back to class mode; Roger, 16 Nov 2026: "students
 // couldn't leave the game once finished"): ending the game is the teacher saying so. Out of class mode cmBack changes nothing.
@@ -515,11 +522,12 @@ let afBusy="";
 async function afterGame(kind){const g=H.g;if(!g||afBusy)return;
   if(kind==="cm"&&cmGroup()===g)return backToClass();
   afBusy=kind;draw();try{await saveResults()}catch(e){console.warn("results",e)}
+  guestStop(FB,g,H.guest);H.guest="";
   if(ansStop)ansStop();ansStop=null;whoStop();clearInterval(liveBeat);G.music("");
   Object.assign(H,{g:"",sid:0,i:-1,phase:"pick",keys:{},aw:{},players:{},rp:undefined,tp:null,deck:H.deck0||H.deck});keep();
   try{await(kind==="cm"?CA.toClass(g):CA.endClass(g))}catch(e){afBusy="";H.err="⚠ Not saved: "+e.message;draw()}}
 function endGame(){
-  const g=H.g;saveResults();if(g)S.setDoc(S.doc(db,"live",g),{on:false,cmBack:Date.now(),at:S.serverTimestamp()},{merge:true}).catch(e=>console.warn("live",e));if(ansStop)ansStop();ansStop=null;whoStop();clearInterval(liveBeat);G.music("");
+  const g=H.g;saveResults();guestStop(FB,g,H.guest);H.guest="";if(g)S.setDoc(S.doc(db,"live",g),{on:false,cmBack:Date.now(),at:S.serverTimestamp()},{merge:true}).catch(e=>console.warn("live",e));if(ansStop)ansStop();ansStop=null;whoStop();clearInterval(liveBeat);G.music("");
   Object.assign(H,{g:"",sid:0,i:-1,phase:"pick",keys:{},aw:{},players:{},rp:undefined,tp:null,deck:H.deck0||H.deck});keep();draw();
 }
 
@@ -585,7 +593,8 @@ function draw0(){
       <h1 class="logo pop">${esc(gName())}</h1>
       <div class="join"><div class="card">💻 Sign in on your Chromebook: the game opens by itself.</div><div class="count">🎮 ${P.length} player${P.length===1?"":"s"}</div>
         <button class="btn go" data-do="next" style="font-size:1.2em">Start ▶</button></div>${rpLine}${tpLine}
-      <div class="names">${P.sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(em=>`<span${seen.has(em)?"":' class="pop"'}>${esc(nameOf(em))}</span>`).join("")||'<span style="background:none;color:#fff;box-shadow:none;opacity:.8">Waiting for students…</span>'}</div>
+      ${guestBox(H.guest,esc)}
+      <div class="names">${P.sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(em=>isGuest(em)?guestChip(em,nameOf(em),esc,!seen.has(em)):`<span${seen.has(em)?"":' class="pop"'}>${esc(nameOf(em))}</span>`).join("")||'<span style="background:none;color:#fff;box-shadow:none;opacity:.8">Waiting for students…</span>'}</div>
     </div></div></div>`;P.forEach(em=>seen.add(em));return}
   if(H.phase==="end"){
     const score=em=>Object.values(H.aw).filter(l=>l.includes(em)).length,qs=qList().length;
@@ -726,6 +735,8 @@ app$.addEventListener("click",async e=>{
   if(d==="cmback"){if(cmPlaying()&&Date.now()-cmArm>=3000){cmArm=Date.now();draw();setTimeout(()=>{if(Date.now()-cmArm>=3000)draw()},3100)}else backToClass()}
   if(d==="again"){const g=H.g;startGame(g,true)}
   if(d==="rkview"){H.rk=b.dataset.v;draw()}
+  if(d==="guests"&&H.g&&H.sid&&!H.guest){b.disabled=true;try{H.guest=await guestCode(FB);keep();draw();await guestStart(FB,H.g,H.sid,H.guest)}catch(x){H.guest="";keep();H.err="⚠ Guests can't join: "+x.message}draw()}
+  if(d==="gkick"){const id=b.dataset.e;guestKick(FB,H.g,id).catch(x=>{H.err="⚠ "+x.message;draw()});delete H.players[id];draw()}
   if(d==="rp"){H.rp=!H.rp;keep();draw()}
 });
 
@@ -736,3 +747,5 @@ A.onAuthStateChanged(auth,async u=>{
   if(H.teacher&&H.deck&&H.g&&H.sid){if(H.phase==="lobby")G.music("lobby");else if(H.phase==="show"&&isQ(cur()))G.music("think");startGroup()}
   draw();
 });
+
+{const st=document.createElement("style");st.textContent=GUEST_CSS;document.head.append(st)}
