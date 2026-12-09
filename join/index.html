@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="notranslate" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3d1d8f">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/English-lab/favicon.ico?v=20261205" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/English-lab/favicon-32.png?v=20261205">
+<link rel="icon" type="image/png" sizes="192x192" href="/English-lab/favicon-192.png?v=20261204">
+<link rel="apple-touch-icon" sizes="180x180" href="/English-lab/apple-touch-icon.png?v=20261204">
+<title>Join a class game · English Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../lab/game/game.css">
+<style>
+/* 🎟 Join a class game as a guest (Roger, 9 Dec 2026; lab/game/guests.js): the code on the projector and a nickname, no account. */
+html,body{overflow:auto}
+.jw{min-height:100dvh;display:grid;place-items:safe center;padding:20px;text-align:center}
+.jc{width:min(100%,420px);padding:24px 22px;display:flex;flex-direction:column;gap:14px}
+.jc h1{margin:0;color:#5b21b6;font-size:30px}
+.jc p{margin:0}
+.jc label{display:flex;flex-direction:column;gap:6px;text-align:left;font-weight:700}
+.jc input{font:700 24px var(--f);padding:.45em .6em;border:2px solid #d9c8ff;border-radius:14px;color:var(--ink);text-align:center;user-select:text;-webkit-user-select:text;width:100%;box-sizing:border-box}
+.jc input#jcode{letter-spacing:.25em;font-size:34px}
+.jc input:focus{outline:4px solid var(--gold);outline-offset:2px}
+.jc .btn{font-size:22px;padding:.5em 1em}
+.jerr{color:#b3261e;font-weight:600;min-height:1.3em}
+.jnote{font-size:14px;color:var(--muted)}
+</style></head>
+<body><div class="jw"><form class="card jc" id="jf" autocomplete="off">
+  <h1>🎟 Join the game</h1>
+  <p>No account needed. Type the number on the screen and choose a nickname.</p>
+  <label>Game code<input id="jcode" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="12345" required></label>
+  <label>Your nickname<input id="jnm" maxlength="16" placeholder="e.g. Sam" required autocapitalize="words" spellcheck="false"></label>
+  <p class="jerr" id="jerr" role="alert"></p>
+  <button class="btn go" type="submit" id="jgo">Join ▶</button>
+  <p class="jnote">Guests play just for fun: no points and nothing about you is saved after the game.</p>
+</form></div>
+<script src="../lab/game/game.js"></script>
+<script type="module">
+import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import * as S from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {CONFIG} from "../shared/js/el-firebase.js";
+import {nickOk} from "../lab/game/guests.js";
+window.ELGame&&ELGame.bg();
+// the guest's own Firebase app, for this tab only (play.js uses the same one): a student signed in on this browser stays signed in
+const app=getApps().find(a=>a.name==="el-guest")||initializeApp(CONFIG,"el-guest"),auth=A.getAuth(app),db=S.getFirestore(app);
+const $=id=>document.getElementById(id),P=new URLSearchParams(location.search);
+const c0=(P.get("c")||"").replace(/\D/g,"").slice(0,5);if(c0)$("jcode").value=c0;
+try{const o=JSON.parse(sessionStorage.getItem("el_guest")||"null");if(o&&o.nm)$("jnm").value=o.nm}catch(e){}
+(c0?$("jnm"):$("jcode")).focus();
+$("jcode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,5)});
+const err=t=>{$("jerr").textContent=t;$("jgo").disabled=false};
+["jcode","jnm"].forEach(i=>$(i).addEventListener("input",()=>{$("jerr").textContent=""}));
+$("jf").addEventListener("submit",async e=>{e.preventDefault();$("jerr").textContent="";
+  const code=$("jcode").value.trim(),nm=$("jnm").value.replace(/\s+/g," ").trim();
+  if(!/^\d{5}$/.test(code))return err("The code has 5 numbers. Look at the screen.");
+  const why=nickOk(nm);if(why)return err(why);
+  $("jgo").disabled=true;$("jgo").textContent="Joining…";
+  try{await A.setPersistence(auth,A.browserSessionPersistence);if(!auth.currentUser)await A.signInAnonymously(auth);
+    const d=await S.getDoc(S.doc(db,"guestCodes",code));
+    if(!d.exists()){$("jgo").textContent="Join ▶";return err("No game with this code right now. Check the number on the screen.")}
+    sessionStorage.setItem("el_guest",JSON.stringify({code,nm,g:d.data().g}));
+    location.href=new URL("../lab/game/play.html?guest=1&ca=0",location.href).href;
+  }catch(x){console.warn("join",x);$("jgo").textContent="Join ▶";err(x&&x.code==="auth/operation-not-allowed"?"Guests can't join yet. Tell your teacher.":"Could not join. Check the code and try again.")}});
+</script></body></html>
