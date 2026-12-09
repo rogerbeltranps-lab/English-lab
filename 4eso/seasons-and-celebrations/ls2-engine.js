@@ -104,7 +104,9 @@ var LS2 = (function () {
     state.items = state.items || {}; const k = id + '_' + level; if (state.items[k]) return;
     state.items[k] = { level, date: new Date().toISOString(), q: items.map((it, i) => Array.isArray(src) ? src.indexOf(it) : i), ok: got.map(g => g[0] ? 1 : 0), a: got.map(g => g[1]) }; save();
   }
-  function steps() { return LP.panels.flatMap(p => p.type === 'info' || p.type === 'summary' ? [] : p.type === 'vocab' ? (p.practice ? ['cards', 'practice'] : ['cards']) : [p.id]); }
+  // A second word step on a page (🎄 Christmas words, Roger 9 Dec 2026) is a vocab panel with its own id: one step, done when its cards
+  // and its sentences are done (vk() below). Only the page's own 'vocab' panel keeps the two steps cards + practice.
+  function steps() { return LP.panels.flatMap(p => p.type === 'info' || p.type === 'summary' ? [] : p.type === 'vocab' && p.id === 'vocab' ? (p.practice ? ['cards', 'practice'] : ['cards']) : [p.id]); }
   // steps of a section the teacher has not opened yet and the student never did are left out (EL_HIDDEN_STEPS, el-cloud.js lockSections):
   // students never see that anything is locked (Roger, 7 Nov 2026)
   function progress() {
@@ -918,6 +920,7 @@ var LS2 = (function () {
   /* ---------- panels ---------- */
   const R = {};
   let WC = null;   // the word cards of the Vocabulary step (el-wordcards.js)
+  const WCX = {};   // the word cards of another word step (🎄 Christmas words), by panel id
   // a checkpoint with `secure` (answers not in the page, one try, feedback when the teacher releases it): shared/js/el-checkpoint.js
   R.recall = p => p.secure && window.ELCheckpoint ? ELCheckpoint.panel(p, { LP, level: () => level, ca, get state() { return state; }, save, complete, forLevel }) : ({
     html: '<div class="section-card"><div id="' + p.id + 'List"></div><div class="actions"><button class="btn" type="button" id="' + p.id + 'Check">' + (ca() ? 'Comprova' : 'Check') + '</button>' + againBtn(p.id) + '</div><div class="result" id="' + p.id + 'Result"></div></div>',
@@ -940,8 +943,18 @@ var LS2 = (function () {
     }
   });
 
-  R.vocab = p => ({
-    html: '<div class="section-card"><h3>' + (ca() ? 'Explora' : 'Explore') + '</h3><div class="vocab-groups" id="vocabGroups"></div>' +
+  // vk(p): the keys of a vocab panel. The page's 'vocab' panel: steps cards + practice, answers under 'vocab', boxes vp0…
+  // Another vocab panel (🎄 Christmas words, id 'xmas'): one step p.id, answers and boxes under p.id, and its two parts in state.vparts.
+  const vk = p => p.id === 'vocab' ? { own: false, ans: 'vocab', pre: 'vp', cards: 'cards', prac: 'practice' } : { own: true, ans: p.id, pre: p.id, cards: p.id, prac: p.id };
+  function vPart(p, part) {
+    const K = vk(p); if (!K.own) { complete(part === 'cards' ? 'cards' : 'practice'); return; }
+    const vp = state.vparts = state.vparts || {}, m = vp[p.id] = vp[p.id] || {};
+    if (!m[part]) { m[part] = true; save(); }
+    if (m.cards && (!p.practice || m.practice)) complete(p.id);
+  }
+  const vHas = (p, part) => { const K = vk(p); return K.own ? !!(state.done[p.id] || ((state.vparts || {})[p.id] || {})[part]) : !!state.done[part === 'cards' ? 'cards' : 'practice']; };
+  R.vocab = p => { const D = p.id === 'vocab' ? 'vocab' : p.id, WK = p.id === 'vocab' ? 'wordCards' : p.id + 'WordCards'; return {   // a second word panel draws in its own boxes (every panel is on the page at once)
+    html: '<div class="section-card"><h3>' + (ca() ? 'Explora' : 'Explore') + '</h3><div class="vocab-groups" id="' + D + 'Groups"></div>' +
       (p.receptive ? '<p class="tiny">' + (ca() ? 'Paraules que sentiràs o llegiràs (no cal aprendre-les): ' : 'Words you will hear or read (no need to learn them): ') + p.receptive + '</p>' : '') + '</div>' +
       // How it works for the structures in these words (Roger, 13 Nov 2026: "Also vocab structures like prepositions"): the same visual boxes as Grammar,
       // titled 💬 Expressions, not grammar (Roger, 16 Nov 2026: "can we label them as Expressions, since they are expressions"): play / go / do,
@@ -950,15 +963,15 @@ var LS2 = (function () {
       (p.explain ? '<div class="section-card worked vocab-expr"><h3>💬 Expressions</h3><p class="instruction">' + (ca() ? 'Paraules que van juntes: aprèn-les en bloc.' : 'Words that go together: learn them as one block.') + '</p>' + forLevel(p.explain).map(e => '<div class="model">' + tx(e) + '</div>').join('') + '</div>' : '') +
       '<div class="section-card"><h3>' + (ca() ? 'Targetes' : 'Study cards') + '</h3>' +
       '<div class="actions dir-toggle" role="group"' + (level === 'native' ? ' hidden' : '') + ' aria-label="' + (ca() ? 'Direcció de les targetes' : 'Card direction') + '"><button class="btn secondary" type="button" data-dir="en">English → Català</button><button class="btn secondary" type="button" data-dir="ca">Català → English</button></div>' +
-      '<div id="wordCards"></div></div>' +
-      (p.practice ? '<div class="section-card"><h3>' + (p.practiceMode === 'listen' ? (ca() ? 'Escolta i completa' : 'Listen and complete') : (ca() ? 'Completa les frases' : 'Complete the sentences')) + '</h3>' + (p.practiceMode ? '<p class="instruction">' + modeHow(p.practiceMode) + '</p>' : '') + '<div id="vocabPractice"></div><div class="actions"><button class="btn" type="button" id="vocabCheck">' + allLabel() + '</button>' + againBtn('vocab') + '</div><div class="result" id="vocabResult"></div></div>' : ''),
+      '<div id="' + WK + '"></div></div>' +
+      (p.practice ? '<div class="section-card"><h3>' + (p.practiceMode === 'listen' ? (ca() ? 'Escolta i completa' : 'Listen and complete') : (ca() ? 'Completa les frases' : 'Complete the sentences')) + '</h3>' + (p.practiceMode ? '<p class="instruction">' + modeHow(p.practiceMode) + '</p>' : '') + '<div id="' + D + 'Practice"></div><div class="actions"><button class="btn" type="button" id="' + vk(p).ans + 'Check">' + allLabel() + '</button>' + againBtn(vk(p).ans) + '</div><div class="result" id="' + D + 'Result"></div></div>' : ''),
     bind() {
       const groups = forLevel(p.groups);
       /* Review words (Roger, 8 Nov 2026: "no flashcards that don't appear on the list"): the English → Català deck adds p.review
          (words from earlier Learning Paths), so Explora shows them too, in one "Review" box per earlier path, after this path's words. */
       const revGroups = []; forLevel(p.review || []).forEach(g => { const o = revGroups.find(x => x.g === g.g); if (o) o.items = o.items.concat(g.items); else revGroups.push({ g: g.g, items: g.items.slice() }); });
       const chipsHtml = items => '<div class="chips">' + items.map(x => '<span class="chip" tabindex="0">' + x[0] + '<span class="chip-tooltip"><b>' + x[1] + '</b>' + x[2] + '</span></span>').join('') + '</div>';
-      $('#vocabGroups').innerHTML = groups.map(g => '<article class="vocab-group"><h3>' + g.g + '</h3>' + chipsHtml(g.items) + '</article>').join('') +
+      $('#' + D + 'Groups').innerHTML = groups.map(g => '<article class="vocab-group"><h3>' + g.g + '</h3>' + chipsHtml(g.items) + '</article>').join('') +
         revGroups.map(g => '<article class="vocab-group vocab-review" style="border-style:dashed"><h3>🔁 ' + (ca() ? 'Repàs · ' : 'Review · ') + g.g + '</h3>' + chipsHtml(g.items) + '</article>').join('');
       /* Catalan → English (research audit, Roger 26 Oct 2026): the card shows the Catalan and the student says the English, then turns it.
          It uses the core words of the panel (p.core: a list of English words, or one list per route) and, until the LS project marks them,
@@ -975,32 +988,34 @@ var LS2 = (function () {
         const earlier = forLevel(p.review || []).flatMap(g => g.items.map(x => [x[0], x[1], g.g + ' · review', x[2]]));
         return own.concat(earlier);
       };
-      const showDir = () => $$('.dir-toggle [data-dir]').forEach(b => { const on = b.dataset.dir === dir(); b.classList.toggle('secondary', !on); b.setAttribute('aria-pressed', on); });
+      const showDir = () => $$('#' + p.id + ' .dir-toggle [data-dir]').forEach(b => { const on = b.dataset.dir === dir(); b.classList.toggle('secondary', !on); b.setAttribute('aria-pressed', on); });
       /* 🃏 The cards (Roger, 20 Nov 2026: "simplify the vocabulary cards, no writing the prediction, simple like this and full screen,
          like Practise"): shared/js/el-wordcards.js, the same cards as 🎯 Practise. Look, say it, turn over, ✓ Ho sabia / ↺ Encara no;
          no typing; full screen on the first turn. The step is done when the student knows 10 cards (all of them if there are fewer),
          as with the old set of 10. */
       const known = new Set(), goal = () => Math.min(10, deck().length);
-      if (WC) WC.gone();
-      WC = ELWordCards.mount($('#wordCards'), {
+      if (D === 'vocab') { if (WC) WC.gone(); } else if (WCX[D]) WCX[D].gone();
+      const wc = ELWordCards.mount($('#' + WK), {
         cards: () => deck().map(x => { const en = dir() === 'ca' ? x[1] : x[0]; return { front: x[0], back: x[1], en, ex: x[3], src: x[2] }; }),
         ca,
         how: () => dir() === 'ca' ? (ca() ? 'Llegeix la paraula en català, digues-la en anglès en veu alta i després gira la targeta.' : 'Read the Catalan, say the English out loud, then turn the card over.')
           : (ca() ? 'Mira la paraula, digues-la en veu alta i pensa què vol dir. Després gira la targeta.' : 'Look at the word, say it out loud and think what it means. Then turn the card over.'),
-        note: () => state.done.cards ? (ca() ? '✓ Pas fet. Pots continuar practicant tant com vulguis.' : '✓ Step done. Keep practising as much as you like.')
+        note: () => vHas(p, 'cards') ? (ca() ? '✓ Pas fet. Pots continuar practicant tant com vulguis.' : '✓ Step done. Keep practising as much as you like.')
           : (ca() ? 'El pas queda fet quan sàpigues ' + goal() + ' targetes (' + known.size + '/' + goal() + ').' : 'The step is done when you know ' + goal() + ' cards (' + known.size + '/' + goal() + ').'),
-        onKnow: w => { known.add(w.front); if (!state.done.cards && known.size >= goal()) complete('cards'); }
+        onKnow: w => { known.add(w.front); if (!vHas(p, 'cards') && known.size >= goal()) vPart(p, 'cards'); }
       });
+      if (D === 'vocab') WC = wc; else WCX[D] = wc;
       showDir();
-      $$('.dir-toggle [data-dir]').forEach(b => b.onclick = () => { state.cardDir = b.dataset.dir; save(); known.clear(); showDir(); WC.render(); });
+      $$('#' + p.id + ' .dir-toggle [data-dir]').forEach(b => b.onclick = () => { state.cardDir = b.dataset.dir; save(); known.clear(); showDir(); wc.render(); });
       if (p.practice) {
         const items = forLevel(p.practice);
-        $('#vocabPractice').innerHTML = typedHtml(items, 'vp', p.practiceMode, null, true); bindModes(items, 'vp', p.practiceMode);
+        const K = vk(p);
+        $('#' + D + 'Practice').innerHTML = typedHtml(items, K.pre, p.practiceMode, null, true); bindModes(items, K.pre, p.practiceMode);
         const all = allIx(items);
-        stays('vocab', 'vp', 'vocabPractice', items, (count, only) => { checkTyped(items, 'vp', false, count, only); if (count) firsts('practice', 'vocab', p.practice, items, all, marked(items, 'vp', only), got); const C = chk('vocab'), s = all.filter(i => C.has(i) && got[i][0]).length, ok = doneNow('vocab', 'practice', items, 'vp', all); result($('#vocabResult'), s, items.length, ok); if (ok) { if (count) complete('practice'); else doneFrom('practice', 'practice'); }; }, p.practice, all);
+        stays(K.ans, K.pre, D + 'Practice', items, (count, only) => { checkTyped(items, K.pre, false, count, only); if (count) firsts(K.prac, K.ans, p.practice, items, all, marked(items, K.pre, only), got); const C = chk(K.ans), s = all.filter(i => C.has(i) && got[i][0]).length, ok = doneNow(K.ans, K.prac, items, K.pre, all); result($('#' + D + 'Result'), s, items.length, ok); if (ok) { if (K.own) vPart(p, 'practice'); else if (count) complete('practice'); else doneFrom('practice', 'practice'); }; }, p.practice, all);
       }
     }
-  });
+  }; };
 
   /* 📝 A step can show another step's reading text (Roger, 25 Nov 2026, on the Reading log: "Yes; to make it easier to read", after a
      Starter student couldn't find texts A and B and typed only the start of each line): textFrom: '<panel id>' borrows that panel's
@@ -2161,6 +2176,7 @@ var LS2 = (function () {
       PS.map(p => { const r = R[p.type](p); p._r = r; return '<section class="panel' + (p.id === active ? ' active' : '') + '" id="' + p.id + '"><div class="panel-head"><div><h2>' + tx(p.title) + '</h2><p class="instruction">' + tx(p.intro || '') + '</p>' + '</div>' + (p.pill ? '<span class="pill">' + tx(p.pill) + '</span>' : '') + '</div>' + r.html + '</section>'; }).join('') + '</div></div>' +
       reviewCard() + '<p class="footer-note">' + (ca() ? 'Les respostes i el progrés es desen per a cada ruta.' : 'Your answers and progress are saved for each route.') + '</p>';
     if (WC) { WC.gone(); WC = null; }
+    for (const k in WCX) { if (WCX[k]) WCX[k].gone(); WCX[k] = null; }
     PS.forEach(p => p._r.bind());
     bindPlan();
     bindStudy();
@@ -2170,7 +2186,7 @@ var LS2 = (function () {
   }
   // the page's tabs: its panels, or one tab for the whole book (LP.book: the chapters are its steps)
   function tabsOf() { return LP.book ? [{ id: 'book', type: 'onebook', tab: LP.book.tab, title: LP.book.title, intro: LP.book.intro, steps: LP.panels }] : LP.panels; }
-  function stepDone(p) { if (p.steps) return p.steps.every(stepDone); return p.type === 'info' || p.type === 'summary' ? true : p.type === 'vocab' ? !!state.done.cards && (!p.practice || !!state.done.practice) : !!state.done[p.id]; }
+  function stepDone(p) { if (p.steps) return p.steps.every(stepDone); return p.type === 'info' || p.type === 'summary' ? true : p.type === 'vocab' && p.id === 'vocab' ? !!state.done.cards && (!p.practice || !!state.done.practice) : !!state.done[p.id]; }
   function initNext() {
     $$('.section-next').forEach(e => e.remove());
     const last = LP.panels[LP.panels.length - 1];
