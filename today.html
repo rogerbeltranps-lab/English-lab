@@ -444,7 +444,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-fp-rubrics.js?v=20261127b"></script>
 <script src="shared/js/el-plan.js"></script>
 <script src="shared/js/el-flashdeck.js?v=20261202a"></script><script src="shared/js/el-mascot.js?v=20261126b"></script>
-<script src="shared/js/el-term-report.js?v=20261130a"></script>
+<script src="shared/js/el-term-report.js?v=20261209a"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
 <script src="shared/js/el-points.js?v=20261208b"></script><script src="shared/js/el-inclusion.js?v=9"></script>
@@ -2219,7 +2219,19 @@ function mxAlts(x){const out=[x.fix],why=String(x.why||""),re=/[“"]([^”"]{2,
 function mxCheck(x,v){const a=fxNorm(v);if(!a)return false;
   if(x.src==="w")return mxAlts(x).some(fix=>{const y=Object.assign({},x,{fix}),f=fxNorm(fix);if(a===f)return true;if(!x.sent)return false;const s=fxNorm(mxSwap(x,()=>fix));return a===s||a===fxNorm(mxFull(y))||(a.length>=s.length*.6&&a.includes(f)&&!a.includes(fxNorm(x.w)))});
   const q=x.src==="g"?x.q:x.it.q,ks=x.src==="g"?[x.ok]:(x.it.a||[]);
-  return ks.some(k=>{const f=fxNorm(mxPlain(k)),s=fxNorm(mxPlain(q).replace(/_{2,}/,mxPlain(k)));return a===f||a===s||a===fxNorm(mxPlain(q).replace(/_{2,}/,mxPlain(k)).replace(/\s*\([^)]*\)/g,""))})}
+  return ks.some(k=>{const P=mxParts(mxPlain(q),mxPlain(k));return P.ans.some(w=>a===fxNorm(w))||P.full.some(w=>a===fxNorm(w)||a===fxNorm(w.replace(/\s*\([^)]*\)/g,"")))})}
+// a gap question's answer as the student may type it (problem report, 4ESOA, 9 Dec 2026: "He possat exactament el que diu la resposta
+// automàtica i em diu malament"): "are / doing" for two gaps (What ___ you ___ …?) is "are doing" or the whole question with both gaps
+// filled; a run of gaps (We ___ ___ ___ (decorate)…) takes the whole answer; "who / that" in one gap is either word
+const MXGAP=/_{2,}(?:\s+_{2,})*/;
+// the question on screen: each run of gaps one box ("____"), and once answered its words in it (each part of "are / doing" in its own gap)
+function mxGapHtml(q,right){if(right==null)return q.replace(new RegExp(MXGAP.source,"g"),`<span class="fxgap">____</span>`);
+  const parts=String(right).split(/\s*\/\s*/).filter(Boolean),n=(q.match(new RegExp(MXGAP.source,"g"))||[]).length,box=w=>`<span class="fxgap ok">${esc(w)}</span>`;
+  if(parts.length>1&&parts.length===n){let s=q;parts.forEach(p=>{s=s.replace(MXGAP,box(p))});return s}return q.replace(MXGAP,box(right))}
+function mxParts(q,k){const parts=String(k).split(/\s*\/\s*/).filter(Boolean),runs=(q.match(new RegExp(MXGAP.source,"g"))||[]).length,ans=[k],full=[];
+  if(parts.length>1&&parts.length===runs){let s=q;parts.forEach(p=>{s=s.replace(MXGAP,p)});ans.push(parts.join(" "));full.push(s)}
+  else{const alt=parts.length>1&&runs===1?parts:[];ans.push(...alt);[k,...alt].forEach(w=>full.push(q.replace(MXGAP,w)))}
+  return {ans,full,shown:full[0]}}
 function mxDraw(){const M=S.mx,el=$("#mxq");if(!M||!el)return;const n=M.xs.length;
   if(M.state==="end"){el.innerHTML=`<div class="mxend"><span class="fxbig">🎉</span><b>${M.right===n?t("Perfecte! Els has corregit tots.","Perfect! You fixed them all."):t(`Fet! N'has corregit ${M.right} de ${n}.`,`Done! You fixed ${M.right} of ${n}.`)}</b>`
     +(M.pts?`<p class="mxpts">🏆 +${M.pts} ${M.pts===1?t("punt","point"):t("punts","points")} ${t("per al bonus del trimestre","for your term bonus")}</p>`:"")+`<p class="muted">${M.learnt?t(`${M.learnt===1?"1 error après":M.learnt+" errors apresos"} del tot ✓. `,`${M.learnt===1?"1 mistake":M.learnt+" mistakes"} learnt for good ✓. `):""}${t("Els altres, torna-hi un altre dia.","The others: come back another day.")}</p>`
@@ -2232,7 +2244,7 @@ function mxDraw(){const M=S.mx,el=$("#mxq");if(!M||!el)return;const n=M.xs.lengt
       +(cx?`<p class="mxs mxctx"><span class="mxo">${esc(c.pre||"")}</span> <mark>${mxHtml(x,"u")}</mark> <span class="mxo">${esc(c.post||"")}</span></p>`
         :`<p class="mxs">${mxHtml(x,"u")}</p>`)
     :`<h4>${t("Escriu-ho bé:","Write it correctly:")}</h4><p class="mxs"><u>${esc(x.w)}</u></p>`}
-  else{const q=mxPlain(x.src==="g"?x.q:x.it.q);ask=`<h4>${ord?t("Tria la resposta correcta:","Choose the right answer:"):t("Escriu el que falta:","Write what's missing:")}</h4><p class="mxs">${esc(q).replace(/_{2,}/,done?`<span class="fxgap ok">${esc(right)}</span>`:`<span class="fxgap">____</span>`)}</p>`}
+  else{const q=mxPlain(x.src==="g"?x.q:x.it.q);ask=`<h4>${ord?t("Tria la resposta correcta:","Choose the right answer:"):t("Escriu el que falta:","Write what's missing:")}</h4><p class="mxs">${mxGapHtml(esc(q),done?right:null)}</p>`}
   const inp=ord?`<div class="fxopts">${ord.map((o,j)=>`<button type="button" class="fxopt${done&&fxNorm(o)===fxNorm(right)?" ok":""}${M.state==="no"&&M.pick===j?" no":""}" data-do="mxpick" data-j="${j}"${done?" disabled":""}>${esc(o)}</button>`).join("")}</div>`
     :`<form class="fxform" data-mx="1"><input id="mxin" autocomplete="off" spellcheck="false" ${done?"disabled":""} value="${esc(M.typed||"")}" aria-label="${t("La teva resposta","Your answer")}"><button class="sub" type="submit" ${done?"disabled":""}>✓ ${t("Comprova","Check")}</button></form>`;
   const full=x.src==="w"?mxFull(x):right;
@@ -2424,7 +2436,7 @@ function hwTitle(a,tab){const sk=hwSkill(a,tab),T=((window.EL_STEP_TITLES||{})[a
 // level of its latest score; recall and checkpoints none (recall counts its first try, checkpoints wait for 📣 Release feedback)
 const HW_LV=["NA","AS","AN","AE"],HW_M=window.EL_DEGREE_MARK,HW_SUF=/_(beginners|insecure|safe|daring|native)$/;
 function hwLevel(a,tab){if(/checkpoint/.test(a.id)||/^recall/.test(tab))return null;const r=(D.rs||{})[a.id]||{},go=r.fbGo||{},now=Date.now(),ms=[];
-  const S=(a.keys||[]).map(k=>{for(const l of Object.values(D.pg||{})){const v=l&&l[k];if(v)try{return typeof v==="string"?JSON.parse(v):v}catch(e){}}return null}).filter(Boolean);
+  const S=(a.keys||[]).map(k=>elPgState(D.pg,k)).filter(Boolean);
   (window.elSecSteps?elSecSteps(a,tab):[tab]).forEach(k=>{
     const L=Object.entries((r.levels||{})[k]||{}).filter(([c,l])=>!/^(CC|CD|CPSAA|CE)\s?\d/.test(c)&&HW_M[l]!=null).map(([,l])=>HW_M[l]);
     if(L.length&&!(Date.parse(go[k])>now)){ms.push(L.reduce((x,y)=>x+y,0)/L.length);return}
