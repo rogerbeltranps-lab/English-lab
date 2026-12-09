@@ -10,6 +10,13 @@ service cloud.firestore {
     function signedIn() { return school() && (isTester() || exists(roster())); }
     function rosterGroup() { return get(roster()).data.group; }
     function inGroup(group) { return signedIn() && (isTester() || rosterGroup() == group); }   // a student of that class group, or a tester
+    // 🎟 guests in a class game (Roger, 9 Dec 2026; lab/game/guests.js): an anonymous sign-in, no account. Nothing above lets them in
+    // (school() needs a verified school e-mail); they only reach the game of the group whose code they typed, while that code works:
+    // live/{group}.guest.code = the code, their own live/{group}/guests/{uid}.code = the same, and the teacher hasn't taken them out (out).
+    function isGuest() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function liveGuest(group) { return get(/databases/$(database)/documents/live/$(group)).data.get('guest', {}); }
+    function guestIn(group) { return isGuest() && liveGuest(group).get('code', '') != '' && !(request.auth.uid in liveGuest(group).get('out', []))
+      && get(/databases/$(database)/documents/live/$(group)/guests/$(request.auth.uid)).data.get('code', '') == liveGuest(group).get('code', ''); }
     function isTeacher() { return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email in ['roger.beltranps@gmail.com']; }
     // LS assigned to the student's group (the group of the student list): ls/{id}.groups, or every group when the field is missing
     function lsForMe(ls, uid) { return !('groups' in get(/databases/$(database)/documents/ls/$(ls)).data) || rosterGroup() in get(/databases/$(database)/documents/ls/$(ls)).data.groups; }
@@ -256,7 +263,23 @@ service cloud.firestore {
     }
     match /live/{group} {
       allow read: if isTeacher() || inGroup(group);
+      allow get: if guestIn(group);   // 🎟 a guest follows the game while their code works
       allow write: if isTeacher();
+    }
+    // 🎟 guestCodes/{code} = {g, sid, at}: the code on the projector → the group. A guest can get one code (they typed it), never list them.
+    match /guestCodes/{code} {
+      allow read, write: if isTeacher();
+      allow get: if isGuest();
+    }
+    // 🎟 live/{group}/guests/{uid} = {code, nm, at}: a guest's nickname, written by the guest with the game's code; the board reads them all
+    match /live/{group}/guests/{uid} {
+      allow read, delete: if isTeacher();
+      allow get: if isGuest() && uid == request.auth.uid;
+      allow create, update: if isGuest() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['code', 'nm', 'at'])
+        && request.resource.data.code is string && liveGuest(group).get('code', '') != '' && request.resource.data.code == liveGuest(group).get('code', '')
+        && !(uid in liveGuest(group).get('out', []))
+        && request.resource.data.nm is string && request.resource.data.nm.size() >= 2 && request.resource.data.nm.size() <= 16;
     }
     // class quiz: live/{group}/answers/{email} = {sid, a:{question: value}, at} (+ cb: the student's 🕵️ Code Breakers game, lab/game/cb-play.js). Each student of the group writes their own answers
     // while following the presentation and reads them back (to keep them when they come back to the same class); only the teacher
@@ -266,6 +289,12 @@ service cloud.firestore {
       allow read, write: if isTeacher();
       allow get: if school() && email == myEmail();
       allow create, update: if inGroup(group) && email == myEmail()
+        && request.resource.data.keys().hasOnly(['sid', 'a', 'at', 'cb'])
+        && request.resource.data.sid is number && request.resource.data.a is map && request.resource.data.a.size() <= 300
+        && (!('cb' in request.resource.data) || request.resource.data.cb is map && request.resource.data.cb.size() <= 20);
+      // 🎟 a guest: their own answers doc, guest_{uid}, the same shape, while their code works
+      allow get: if guestIn(group) && email == 'guest_' + request.auth.uid;
+      allow create, update: if guestIn(group) && email == 'guest_' + request.auth.uid
         && request.resource.data.keys().hasOnly(['sid', 'a', 'at', 'cb'])
         && request.resource.data.sid is number && request.resource.data.a is map && request.resource.data.a.size() <= 300
         && (!('cb' in request.resource.data) || request.resource.data.cb is map && request.resource.data.cb.size() <= 20);
