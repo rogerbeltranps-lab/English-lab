@@ -1742,7 +1742,7 @@ const lockCa=()=>{const lv=myLevel||homeLevel;return !!lv&&elCa(lv)};
 let lvTried=false;
 const cmUrl=g=>{const u=new URL(g.u,ROOT);u.hash=g.p||"";return u},lockHere=()=>!!LOCK&&(LOCK.cm?cmHere(LOCK).length>0:actId===LOCK.a);
 // 🎓 Several steps at once (Roger, 12 Nov 2026: "let me enable more than one SLP at once since there are times where students need to navigate
-// them"): go.ps = [{u, p, n}] lists the steps the teacher opened with 👥 in 📋 Today (el-cm-agenda.js), the class tab's own step always
+// them"): go.ps = [{u, p, n}] lists the steps the teacher opened with 🔓 in 📋 Today (el-cm-agenda.js), the class tab's own step always
 // counts too. Students may work on any of them: they are not moved while they are on one, and a row of chips on the class mode bar takes
 // them from one to another (other pages too). go.vis = today's steps on the Time plan ("path#tab", "path#" a whole page): "me and they should
 // only see the SLP planned for the class", so on those learning path pages every other tab is hidden while class mode lasts (cmTabs).
@@ -2280,7 +2280,7 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   // page until it is closed (Roger, 7 Nov 2026: "in class mode, I should have the day of the agenda so that I can click it")
   const agLoad=()=>agM?Promise.resolve(agM):import(new URL("shared/js/el-cm-agenda.js",ROOT).href).then(m=>{agM=m;m.setup({db,doc,setDoc:TRY?noW:setDoc,getDoc,getDocs,collection,query,where,deleteField:FBM[2].deleteField,serverTimestamp,lsInfo,root:ROOT,g:o.g,gname:gn,s:o.s,dry:TRY,day:TRY&&o.day||"",token:()=>user.getIdToken(),tester:e=>TESTERS.includes(e)});return m});
   const agToggle=()=>agLoad().then(m=>m.isOpen()?m.close():m.open()).catch(e=>console.warn("agenda",e));
-  // today's steps and the 👥 ones (el-cm-agenda.js plan) go with every move; the module loads at once, the panel shown or not
+  // today's steps and the 🔓 ones (el-cm-agenda.js plan) go with every move; the module loads at once, the panel shown or not
   agLoad().then(m=>m.init()).catch(e=>console.warn("agenda",e));
   // ＋ a tab not on today's class (cmAddTabs): added to today first, then opened, so the students follow
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".tab.el-cm-add[data-panel]");if(!t||!cmOn||e.target.closest(".el-tsw"))return;
