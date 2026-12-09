@@ -41,11 +41,20 @@
     var w=el.offsetWidth,h=el.offsetHeight,x1=innerWidth-10-w,x2=innerWidth-10,best=null,pts=[];
     for(var i=0;i<=4;i++)for(var j=0;j<=2;j++)pts.push([x1-4+(w+8)*i/4,y-4+(h+8)*j/2]);
     pts.forEach(function(p){if(p[0]<0||p[1]<0||p[0]>=innerWidth||p[1]>=innerHeight)return;
-      var l=document.elementsFromPoint?document.elementsFromPoint(p[0],p[1]):[];
-      for(var k=0;k<l.length;k++){var c=l[k];if(c===el||el.contains(c))continue;var b=c.closest&&c.closest(CLICK);if(!b||b===el)continue;
-        var r=b.getBoundingClientRect();if(r.width>innerWidth*.45||r.height>160||r.width<2||r.height<2)continue;
-        if(!best||r.bottom>best.bottom)best=r;break}});
+      var r=hit(document,p[0],p[1],0,0);if(r&&(!best||r.bottom>best.bottom))best=r});
     return best}
+  // what clickable thing lies at (x, y) of document d; d's top left corner is at (ox, oy) of this window. Inside class.html the page is a
+  // frame the size of the window: the frame's own buttons are looked at too (problem report, 4ESOA, 9 Dec 2026: "la hora tapa botones",
+  // the clock sat on the class game's ⚠️ and 🔊 because class.html only saw its frame).
+  function hit(d,x,y,ox,oy){
+    var l=d.elementsFromPoint?d.elementsFromPoint(x,y):[];
+    for(var k=0;k<l.length;k++){var c=l[k];if(c===el||el.contains(c))continue;
+      if(c.tagName==="IFRAME"){var fd=null;try{fd=c.contentDocument}catch(e){}if(fd&&fd.documentElement){var fr=c.getBoundingClientRect(),
+        r2=hit(fd,x-fr.left-c.clientLeft,y-fr.top-c.clientTop,ox+fr.left+c.clientLeft,oy+fr.top+c.clientTop);if(r2)return r2}continue}
+      var b=c.closest&&c.closest(CLICK);if(!b||b===el)continue;
+      var r=b.getBoundingClientRect();if(r.width>innerWidth*.45||r.height>160||r.width<2||r.height<2)continue;
+      return {bottom:r.bottom+oy}}
+    return null}
   function place(){
     if(!el||el.hidden)return;var y=10;
     for(var n=0;n<8;n++){var b=blocker(y);if(!b)break;y=Math.ceil(b.bottom)+6;if(y>innerHeight*.6){y=10;break}}
