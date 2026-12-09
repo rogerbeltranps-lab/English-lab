@@ -14,12 +14,12 @@
 // other SLP so that students can do. And in the class mode I can touch a SLP I say that that's for homework. When I finish the class mode, a
 // window should pop up and let me say the SLP FINISHED and the ones to continue next class. On class mode I also need to say that an activity
 // is for next class"). On today's class day each step has:
-//   👥  students may work on it now too (the class tab's own step always is): plan() gives the class tab (el-cloud.js cmTeacher) the steps
-//       that are open (ps) and today's planned steps (vis), which it writes on live/{group}.go; students move between the 👥 steps and see
+//   🔓  students may work on it now too (the class tab's own step always is): plan() gives the class tab (el-cloud.js cmTeacher) the steps
+//       that are open (ps) and today's planned steps (vis), which it writes on live/{group}.go; students move between the 🔓 steps and see
 //       only today's steps on a learning path page (the class tab too). Kept for this class mode in this browser tab (sessionStorage el_cm_en).
 //   ⋯   🏠 Homework for next class (the same homework as the Time plan's 🏠 switch: ls/{ls}.homework[group][id] = {text, by, set, tabs, next})
 //       and ⏭ Next class (the step moves to the group's next class day on the Time plan agenda).
-// ➕ Add a step puts any tab of the course's LSs on today's agenda (from a later day it moves; the path and tab open for the group) and 👥 on.
+// ➕ Add a step puts any tab of the course's LSs on today's agenda (from a later day it moves; the path and tab open for the group) and 🔓 on.
 // wrapUp() is the window ⏹ Stop opens: ✔ Finished (ticked on the Time plan, teacherPlan/{group}.ticks "ls|@day#item"), ⏭ Next class or 🏠
 // Homework for each step of today. Every change reads the LS document first (the dashboard may have changed the agenda) and writes it once.
 import {readingOf,openCorrect} from "../correct/open.js";
@@ -196,7 +196,7 @@ export function init(){return ready||(ready=(async()=>{await scripts();L=await a
 const bookOf=x=>(window.EL_CATALOG||[]).find(a=>a.ls===x.ls.id&&/\/book\.html$/.test(a.path||""));
 const todayLs=()=>{const t=today();return (L||[]).filter(x=>((x.ag.days||{})[t]||[]).some(it=>it!=="self"&&!/^note:/.test(it)&&it.indexOf("#")>0))};
 async function bookOpen(){for(const x of todayLs()){const a=bookOf(x);if(a&&window.elLpOpen&&!elLpOpen(a,x.info,C.g,true))try{await ensureOpen(x,a,"")}catch(e){console.warn("book",e)}}}
-// 👥 the steps students may work on now (as well as the class tab's own step), for this class mode in this browser tab
+// 🔓 the steps students may work on now (as well as the class tab's own step), for this class mode in this browser tab
 const EN_K="el_cm_en";let EN=new Set();
 function enLoad(){try{const o=JSON.parse(sessionStorage.getItem(EN_K)||"null");EN=new Set(o&&o.s===C.s&&Array.isArray(o.en)?o.en:[])}catch(e){EN=new Set()}}
 function enSave(){try{sessionStorage.setItem(EN_K,JSON.stringify({s:C.s,en:[...EN]}))}catch(e){}}
@@ -207,7 +207,7 @@ function todayItems(day){if(!L)return [];const t=day||today();   // in the panel
 const lpLab=(x,a)=>(x.ag.lab||{})[a.id]||(window.elLpLabel?elLpLabel(a):a.title);
 const lpShort=(x,a)=>{const l=String(lpLab(x,a));return (l.match(/^LP\d+/)||[l])[0]};
 const stepName=z=>z.p?itName(z.a,z.p):lpLab(z.x,z.a);
-// what the class tab writes on live/{group}.go: vis = today's steps ("path#tab", "path#" = the whole page), ps = the 👥 ones [{u, p, n}]
+// what the class tab writes on live/{group}.go: vis = today's steps ("path#tab", "path#" = the whole page), ps = the 🔓 ones [{u, p, n}]
 export function plan(){if(!L)return null;const its=todayItems().filter(z=>!isGame(z.p));
   const ff=todayLs().map(x=>[x,bookOf(x)]).filter(([x,a])=>a&&window.elLpOpen&&elLpOpen(a,x.info,C.g,true)).map(([,a])=>a.path);
   return {vis:its.map(z=>z.a.path+"#"+z.p),ps:its.filter(z=>EN.has(z.it)).map(z=>({u:z.a.path,p:z.p,n:lpShort(z.x,z.a)+(z.p?" · "+itName(z.a,z.p):"")})),ff}}
@@ -344,13 +344,13 @@ async function draw(){if(!box)return;
         const btn=`<button class="it ${now?"now":""}" data-i="${n}" title="${gm?"Open the game board here (🎓 Back to class mode brings you back)":"Go there: "+E(C.gname)+" follows"}">${m?`<span class="m">${m} min</span>`:""}<span>${E(nos?lpLab(x,a):itName(a,p))}${hw?'<i class="hwb" title="Homework for next class">🏠</i>':""}</span><span class="go ${now||gm?"":"gt"}">${now?"● now":gm?"▶ Play":"Go →"}</span></button>`;
         if(!live||gm){body+=btn+cr;return}
         nTab++;const on=EN.has(it),nd=nextDay(D);
-        body+=`<div class="row"><button class="en ${now?"me":on?"on":""}" data-en="${n}" aria-pressed="${now||on}" title="${now?"Your tab: students are always here":on?"Students can work on this step now · click to close it":"Let students work on this step too (they can move between the 👥 steps)"}">👥</button>${btn}<button class="mo ${MO===it?"on":""}" data-mo="${n}" title="Homework or next class">⋯</button></div>`;
+        body+=`<div class="row"><button class="en ${now?"me":on?"on":""}" data-en="${n}" aria-pressed="${now||on}" title="${now?"Your tab: students are always here":on?"Students can work on this step now · click to close it":"Let students work on this step too (they can move between the 🔓 steps)"}">🔓</button>${btn}<button class="mo ${MO===it?"on":""}" data-mo="${n}" title="Homework or next class">⋯</button></div>`;
         if(MO===it)body+=`<div class="acts">${p?`<button data-hw="${n}" class="${hw?"on":""}" title="${hw?"It is homework for "+E(dLab(hw[1].by))+" · click to take it off":"Students do it at home for the next class"}">🏠 ${hw?"Homework ✓":"Homework"}</button>`:""}${nd?`<button data-nx="${n}" title="It moves to the next class on your Time plan">⏭ Next class · ${E(dLab(nd))}</button>`:""}</div>`;body+=cr})})});
   const len=+((window.EL_TIMETABLE||{}).len)||60,tabs=its.filter(z=>z.a&&!isGame(z.p)),allOn=tabs.length>0&&tabs.every(z=>EN.has(z.it)||hereIs(z.a,z.p)),nOn=tabs.filter(z=>EN.has(z.it)&&!hereIs(z.a,z.p)).length;
   box.innerHTML=`<div class="hd"><b>📋 ${live?"Today":"Next class"} · ${E(dLab(D))}</b><small>${E(C.gname)}</small><button class="x" data-x="1" title="Hide (📋 Today on the class mode bar shows it again)">✕</button></div>`+tbBar()
     +`<button class="pr" data-pr="1" title="${its.some(x=>x.a)?"This class on paper, for students without a Chromebook: its tabs and games, per level, with an answer key":"Nothing to print on the plan: prints the tab the class is on, per level, with an answer key"}">🖨 Print session</button>`
-    +`<div class="tools">${live&&nTab>1?`<button data-all="1" class="${allOn?"on":""}" title="${allOn?"Back to one step: students follow your tab":"Students can move between all of today's steps"}">👥 ${allOn?"Only mine":"Open all"}</button>`:""}<button data-agd="1" title="Show today's plan on the projector: what we are going to do in this class">📋 Today's plan</button><button data-wu="1" title="A quick whole-class game with the words and grammar of today’s learning path (hangman, word order…): you tap what the students call out">🔥 Warm-up</button><button data-add="1" title="Put another step on today's class: it opens and students can do it">➕ Add a step</button></div>`
-    +(live&&nOn?`<p class="hint">👥 Students can move between ${nOn+1} steps.</p>`:"")+msg()
+    +`<div class="tools">${live&&nTab>1?`<button data-all="1" class="${allOn?"on":""}" title="${allOn?"Back to one step: students follow your tab":"Students can move between all of today's steps"}">🔓 ${allOn?"Only mine":"Open all"}</button>`:""}<button data-agd="1" title="Show today's plan on the projector: what we are going to do in this class">📋 Today's plan</button><button data-wu="1" title="A quick whole-class game with the words and grammar of today’s learning path (hangman, word order…): you tap what the students call out">🔥 Warm-up</button><button data-add="1" title="Put another step on today's class: it opens and students can do it">➕ Add a step</button></div>`
+    +(live&&nOn?`<p class="hint">🔓 Students can move between ${nOn+1} steps.</p>`:"")+msg()
     +(tot?`<p class="tot ${tot>len?"over":""}">⏱ ${tot} of ${len} min planned</p>`:"")
     +(body||`<p class="msg">Nothing on the agenda${live?" today":""} for ${E(C.gname)}. Plan it in the dashboard's Time plan, or ➕ add a step.</p>`);
   box._its=its}
@@ -370,7 +370,7 @@ function drawAdd(){const t=today(),on=new Set(todayItems().map(z=>z.it)),its=[];
         +secs(a).map(([p,nm])=>{const it=a.id+"#"+p;if(on.has(it))return `<span class="chip done" title="Already on today">✓ ${E(nm)}</span>`;
           const n=its.push({x,a,p,it})-1;return `<button class="chip" data-ad="${n}" title="Add it to today's class">${E(nm)}</button>`}).join("")+`</div></details>`})});
   box.innerHTML=`<div class="hd"><b>➕ Add a step</b><button class="x" data-x="1" title="Hide">✕</button></div><button class="back" data-back="1">‹ Back to today</button>`+msg()
-    +`<p class="msg" style="margin-top:0">It goes on today's class on the Time plan, opens for ${E(C.gname)} and students can do it (👥).</p>`+(body||`<p class="msg">No learning paths found.</p>`);
+    +`<p class="msg" style="margin-top:0">It goes on today's class on the Time plan, opens for ${E(C.gname)} and students can do it (🔓).</p>`+(body||`<p class="msg">No learning paths found.</p>`);
   box._add=its}
 function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.agd)return agendaOpen();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.std)return studySet(null).then(draw);if(b.dataset.mx){const x=todayLs()[0]||(L&&L.length?L[L.length-1]:null);if(x)return addStep({x,std:"mistakes"},b);return studySet("mistakes").then(()=>{say("📚 Study time: students are going to 🔁 Learn from your mistakes");draw()})}if(b.dataset.fcs){location.href=new URL("lab/practice.html#deck",C.root).href;return}if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
   if(b.dataset.ex){location.href=new URL(b.dataset.ex,C.root).href;return}
@@ -400,7 +400,7 @@ function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dat
   if(isGame(x.p)){location.href=new URL("lab/game/host.html?deck="+encodeURIComponent(x.p.slice(5))+lsgQ(x.p.slice(5))+"&g="+encodeURIComponent(C.g)+"&from="+encodeURIComponent(location.pathname),C.root).href;return}
   go(x,b)}
 const busy=async(b,f)=>{b.disabled=true;try{await f()}catch(err){console.warn("class mode",err);say("✗ Not saved: "+(err.code||err.message||err),true)}b.disabled=false;draw()};
-// ➕ on today's agenda (taken off a later day where it was planned), open for the group, 👥 for the students
+// ➕ on today's agenda (taken off a later day where it was planned), open for the group, 🔓 for the students
 function addStep(y,b){if(!y)return;const t=today();
   if(y.std){const it=stdIt(y.std);return busy(b,async()=>{
     await agWrite(y.x,ag=>{if((ag.days[t]||[]).includes(it))return false;addIt(ag,t,it)});
@@ -410,9 +410,9 @@ function addStep(y,b){if(!y)return;const t=today();
     ADD=false;say("🎬 Shadowing is on today's class");play(src)})}
   return busy(b,async()=>{await ensureOpen(y.x,y.a,y.p);
   await agWrite(y.x,ag=>{Object.keys(ag.days).forEach(d=>{if(d>t)rmIt(ag,d,y.it)});addIt(ag,t,y.it)});
-  EN.add(y.it);enSave();ADD=false;say("➕ "+lpShort(y.x,y.a)+" · "+itName(y.a,y.p)+" is on today: students can do it (👥)")})}
+  EN.add(y.it);enSave();ADD=false;say("➕ "+lpShort(y.x,y.a)+" · "+itName(y.a,y.p)+" is on today: students can do it (🔓)")})}
 // ＋ a tab of the page on the class tab that isn't on today's plan (Roger, 4 Dec 2026, 4ESO A in class: "I should be able to add it here"):
-// a click on it puts it on today's class exactly as ➕ Add a step does (opened for the group, taken off a later day, 👥 for the students)
+// a click on it puts it on today's class exactly as ➕ Add a step does (opened for the group, taken off a later day, 🔓 for the students)
 export async function addTab(p){await init();const t=today(),a=(window.EL_CATALOG||[]).find(y=>hereIs(y,"")&&secs(y).some(z=>z[0]===p));if(!a)return false;
   const x=L.find(z=>z.ls.id===a.ls);if(!x)return false;const it=a.id+"#"+p;if(todayItems().some(z=>z.it===it))return true;
   const b={disabled:false};await addStep({x,a,p,it},b);return todayItems().some(z=>z.it===it)}
