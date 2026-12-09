@@ -41,11 +41,20 @@
     var w=el.offsetWidth,h=el.offsetHeight,x1=innerWidth-10-w,x2=innerWidth-10,best=null,pts=[];
     for(var i=0;i<=4;i++)for(var j=0;j<=2;j++)pts.push([x1-4+(w+8)*i/4,y-4+(h+8)*j/2]);
     pts.forEach(function(p){if(p[0]<0||p[1]<0||p[0]>=innerWidth||p[1]>=innerHeight)return;
-      var l=document.elementsFromPoint?document.elementsFromPoint(p[0],p[1]):[];
-      for(var k=0;k<l.length;k++){var c=l[k];if(c===el||el.contains(c))continue;var b=c.closest&&c.closest(CLICK);if(!b||b===el)continue;
-        var r=b.getBoundingClientRect();if(r.width>innerWidth*.45||r.height>160||r.width<2||r.height<2)continue;
-        if(!best||r.bottom>best.bottom)best=r;break}});
+      var r=hit(document,p[0],p[1],0,0);if(r&&(!best||r.bottom>best.bottom))best=r});
     return best}
+  // the clickable thing at a point; inside a page frame (class.html's frame: a class game, a step) it looks inside the frame too, since
+  // the frame's buttons can't be seen from outside it (problem report, 4ESOA, 9 Dec 2026: the time covered the game's ⚠️ and 🔊)
+  function hit(doc,x,y,ox,oy){
+    var l=doc.elementsFromPoint?doc.elementsFromPoint(x,y):[];
+    for(var k=0;k<l.length;k++){var c=l[k];if(c===el||el.contains(c))continue;
+      if(c.tagName==="IFRAME"){var d=null;try{d=c.contentDocument}catch(e){}
+        if(d&&d.documentElement){var f=c.getBoundingClientRect(),fx=f.left+c.clientLeft,fy=f.top+c.clientTop,rr=hit(d,x-fx,y-fy,ox+fx,oy+fy);if(rr)return rr}
+        break}
+      var b=c.closest&&c.closest(CLICK);if(!b||b===el)continue;
+      var r=b.getBoundingClientRect();if(r.width>innerWidth*.45||r.height>160||r.width<2||r.height<2)continue;
+      return {bottom:r.bottom+oy}}
+    return null}
   function place(){
     if(!el||el.hidden)return;var y=10;
     for(var n=0;n<8;n++){var b=blocker(y);if(!b)break;y=Math.ceil(b.bottom)+6;if(y>innerHeight*.6){y=10;break}}
