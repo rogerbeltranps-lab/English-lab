@@ -504,7 +504,7 @@ addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,sele
   if((e.key==="c"||e.key==="C")&&H.phase==="show"&&cur()&&cur().ca){caOn(!caOn());draw()}});
 
 async function startGame(g,again){
-  H.note="";H.tg="";try{sessionStorage.removeItem("elCB");sessionStorage.removeItem("elSR")}catch(e){}   // a Code Breakers / Space rescue round of this tab is over
+  H.note="";H.tg="";H.rk="";try{sessionStorage.removeItem("elCB");sessionStorage.removeItem("elSR")}catch(e){}   // a Code Breakers / Space rescue round of this tab is over
   H.g=g;H.sid=Date.now();H.i=-1;H.phase="lobby";H.keys={};H.aw={};H.rp=again?true:undefined;H.ag=!!again;if(!H.tp)H.rvn=undefined;else if(!again)H.rvn=rvN();await build();decideRp();keep();G.music("lobby");startGroup();
 }
 // ■ End and Finish also send a group in class mode back to the class (cmBack, as 🎓 Back to class mode; Roger, 16 Nov 2026: "students
@@ -591,9 +591,12 @@ function draw0(){
     const score=em=>Object.values(H.aw).filter(l=>l.includes(em)).length,qs=qList().length;
     const rank=P.map(em=>({em,n:score(em)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||nameOf(a.em).localeCompare(nameOf(b.em))).slice(0,3);
     const tot=P.length*qs,right=P.reduce((t,em)=>t+score(em),0),pod=[rank[1],rank[0],rank[2]],cls=["p2","p1","p3"],medal=["🥈","🥇","🥉"];
+    // 🏆 rankings (rank.js; Roger, 9 Dec 2026): 🏅 the podium · 🎚 this game by level · 🏆 the term's points, whole class and by level
+    const rv=H.rk||"all",gc=(window.EL_GROUPS||[]).find(x=>x.id===H.g);if(rv!=="all"&&window.ELRank&&!ELRank.ready(H.g))ELRank.load(H.g,gc&&gc.course,H.term,{S,db}).then(draw);
+    const rkView=rv==="lv"?ELRank.levels(P.filter(em=>H.names[em]).map(em=>({em,nm:nameOf(em),n:score(em)})),"right"):rv==="term"?ELRank.term(H.names,H.pts,H.term):"";
     app$.innerHTML=top()+`<div class="main"><div class="center" style="padding:0"><div style="width:100%">
       <div style="display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap">${tot?G.ring(right/tot*100,"the class got right","170px"):""}<div style="flex:0 1 auto"><h1 class="logo pop" style="margin:0">🏁 Well done!</h1><p class="sub">Every right answer is +1 point.</p></div></div>
-      ${rank.length?"":`<p class="card msg" style="margin:1em auto">No right answers this time. Next time!</p>`}<div class="podium"${rank.length?"":" hidden"}>${pod.map((x,k)=>x?`<div class="${cls[k]} slidein" style="animation-delay:${[.8,1.6,0][k]}s"><span class="nm">${esc(nameOf(x.em))}<br><span class="sc">${x.n} right</span></span><span class="blk">${medal[k]}</span></div>`:"<div></div>").join("")}</div>
+      ${window.ELRank?ELRank.tabs(rv):""}${rv!=="all"&&window.ELRank?rkView:`${rank.length?"":`<p class="card msg" style="margin:1em auto">No right answers this time. Next time!</p>`}<div class="podium"${rank.length?"":" hidden"}>${pod.map((x,k)=>x?`<div class="${cls[k]} slidein" style="animation-delay:${[.8,1.6,0][k]}s"><span class="nm">${esc(nameOf(x.em))}<br><span class="sc">${x.n} right</span></span><span class="blk">${medal[k]}</span></div>`:"<div></div>").join("")}</div>`}
       <p><button class="btn go" data-do="finish">Finish</button> <button class="btn ghost" data-do="again">Play again</button> <a class="btn ghost" href="results.html?g=${encodeURIComponent(H.g)}" target="_blank" rel="noopener">📊 Results</a></p><p class="cmafter">${CA.btns(H.g,afBusy)}</p></div></div></div>`;return}
   if(!isQ(s)&&!isN(s)){
     const bl=blocks(s),n=s.step?Math.max(1,H.step):bl.length,ca=[].concat(s.ca||[]);
@@ -722,6 +725,7 @@ app$.addEventListener("click",async e=>{
   if(d==="cmendclass")afterGame("end");
   if(d==="cmback"){if(cmPlaying()&&Date.now()-cmArm>=3000){cmArm=Date.now();draw();setTimeout(()=>{if(Date.now()-cmArm>=3000)draw()},3100)}else backToClass()}
   if(d==="again"){const g=H.g;startGame(g,true)}
+  if(d==="rkview"){H.rk=b.dataset.v;draw()}
   if(d==="rp"){H.rp=!H.rp;keep();draw()}
 });
 

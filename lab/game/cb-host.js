@@ -149,7 +149,7 @@ async function startGroup(){
   clearInterval(beat);beat=setInterval(async()=>{if(await taken())return stepAside();publish()},30e3);publish(true);draw()}
 
 /* ---------- the round ---------- */
-async function startGame(g){quiet=false;H.note="";try{sessionStorage.removeItem("elGame")}catch(e){}   // the class game board's game in this tab is over
+async function startGame(g){quiet=false;H.note="";H.rk="";H.rkl="";try{sessionStorage.removeItem("elGame")}catch(e){}   // the class game board's game in this tab is over
   H.g=g;H.sid=Date.now();H.phase="lobby";H.end=0;H.t0=0;H.hr={};H.feed=[];H.lx={};H.cp=null;H.rw={};H.ups=[];savedSid=0;keep();G.music(SR?"spaceLobby":"lobby");await startGroup()}
 function go(){H.phase="play";H.t0=Date.now();H.end=H.t0+H.mins*60e3;keep();G.music(SR?"spaceThink":"think");G.fx("next");publish(true);draw()}
 function more(){H.end=Math.max(H.end,Date.now())+2*60e3;keep();publish(true);draw()}
@@ -231,7 +231,15 @@ const back=()=>cmt()&&(!H.sid||cmt().g===H.g)?`<button class="btn cm" data-do="c
 function top(){return `<div class="top"><span class="pill">📡 ${esc(groupName(H.g))}</span><span class="pill">${EMO} ${Object.keys(H.players).length}</span><span class="pill lpn">${esc(gameName())}</span><span class="sp"></span>
   ${H.err?`<span class="pill" style="background:#b3261e">${esc(H.err)}</span>`:""}<button class="btn ghost" data-do="mute" title="Music and sounds (M)">${G.sound()?"🔊":"🔇"}</button>
   ${H.phase==="play"?`<button class="btn ghost" data-do="more" title="Two more minutes">${SR?"🫧 ":""}+2 min</button>`:""}${H.phase!=="end"?back():""}<button class="btn ghost" data-do="end">${Date.now()-endArm<3000?(H.phase==="play"?"Tap again: end now":"Tap again to close"):"■ End"}</button></div>`}
-function rankList(){const P=pl();return Object.entries(P).map(([id,p])=>({id,...p})).sort((a,b)=>b.s-a.s||a.nm.localeCompare(b.nm))}
+function rankList(){const P=pl(),E={};Object.keys(H.players).forEach(em=>E[CB.pid(em)]=em);return Object.entries(P).map(([id,p])=>({id,...p,em:E[id]||""})).sort((a,b)=>b.s-a.s||a.nm.localeCompare(b.nm))}
+// 🏆 rankings (rank.js; Roger, 9 Dec 2026: "vull ranking generals i per nivells als games"): the end screen's 🏅 / 🎚 / 🏆 switch (H.rk) and the
+// live ranking's level chips (H.rkl: one level's race on the projector; "" = everyone). The levels load the first time they are needed.
+const rkCourse=()=>((window.EL_GROUPS||[]).find(x=>x.id===H.g)||{}).course;
+let rkAsk="";const rkNeed=()=>{if(window.ELRank&&!ELRank.ready(H.g)&&rkAsk!==H.g&&(rkAsk=H.g))ELRank.load(H.g,rkCourse(),H.term,{S,db}).then(()=>{lastEnd="";draw()})};
+const rkUnit=()=>SR?"⛽":"bits";
+const rkChips=R=>{if(!window.ELRank)return "";rkNeed();return ELRank.chips(R.map(p=>p.em).filter(e=>H.names[e]),H.rkl)};
+function rkEnd(R){const v=H.rk||"all";if(!window.ELRank)return {v:"all",tabs:"",html:""};if(v!=="all")rkNeed();
+  return {v,tabs:ELRank.tabs(v),html:v==="lv"?ELRank.levels(R.filter(p=>H.names[p.em]).map(p=>({em:p.em,nm:p.nm,n:p.s})),rkUnit()):v==="term"?ELRank.term(H.names,H.pts,H.term):""}}
 function draw(){
   if(!H.user){app$.innerHTML=`<div class="center"><div class="card msg pop"><h2>${NAME}</h2><p>This is the teacher's board. Sign in with the teacher's account.</p><p><button class="btn go" data-do="signin">Sign in with Google</button></p></div></div>`;return}
   if(!H.teacher){app$.innerHTML=`<div class="center"><div class="card msg pop"><h2>${NAME}</h2><p>This is the teacher's board. When your teacher starts the game, it opens by itself on your screen.</p><p><a class="btn go" href="play.html">Go to the game screen</a></p></div></div>`;return}
@@ -258,18 +266,18 @@ function draw(){
       <div class="join"><div class="card">💻 Sign in on your Chromebook and <b>choose your secret password</b>.</div><div class="count">🕵️ ${R.length} player${R.length===1?"":"s"}</div></div>
       <div class="cbmins"><span>⏱ Time:</span>${MINS.map(m=>`<button class="btn${m===H.mins?" go":" ghost"}" data-do="mins" data-m="${m}">${m} min</button>`).join("")}<button class="btn go" data-do="go" style="font-size:1.2em">Start ▶</button></div>
       <div class="names">${R.map(p=>`<span class="cbnm">${AV.svg(Object.assign({a:p.av},p.hv),{mini:true,size:34})} ${esc(p.nm)} ${p.pw?"🔒":"<small>…</small>"}</span>`).join("")||'<span style="background:none;color:#fff;box-shadow:none;opacity:.8">Waiting for students…</span>'}</div></div></div></div>`;return}
-  const t=totals(),mx=Math.max(1,...R.map(p=>p.s));
-  const rows=R.slice(0,12).map((p,k)=>`<div class="cbrow"><span class="rk">${k+1}</span><span class="av">${AV.svg(Object.assign({a:p.av},p.hv),{mini:true,size:44})}</span><span class="nm">${esc(p.nm)}${p.sh>Date.now()?" 🛡️":""}</span><span class="trk"><i style="width:${Math.round(p.s/mx*100)}%"></i></span><span class="bt">${p.s}</span></div>`).join("");
+  const t=totals(),RL=H.rkl&&window.ELRank?R.filter(p=>ELRank.lvOf(p.em)===H.rkl):R,mx=Math.max(1,...RL.map(p=>p.s));
+  const rows=RL.slice(0,12).map((p,k)=>`<div class="cbrow"><span class="rk">${k+1}</span><span class="av">${AV.svg(Object.assign({a:p.av},p.hv),{mini:true,size:44})}</span><span class="nm">${esc(p.nm)}${p.sh>Date.now()?" 🛡️":""}</span><span class="trk"><i style="width:${Math.round(p.s/mx*100)}%"></i></span><span class="bt">${p.s}</span></div>`).join("");
   // the end screen is drawn once (late saves from the Chromebooks would restart the podium's animation); again only if the numbers change
-  if(H.phase==="end"){const ek=H.sid+":"+R.map(p=>p.id+":"+p.s+":"+(p.hv&&p.hv.r)).join(",")+":"+t.n+":"+H.err+":"+endArm+":"+H.ups.length;if(ek===lastEnd&&app$.querySelector(".cbpod"))return;lastEnd=ek;
-    const pod=[R[1],R[0],R[2]],cls=["p2","p1","p3"],medal=["🥈","🥇","🥉"];
+  if(H.phase==="end"){const ek=H.sid+":"+R.map(p=>p.id+":"+p.s+":"+(p.hv&&p.hv.r)).join(",")+":"+t.n+":"+H.err+":"+endArm+":"+H.ups.length+":"+(H.rk||"")+":"+(window.ELRank&&ELRank.ready(H.g));if(ek===lastEnd&&app$.querySelector(".rktabs,.cbpod"))return;lastEnd=ek;
+    const pod=[R[1],R[0],R[2]],cls=["p2","p1","p3"],medal=["🥈","🥇","🥉"],rk=rkEnd(R);
     app$.innerHTML=top()+`<div class="main"><div class="center" style="padding:0"><div style="width:100%">
       <div style="display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap">${t.n?G.ring(t.r/t.n*100,"the class got right","150px"):""}<div><h1 class="logo pop" style="margin:0">⏱ Time's up!</h1><p class="sub">${t.n} answers · ${t.r} right · every right answer is +1 point</p></div></div>
-      <div class="podium cbpod"${R.length?"":" hidden"}>${pod.map((x,k)=>x?`<div class="${cls[k]} slidein" style="animation-delay:${[.8,1.6,0][k]}s"><span class="nm"><span class="cbpav">${AV.svg(Object.assign({a:x.av},x.hv),{mini:true,size:k===1?72:60})}</span>${esc(x.nm)}<br><span class="sc">💾 ${x.s} bits</span></span><span class="blk">${medal[k]}</span></div>`:"<div></div>").join("")}</div>
-      ${H.ups.length?`<div class="cbups">${H.ups.map(u=>`<span class="cbup pop">${AV.svg(u.lk,{mini:true,size:40})} ⭐ <b>${esc(u.nm)}</b> → ${esc(AV.RANKS[u.r-1].n)}</span>`).join("")}</div>`:""}
+      ${rk.tabs}${rk.v!=="all"?rk.html:`<div class="podium cbpod"${R.length?"":" hidden"}>${pod.map((x,k)=>x?`<div class="${cls[k]} slidein" style="animation-delay:${[.8,1.6,0][k]}s"><span class="nm"><span class="cbpav">${AV.svg(Object.assign({a:x.av},x.hv),{mini:true,size:k===1?72:60})}</span>${esc(x.nm)}<br><span class="sc">💾 ${x.s} bits</span></span><span class="blk">${medal[k]}</span></div>`:"<div></div>").join("")}</div>`}
+      ${H.ups.length&&rk.v==="all"?`<div class="cbups">${H.ups.map(u=>`<span class="cbup pop">${AV.svg(u.lk,{mini:true,size:40})} ⭐ <b>${esc(u.nm)}</b> → ${esc(AV.RANKS[u.r-1].n)}</span>`).join("")}</div>`:""}
       <p><button class="btn go" data-do="finish">Finish</button> <button class="btn ghost" data-do="again">Play again</button> <a class="btn ghost" href="results.html?g=${encodeURIComponent(H.g)}" target="_blank" rel="noopener">📊 Results</a></p><p class="cmafter">${CA.btns(H.g,cmBusy)}</p></div></div></div>`;return}
   app$.innerHTML=top()+`<div class="main cbplay"><div class="cbhead"><div class="cbtime${left()<30e3?" low":""}" id="cbtime">⏱ ${fmt(left())}</div>
-      <div class="cbstat"><b>${t.n}</b> answers · <b>${t.n?Math.round(t.r/t.n*100):0} %</b> right</div></div>
+      <div class="cbstat"><b>${t.n}</b> answers · <b>${t.n?Math.round(t.r/t.n*100):0} %</b> right${rkChips(R)}</div></div>
     <div class="cbcols"><div class="card cbrank">${rows||'<p class="muted">Nobody has bits yet…</p>'}</div>
       <div class="cbfeed">${H.feed.map((f,i)=>`<div class="cbev ${f.k}${i===0&&Date.now()-f.at<3000?" pop":""}">${f.h}</div>`).join("")||'<div class="cbev">💻 Hacks, viruses and firewalls show up here.</div>'}</div></div></div>`;
 }
@@ -279,27 +287,28 @@ function drawTime(){const e=$("#cbtime");if(e){e.textContent=(SR?"🫧 ":"⏱ ")
 // the end (podium, the astronauts the class rescued)
 const oxy=()=>{const t=Math.max(1,H.end-(H.t0||H.end-H.mins*60e3));return Math.max(0,Math.min(100,left()/t*100))};
 const rescued=R=>R.reduce((t,p)=>t+(p.rs||0),0);
-function drawSR(R){const rk=(p,s)=>X.rocket(p.av,{size:s});
+function drawSR(R){const rkt=(p,s)=>X.rocket(p.av,{size:s});
   if(H.phase==="lobby"){
     app$.innerHTML=top()+`<div class="main"><div class="center" style="padding:0"><div style="width:100%"><h1 class="logo pop">🚀 Space rescue</h1>
       <div class="join"><div class="card">💻 Sign in on your Chromebook: <b>your rocket is on the launch pad</b>.</div><div class="count">🚀 ${R.length} rocket${R.length===1?"":"s"}</div></div>
       <p class="sub srstory">Astronauts are stranded on the planets. Answer right to fuel your rocket and rescue them before the oxygen runs out!</p>
       <div class="cbmins"><span>🫧 Oxygen:</span>${MINS.map(m=>`<button class="btn${m===H.mins?" go":" ghost"}" data-do="mins" data-m="${m}">${m} min</button>`).join("")}<button class="btn go" data-do="go" style="font-size:1.2em">Launch 🚀</button></div>
-      <div class="names srpad">${R.map(p=>`<span class="cbnm">${rk(p,34)} ${esc(p.nm)}</span>`).join("")||'<span style="background:none;color:#fff;box-shadow:none;opacity:.8">Waiting for students…</span>'}</div></div></div></div>`;return}
+      <div class="names srpad">${R.map(p=>`<span class="cbnm">${rkt(p,34)} ${esc(p.nm)}</span>`).join("")||'<span style="background:none;color:#fff;box-shadow:none;opacity:.8">Waiting for students…</span>'}</div></div></div></div>`;return}
   const t=totals(),res=rescued(R);
-  if(H.phase==="end"){const ek=H.sid+":"+R.map(p=>p.id+":"+p.s+":"+p.rs).join(",")+":"+t.n+":"+H.err+":"+endArm;if(ek===lastEnd&&app$.querySelector(".cbpod"))return;lastEnd=ek;
-    const pod=[R[1],R[0],R[2]],cls=["p2","p1","p3"],medal=["🥈","🥇","🥉"];
+  if(H.phase==="end"){const ek=H.sid+":"+R.map(p=>p.id+":"+p.s+":"+p.rs).join(",")+":"+t.n+":"+H.err+":"+endArm+":"+(H.rk||"")+":"+(window.ELRank&&ELRank.ready(H.g));if(ek===lastEnd&&app$.querySelector(".rktabs,.cbpod"))return;lastEnd=ek;
+    const pod=[R[1],R[0],R[2]],cls=["p2","p1","p3"],medal=["🥈","🥇","🥉"],rk=rkEnd(R);
     app$.innerHTML=top()+`<div class="main"><div class="center" style="padding:0"><div style="width:100%">
       <div style="display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap">${t.n?G.ring(t.r/t.n*100,"the class got right","150px"):""}<div><h1 class="logo pop" style="margin:0">🫧 Out of oxygen!</h1><p class="sub">🧑‍🚀 The class rescued <b>${res}</b> astronaut${res===1?"":"s"} · ${t.n} answers · ${t.r} right · every right answer is +1 point</p></div></div>
-      <div class="podium cbpod"${R.length?"":" hidden"}>${pod.map((x,k)=>x?`<div class="${cls[k]} slidein" style="animation-delay:${[.8,1.6,0][k]}s"><span class="nm"><span class="cbpav">${rk(x,k===1?76:62)}</span>${esc(x.nm)}<br><span class="sc">⛽ ${x.s} · 🧑‍🚀 ${x.rs}</span></span><span class="blk">${medal[k]}</span></div>`:"<div></div>").join("")}</div>
+      ${rk.tabs}${rk.v!=="all"?rk.html:`<div class="podium cbpod"${R.length?"":" hidden"}>${pod.map((x,k)=>x?`<div class="${cls[k]} slidein" style="animation-delay:${[.8,1.6,0][k]}s"><span class="nm"><span class="cbpav">${rkt(x,k===1?76:62)}</span>${esc(x.nm)}<br><span class="sc">⛽ ${x.s} · 🧑‍🚀 ${x.rs}</span></span><span class="blk">${medal[k]}</span></div>`:"<div></div>").join("")}</div>`}
       <p><button class="btn go" data-do="finish">Finish</button> <button class="btn ghost" data-do="again">Play again</button> <a class="btn ghost" href="results.html?g=${encodeURIComponent(H.g)}" target="_blank" rel="noopener">📊 Results</a></p><p class="cmafter">${CA.btns(H.g,cmBusy)}</p></div></div></div>`;return}
   // the race: every rocket on the same map as the Chromebooks' strip (Earth, then one equal step per planet)
   const at=f=>X.pos(f).toFixed(1);
   const marks=`<span class="srpm" style="left:0">${X.planet(X.EARTH,30)}<small>Earth</small></span>`+X.PLANETS.map((p,i)=>`<span class="srpm" style="left:${X.stop(i).toFixed(1)}%" title="${esc(p.n)}">${X.planet(p,30)}<small>${esc(p.n)}</small></span>`).join("");
-  const rows=R.slice(0,12).map((p,k)=>`<div class="srrow"><span class="rk">${k+1}</span><span class="nm">${esc(p.nm)}</span><span class="srtrk">${X.PLANETS.map((q,i)=>`<i class="srdot${p.s>=q.at||i<p.rs?" ok":""}" style="left:${X.stop(i).toFixed(1)}%"></i>`).join("")}<span class="srgo" style="left:${at(p.s)}%">${X.rocket(p.av,{size:40,flame:true,cls:"side"})}</span></span><span class="bt">⛽ ${p.s}</span><span class="rs">${p.rs?"🧑‍🚀 "+p.rs:""}</span></div>`).join("");
+  const RL=H.rkl&&window.ELRank?R.filter(p=>ELRank.lvOf(p.em)===H.rkl):R;
+  const rows=RL.slice(0,12).map((p,k)=>`<div class="srrow"><span class="rk">${k+1}</span><span class="nm">${esc(p.nm)}</span><span class="srtrk">${X.PLANETS.map((q,i)=>`<i class="srdot${p.s>=q.at||i<p.rs?" ok":""}" style="left:${X.stop(i).toFixed(1)}%"></i>`).join("")}<span class="srgo" style="left:${at(p.s)}%">${X.rocket(p.av,{size:40,flame:true,cls:"side"})}</span></span><span class="bt">⛽ ${p.s}</span><span class="rs">${p.rs?"🧑‍🚀 "+p.rs:""}</span></div>`).join("");
   app$.innerHTML=top()+`<div class="main cbplay srplay"><div class="cbhead"><div class="srox"><div class="cbtime${left()<30e3?" low":""}" id="cbtime">🫧 ${fmt(left())}</div><span class="srbar" title="Oxygen"><i id="srox" style="width:${oxy()}%"></i></span><small class="srlab">Oxygen</small></div>
-      <div class="cbstat">🧑‍🚀 <b>${res}</b> rescued · <b>${t.n}</b> answers · <b>${t.n?Math.round(t.r/t.n*100):0} %</b> right</div></div>
-    <div class="cbcols"><div class="card cbrank srmap"><div class="srrow srhead"><span></span><span class="nm"></span><span class="srtrk">${marks}</span><span></span><span></span></div>${rows||'<p class="muted">The rockets are getting ready…</p>'}${R.length>12?`<p class="muted srmore">+ ${R.length-12} more rockets</p>`:""}</div>
+      <div class="cbstat">🧑‍🚀 <b>${res}</b> rescued · <b>${t.n}</b> answers · <b>${t.n?Math.round(t.r/t.n*100):0} %</b> right${rkChips(R)}</div></div>
+    <div class="cbcols"><div class="card cbrank srmap"><div class="srrow srhead"><span></span><span class="nm"></span><span class="srtrk">${marks}</span><span></span><span></span></div>${rows||'<p class="muted">The rockets are getting ready…</p>'}${RL.length>12?`<p class="muted srmore">+ ${RL.length-12} more rockets</p>`:""}</div>
       <div class="cbfeed">${H.feed.map((f,i)=>`<div class="cbev ${f.k}${i===0&&Date.now()-f.at<3000?" pop":""}">${f.h}</div>`).join("")||'<div class="cbev">🧑‍🚀 Rescues, turbos and meteors show up here.</div>'}</div></div></div>`}
 
 let endArm=0,lastEnd="";
@@ -317,6 +326,8 @@ app$.addEventListener("click",async e=>{const b=e.target.closest("[data-do]");if
   if(d==="end"){if(Date.now()-endArm<3000){endArm=0;if(H.phase==="play")finish();else endGame()}else{endArm=Date.now();draw();setTimeout(draw,3100)}}
   if(d==="finish")endGame();
   if(d==="again"){const g=H.g;endGame(true);startGame(g)}
+  if(d==="rkview"){H.rk=b.dataset.v;lastEnd="";draw()}
+  if(d==="rklv"){H.rkl=b.dataset.l||"";draw()}
   if(d==="cmback")backToClass();
   if(d==="cmclass")afterGame("cm");
   if(d==="cmendclass")afterGame("end");
