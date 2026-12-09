@@ -919,6 +919,7 @@ function bar(){
     if(!u){}
     else if(AS){const ca=elCa(myLevel||homeLevel),no=()=>{};   // the student's own bar; its buttons do nothing here
       const mz=mzBar(ca);if(mz)el.append(mz," ");
+      {const pb=ptsBar(ca);if(pb)el.append(pb," ")}   // 🏆 their points this term
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
       el.append(ic("⚠️",ca?"Avisa d'un problema":"Report a problem",no,"#b45309")," ",ic("💡",ca?"Suggereix una idea":"Suggest an idea",no)," ");
       {const dk=darkIc(ca);if(dk)el.append(dk," ")}   // 🌙 works in the student view too (it is only this device's look)
@@ -928,6 +929,7 @@ function bar(){
       el.append(ic("✕",onBoard?"Turn off the student view: back to your dashboard":"Turn off the student view: this page as you see it",asOff,"#dc2626"))}
     else if(isStudent(u)&&!isTeacher(u)){
       const mz=mzBar(!repEn());if(mz)el.append(mz," ");
+      {const pb=ptsBar(!repEn());if(pb)el.append(pb," ")}   // 🏆 my points this term (games + Learn from your mistakes)
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
       el.append(ic("⚠️",repEn()?"Report a problem":"Avisa d'un problema",()=>reportProblem(u),"#b45309")," ",ic("💡",repEn()?"Suggest an idea":"Suggereix una idea",()=>suggest(u))," ");
       {const dk=darkIc(!repEn());if(dk)el.append(dk," ")}   // 🌙 Dark mode
@@ -1004,6 +1006,7 @@ function pmeRender(){const m=document.getElementById("elpme");if(!m||!pmeOn)retu
   const B=boardUrl(),R=ROOT.href,sq=AS?"?student="+encodeURIComponent(AS.uid):"",bar=document.getElementById("el-cloud-bar"),has=k=>!!(bar&&bar.querySelector('[data-k="'+k+'"]'));
   const row=(a,i,l,sub,end)=>`<a ${a}><i aria-hidden="true">${i}</i><span>${l}${sub?`<small>${sub}</small>`:""}</span>${end||""}</a>`;
   const go=(h,i,l,sub)=>row(`href="${E(h)}"`,i,l,sub),act=(k,i,l,sub,end,x)=>row(`href="#" role="button" data-pk="${k}"${x||""}`,i,l,sub,end);
+  const px=!noCorner()&&window.elFcPts?ptsData():null;   // 🏆 my points this term (ptsBar)
   const n=pmeN(),mz=bar&&bar.querySelector(".elcb-mz"),D=window.ELDark,dk=!!(D&&D.dark()),nb=nbA&&!nbA.hidden&&nbA.getAttribute("href");
   const bl=bellEl&&bellEl.querySelector("button b"),bn=bl?parseInt(bl.textContent,10)||0:0,cnt=v=>v?`<b class="pmen">${v>99?"99+":v}</b>`:"";
   if(pmeMode==="study"){m.innerHTML=`<div class="pmesh" role="dialog" aria-modal="true" aria-label="${t("Estudia","Study")}">`
@@ -1017,7 +1020,8 @@ function pmeRender(){const m=document.getElementById("elpme");if(!m||!pmeOn)retu
     +(mz?`<span class="pmemz">${mz.outerHTML}</span>`:"")+`<button type="button" class="pmex" data-pmx aria-label="${t("Tanca","Close")}">✕</button></div>`
     +`<div class="pmel">`+(nbellEl?act("nbell","📬",t("Notificacions","Notifications"),n?t(n===1?"1 de nova":n+" de noves",n===1?"1 new":n+" new"):t("correccions, respostes i resultats","corrections, answers and results"),cnt(n)):"")
     +(nb?go(nb,"📓",t("La meva llibreta","My notebook"),t("la teoria, el vocabulari i els teus apunts","theory, vocabulary and your notes")):"")
-    +go(B+"#progress","🎓",t("El meu progrés","My progress"),t("com treballes, habilitats, notes i informes","how you're working, skills, marks and reports"))+`</div>`
+    +go(B+"#progress","🎓",t("El meu progrés","My progress"),t("com treballes, habilitats, notes i informes","how you're working, skills, marks and reports"))
+    +(px?row(`href="${E(B+"#progress")}"`,"🏆",t("Els meus punts","My points"),t(`🎮 ${px.g} jocs · 🔁 ${px.m} errors corregits · 🧠 ${px.f} ${px.f===1?"dia":"dies"} de targetes`,`🎮 ${px.g} games · 🔁 ${px.m} mistakes fixed · 🧠 ${px.f} ${px.f===1?"day":"days"} of flashcards`),`<b class="pmen pmept">${px.n}</b>`):"")+`</div>`
     +`<h2>${t("Més","More")}</h2><div class="pmel">`+go(B+"#me","🎯",t("El meu nivell","My level"),E(lvl))+go(B+"#units","🗂",t("Les meves Learning Situations","My Learning Situations"))
     +go(B+"#news","📣",t("Anuncis del professor","Announcements"))+go(B+"#books","📖",t("Llibres","Books"))
     +go(B+"#language","🔤",t("Imprimeix la gramàtica i el vocabulari","Print your grammar and vocab"))+go(R+"lab/","🎲",t("Jocs","Games"))+go(B+"#help","❓",t("Ajuda","Help"))+`</div>`
@@ -1073,6 +1077,43 @@ function mzBar(ca){
   const n=x.st.n,tip=ca?"🧠 Targetes · ⚡ "+n+(n===1?" dia seguit":" dies seguits"):(tn?"🧠 My flashcards":"🧠 Flashcards")+" · ⚡ "+n+(n===1?" day in a row":" days in a row");
   a.dataset.tip=tip;a.dataset.ca=ca?"1":"";a.setAttribute("aria-label",tip);a.innerHTML=M.badge(n,"sm")+M.img(M.mood(x),50,"");
   return a}
+// 🏆 My points in the bar (Roger, 8 Dec 2026, on the bottom-right bar: "I want the points to be here so that students can see them"): the
+// term's points, the class games and presentations (points/{email}) + 🔁 Learn from your mistakes (elMxPts, el-points.js: the fix days of
+// students/{uid}.mist, read with the student's own doc on every page, and of this browser, el_mist), as a gold badge after the mascot; its
+// name on hover says how many of each; a tap opens 🎓 My progress, where the bonus is. The game points are kept in this browser
+// (el_pts_<uid>), read at most once every 30 minutes (one read; the board refreshes the copy with its own listener); the 👁 student view
+// reads the student's once a tab. Never in exams, recall checkpoints or the sample exam.
+// + 🧠 Flashcards (Roger, 8 Dec 2026: "flashcards should also give points"; elFcPts): +1 a day studied, from students/{uid}.fcd (the same
+// doc) and this browser's flashcards copy (el_flash_<uid>, which mzSync keeps merged with the account's).
+let ptsAs=null,ptsMe=null;
+const ptsFc=(uid,fcd)=>{const o=new Set(String(fcd||"").split(" ").filter(Boolean));
+  if(uid&&window.elFcDaysOf)try{elFcDaysOf(JSON.parse(localStorage.getItem("el_flash_"+uid)||"{}")).forEach(d=>o.add(d))}catch(e){}return [...o]};
+function ptsGame(uid,mail){const k="el_pts_"+uid;let c=null;try{c=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}
+  if((!c||Date.now()-c.t>30*60e3)&&mail&&!ptsGame[uid]){ptsGame[uid]=1;getDoc(doc(db,"points",mail)).then(s=>{const v={t:Date.now(),p:s.exists()?s.data():{}};
+    try{origSet.call(localStorage,k,JSON.stringify(v))}catch(e){}window.elPtsRefresh()}).catch(e=>console.warn("points read",e))}
+  return (c&&c.p)||{}}
+window.elPtsSave=(uid,p)=>{try{origSet.call(localStorage,"el_pts_"+uid,JSON.stringify({t:Date.now(),p:p||{}}))}catch(e){}window.elPtsRefresh()};
+function ptsData(){if(!window.elFcPts||!window.elTerm)return null;const term=elTerm();
+  if(AS){if(!ptsAs||ptsAs.uid!==AS.uid){const uid=AS.uid,k="el_pts_as_"+uid;ptsAs={uid,p:{},mist:{},fcd:""};
+      try{const c=JSON.parse(sessionStorage.getItem(k)||"null");if(c)Object.assign(ptsAs,{p:c.p,mist:c.mist,fcd:c.fcd||""});
+        else Promise.all([AS.email?getDoc(doc(db,"points",AS.email.toLowerCase())).then(s=>s.exists()?s.data():{}):{},myDoc(uid)]).then(([p,me])=>{
+          Object.assign(ptsAs,{p:p||{},mist:(me||{}).mist||{},fcd:(me||{}).fcd||""});try{sessionStorage.setItem(k,JSON.stringify({p:ptsAs.p,mist:ptsAs.mist,fcd:ptsAs.fcd}))}catch(e){}window.elPtsRefresh()}).catch(()=>{})}catch(e){}}
+    const g=+ptsAs.p[term]||0,m=elMxPts(ptsAs.mist,term),f=elFcPts(ptsFc(null,ptsAs.fcd),term);return {g,m,f,n:g+m+f}}
+  if(!user)return null;const uid=user.uid,g=+ptsGame(uid,(user.email||"").toLowerCase())[term]||0;
+  if(!ptsMe||ptsMe.uid!==uid){ptsMe={uid,mist:{},fcd:""};myDoc(uid).then(me=>{ptsMe.mist=(me||{}).mist||{};ptsMe.fcd=(me||{}).fcd||"";window.elPtsRefresh()}).catch(()=>{})}
+  // the account's fixes merged with this browser's (a fix shows at once, before the account's copy is read again)
+  const mist={};const put=(k,v)=>{mist[k]=[...new Set([...(mist[k]||[]),...String(v||"").split(" ").filter(Boolean)])]};
+  Object.entries(ptsMe.mist).forEach(([k,v])=>put(k,v));try{Object.entries((JSON.parse(localStorage.getItem("el_mist")||"{}")[uid])||{}).forEach(([k,v])=>put(k,v))}catch(e){}
+  const m=elMxPts(mist,term),f=elFcPts(ptsFc(uid,ptsMe.fcd),term);return {g,m,f,n:g+m+f}}
+let ptsReady=null;
+function ptsBar(ca){if(noCorner())return null;
+  if(!window.elFcPts){if(!ptsReady)ptsReady=loadScript("shared/js/el-points.js?v=20261208b",()=>window.elFcPts).then(()=>{if(window.elFcPts)draw(user)}).catch(e=>console.warn("points",e));return null}
+  const x=ptsData();if(!x)return null;
+  const a=document.createElement("a");a.className="elcb-i elcb-pts";a.href=new URL("today.html"+(AS?"?student="+encodeURIComponent(AS.uid):"")+"#progress",ROOT).href;
+  const tip=ca?`🏆 ${x.n} ${x.n===1?"punt":"punts"} aquest trimestre · 🎮 ${x.g} jocs · 🔁 ${x.m} errors corregits · 🧠 ${x.f} ${x.f===1?"dia":"dies"} de targetes`:`🏆 ${x.n} ${x.n===1?"point":"points"} this term · 🎮 ${x.g} games · 🔁 ${x.m} mistakes fixed · 🧠 ${x.f} ${x.f===1?"day":"days"} of flashcards`;
+  a.dataset.tip=tip;a.dataset.ca=ca?"1":"";a.setAttribute("aria-label",tip);a.innerHTML='<span aria-hidden="true">🏆</span><b>'+x.n+'</b>';return a}
+// the board calls it when the game points change (its listener) and Learn from your mistakes after each fix
+window.elPtsRefresh=()=>{const old=document.querySelector("#el-cloud-bar .elcb-pts");if(!old)return;const n=ptsBar(old.dataset.ca==="1");if(n)old.replaceWith(n)};
 // the flashcards page calls it after saving, so the ⚡ number and the mood follow the cards just studied without a reload
 // (problem report, 4ESOA, 25 Nov 2026: the bar still said ⚡ 0 after studying)
 window.elMascotRefresh=()=>{const old=document.querySelector(".elcb-mz");if(!old)return;const n=mzBar(old.dataset.ca==="1");if(n)old.replaceWith(n)};
@@ -1080,11 +1121,25 @@ window.elMascotRefresh=()=>{const old=document.querySelector(".elcb-mz");if(!old
 // shared/js/el-notify.js): corrections, answers, redo, exam results, problem answers and announcements, as the student sees them. Built
 // from the reads the cards already make (results copy, students/{uid}, the two card loads): nothing held shows early, no reads of its own.
 let nbellP=null,nbellEl=null,NTM=null;
+// 🏆 Now and then a nudge to win points (Roger, 8 Dec 2026: "every now an then I want notifications telling students to learn from ur mistake
+// to gain points! so that u can have a 0,5 extra points and the same with flashcards"): in the 📬, every Monday 🔁 Learn from your mistakes
+// (+1 a mistake fixed, up to 10 a day) and every Thursday 🧠 Flashcards (+1 a day studied; not when a card was studied that day already),
+// from 7:30, never on a school holiday (EL_TIMETABLE.off when the page has it). One item a week each, so the red number shows it once,
+// kept in the 📬 like an announcement. Worked out in the browser: no reads, no writes.
+function nbNudges(uid){const d=new Date(),wd=d.getDay(),p2=n=>String(n).padStart(2,"0"),day=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+  if((wd!==1&&wd!==4)||d.getHours()*60+d.getMinutes()<450)return [];
+  if((((window.EL_TIMETABLE||{}).off)||[]).some(o=>Array.isArray(o)?o[0]<=day&&day<=o[1]:o===day))return [];
+  const en=repEn(),T=(ca,e)=>en?e:ca,at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),7,30).getTime();
+  if(wd===1)return [{k:"nu:mx:"+day,ic:"🔁",at,h:new URL("today.html#mistakes",ROOT).href,t:T("Corregeix errors i guanya punts!","Fix your mistakes and win points!"),
+    s:T("Cada error que corregeixes a 🔁 Aprèn dels teus errors és +1 punt (fins a 10 al dia) per al bonus del trimestre, de fins a +0,5.","Each mistake you fix in 🔁 Learn from your mistakes is +1 point (up to 10 a day) for your term bonus of up to +0.5.")}];
+  let done=false;try{done=Object.values((JSON.parse(localStorage.getItem("el_flash_"+uid)||"{}").decks)||{}).some(x=>((x&&x.log||{})[day]||[])[0]>0)}catch(e){}
+  return done?[{drop:"nu:fc:"+day}]:[{k:"nu:fc:"+day,ic:"🧠",at,h:new URL("lab/practice.html#deck",ROOT).href,t:T("Estudia les targetes avui: +1 punt!","Study your flashcards today: +1 point!"),
+    s:T("Cada dia que estudies les 🧠 Targetes és +1 punt per al bonus del trimestre, de fins a +0,5. T'ho prometo, funciona!","Every day you study 🧠 Flashcards is +1 point for your term bonus of up to +0.5. I promise it works!")}]}
 const nbFeed=f=>{if(nbellP)nbellP.then(nb=>{if(nb)f(nb)}).catch(e=>console.warn("notifications",e))};
 // Its language is the student's route: on the board the route was not known yet when the 📬 was built, so a Core student's 📬 came
 // out in Catalan (found by the real-use tests, 25 Nov 2026). findHomeLevel reads the levels the board reads anyway (myLevels, once).
 function nbellStart(u){const id=AS?AS.uid:u.uid,ro=!!AS;
-  return (myLevel||homeLevel?Promise.resolve():findHomeLevel(AS||u)).then(()=>import("./el-notify.js")).then(m=>{NTM=m;const nb=m.studentBell({uid:id,en:repEn(),ro});nbellEl=nb.el;draw(user);
+  return (myLevel||homeLevel?Promise.resolve():findHomeLevel(AS||u)).then(()=>import("./el-notify.js")).then(m=>{NTM=m;const nb=m.studentBell({uid:id,en:repEn(),ro});nbellEl=nb.el;draw(user);if(!ro)try{const L=nbNudges(id);L.filter(x=>x.drop).forEach(x=>nb.drop&&nb.drop(x.drop));nb.add(L.filter(x=>!x.drop))}catch(e){console.warn("nudges",e)}
     loadScript("shared/js/el-catalog.js",()=>window.EL_CATALOG).then(()=>loadScript("shared/js/el-grading.js",()=>window.EL_GRADING))
       .then(()=>Promise.all([import("./el-corrections.js"),import("./el-exam-notice.js"),myResults(id),myDoc(id)]))
       .then(([C,X,rs,me])=>m.resultItems({rs,me,corr:C.corrList,examSig:X.examSig,course:courseOf(myGroup),root:ROOT,board:BOARD,en:repEn(),
@@ -1114,7 +1169,7 @@ const elWhoPlace=()=>window.elWhoPlace();
 // the icons' names on hover (bar above) and the student's name under "English with Roger"
 function tipCss(){if(document.getElementById("elcb-css"))return;const st=document.createElement("style");st.id="elcb-css";
   st.textContent='#el-cloud-bar .elcb-i{position:relative;font-size:15px;line-height:1.2}#el-cloud-bar .elcb-i:hover:after,#el-cloud-bar .elcb-i:focus-visible:after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 9px);background:#0f172a;color:#fff;font:600 12px/1.3 system-ui,sans-serif;padding:5px 9px;border-radius:8px;white-space:nowrap;box-shadow:0 4px 12px #0003;pointer-events:none;z-index:2}'
-    +'#el-cloud-bar .elcb-mz{display:inline-flex;align-items:center;gap:3px;text-decoration:none;margin:-22px 2px -4px 0;padding:0;background:none}#el-cloud-bar .elcb-mz .elmz-img{width:50px!important;height:50px!important}#el-cloud-bar .elcb-mz:hover .elmz-img{transform:translateY(-2px) rotate(-2deg)}#el-cloud-bar .elcb-mz .elmz-badge{font-size:14px}#el-sv-btn{white-space:nowrap}@media (max-width:640px){#el-sv-btn .elsv-lg{display:none}#el-cloud-bar{max-width:calc(100vw - 20px);box-sizing:border-box;flex-wrap:wrap;justify-content:center;row-gap:6px}html body #el-cloud-bar[style]{margin-bottom:76px!important}#el-cloud-bar .elcb-nm{flex-basis:100%;text-align:center}#el-cloud-bar .elcb-mz{margin-top:-14px}#el-cloud-bar .elcb-mz .elmz-img{width:44px!important;height:44px!important}}'
+    +'#el-cloud-bar .elcb-mz{display:inline-flex;align-items:center;gap:3px;text-decoration:none;margin:-22px 2px -4px 0;padding:0;background:none}#el-cloud-bar .elcb-mz .elmz-img{width:50px!important;height:50px!important}#el-cloud-bar .elcb-mz:hover .elmz-img{transform:translateY(-2px) rotate(-2deg)}#el-cloud-bar .elcb-mz .elmz-badge{font-size:14px}#el-cloud-bar .elcb-pts{display:inline-flex;align-items:center;gap:3px;text-decoration:none;background:linear-gradient(#fcd34d,#f59e0b)!important;border:2px solid #b45309;border-radius:11px;padding:1px 8px 1px 5px!important;color:#451a03!important;font:900 15px/1.25 Inter,system-ui,sans-serif;box-shadow:0 2px 0 #b45309;font-variant-numeric:tabular-nums;white-space:nowrap}#el-cloud-bar .elcb-pts b{color:#451a03!important}#el-cloud-bar .elcb-pts:hover{transform:translateY(-1px)}#el-sv-btn{white-space:nowrap}@media (max-width:640px){#el-sv-btn .elsv-lg{display:none}#el-cloud-bar{max-width:calc(100vw - 20px);box-sizing:border-box;flex-wrap:wrap;justify-content:center;row-gap:6px}html body #el-cloud-bar[style]{margin-bottom:76px!important}#el-cloud-bar .elcb-nm{flex-basis:100%;text-align:center}#el-cloud-bar .elcb-mz{margin-top:-14px}#el-cloud-bar .elcb-mz .elmz-img{width:44px!important;height:44px!important}}'
     +'.el-who{flex:none;padding:0 10px;margin:-2px 0 10px;font:600 .88rem/1.35 Inter,system-ui,sans-serif;color:#475569!important;overflow-wrap:anywhere}aside.side>.el-who{margin:-15px 0 0}aside.sidebar>.el-who{margin:-6px 0 14px}nav.tside>.el-who{padding:0 12px;margin:-10px 0 8px}@media (max-width:980px){nav.tside>.el-who{display:none}}body.elmini .elmtop+.el-who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;padding:0 8px 0 56px;margin:-10px 0 0;opacity:0;transition:opacity .12s ease}body.elmini :is(.elrail,aside.side):is(.elopen,:has(:focus-visible))>.elmtop+.el-who{opacity:1;transition-delay:.12s}@media (hover:hover){body.elmini :is(.elrail,aside.side):hover>.elmtop+.el-who{opacity:1;transition-delay:.27s}}@media (max-width:980px){body.elmini .elmtop+.el-who,.elrail>.el-who{display:none}}@media print{.el-who{display:none}}';
   document.head.appendChild(st)}
 // Every page's own menu gets a link to the board ("My activities") for a signed-in student, or to the dashboard for the teacher,

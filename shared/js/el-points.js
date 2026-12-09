@@ -15,11 +15,32 @@ window.elTerm=function(day){
 window.elTermName=(id,lang)=>{const t=EL_TERMS.find(x=>x.id===id);return t?t[lang==="ca"?"ca":"en"]:id};
 // Bonus for p points when the best student of the group has best points, to two decimals.
 window.elBonus=(p,best)=>best>0&&p>0?Math.round(Math.min(1,p/best)*EL_POINTS_BONUS*100)/100:0;
+// 🔁 Learn from your mistakes gives points too (Roger, 8 Dec 2026: "I want Learn from your mistakes to give points and together with the games
+// (vocab and grammar) can sum up to 0,5 extra points"; he chose "+1 per fix, max 10 a day"): each mistake fixed right on a new day is +1
+// (a mistake is fixed at most on two days, so at most 2), at most EL_MX_DAY a day. They are counted from the fix days the page keeps in the
+// student's own students/{uid}.mist ({mistake id: "YYYY-MM-DD YYYY-MM-DD"}), so they need no new document and no new read; they join the
+// game points of the same term (points/{email}.{term}) for the bonus. elMxPts(mist, term) = the term's mistake points; elMxDays(mist) = {day: n fixes}.
+window.EL_MX_DAY=10;
+window.elMxDays=function(mist){const o={};Object.values(mist||{}).forEach(v=>(Array.isArray(v)?v:String(v||"").split(" ")).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d))
+  .filter((d,i,a)=>a.indexOf(d)===i).forEach(d=>{o[d]=(o[d]||0)+1}));return o};
+window.elMxPts=function(mist,term){const [from,to]=elTermSpan(term||elTerm());return Object.entries(elMxDays(mist)).filter(([d])=>d>from&&d<=to)
+  .reduce((n,[,c])=>n+Math.min(EL_MX_DAY,c),0)};
+// 🧠 Flashcards give points too (Roger, 8 Dec 2026: "flashcards should also give points"; he chose "Flashcards give points too": "Each day with
+// flashcards studied is +1 point (max 1 a day)"): a day with at least one card studied is +EL_FC_DAY. The days come from the cards' own day log
+// (ELFlashDeck, students/{uid}/flashcards/all) and lab/practice.html copies them to the student's own doc, students/{uid}.fcd ("YYYY-MM-DD …"),
+// once a day, so the dashboard counts them with the student list it already reads. elFcPts(days, term) = the term's flashcard points;
+// elFcDaysOf(P) = the days studied in a flashcards copy.
+window.EL_FC_DAY=1;
+window.elFcDaysOf=function(P){const on=new Set();Object.values((P&&P.decks)||{}).forEach(d=>Object.entries((d&&d.log)||{}).forEach(([k,a])=>{if(a&&a[0]>0)on.add(k)}));return [...on].sort()};
+window.elFcPts=function(days,term){const [from,to]=elTermSpan(term||elTerm());
+  return new Set((Array.isArray(days)?days:String(days||"").split(" ")).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>from&&d<=to)).size*EL_FC_DAY};
 window.elNum=(n,lang)=>{const s=String(Math.round(n*100)/100);return lang==="ca"?s.replace(".",","):s};
 // The rules, as the class hears them every time (presentation reminder, student board). HTML in English and Catalan.
 window.elPointsRules=function(){const en=elNum(EL_POINTS_BONUS,"en"),ca=elNum(EL_POINTS_BONUS,"ca");return [
   {icon:"💻",en:"<b>Right answer: +1 point.</b> Tap it on your Chromebook before 3 · 2 · 1.",ca:"<b>Resposta correcta: +1 punt.</b> Toca-la al Chromebook abans del 3 · 2 · 1."},
-  {icon:"📱",en:"<b>Join from the Learning Path.</b> “My activities” shows your points.",ca:"<b>Entra des del Learning Path.</b> “Les meves activitats” mostra els teus punts."},
+  {icon:"📱",en:"<b>Join from the Learning Path.</b> The 🏆 at the bottom right shows your points.",ca:"<b>Entra des del Learning Path.</b> El 🏆 de baix a la dreta mostra els teus punts."},
+  {icon:"🔁",en:"<b>Learn from your mistakes: +1 point</b> for each mistake you fix (up to 10 a day).",ca:"<b>Aprèn dels teus errors: +1 punt</b> per cada error que corregeixes (fins a 10 al dia)."},
+  {icon:"🧠",en:"<b>Flashcards: +1 point</b> for each day you study them.",ca:"<b>Targetes: +1 punt</b> per cada dia que les estudies."},
   {icon:"📈",en:`<b>Up to +${en} on your term grade,</b> only with no late activities (all the ones past their day done). The best student with nothing late gets +${en}, the others in proportion.`,ca:`<b>Fins a +${ca} a la nota del trimestre,</b> només sense cap activitat endarrerida (totes les que ja tocaven, fetes). El millor sense res endarrerit té +${ca}, els altres en proporció.`}]};
 // All the work done (Roger, 30 Oct 2026: "qui no ha fet tot, no opta als punts extres"): a student gets the bonus of a term only with
 // every activity of that term done. Counted: each activity of the group's time plans (EL_PLAN due) whose due day is in the term and

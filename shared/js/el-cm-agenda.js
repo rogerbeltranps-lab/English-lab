@@ -63,8 +63,8 @@ const gameOf=id=>(window.EL_GAMES||[]).find(g=>g.id===id);
 // (🧩 Grammar · LSn / 📚 Vocabulary · LSn: Quiz or 🕵️ Code Breakers, then the points to tick), as on teacher.html
 const gKind=g=>g.kind||(/-vocab$/.test(g.id)?"vocab":"grammar");
 const gLsId=g=>{const nm=String(g.ls||"").replace(/^[^·]*·\s*/,"").trim().toLowerCase(),l=(window.EL_LS||[]).find(x=>x.course===g.course&&x.title.replace(/^[^·]*·\s*/,"").trim().toLowerCase()===nm);return l?l.id:""};
-const lsgQ=id=>{const g=gameOf(id),ls=g&&g.lp?gLsId(g):"";return ls?"&ls="+encodeURIComponent(ls)+"&kind="+gKind(g):""};
-function itName(a,p){if(/^game:cb-/.test(p)){const g=(window.EL_GAMES||[]).find(z=>z.id.startsWith(p.slice(8)+"-"));return "🕵️ "+(g&&g.lp?String(g.lp).split(" · ")[0]+" · ":"")+"Code Breakers"}if(isGame(p)){const g=gameOf(p.slice(5));return g&&g.lp?(gKind(g)==="vocab"?"📚 Vocabulary":"🧩 Grammar")+" · "+String(g.ls||"").split(" · ")[0]:"🎮 "+String(g?g.title:p.slice(5))}const z=secs(a).find(q=>q[0]===p);return z?z[1]:p}
+const lsgQ=id=>{const g=gameOf(id),ls=g&&(g.lp||g.kind==="theme")?gLsId(g):"";return ls?"&ls="+encodeURIComponent(ls)+"&kind="+gKind(g):""};
+function itName(a,p){if(/^game:cb-/.test(p)){const g=(window.EL_GAMES||[]).find(z=>z.id.startsWith(p.slice(8)+"-"));return "🕵️ "+(g&&g.lp?String(g.lp).split(" · ")[0]+" · ":"")+"Code Breakers"}if(isGame(p)){const g=gameOf(p.slice(5));return g&&g.lp?(gKind(g)==="vocab"?"📚 Vocabulary":"🧩 Grammar")+" · "+String(g.ls||"").split(" · ")[0]:(g&&/^\p{Extended_Pictographic}/u.test(g.title)?"":"🎮 ")+String(g?g.title:p.slice(5))}const z=secs(a).find(q=>q[0]===p);return z?z[1]:p}
 // the day's items as the dashboard shows them: [{a (learning path or null), its}]; a day reordered by hand (ag.man[day]) keeps its order,
 // any other day groups each learning path's tabs; a learning path's tabs always follow the path's order (teacher.html agRuns, agTabOrder)
 function runs(ag,d){const its=((ag.days||{})[d]||[]).filter(it=>it!=="self"),man=!!(ag.man||{})[d],gs=[];
@@ -349,7 +349,7 @@ async function draw(){if(!box)return;
   const len=+((window.EL_TIMETABLE||{}).len)||60,tabs=its.filter(z=>z.a&&!isGame(z.p)),allOn=tabs.length>0&&tabs.every(z=>EN.has(z.it)||hereIs(z.a,z.p)),nOn=tabs.filter(z=>EN.has(z.it)&&!hereIs(z.a,z.p)).length;
   box.innerHTML=`<div class="hd"><b>📋 ${live?"Today":"Next class"} · ${E(dLab(D))}</b><small>${E(C.gname)}</small><button class="x" data-x="1" title="Hide (📋 Today on the class mode bar shows it again)">✕</button></div>`+tbBar()
     +`<button class="pr" data-pr="1" title="${its.some(x=>x.a)?"This class on paper, for students without a Chromebook: its tabs and games, per level, with an answer key":"Nothing to print on the plan: prints the tab the class is on, per level, with an answer key"}">🖨 Print session</button>`
-    +`<div class="tools">${live&&nTab>1?`<button data-all="1" class="${allOn?"on":""}" title="${allOn?"Back to one step: students follow your tab":"Students can move between all of today's steps"}">👥 ${allOn?"Only mine":"Open all"}</button>`:""}<button data-wu="1" title="A quick whole-class game with the words and grammar of today’s learning path (hangman, word order…): you tap what the students call out">🔥 Warm-up</button><button data-add="1" title="Put another step on today's class: it opens and students can do it">➕ Add a step</button></div>`
+    +`<div class="tools">${live&&nTab>1?`<button data-all="1" class="${allOn?"on":""}" title="${allOn?"Back to one step: students follow your tab":"Students can move between all of today's steps"}">👥 ${allOn?"Only mine":"Open all"}</button>`:""}<button data-agd="1" title="Show today's plan on the projector: what we are going to do in this class">📋 Today's plan</button><button data-wu="1" title="A quick whole-class game with the words and grammar of today’s learning path (hangman, word order…): you tap what the students call out">🔥 Warm-up</button><button data-add="1" title="Put another step on today's class: it opens and students can do it">➕ Add a step</button></div>`
     +(live&&nOn?`<p class="hint">👥 Students can move between ${nOn+1} steps.</p>`:"")+msg()
     +(tot?`<p class="tot ${tot>len?"over":""}">⏱ ${tot} of ${len} min planned</p>`:"")
     +(body||`<p class="msg">Nothing on the agenda${live?" today":""} for ${E(C.gname)}. Plan it in the dashboard's Time plan, or ➕ add a step.</p>`);
@@ -372,7 +372,7 @@ function drawAdd(){const t=today(),on=new Set(todayItems().map(z=>z.it)),its=[];
   box.innerHTML=`<div class="hd"><b>➕ Add a step</b><button class="x" data-x="1" title="Hide">✕</button></div><button class="back" data-back="1">‹ Back to today</button>`+msg()
     +`<p class="msg" style="margin-top:0">It goes on today's class on the Time plan, opens for ${E(C.gname)} and students can do it (👥).</p>`+(body||`<p class="msg">No learning paths found.</p>`);
   box._add=its}
-function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.std)return studySet(null).then(draw);if(b.dataset.mx){const x=todayLs()[0]||(L&&L.length?L[L.length-1]:null);if(x)return addStep({x,std:"mistakes"},b);return studySet("mistakes").then(()=>{say("📚 Study time: students are going to 🔁 Learn from your mistakes");draw()})}if(b.dataset.fcs){location.href=new URL("lab/practice.html#deck",C.root).href;return}if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
+function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.agd)return agendaOpen();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.std)return studySet(null).then(draw);if(b.dataset.mx){const x=todayLs()[0]||(L&&L.length?L[L.length-1]:null);if(x)return addStep({x,std:"mistakes"},b);return studySet("mistakes").then(()=>{say("📚 Study time: students are going to 🔁 Learn from your mistakes");draw()})}if(b.dataset.fcs){location.href=new URL("lab/practice.html#deck",C.root).href;return}if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
   if(b.dataset.ex){location.href=new URL(b.dataset.ex,C.root).href;return}
   if(b.dataset.pr){let its=(box._its||[]).filter(x=>x.a).map(x=>x.it);if(!its.length)its=hereTab();   // 🖨 always there (Roger, 23 Nov 2026)
     if(!its.length)return say("Open a learning path tab first: 🖨 Print session prints the tab the class is on when today's plan has none.",true),draw();
@@ -501,6 +501,7 @@ const lookSet=on=>C&&C.s?C.setDoc(C.doc(C.db,"live",C.g),{go:{look:on?{s:C.s,at:
 // scroll down": .vymap was not part of the flex column, so both grew to their full height past the bottom of the screen).
 // o.fin (from the warm-up games, Roger 21 Nov 2026): the header also says "Finish all your activities!" and the button starts the class.
 export async function mapOpen(o){o=o||{};if(!C||mapBox)return;const x=mapCopy();
+  if(!x&&o.fin)return agendaOpen();
   if(!x){const t=`Open ${E(C.gname)}'s page on the dashboard once first: the map comes from there.`,m=box&&box.querySelector(".shmap");
     if(m)m.insertAdjacentHTML("afterend",`<p class="msg err">${t}</p>`);
     else{const d=document.createElement("div");d.style.cssText="position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147482700;background:#7f1d1d;color:#fff;padding:10px 18px;border-radius:12px;font:700 16px system-ui,sans-serif";d.textContent=t.replace(/&#?\w+;/g,"'");document.body.append(d);setTimeout(()=>d.remove(),6000)}
@@ -515,11 +516,41 @@ export async function mapOpen(o){o=o||{};if(!C||mapBox)return;const x=mapCopy();
   const V=Object.assign({},x.V,{later:new Set(x.V.later||[]),view:"cm:"+C.g,quiet:()=>false});
   const at=new Date(x.at||Date.now()),hm=at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),day=at.toDateString()===new Date().toDateString()?hm:dLab(at.toLocaleDateString("en-CA"))+" "+hm;
   mapBox=document.createElement("div");mapBox.id="el-cmmap";
-  mapBox.innerHTML=`<div class="hd"><b>⛵ ${E(x.gname||C.gname)}</b>${o.fin?`<span class="fin">✅ Finish all your activities! Every one moves you forward in the race.</span>`:""}<small>· numbers from the dashboard, ${E(day)}</small><button data-close="1">${o.fin?"▶ Start the class":"✕ Close"}</button></div><div class="vymap">${elVoyage.html(V)}</div>`;
-  document.body.append(mapBox);mapBox.querySelector("[data-close]").onclick=mapClose;addEventListener("keydown",mapKey);addEventListener("pagehide",mapClose,{once:true});
+  mapBox.innerHTML=`<div class="hd"><b>⛵ ${E(x.gname||C.gname)}</b>${o.fin?`<span class="fin">✅ Finish all your activities! Every one moves you forward in the race.</span>`:""}<small>· numbers from the dashboard, ${E(day)}</small><button data-close="1">${o.fin?"📋 Today's plan ›":"✕ Close"}</button></div><div class="vymap">${elVoyage.html(V)}</div>`;
+  document.body.append(mapBox);mapBox.querySelector("[data-close]").onclick=o.fin?()=>{mapClose();agendaOpen()}:mapClose;addEventListener("keydown",mapKey);addEventListener("pagehide",mapClose,{once:true});
   elVoyage.wire(mapBox.querySelector(".vymap"),V);lookSet(true)}
 function mapKey(e){if(e.key==="Escape")mapClose()}
 export function mapClose(){if(!mapBox)return;mapBox.remove();mapBox=null;removeEventListener("keydown",mapKey);removeEventListener("pagehide",mapClose);try{window.elVoyage&&elVoyage.SND.stopBg()}catch(e){}lookSet(false)}
+// 📋 Today's plan (Roger, 8 Dec 2026: "always at the begining of the class, after we do the saying and the games, I want to explain the
+// agenda"): after the warm-up games and ⛵ the race map, its 📋 Today's plan › button (and 📋 Today's plan in 📋 Today, any time) shows on the
+// projector, big, what the class is going to do: today's steps of the Time plan in their order (the learning paths' tabs, 🎬 Shadowing,
+// 📚 Study time, the closing game), with their minutes when the Time plan has them. Students' screens say 👀 Look at the screen while it
+// shows (go.look, as for the map); ▶ Start the class (or Esc) closes it. Nothing is written but go.look; no reads.
+let agdBox=null;
+function agendaRows(){const t=today(),rows=[];
+  (L||[]).forEach(x=>runs(x.ag,t).forEach(g=>g.its.forEach(it=>{it=String(it);if(it==="self"||it==="exam")return;const m=+((x.ag.min||{})[t+"|"+it])||0;
+    if(/^note:/.test(it)){rows.push({n:it.slice(5),m});return}
+    const i=it.indexOf("#");if(i<0)return;const a=byId(it.slice(0,i)),p=it.slice(i+1);if(!a)return;
+    rows.push({n:isGame(p)?itName(a,p):p?lpLab(x,a)+" · "+itName(a,p):lpLab(x,a),m,game:isGame(p)})})));
+  if((L||[]).some(x=>x.ag.exam===t))rows.unshift({n:"📝 The exam",m:0});
+  return rows.filter(r=>!r.game).concat(rows.filter(r=>r.game))}
+export async function agendaOpen(){if(!C||agdBox)return;try{await init()}catch(e){}
+  if(!document.getElementById("el-cmagd-css")){const st=document.createElement("style");st.id="el-cmagd-css";st.textContent=`
+#el-cmagd{position:fixed;inset:0;z-index:2147482600;background:#fbf6ea;display:flex;flex-direction:column;align-items:center;padding:3vh 4vw;font:16px system-ui,sans-serif;color:#2b1d0e;overflow:auto}
+#el-cmagd .hd{display:flex;align-items:center;gap:14px;width:min(1100px,100%);margin:0 0 2vh}#el-cmagd h2{margin:0;font:700 clamp(26px,2.2vw + 10px,46px) Georgia,serif;color:#4a2f0e}#el-cmagd .hd small{color:#8a5a1f;font-weight:700;font-size:clamp(14px,.6vw + 9px,20px)}
+#el-cmagd .hd button{margin-left:auto;padding:9px 20px;border:0;border-radius:999px;background:#4338ca;color:#fff;font:800 17px system-ui,sans-serif;cursor:pointer;flex:none}
+#el-cmagd ol{list-style:none;margin:0;padding:0;width:min(1100px,100%);counter-reset:agd}#el-cmagd li{counter-increment:agd;display:flex;align-items:center;gap:.7em;background:#fff;border:2px solid #ead9b6;border-radius:16px;padding:.5em .8em;margin:0 0 1.4vh;font:600 clamp(18px,1.3vw + 8px,34px)/1.25 system-ui,sans-serif}
+#el-cmagd li::before{content:counter(agd);flex:none;width:1.7em;height:1.7em;border-radius:50%;background:#4a2f0e;color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85em}
+#el-cmagd li.done{opacity:.6}#el-cmagd li.done::before{content:"✓";background:#15803d}#el-cmagd li .m{margin-left:auto;flex:none;font-size:.7em;font-weight:700;color:#8a5a1f;background:#fbf0d9;border-radius:999px;padding:.15em .7em}
+#el-cmagd .none{font:600 22px system-ui,sans-serif;color:#8a5a1f}`;document.head.append(st)}
+  const rows=agendaRows();
+  agdBox=document.createElement("div");agdBox.id="el-cmagd";
+  agdBox.innerHTML=`<div class="hd"><h2>📋 Today's plan</h2><small>${E(C.gname)} · ${E(dLab(today()))}</small><button data-go="1">▶ Start the class</button></div>`
+    +`<ol><li class="done">💬 The saying and 🔥 the warm-up games</li>${rows.map(r=>`<li>${E(r.n)}${r.m?`<span class="m">${r.m} min</span>`:""}</li>`).join("")}</ol>`
+    +(rows.length?"":`<p class="none">Nothing else on the Time plan for today.</p>`);
+  document.body.append(agdBox);agdBox.querySelector("[data-go]").onclick=agendaClose;addEventListener("keydown",agdKey);addEventListener("pagehide",agendaClose,{once:true});lookSet(true)}
+function agdKey(e){if(e.key==="Escape")agendaClose()}
+export function agendaClose(){if(!agdBox)return;agdBox.remove();agdBox=null;removeEventListener("keydown",agdKey);removeEventListener("pagehide",agendaClose);lookSet(false)}
 export function refresh(){if(box&&L)draw()}
 
 // ⏹ The end of the class: each of today's steps ✔ Finished, ⏭ Next class or 🏠 Homework (Roger, 12 Nov 2026: "When I finish the class mode, a

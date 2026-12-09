@@ -21,6 +21,8 @@ window.EL_GAMES=[
   {id:"2eso-ls2-lp5-grammar",act:"2eso/ls2-likes-and-screen-tips",title:"Grammar · Likes and tips",course:"2eso",emoji:"❤️",kind:"grammar",ls:"LS2 · Free Time, Live!",lp:"LP4 · Likes and screen tips"},
   {id:"4eso-ls2-lp5-vocab",act:"4eso/ls2-plan-the-day",title:"Vocabulary · Planning an event",course:"4eso",emoji:"🎪",kind:"vocab",ls:"LS2 · Seasons & Celebrations",lp:"LP4 · Plan the day"},
   {id:"4eso-ls2-lp5-grammar",act:"4eso/ls2-plan-the-day",title:"Grammar · Future plans",course:"4eso",emoji:"📅",kind:"grammar",ls:"LS2 · Seasons & Celebrations",lp:"LP4 · Plan the day"},
+  // 🎉 Special themes (kind "theme", Roger 8 Dec 2026): no learning path; the LS game's 🎉 Special themes choice. 🎄 Christmas words + the future forms of LP4
+  {id:"4eso-ls2-christmas",title:"🎄 Christmas special",course:"4eso",emoji:"🎄",kind:"theme",ls:"LS2 · Seasons & Celebrations"},
 ];
 // A game's name starts with its learning path (Roger, 7 Nov 2026: "games should have the name of the LP … they should start with LP1 and the
 // name they already have"): "LP2 · Vocabulary · Clothes, kit and weather". g = an EL_GAMES entry, a deck id, or a saved result ({deck, title,
