@@ -1397,7 +1397,12 @@ var LS2 = (function () {
   // its points (EL_DEGREE_MARK: NA 4 · AS 6 · AN 8 · AE 10 out of 10; NA 2.5 · AS 5 · AN 7.5 for a piece handed in before 30 Nov 2026), sent by el-corrections.js as the "el-levels" event.
   function handToTeacher(p, text) {
     state.steps = state.steps || {};
-    state.steps[p.id] = { level, title: tx(p.title), w: p.type === 'writing' ? 1 : undefined, ty: window.elTyping ? elTyping.sum('#' + p.id + 'Text') : null, f: [{ l: ca() ? 'El meu text' : 'My text', v: text }], rate: [], avg: null, comment: '', date: new Date().toISOString() };
+    // ↩ a text taken back and handed in again (takeBack below) keeps the writing log of the first hand-in, as the larger of the two, so
+    // fixing it on another device never looks like a pasted text
+    const ty = window.elTyping ? elTyping.sum('#' + p.id + 'Text') : null, tb = (state.tyBack || {})[p.id];
+    if (ty && tb) ['p', 'k', 's', 'c'].forEach(f => { if (tb[f] != null) ty[f] = Math.max(+ty[f] || 0, +tb[f] || 0); });
+    if (state.tyBack) delete state.tyBack[p.id];
+    state.steps[p.id] = { level, title: tx(p.title), w: p.type === 'writing' ? 1 : undefined, ty, f: [{ l: ca() ? 'El meu text' : 'My text', v: text }], rate: [], avg: null, comment: '', date: new Date().toISOString() };
     complete(p.id); save();
   }
   function teacherBtn() { return ca() ? 'Entrega al professor' : 'Hand it in to my teacher'; }
@@ -1413,13 +1418,31 @@ var LS2 = (function () {
   const reopened = {};
   const handedText = id => { const h = (state.steps || {})[id]; return h && h.f && h.f[0] ? String(h.f[0].v || '') : ''; };
   window.elHandedText = id => (LP.panels || []).some(p => p.id === id && p.type === 'writing') ? handedText(id) : '';
-  function wroteMsg(p) { const h = (state.steps || {})[p.id]; return ca() ? 'Entregat el ' + new Date(h.date).toLocaleDateString() + '. Ja no el pots canviar. Quan el professor l’hagi corregit, veuràs la correcció a dalt de tot d’aquesta secció: el teu text, una taula amb les errades i el text corregit.' : 'Handed in on ' + new Date(h.date).toLocaleDateString() + '. You can’t change it now. When your teacher has corrected it, you will see the correction at the top of this section: your text, a table with your mistakes and your text, corrected.'; }
+  /* ↩ Take it back (Roger, 9 Dec 2026, after a 4ESO B student: "When I hand it in to my teacher I cannot cancel it to change mistakes"):
+     until the hand-in has a correction (results.fbAt / marked / flags[step].at after the hand-in date, sent by el-corrections.js as
+     "el-result", and checked again on the server when the button is pressed), the student can take the text back: it is no longer handed
+     in (state.steps and state.done go; the text stays in the box), they fix it and hand it in again with the same button. Once Beltran or
+     the teacher has corrected it, it is final, as before. Not in the 👁 student view. */
+  const fixedAt = {};
+  const msOf = v => v == null ? 0 : typeof v === 'number' ? v : v.toDate ? +v.toDate() : v.seconds ? v.seconds * 1000 : +new Date(v) || 0;
+  const corrMs = (r, id) => Math.max(msOf((r.fbAt || {})[id]), msOf((r.marked || {})[id]), msOf(((r.flags || {})[id] || {}).at));
+  const corrected = id => { const h = (state.steps || {})[id]; return !!h && (fixedAt[id] || 0) >= msOf(h.date); };
+  async function correctedNow(id) {
+    const C = window.ELCloud, a = (window.EL_CATALOG || []).find(x => (x.keys || [])[0] === LP.key); if (!C || !C.results || !a) return false;
+    try { const rs = await C.results(true), r = Object.values(rs || {}).find(x => x && x.activity === a.id) || {}; fixedAt[id] = Math.max(fixedAt[id] || 0, corrMs(r, id)); } catch (e) {}
+    return corrected(id);
+  }
+  function wroteMsg(p) { const h = (state.steps || {})[p.id];
+    if (!corrected(p.id)) return ca() ? 'Entregat el ' + new Date(h.date).toLocaleDateString() + '. Si hi veus una errada abans que el professor el corregeixi, prem ↩ Recupera’l per corregir-lo, arregla’l i torna’l a entregar.' : 'Handed in on ' + new Date(h.date).toLocaleDateString() + '. If you spot a mistake before your teacher corrects it, press ↩ Take it back to fix it, fix it and hand it in again.';
+    return ca() ? 'Entregat el ' + new Date(h.date).toLocaleDateString() + '. El professor ja l’ha corregit i ja no el pots canviar. Veuràs la correcció a dalt de tot d’aquesta secció: el teu text, una taula amb les errades i el text corregit.' : 'Handed in on ' + new Date(h.date).toLocaleDateString() + '. Your teacher has corrected it, so you can’t change it now. You will see the correction at the top of this section: your text, a table with your mistakes and your text, corrected.'; }
   addEventListener('el-result', e => {
     const r = (e.detail || {}).result || {}, ms = v => v == null ? 0 : typeof v === 'number' ? v : v.toDate ? +v.toDate() : v.seconds ? v.seconds * 1000 : +new Date(v) || 0;
     // ↩ sent back to redo from the dashboard (any handed-in step, Roger 24 Nov 2026): its done tick goes until the student hands it in again
     if (window.elReopenedSteps) { const ks = elReopenedSteps(state, r).filter(k => state.done[k]); if (ks.length) { ks.forEach(k => { delete state.done[k]; if (state.doneAt) delete state.doneAt[k]; }); save(); } }
     (LP.panels || []).filter(p => p.type === 'writing' && toTeacher(p)).forEach(p => {
-      const h = (state.steps || {})[p.id]; if (!h || reopened[p.id]) return;
+      fixedAt[p.id] = Math.max(fixedAt[p.id] || 0, corrMs(r, p.id));
+      const h = (state.steps || {})[p.id]; if (!h || reopened[p.id]) { if (h && p._lock) p._lock(); return; }
+      if (p._lock) p._lock();
       const fl = (r.flags || {})[p.id], at = ms(h.date);
       if ((fl && fl.done === 'redo' && ms(fl.at) >= at) || ms(r.reopenedAt) > at) { reopened[p.id] = true; if (p._lock) p._lock(); }
     });
@@ -1477,7 +1500,8 @@ var LS2 = (function () {
       (p.model ? '<div class="model"><strong>' + (ca() ? 'Model (no el copiïs: és sobre una altra afició)' : 'Model (don’t copy it: it is about another hobby)') + '</strong><br>' + tx(p.model) + '</div>' : '') +
       '<div class="model" id="' + p.id + 'Frame" hidden></div><textarea id="' + p.id + 'Text" placeholder="Write here…"></textarea><p class="tiny" id="' + p.id + 'Count"></p></div>' +
       '<div class="section-card"><div id="' + p.id + 'Send"><h3>' + (ca() ? 'Revisa abans d’enviar' : 'Check before you send') + '</h3><div class="options" id="' + p.id + 'List"></div>' +
-      '<div class="actions"><button class="btn" type="button" id="' + p.id + 'Ai">' + (toTeacher(p) ? teacherBtn() : ca() ? 'Desa i corregeix amb IA ↗' : 'Save and correct with AI ↗') + '</button></div>' + (toTeacher(p) ? '<p class="tiny">' + (ca() ? 'El professor et corregirà el text i et tornarà la correcció aquí mateix: el teu text, una taula amb les errades i el text corregit. <strong>Un cop entregat, ja no el podràs canviar.</strong>' : 'Your teacher will correct your text and give you the correction right here: your text, a table with your mistakes and your text, corrected. <strong>Once you hand it in, you can’t change it.</strong>') + '</p>' : '') + '</div><p class="feedback" id="' + p.id + 'Msg"></p>' +
+      '<div class="actions"><button class="btn" type="button" id="' + p.id + 'Ai">' + (toTeacher(p) ? teacherBtn() : ca() ? 'Desa i corregeix amb IA ↗' : 'Save and correct with AI ↗') + '</button></div>' + (toTeacher(p) ? '<p class="tiny">' + (ca() ? 'El professor et corregirà el text i et tornarà la correcció aquí mateix: el teu text, una taula amb les errades i el text corregit. <strong>Fins que el professor el corregeixi, el pots recuperar per arreglar-lo.</strong>' : 'Your teacher will correct your text and give you the correction right here: your text, a table with your mistakes and your text, corrected. <strong>Until your teacher corrects it, you can take it back to fix it.</strong>') + '</p>' : '') + '</div><p class="feedback" id="' + p.id + 'Msg"></p>' +
+      (toTeacher(p) ? '<div class="actions" id="' + p.id + 'TakeBack" style="display:none"><button class="btn secondary" type="button">↩ ' + (ca() ? 'Recupera’l per corregir-lo' : 'Take it back to fix it') + '</button></div>' : '') +
       '</div>' + (toTeacher(p) ? '' : revisionHtml(p.id)),
     bind() {
       const ta = $('#' + p.id + 'Text'), key = p.id + '_' + level;
@@ -1497,7 +1521,7 @@ var LS2 = (function () {
         if (min && realWords(ta.value) < min) { msg.className = 'feedback no'; msg.textContent = (ca() ? 'Encara és massa curt: escriu almenys ' + min + ' paraules.' : 'Too short: write at least ' + min + ' words.') + padNote(ta.value); return; }
         if (boxes.some(b => !b.checked)) { msg.className = 'feedback no'; msg.textContent = learningSupport.missing(level, boxes); return; }
         if (toTeacher(p)) {
-          if (!confirm(ca() ? 'Vols entregar el text al professor? Un cop entregat, ja no el podràs canviar.' : 'Hand your text in to your teacher? Once you hand it in, you can’t change it.')) return;
+          if (!confirm(ca() ? 'Vols entregar el text al professor? El podràs recuperar per arreglar-lo fins que el professor el corregeixi.' : 'Hand your text in to your teacher? You can take it back to fix it until your teacher corrects it.')) return;
           handToTeacher(p, ta.value.trim()); if (p.product) saveProduct(p.product, ta.value.trim()); reopened[p.id] = false; lock(); return;
         }
         window.open('https://chatgpt.com/?prompt=' + encodeURIComponent(aiPrompt(p, ta.value.trim())), '_blank', 'noopener,noreferrer');
@@ -1512,10 +1536,23 @@ var LS2 = (function () {
       function lock() {
         const h = (state.steps || {})[p.id], on = !!h && !reopened[p.id], msg = $('#' + p.id + 'Msg');
         ta.readOnly = on; ta.style.background = on ? '#eef2f7' : ''; ta.style.fieldSizing = on ? 'content' : ''; $('#' + p.id + 'Send').hidden = on;
+        const tb = $('#' + p.id + 'TakeBack'); if (tb) tb.style.display = !on || corrected(p.id) || !!(window.ELCloud && window.ELCloud.viewing) ? 'none' : '';   // .actions is display:flex, so not hidden
         if (on) { ta.value = handedText(p.id) || ta.value; count(); msg.className = 'feedback ok'; msg.textContent = wroteMsg(p); }
         else if (h) { msg.className = 'feedback'; msg.textContent = ca() ? 'El professor et demana que el tornis a fer: millora’l i torna’l a entregar.' : 'Your teacher asks you to do it again: improve it and hand it in again.'; }
       }
-      if (toTeacher(p)) { p._lock = lock; lock(); return; }
+      async function takeBack(b) {
+        const msg = $('#' + p.id + 'Msg'); b.disabled = true;
+        if (await correctedNow(p.id)) { b.disabled = false; lock(); return; }   // corrected meanwhile: final
+        b.disabled = false;
+        if (!confirm(ca() ? 'Vols recuperar el text? Deixarà d’estar entregat: arregla’l i torna’l a entregar abans de la data límit.' : 'Take your text back? It won’t be handed in any more: fix it and hand it in again before its deadline.')) return;
+        const h = state.steps[p.id];
+        state.texts[key] = handedText(p.id) || ta.value;
+        if (h && h.ty) { state.tyBack = state.tyBack || {}; state.tyBack[p.id] = h.ty; }
+        delete state.steps[p.id]; delete state.done[p.id]; if (state.doneAt) delete state.doneAt[p.id];
+        save(); ta.value = state.texts[key]; lock(); count(); ta.focus();
+        msg.className = 'feedback'; msg.textContent = ca() ? '↩ Has recuperat el text: ara no està entregat. Arregla’l i torna’l a entregar amb el botó «Entrega al professor».' : '↩ You took your text back: it isn’t handed in now. Fix it and hand it in again with the “Hand it in to my teacher” button.';
+      }
+      if (toTeacher(p)) { const tbb = $('#' + p.id + 'TakeBack button'); if (tbb) tbb.onclick = () => takeBack(tbb); p._lock = lock; lock(); return; }
       const showRevision = bindRevision(p.id, key, () => ta.value.trim(), text => { if (p.product) saveProduct(p.product, text); });
     }
   });
