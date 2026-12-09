@@ -878,7 +878,7 @@ function mailNote(p,what,fail){p.then(n=>{if(!n)return;const d=document.createEl
 // once an answer to a report or an idea is sent (📨 Send, ✏️ Edit first / ↩ Answer › Send, 📨 Send it), the page goes back to the list
 // (‹ All reports / ‹ All ideas) so the next one is one click away (Roger, 28 Nov 2026: "when I send a message it should go back to
 // problems"). Only once the save worked: if it fails, the report stays open with its alert.
-const sentBack=(p,k)=>Promise.resolve(p).then(()=>{S[k]=null;ibBackTo();if(/^#pb-/.test(location.hash))history.replaceState(null,"","#probs");scrollTo(0,0)});
+const sentBack=(p,k)=>Promise.resolve(p).then(()=>{S[k]=null;ibBackTo();if(/^#pb-/.test(location.hash))history.replaceState(history.state,"","#probs");scrollTo(0,0)});
 async function act(p){try{await p}catch(e){console.warn(e);alert("Could not save: "+e.message)}IBM=null;if(!DEMO)S.D=await reread();render()}
 // 🌙 Late messages (Roger, 14 Nov 2026: "que els alumnes no vegin la hora en que els envio els missatges" … "I want to have the option to
 // tell you send it anyway and you always ask me"): between 21:00 and 7:30 every send to students (announcements, messages and answers,
@@ -2020,16 +2020,33 @@ const GSUB={home:["⭐","Overview","the alerts, the class briefing and the ⛵ c
 // 📈 Learning paths, a group, an LS, the whole year) adds a step to the browser's history: Back returns to the screen before it, e.g. from
 // 📈 Learning paths to the group's tiles, and only leaves the dashboard from the first screen. The ‹ link at the top of a place does the same
 // as Back when the screen before was that group's tiles (so a later Back does not open the place again). Live updates add no step.
-const navKey=()=>({g:S.g,p:S.place||"home",ls:S.ls||null,y:!!S.year});
-const navSame=(a,b)=>!!a&&!!b&&a.g===b.g&&a.p===b.p&&a.ls===b.ls&&a.y===b.y;
+// 📥 Inbox (Roger, 8 Dec 2026: "aquí anar endarrera t'hauria de portar a l'inbox"): on the Inbox (the menu's and a group's 📥 Inbox tab)
+// the screen inside it is a step of its own too (m: the tab All / Problems / Ideas / Announcements and the report or idea open), so Back
+// from a report or an idea opened from the list goes back to the list, with its filters and where it was scrolled (sy, saved when a line
+// opens), never to Home. ‹ Inbox, ‹ All reports / ‹ All ideas (in the box and at the top of the page) and a send that goes back to the
+// list are a Back too when the step before is that list, so a later Back does not open the report again. Back with a window open (an
+// answer to a message, a comment on a step, a level request) only closes the window and stays on the page.
+const ibKey=()=>[S.msgTab||"all",S.pbOpen||"",S.sgOpen||"",S.ibBack?1:""].join("|");
+const navKey=()=>({g:S.g,p:S.place||"home",ls:S.ls||null,y:!!S.year,m:S.place==="msgs"?ibKey():null});
+const navSame=(a,b)=>!!a&&!!b&&a.g===b.g&&a.p===b.p&&a.ls===b.ls&&a.y===b.y&&(a.m||null)===(b.m||null);
+let NAV_CUR=null;   // the step on screen now: Back with a window open puts it back after closing the window
 function navSync(){const k=navKey(),h=history.state&&history.state.el?history.state:null;
-  if(S.navPop||!h){S.navPop=false;if(!navSame(k,h&&h.el))history.replaceState({el:k,prev:h?h.prev:null},"");return}
-  if(!navSame(k,h.el))history.pushState({el:k,prev:h.el},"")}
+  if(S.navPop||!h){S.navPop=false;if(!navSame(k,h&&h.el))history.replaceState({el:k,prev:h?h.prev:null},"");NAV_CUR=history.state;return}
+  if(!navSame(k,h.el)){
+    // inside the Inbox, going back to the screen just before (‹ Inbox, a send) is the browser's Back: no second copy of the list
+    if(k.p==="msgs"&&h.el.p==="msgs"&&navSame(k,h.prev)){history.back();return}
+    history.pushState({el:k,prev:h.el},"")}
+  NAV_CUR=history.state}
+// a line of the Inbox (or of ⚠️ Problems / 💡 Ideas) is about to open: remember where the list was scrolled, for Back
+function navKeepY(){const h=history.state;if(h&&h.el){history.replaceState(Object.assign({},h,{sy:scrollY}),"");NAV_CUR=history.state}}
 function navBack(p){const h=history.state;   // the ‹ link: Back when the screen before is the one it opens
   if(p==="home"&&h&&h.el&&navSame(h.prev,{g:S.g,p:"home",ls:S.ls||null,y:false})){history.back();return}
   goPlace(p)}
-addEventListener("popstate",e=>{const h=e.state&&e.state.el;if(!h||!S.D)return;const d=$("#dlg");if(d&&d.open)d.close();
-  if(S.g!==h.g)S.tutor="all";S.g=h.g;S.place=h.p;S.ls=h.ls;S.year=h.y;S.navPop=true;render();scrollTo(0,0)});
+addEventListener("popstate",e=>{const h=e.state&&e.state.el;if(!h||!S.D)return;const d=$("#dlg");
+  if(d&&d.open){d.close();if(NAV_CUR&&NAV_CUR.el&&!navSame(h,NAV_CUR.el))history.pushState(NAV_CUR,"");return}   // Back only closes the window
+  if(S.g!==h.g)S.tutor="all";S.g=h.g;S.place=h.p;S.ls=h.ls;S.year=h.y;
+  if(h.p==="msgs"&&h.m){const [t,po,so,ib]=String(h.m).split("|");S.msgTab=t||"all";S.pbOpen=po||null;S.sgOpen=so||null;S.ibBack=!!ib}
+  S.navPop=true;render();NAV_CUR=e.state;const y=h.p==="msgs"&&!S.pbOpen&&!S.sgOpen&&+e.state.sy||0;scrollTo(0,y);if(y)setTimeout(()=>scrollTo(0,y),0)});   // after the browser's own scroll, which put the list at the top
 // 🙋 Attendance register (Roger, 9 Nov 2026: "I want a register of the attendance from now on in my dashboard"): the group's classes saved
 // from the class panel (🙋 Save attendance, el-attend.js), one column per class, one row per student of the list: ✓ here, ✗ absent,
 // ⏰ late (the time they connected). A tap on a cell changes it (✓ → ✗ → ⏰ → ✓), one write. Reads the group's documents once per visit (🔄 again).
@@ -2311,7 +2328,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-do^=rf]");
 // Home (the old 📅 Time plan tab): alerts, the next class of each group, a tile per group, the time plan of every group and the messages
 function homePage(){const t=ELWeek.today(),np=pbNew().length,nw=sgNew().length,nr=msgNew().length;
   if(S.place==="week")return placeHead("Home","week")+satBox(GR.map(g=>g.id))+overview();
-  if(S.place==="msgs")return placeHead("Home","msgs")+msgsBoxes();
+  if(S.place==="msgs")return ibHead()+msgsBoxes();
   if(S.place==="tt")return ttPage();
   S.place="home";
   const sat=isWkEnd(t)?GR.reduce((n,g)=>{const x=ELWeek.now(g.id);return n+(x?pending(Object.assign({gid:g.id},x)).length:0)},0):0;
@@ -7304,7 +7321,7 @@ function ibBox(){const g=ibGrp(),inG=GR.some(x=>x.id===S.g),kf=IB_K[S.ibK]?S.ibK
     +(O.length?`<ul class="ibl">${O.map(row).join("")}</ul>`:`<p class="muted">Nothing waiting${kf==="all"?"":" here"}. 🎉</p>`)
     +(Dn.length?`<details class="ibdone"><summary>Dealt with in the last 30 days <small class="muted">(${Dn.length})</small></summary><ul class="ibl">${Dn.map(row).join("")}</ul></details>`:"")+`</div>`}
 // a line of 📥 All opens where it is dealt with; ‹ Inbox (and a send) brings Roger back to the list (S.ibBack)
-function ibGo(k,u){if(k.k==="pb"||k.k==="sg"){S.ibBack=true;S.msgTab=k.k;scrollTo(0,0);
+function ibGo(k,u){if(k.k==="pb"||k.k==="sg"){navKeepY();S.ibBack=true;S.msgTab=k.k;scrollTo(0,0);
     if(k.k==="pb"){S.pbOpen=k.id;const x=S.D.pb.find(y=>y.id===k.id);if(x&&!pbDone(x)&&!x.seen)return act(api.pbSeen(x.id))}
     else{S.sgOpen=k.id;const x=(S.D.sg||[]).find(y=>y.id===k.id);if(x&&!x.read&&!sgDone(x))return act(api.sgRead(x.id,true))}
     return render()}
@@ -7314,6 +7331,10 @@ function ibGo(k,u){if(k.k==="pb"||k.k==="sg"){S.ibBack=true;S.msgTab=k.k;scrollT
     dlg(`<h3>🎯 ${name(s)} asks for a level change</h3><p>${route(elRouteOf(S.D.lv[u],k.ls).level)} → ${route(k.to)} <small class="muted">· ${lsName(k.ls)}</small></p>${l.reason?`<div class="mbody">${esc(l.reason)}</div>`:'<p class="muted">No reason given.</p>'}`
       +`<div class="row" style="justify-content:flex-start"><button data-do="acc" data-u="${esc(u)}" data-ls="${esc(k.ls)}" data-to="${esc(k.to)}">Accept</button><button class="g" data-do="rej" data-u="${esc(u)}" data-ls="${esc(k.ls)}">Decline</button></div>`)}}
 const ibBackTo=()=>{if(S.ibBack){S.msgTab="all";S.ibBack=false}};
+// the ‹ link at the top of the Inbox page: with a report or an idea open it goes back to the list it came from (as Back), else to Home
+function ibHead(){const t=S.msgTab,po=t==="pb"&&S.pbOpen&&(S.D.pb||[]).some(y=>y.id===S.pbOpen),so=t==="sg"&&S.sgOpen&&(S.D.sg||[]).some(y=>y.id===S.sgOpen);
+  if(!po&&!so)return placeHead("Home","msgs");
+  return `<div class="ph"><p class="crumb"><a class="back" href="#" data-do="${po?"pbview":"sgview"}" data-id="">‹ ${S.ibBack?"Inbox":po?"All reports":"All ideas"}</a></p><h1 class="pt">${PLACES.msgs.join(" ")}</h1></div>`}
 const MSG_TABS=[["all","📥","All"],["pb","⚠️","Problems"],["sg","💡","Ideas"],["ann","📣","Announcements"]];
 function msgsBoxes(){
   const n={all:ibCount(GR.some(g=>g.id===S.g)?S.g:""),pb:pbNew().length,sg:sgNew().length,ann:(S.D.ann||[]).filter(annMine).filter(msgWait).length};
@@ -9084,8 +9105,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     annnew:()=>annDialog(),msgnew:()=>msgDialog(u,k.id),loginmail:()=>loginDialog(u),loginsend:()=>lateAsk(()=>loginSend(u)),msgsend:()=>lateAsk(()=>msgSend(u,k.id)),msgseen:()=>{const inStu=$("#dlg").open;act(api.annSeen(k.id)).then(()=>{if(inStu&&S.P[u])stuPanel(u)})},mtdlg:()=>mtDialog(),mton:()=>mtSave(true),mtoff:()=>mtSave(false),annsend:()=>annAtMs()?annSendNow():lateAsk(annSendNow),annto:()=>{annToggle(k.v);annDialog(true)},
     anndel:()=>{if(confirm("Delete this announcement? Students will no longer see it on their board."))act(api.annDel(k.id))},
     sgread:()=>act(api.sgRead(k.id,!!k.v)),sgdone:()=>act(api.sgDone(k.id,!!k.v)),msgtab:()=>{S.msgTab=k.t;S.pbOpen=S.sgOpen=null;S.ibBack=false;render()},ibgo:()=>ibGo(k,u),ibk:()=>{S.ibK=k.k;render()},ibg:()=>{S.ibG=k.g;render()},
-    pbview:()=>{S.pbOpen=k.id||null;if(!k.id)ibBackTo();const x=k.id&&S.D.pb.find(y=>y.id===k.id);scrollTo(0,0);if(x&&!pbDone(x)&&!x.seen)act(api.pbSeen(x.id));else render()},
-    sgview:()=>{S.sgOpen=k.id||null;if(!k.id)ibBackTo();const x=k.id&&(S.D.sg||[]).find(y=>y.id===k.id);scrollTo(0,0);if(x&&!x.read&&!sgDone(x))act(api.sgRead(x.id,true));else render()},msgsseen:()=>act(msgsSeen()),sgmsg:()=>sgAnswer(k.id),
+    pbview:()=>{e.preventDefault();if(k.id)navKeepY();S.pbOpen=k.id||null;if(!k.id)ibBackTo();const x=k.id&&S.D.pb.find(y=>y.id===k.id);scrollTo(0,0);if(x&&!pbDone(x)&&!x.seen)act(api.pbSeen(x.id));else render()},
+    sgview:()=>{e.preventDefault();if(k.id)navKeepY();S.sgOpen=k.id||null;if(!k.id)ibBackTo();const x=k.id&&(S.D.sg||[]).find(y=>y.id===k.id);scrollTo(0,0);if(x&&!x.read&&!sgDone(x))act(api.sgRead(x.id,true));else render()},msgsseen:()=>act(msgsSeen()),sgmsg:()=>sgAnswer(k.id),
     sgmsgok:()=>{if(!S.rpW||!S.rpW.ready())return;const v=S.rpW.vals();lateAsk(()=>{$("#dlg").close();act(sentBack(api.sgMsg(k.id,v),"sgOpen"))})},sgdel:()=>{if(confirm("Delete this suggestion?"))act(api.sgDel(k.id))},
     pbopen:()=>{S.open.add("probs");S.place="msgs";S.msgTab="pb";S.pbOpen=null;render();$("#probs").scrollIntoView({behavior:"smooth"})},
     pbshot:async()=>{const x=S.D.pb.find(y=>y.id===k.id)||{},cap=x.shot==="page"?"Captured by the page when the student pressed “Capture this screen” (it can look slightly different from the real screen; videos and embedded content may be blank).":"An image the student chose or pasted.";
