@@ -86,6 +86,19 @@
     .lab-section-title{margin:0 0 6px;font-size:1.5rem;letter-spacing:-.02em}
     .lab-section-lead{margin:0 0 18px;color:var(--muted)}
     a.lab-card{display:block}
+    /* 🎮 Class games (Roger, 9 Dec 2026: "there should be an option to play the class games from here too"): teacher only, on top */
+    .cg{margin:0 0 26px;padding:20px 22px;border:2px solid #c7d2fe;border-radius:22px;background:linear-gradient(135deg,#eef2ff,#f5f3ff)}
+    .cg h2{margin:0 0 4px;font-size:1.35rem;letter-spacing:-.02em}
+    .cg>p{margin:0 0 14px;color:var(--muted)}
+    .cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+    .cg-card{display:block;border-radius:18px;padding:16px 18px;color:#fff;box-shadow:var(--shadow);transition:.2s ease}
+    .cg-card:hover{transform:translateY(-3px)}
+    .cg-card:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+    .cg-card.c2eso{background:#15803d}.cg-card.c4eso{background:#1d4ed8}
+    .cg-card .cg-ls{display:block;font-size:.8rem;font-weight:800;opacity:.92}
+    .cg-card strong{display:block;font-size:1.2rem;margin:4px 0 6px}
+    .cg-card .cg-k{display:block;font-size:.85rem;line-height:1.45}
+    .cg-card .cg-go{display:inline-block;margin-top:10px;font-weight:800}
 
     @media (max-width:980px){
       .app{grid-template-columns:1fr}
@@ -136,6 +149,16 @@
         </div>
         <p id="lead">Sign in with your school email and password.</p>
       </div>
+
+      <!-- 🎮 Class games (Roger, 9 Dec 2026, on this page: "there should be an option to play the class games from here too"): teacher only
+           (never a student, the tester or the 👁 student view). One card per LS with class games (decks/index.js), whatever level is chosen
+           (the class games are at Core level for everyone); it opens the board (game/host.html?ls=&kind=) in a new tab, the same one menu
+           as every way in: the group, then 📚 Vocabulary · 🧩 Grammar · 📚🧩 Both · 🎉 Special themes and the points, then Start. -->
+      <section class="cg" id="classGames" hidden>
+        <h2>🎮 Class games</h2>
+        <p>Play with a group on the projector. Next you choose the group, then 📚 Vocabulary, 🧩 Grammar, 📚🧩 Both or 🎉 Special themes. Only you see this.</p>
+        <div class="cg-grid" id="classGameCards"></div>
+      </section>
 
       <!-- By level, not by course (Roger, 6 Nov 2026): one ladder A1 to C2 (elLadder in el-catalog.js). Students open straight on their
            own level and never choose; the teacher and the tester pick a step here. A step both courses share shows both courses' games. -->
@@ -202,6 +225,7 @@
 <script src="../shared/js/el-catalog.js"></script>
 <script src="../shared/js/el-app.js"></script>
 <script src="../shared/js/el-exam-games.js"></script>
+<script src="game/decks/index.js"></script>
   <script type="module">
     // Games: a signed-out visitor signs in here (el-cloud keeps students on this page after sign-in). A student sees the vocabulary
     // games of their level (the LSs their group can open, plus the other course's open LSs at the same CEFR step); the teacher and the
@@ -216,6 +240,26 @@
     const signedIn = u => !!u && (DEMO || C().isStudent(u) || C().isTeacher(u));
     // the teacher's student view (ELCloud.viewing) sees the student's Games, as the student does
     const switches = u => DEMO ? !!DEMO.teacher : !C().viewing && (C().isTeacher(u) || (C().isTester(u) && !C().viewGroup()));
+    // 🎮 Class games: Roger only (not the tester, not the 👁 student view)
+    const teacherOnly = u => DEMO ? !!DEMO.teacher : !!u && !C().viewing && C().isTeacher(u);
+    const KINDS = { mix: '📚🧩 Both', vocab: '📚 Vocabulary', grammar: '🧩 Grammar', theme: '🎉 Special themes' };
+    const kindOf = d => d.kind || (/-vocab$/.test(d.id) ? 'vocab' : 'grammar');
+    const lsOfGame = d => { const nm = String(d.ls || '').replace(/^[^·]*·\s*/, '').trim().toLowerCase();
+      const l = (window.EL_LS || []).find(x => x.course === d.course && x.title.replace(/^[^·]*·\s*/, '').trim().toLowerCase() === nm); return l ? l.id : ''; };
+    function classGames(){
+      const G = window.EL_GAMES || [], esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      let last = 'mix'; try { last = localStorage.getItem('el_game_kind') || 'mix' } catch (e) {}   // the kind the board used last (host.js)
+      return (window.EL_LS || []).slice().sort((a, b) => a.course.localeCompare(b.course)).map(l => {
+        const gs = G.filter(d => lsOfGame(d) === l.id); if (!gs.length) return '';
+        const has = { vocab: gs.some(d => kindOf(d) === 'vocab'), grammar: gs.some(d => kindOf(d) === 'grammar'), theme: gs.some(d => kindOf(d) === 'theme') };
+        has.mix = has.vocab || has.grammar;
+        const k = has[last] ? last : ['mix', 'vocab', 'grammar', 'theme'].find(x => has[x]);
+        const themes = gs.filter(d => kindOf(d) === 'theme').map(d => esc(d.title));
+        const list = ['vocab', 'grammar', 'mix'].filter(x => has[x]).map(x => KINDS[x]).concat(themes).join(' · ');
+        return `<a class="cg-card c${l.course}" href="game/host.html?ls=${encodeURIComponent(l.id)}&kind=${k}" target="_blank" rel="noopener noreferrer">
+          <span class="cg-ls">${COURSES[l.course] || ''} · ${esc(window.elLsName ? elLsName(l) : l.title)}</span><strong>🎮 Class game</strong><span class="cg-k">${list}</span><span class="cg-go">Start with a group →</span></a>`;
+      }).join('');
+    }
     const login = () => { if (C()) C().login(); };
     const name = lv => ((window.EL_LEVELS || []).find(l => l.id === lv) || {}).name || lv;
     const groupId = () => DEMO ? DEMO.group : C().group();
@@ -246,6 +290,8 @@
       if (!L.some(x => x.k === step)) step = (L[2] || L[0] || {}).k;
       const st = L.find(x => x.k === step) || { pairs: [] }, courses = inside && !canSwitch && mine ? [mine.course] : st.pairs.map(p => p[0]);   // a student: own course only
       $('levelPick').hidden = !canSwitch;
+      const isT = early ? !!early.teacher : inside && teacherOnly(user), cg = isT ? classGames() : '';
+      $('classGames').hidden = !cg; if (cg && $('classGameCards').innerHTML !== cg) $('classGameCards').innerHTML = cg;
       if (canSwitch) {
         $('levelPick').innerHTML = L.map(x => `<button type="button" class="level-btn ${x.k === step ? 'on' : ''}" data-step="${x.k}" aria-pressed="${x.k === step}"><strong>${x.k}</strong><span>${x.pairs.map(([c, lv]) => COURSES[c] + ' ' + name(lv)).join(' + ')}</span></button>`).join('');
         $('levelPick').classList.add('chosen');
@@ -261,7 +307,7 @@
       $('lead').textContent = !inside ? 'Sign in with your school email and password.'
         : canSwitch ? 'Teacher view: choose a level to see its games.' : t('Jocs de vocabulari al teu nivell.', 'Vocabulary games at your level.');
       if (!inside) return;
-      if (!early && user && !DEMO && (canSwitch || mine)) try { localStorage.setItem(LAST, JSON.stringify({ uid: user.uid, canSwitch, mine, lsOk })) } catch (e) {}
+      if (!early && user && !DEMO && (canSwitch || mine)) try { localStorage.setItem(LAST, JSON.stringify({ uid: user.uid, canSwitch, teacher: teacherOnly(user), mine, lsOk })) } catch (e) {}
       $('levelTag').textContent = canSwitch ? step : t('El teu nivell: ', 'Your level: ') + step;
       $('levelTag').hidden = canSwitch;   // the teacher sees the step on its button
       $('levelNote').hidden = !canSwitch;
