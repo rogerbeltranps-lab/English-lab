@@ -28,6 +28,7 @@ import * as A from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"
 import * as S from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {CONFIG,TEACHERS} from "../../shared/js/el-firebase.js";
 import {cmAfter} from "./cm-after.js";
+import {isGuest,guestCode,guestClear,guestStart,guestKeep,guestStop,guestKick,guestListen,guestName,guestBox,GUEST_CSS} from "./guests.js";   // 🎟 guests with a code (9 Dec 2026)
 
 const G=window.ELGame,CB=window.ELCB,AV=window.ELCBAV,X=window.ELSR,{esc,md}=G,$=s=>document.querySelector(s);
 const SR=document.body.classList.contains("sr")&&!!X,NAME=SR?"🚀 Space rescue":"🕵️ Code Breakers",EMO=SR?"🚀":"🕵️";
@@ -52,13 +53,13 @@ const lpKeyOf=d=>d.id.replace(/-(vocab|grammar)$/,"");
 // "deck.1.2,deck2.3" → {deck:[1,2], deck2:[3]}
 const tpOf=v=>{if(!v)return null;const o={};String(v).split(",").forEach(x=>{const [id,...ks]=x.split(".");if(/^[\w-]+$/.test(id||"")){const a=ks.map(Number).filter(k=>k>0);if(a.length)o[id]=a}});return Object.keys(o).length?o:null};
 const tpStr=o=>o?Object.entries(o).map(([id,ks])=>id+"."+ks.join(".")).join(","):"";
-const H={user:null,teacher:false,tp:tpOf(URLP.get("tp")),rn:+URLP.get("rn")||0,rs:+URLP.get("rs")||0,games:lpGames(URLP.get("lp"),URLP.get("deck"),URLP.get("game")),L:null,g:"",sid:0,phase:"pick",end:0,mins:8,hr:{},names:{},pts:{},players:{},
+const H={user:null,teacher:false,tp:tpOf(URLP.get("tp")),rn:+URLP.get("rn")||0,rs:+URLP.get("rs")||0,games:lpGames(URLP.get("lp"),URLP.get("deck"),URLP.get("game")),L:null,g:"",sid:0,phase:"pick",end:0,mins:8,hr:{},names:{},pts:{},players:{},gn:{},guest:"",
   feed:[],lx:{},err:"",term:elTerm(),av:{},rw:{},ups:[]};
 const saved=ss.get();
 const idsOf=gs=>gs.map(d=>d.id).join(",");
 const savedGames=s=>s.ids?s.ids.split(",").map(id=>(window.EL_GAMES||[]).find(x=>x.id===id)).filter(Boolean):lpGames(s.lp);
-if(saved&&saved.sid&&Date.now()-saved.sid<4*3600e3&&(!H.games.length||idsOf(H.games)===idsOf(savedGames(saved))&&(!URLP.get("tp")||URLP.get("tp")===(saved.tp||"")))){H.games=savedGames(saved);H.tp=tpOf(saved.tp);H.rn=+saved.rn||0;H.rs=+saved.rs||0;Object.assign(H,{g:saved.g,sid:saved.sid,phase:saved.phase,end:saved.end,t0:+saved.t0||0,mins:saved.mins||8,hr:saved.hr||{}})}
-const keep=()=>ss.set(H.sid?{ids:idsOf(H.games),tp:tpStr(H.tp),rn:H.rn,rs:H.rs,g:H.g,sid:H.sid,phase:H.phase,end:H.end,t0:H.t0||0,mins:H.mins,hr:H.hr}:null);
+if(saved&&saved.sid&&Date.now()-saved.sid<4*3600e3&&(!H.games.length||idsOf(H.games)===idsOf(savedGames(saved))&&(!URLP.get("tp")||URLP.get("tp")===(saved.tp||"")))){H.games=savedGames(saved);H.tp=tpOf(saved.tp);H.rn=+saved.rn||0;H.rs=+saved.rs||0;Object.assign(H,{g:saved.g,sid:saved.sid,phase:saved.phase,end:saved.end,t0:+saved.t0||0,mins:saved.mins||8,hr:saved.hr||{},guest:saved.guest||""})}
+const keep=()=>ss.set(H.sid?{ids:idsOf(H.games),tp:tpStr(H.tp),rn:H.rn,rs:H.rs,g:H.g,sid:H.sid,phase:H.phase,end:H.end,t0:H.t0||0,mins:H.mins,hr:H.hr,guest:H.guest}:null);
 // one game alone (?game=): its name; the vocabulary game of its learning path gives the passwords when it is a grammar game
 const one=()=>H.games.length===1;
 // the 🔁 review games: the grammar games of the ticked points that are not this round's
@@ -73,7 +74,8 @@ const lpName=()=>meta().lp||"";
 const gameName=()=>one()?elGameName(H.games[0]):lpName();
 const title=()=>NAME+" · "+(gameName()||"");
 const groupName=g=>((window.EL_GROUPS||[]).find(x=>x.id===g)||{}).name||g;
-const nameOf=em=>H.names[em]||em.split("@")[0];
+const nameOf=em=>H.names[em]||(isGuest(em)?guestName(H.gn,em):em.split("@")[0]);
+const FB={S,db};   // 🎟 guests.js
 const lsId=()=>{const m=meta(),nm=String(m.ls||"").replace(/^[^·]*·\s*/,"").trim().toLowerCase();
   const l=(window.EL_LS||[]).find(x=>x.course===m.course&&x.title.replace(/^[^·]*·\s*/,"").trim().toLowerCase()===nm);return l?l.id:""};
 const left=()=>Math.max(0,H.end-Date.now());
@@ -110,7 +112,7 @@ function feedFiles(){Object.entries(H.players).forEach(([em,p])=>{const l=(p.cb|
 function say(h,k){H.feed.unshift({h,k,at:Date.now()});H.feed=H.feed.slice(0,8)}
 
 /* ---------- Firebase ---------- */
-let ansStop=null,pubT=0,pubAt=0,beat=0,quiet=false;
+let ansStop=null,gStop=null,pubT=0,pubAt=0,beat=0,quiet=false;
 function publish(soon){
   if(!H.g||!H.sid||quiet)return;clearTimeout(pubT);const wait=soon?250:Math.max(0,4000-(Date.now()-pubAt));
   pubT=setTimeout(()=>{if(!H.g||!H.sid||quiet)return;pubAt=Date.now();const P=pl();Object.values(P).forEach(p=>delete p.pw);
@@ -131,7 +133,7 @@ async function taken(){if(!H.g||!H.sid)return false;try{const r=S.doc(db,"live",
   if(x.on===false&&+x.offBy===H.sid)await S.setDoc(r,{on:true,offBy:S.deleteField(),at:S.serverTimestamp()},{merge:true});return true}catch(e){console.warn("live",e);return false}}
 async function stepAside(){if(!H.g||!H.sid||quiet)return;const gn=groupName(H.g);quiet=true;clearTimeout(pubT);clearInterval(beat);if(ansStop)ansStop();ansStop=null;G.music("");
   if(H.phase==="play"){H.phase="end";H.end=Math.min(H.end,Date.now())}if(H.phase==="end")await saveResults().catch(e=>console.warn("results",e));   // what they answered still counts
-  Object.assign(H,{g:"",sid:0,phase:"pick",end:0,hr:{},players:{},feed:[]});keep();H.note=`⏹ ${gn} is playing another game now (started on another screen), so this board stopped.`;draw()}
+  Object.assign(H,{g:"",sid:0,phase:"pick",end:0,hr:{},players:{},feed:[],guest:""});keep();H.note=`⏹ ${gn} is playing another game now (started on another screen), so this board stopped.`;draw()}
 async function startGroup(){
   if(await taken())return stepAside();
   const g=H.g;H.err="";H.players={};
@@ -141,6 +143,7 @@ async function startGroup(){
   catch(e){console.warn("game",e);H.err="⚠ Could not read the group: "+e.message}
   // the group's hackers (one query: a read per student who has played before)
   if(!SR)try{const av={};(await S.getDocs(S.query(S.collection(db,"cbAv"),S.where("group","==",g)))).forEach(d=>av[d.id]=d.data());H.av=av}catch(e){console.warn("hackers",e);H.av={}}
+  if(gStop)gStop();H.gn={};gStop=guestListen(FB,g,o=>{H.gn=o;publish();draw()});
   if(ansStop)ansStop();
   ansStop=S.onSnapshot(S.collection(db,"live",g,"answers"),qs=>{if(otherGame(qs))return;const before=Object.keys(H.players).length,P={};
     qs.forEach(d=>{const x=d.data();if(x.sid===H.sid)P[d.id]={a:x.a||{},cb:x.cb||{}}});H.players=P;
@@ -150,14 +153,14 @@ async function startGroup(){
 
 /* ---------- the round ---------- */
 async function startGame(g){quiet=false;H.note="";H.rk="";H.rkl="";try{sessionStorage.removeItem("elGame")}catch(e){}   // the class game board's game in this tab is over
-  H.g=g;H.sid=Date.now();H.phase="lobby";H.end=0;H.t0=0;H.hr={};H.feed=[];H.lx={};H.cp=null;H.rw={};H.ups=[];savedSid=0;keep();G.music(SR?"spaceLobby":"lobby");await startGroup()}
+  H.g=g;H.sid=Date.now();H.phase="lobby";H.end=0;H.t0=0;H.hr={};H.feed=[];H.lx={};H.cp=null;H.rw={};H.ups=[];savedSid=0;if(H.guest)guestKeep(FB,g,H.sid,H.guest);else guestClear(FB,g);keep();G.music(SR?"spaceLobby":"lobby");await startGroup()}
 function go(){H.phase="play";H.t0=Date.now();H.end=H.t0+H.mins*60e3;keep();G.music(SR?"spaceThink":"think");G.fx("next");publish(true);draw()}
 function more(){H.end=Math.max(H.end,Date.now())+2*60e3;keep();publish(true);draw()}
 function finish(){if(H.phase!=="play")return;H.phase="end";H.end=Math.min(H.end,Date.now());const t=totals();H.cp=t.n?Math.round(t.r/t.n*100):null;
   keep();G.music("");G.fx("drum");setTimeout(()=>{G.fx("fanfare");G.confetti()},1700);publish(true);saveResults();draw()}
 // ■ End and Finish also send a group in class mode back to the class (cmBack, as 🎓 Back to class mode; Roger, 16 Nov 2026: "students
 // couldn't leave the game once finished"); not ▶ Play again (again: the next round starts at once)
-function endGame(again){const g=H.g;if(H.phase==="play")finish();if(again)liveOff(g);else if(g)S.setDoc(S.doc(db,"live",g),{on:false,cmBack:Date.now(),at:S.serverTimestamp()},{merge:true}).catch(e=>console.warn("live",e));if(ansStop)ansStop();ansStop=null;clearInterval(beat);G.music("");
+function endGame(again){const g=H.g;if(H.phase==="play")finish();if(!again){guestStop(FB,g,H.guest);H.guest=""}if(gStop)gStop();gStop=null;if(again)liveOff(g);else if(g)S.setDoc(S.doc(db,"live",g),{on:false,cmBack:Date.now(),at:S.serverTimestamp()},{merge:true}).catch(e=>console.warn("live",e));if(ansStop)ansStop();ansStop=null;clearInterval(beat);G.music("");
   Object.assign(H,{g:"",sid:0,phase:"pick",end:0,hr:{},players:{},feed:[]});keep();draw()}
 setInterval(()=>{if(H.phase==="play"&&H.end&&Date.now()>=H.end)finish();else if(H.phase==="play")drawTime()},500);
 
@@ -167,7 +170,7 @@ function marks(){const out={};if(!H.L)return out;
 function totals(){const M=marks();let n=0,r=0;Object.entries(M).forEach(([em,m])=>{if(!H.names[em])return;Object.values(m).forEach(x=>{n++;if(x.ok)r++})});return {n,r}}
 let savedSid=0;
 async function saveResults(){
-  if(!H.g||!H.sid||savedSid===H.sid||!H.L)return;savedSid=H.sid;const M=marks(),m=meta(),d=new Date(H.sid);
+  if(!H.g||!H.sid||savedSid===H.sid||!H.L)return;savedSid=H.sid;const M=Object.fromEntries(Object.entries(marks()).filter(([e])=>!isGuest(e))),m=meta()   // 🎟 guests: never saved, no points,d=new Date(H.sid);
   const day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const w=S.writeBatch(db),now=S.serverTimestamp(),mine={};
   // 🔁 the review questions of 🧩 Which grammar? go with this round's grammar game, numbered after its own (n), with their game and point (d, dp)
@@ -197,7 +200,7 @@ async function saveResults(){
 
 // 🧑‍💻 each student's XP, crate and badges (cb-av.js award), saved in the same batch; their Chromebook shows what they won (cb.rw)
 function hackers(w,M,now){if(SR){H.rw={};H.ups=[];publish(true);return}const R=rankList(),rw={},ups=[];
-  Object.entries(H.players).forEach(([em,p])=>{const c=p.cb||{},id=CB.pid(em),m=M[em]||{},n=Object.keys(m).length,r=Object.values(m).filter(z=>z.ok).length;
+  Object.entries(H.players).forEach(([em,p])=>{if(isGuest(em))return;const c=p.cb||{},id=CB.pid(em),m=M[em]||{},n=Object.keys(m).length,r=Object.values(m).filter(z=>z.ok).length;
     const hr=Object.values(H.hr),place=R.findIndex(z=>z.id===id)+1;
     const A=AV.award(H.av[em],{n,r,place,players:R.length,bs:+c.bs||0,hk:hr.filter(h=>h.f===id&&h.ok).length,bl:hr.filter(h=>h.t===id&&h.blk&&!h.pr).length,group:H.g});
     const wear=c.wear&&typeof c.wear==="object"?AV.look(H.av[em],c.wear):null;
@@ -214,6 +217,7 @@ async function afterGame(kind){const g=H.g;if(!g||cmBusy)return;
   if(kind==="cm"&&cmt()&&cmt().g===g)return backToClass();
   cmBusy=kind;lastEnd="";draw();if(H.phase==="play")finish();
   try{await saveResults()}catch(e){console.warn("results",e)}
+  guestStop(FB,g,H.guest);H.guest="";
   quiet=true;clearTimeout(pubT);if(ansStop)ansStop();ansStop=null;clearInterval(beat);G.music("");Object.assign(H,{g:"",sid:0,phase:"pick",end:0,hr:{},players:{},feed:[]});keep();
   try{await(kind==="cm"?CA.toClass(g):CA.endClass(g))}catch(e){cmBusy="";quiet=false;H.err="⚠ Not saved: "+e.message;draw()}}
 
@@ -234,6 +238,8 @@ function top(){return `<div class="top"><span class="pill">📡 ${esc(groupName(
 function rankList(){const P=pl(),E={};Object.keys(H.players).forEach(em=>E[CB.pid(em)]=em);return Object.entries(P).map(([id,p])=>({id,...p,em:E[id]||""})).sort((a,b)=>b.s-a.s||a.nm.localeCompare(b.nm))}
 // 🏆 rankings (rank.js; Roger, 9 Dec 2026: "vull ranking generals i per nivells als games"): the end screen's 🏅 / 🎚 / 🏆 switch (H.rk) and the
 // live ranking's level chips (H.rkl: one level's race on the projector; "" = everyone). The levels load the first time they are needed.
+// 🎟 ✕ beside a guest on the lobby list: take them out
+const gx=p=>isGuest(p.em)?`<button class="gkx" data-do="gkick" data-e="${esc(p.em)}" title="Take this guest out of the game" aria-label="Take ${esc(p.nm)} out">✕</button>`:"";
 const rkCourse=()=>((window.EL_GROUPS||[]).find(x=>x.id===H.g)||{}).course;
 let rkAsk="";const rkNeed=()=>{if(window.ELRank&&!ELRank.ready(H.g)&&rkAsk!==H.g&&(rkAsk=H.g))ELRank.load(H.g,rkCourse(),H.term,{S,db}).then(()=>{lastEnd="";draw()})};
 const rkUnit=()=>SR?"⛽":"bits";
@@ -265,7 +271,8 @@ function draw(){
     app$.innerHTML=top()+`<div class="main"><div class="center" style="padding:0"><div style="width:100%"><h1 class="logo pop">🕵️ Code Breakers</h1>
       <div class="join"><div class="card">💻 Sign in on your Chromebook and <b>choose your secret password</b>.</div><div class="count">🕵️ ${R.length} player${R.length===1?"":"s"}</div></div>
       <div class="cbmins"><span>⏱ Time:</span>${MINS.map(m=>`<button class="btn${m===H.mins?" go":" ghost"}" data-do="mins" data-m="${m}">${m} min</button>`).join("")}<button class="btn go" data-do="go" style="font-size:1.2em">Start ▶</button></div>
-      <div class="names">${R.map(p=>`<span class="cbnm">${AV.svg(Object.assign({a:p.av},p.hv),{mini:true,size:34})} ${esc(p.nm)} ${p.pw?"🔒":"<small>…</small>"}</span>`).join("")||'<span style="background:none;color:#fff;box-shadow:none;opacity:.8">Waiting for students…</span>'}</div></div></div></div>`;return}
+      ${guestBox(H.guest,esc)}
+      <div class="names">${R.map(p=>`<span class="cbnm">${AV.svg(Object.assign({a:p.av},p.hv),{mini:true,size:34})} ${esc(p.nm)} ${p.pw?"🔒":"<small>…</small>"}${gx(p)}</span>`).join("")||'<span style="background:none;color:#fff;box-shadow:none;opacity:.8">Waiting for students…</span>'}</div></div></div></div>`;return}
   const t=totals(),RL=H.rkl&&window.ELRank?R.filter(p=>ELRank.lvOf(p.em)===H.rkl):R,mx=Math.max(1,...RL.map(p=>p.s));
   const rows=RL.slice(0,12).map((p,k)=>`<div class="cbrow"><span class="rk">${k+1}</span><span class="av">${AV.svg(Object.assign({a:p.av},p.hv),{mini:true,size:44})}</span><span class="nm">${esc(p.nm)}${p.sh>Date.now()?" 🛡️":""}</span><span class="trk"><i style="width:${Math.round(p.s/mx*100)}%"></i></span><span class="bt">${p.s}</span></div>`).join("");
   // the end screen is drawn once (late saves from the Chromebooks would restart the podium's animation); again only if the numbers change
@@ -293,7 +300,8 @@ function drawSR(R){const rkt=(p,s)=>X.rocket(p.av,{size:s});
       <div class="join"><div class="card">💻 Sign in on your Chromebook: <b>your rocket is on the launch pad</b>.</div><div class="count">🚀 ${R.length} rocket${R.length===1?"":"s"}</div></div>
       <p class="sub srstory">Astronauts are stranded on the planets. Answer right to fuel your rocket and rescue them before the oxygen runs out!</p>
       <div class="cbmins"><span>🫧 Oxygen:</span>${MINS.map(m=>`<button class="btn${m===H.mins?" go":" ghost"}" data-do="mins" data-m="${m}">${m} min</button>`).join("")}<button class="btn go" data-do="go" style="font-size:1.2em">Launch 🚀</button></div>
-      <div class="names srpad">${R.map(p=>`<span class="cbnm">${rkt(p,34)} ${esc(p.nm)}</span>`).join("")||'<span style="background:none;color:#fff;box-shadow:none;opacity:.8">Waiting for students…</span>'}</div></div></div></div>`;return}
+      ${guestBox(H.guest,esc)}
+      <div class="names srpad">${R.map(p=>`<span class="cbnm">${rkt(p,34)} ${esc(p.nm)}${gx(p)}</span>`).join("")||'<span style="background:none;color:#fff;box-shadow:none;opacity:.8">Waiting for students…</span>'}</div></div></div></div>`;return}
   const t=totals(),res=rescued(R);
   if(H.phase==="end"){const ek=H.sid+":"+R.map(p=>p.id+":"+p.s+":"+p.rs).join(",")+":"+t.n+":"+H.err+":"+endArm+":"+(H.rk||"")+":"+(window.ELRank&&ELRank.ready(H.g));if(ek===lastEnd&&app$.querySelector(".rktabs,.cbpod"))return;lastEnd=ek;
     const pod=[R[1],R[0],R[2]],cls=["p2","p1","p3"],medal=["🥈","🥇","🥉"],rk=rkEnd(R);
@@ -328,6 +336,8 @@ app$.addEventListener("click",async e=>{const b=e.target.closest("[data-do]");if
   if(d==="again"){const g=H.g;endGame(true);startGame(g)}
   if(d==="rkview"){H.rk=b.dataset.v;lastEnd="";draw()}
   if(d==="rklv"){H.rkl=b.dataset.l||"";draw()}
+  if(d==="guests"&&H.g&&H.sid&&!H.guest){b.disabled=true;try{H.guest=await guestCode(FB);keep();draw();await guestStart(FB,H.g,H.sid,H.guest)}catch(x){H.guest="";keep();H.err="⚠ Guests can't join: "+x.message}draw()}
+  if(d==="gkick"){const id=b.dataset.e;guestKick(FB,H.g,id).catch(x=>{H.err="⚠ "+x.message;draw()});delete H.players[id];draw()}
   if(d==="cmback")backToClass();
   if(d==="cmclass")afterGame("cm");
   if(d==="cmendclass")afterGame("end");
@@ -344,3 +354,5 @@ A.onAuthStateChanged(auth,async u=>{
     URLP.delete("go");URLP.delete("g");history.replaceState(null,"","?"+URLP.toString());if(ok)return startGame(g)}
   draw();
 });
+
+{const st=document.createElement("style");st.textContent=GUEST_CSS+`.cbnm .gkx{border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:999px;width:1.4em;height:1.4em;font:inherit;font-size:.75em;cursor:pointer;margin-left:.3em}`;document.head.append(st)}
