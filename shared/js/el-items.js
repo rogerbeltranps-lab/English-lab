@@ -32,7 +32,7 @@ window.ELItems=(function(){
         const K=((window.EL_CP_KEYS||{})[(w.LP||{}).key]||{}).items||{};
         const panels=((w.LP||{}).panels||[]).map(p=>{if(p.secure&&p.items)p.items=p.items.map(it=>it.id&&K[it.id]?Object.assign({},it,{a:K[it.id].a,ca:K[it.id].ca,en:K[it.id].en}):it);
           const src=p.type==="vocab"?p.practice:["recall","mc","typed","quiz"].includes(p.type)?p.items:null;
-          return src?{id:p.id,type:p.type,src,step:p.step,title:plain(en(p.title)).replace(/^(Reading|Listening)\s*:\s*/,"").replace(/^./,c=>c.toUpperCase())||p.id,area:p.area||areaOf(p),stay:p.type==="vocab"?"vocab":p.id,prefix:p.type==="vocab"?"vp":p.id,p}:null}).filter(Boolean);
+          return src?{id:p.id,type:p.type,src,step:p.step,title:plain(en(p.title)).replace(/^(Reading|Listening)\s*:\s*/,"").replace(/^./,c=>c.toUpperCase())||p.id,area:p.area||areaOf(p),stay:p.type==="vocab"&&p.id==="vocab"?"vocab":p.id,prefix:p.type==="vocab"&&p.id==="vocab"?"vp":p.id,p}:null}).filter(Boolean);
         return {a,panels}}
       catch(e){console.warn("questions",file,e);return {a,panels:[]}}
     })).then(list=>({acts:list.filter(x=>x.panels.length),none:list.filter(x=>!x.panels.length).map(x=>x.a)}));
@@ -63,7 +63,7 @@ window.ELItems=(function(){
       if(Array.isArray(P.src))P.src.forEach((it,i)=>item(x,P,"all",i,it));
       else ROUTES.forEach(l=>(P.src[l]||[]).forEach((it,i)=>item(x,P,l,i,it)))}));
     // the step of a panel: the key of its first try (tries) and of its latest check (last)
-    const stepOf=P=>P.step||(P.type==="vocab"?"practice":P.id);
+    const stepOf=P=>P.step||(P.type==="vocab"&&P.id==="vocab"?"practice":P.id);   // a second word step (🎄 xmas) is one step, its own id
     const firstOf=(st,P)=>{const k=stepOf(P);if(P.type==="recall"){const f=st.first||st.recall||{},l=(st.last||{})[k];const lv=(l&&l.level)||Object.keys(f)[0];return f[lv]?Object.assign({level:lv},f[lv]):null}
       if(P.type==="quiz"){const e=Object.entries(st.tries||{}).find(([q])=>q.startsWith(P.id+"_"));return e?e[1]:null}return (st.tries||{})[k]||null};
     const lastOf=(st,P,f)=>{const k=P.type==="quiz"&&f?P.id+"_"+f.level:stepOf(P);return (st.last||{})[k]||null};

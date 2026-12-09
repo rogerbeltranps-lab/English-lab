@@ -93,12 +93,12 @@ window.ELExam = (function () {
           orig: pn && pn.type === 'writing' && h && h.f && h.f[0] ? String(h.f[0].v || '') : '' }; };
       panels.forEach(p => {
         const sec = secs.find(([id]) => id === p.id), tab = tabs.find(x => x.id === p.id), work = firstTry(p, st, tx), fb = fbOf(p.id);
-        if (work && work.of) (LATEST[a.id] || (LATEST[a.id] = {}))[p.type === 'vocab' ? 'vocab' : p.id] = { r: work.right, of: work.of };
+        if (work && work.of) (LATEST[a.id] || (LATEST[a.id] = {}))[p.type === 'vocab' && p.id === 'vocab' ? 'vocab' : p.id] = { r: work.right, of: work.of };
         if (!tab && !work && !fb) return;
         // (Roger, 13 Nov 2026: "even if the students don't do the activities, they must appear in the notebook, not done, with a note
         // (to do / per fer, depending on the level), and the theory of the SLPs too"): a tab done in class that the student hasn't done
         // shows its questions, unanswered, under a "To do" note; its theory shows anyway
-        const sd = (st && st.done) || {}, did = p.type === 'vocab' ? !!sd.practice : !!sd[p.id];
+        const sd = (st && st.done) || {}, did = p.type === 'vocab' && p.id === 'vocab' ? !!sd.practice : !!sd[p.id];
         const todo = work || did || fb || ['info', 'summary', 'self'].includes(p.type) ? null : toDo(p, level, tx);
         const exk = window.elExcused ? elExcused(a, RS[a.id]) : [], stp = window.elSecSteps ? elSecSteps(a, p.id) : [], opt = !!todo && stp.length > 0 && stp.every(k => exk.includes(k));
         parts.push({ id: p.id, name: sec ? sec[1] : tx(p.tab) || tx(p.title), title: tx(p.title), day: tab ? tab.day : null, kind: p.type === 'vocab' || (Array.isArray(p.groups) && !p.explain) ? 'vocab' : p.explain ? 'grammar' : /read|book/i.test(p.id + ' ' + tx(p.tab)) ? 'read' : /listen/i.test(p.id) ? 'listen' : 'other',
@@ -196,7 +196,7 @@ window.ELExam = (function () {
   // the newest answer to question it (ls2-engine.js newest / latestBack): state.ans[id] (.ok as the page last checked it) or a ✏️
   // correction made in the notebook look (state.nb[id].re), whichever is newer; null when there is none or it can't be marked
   function latestOf(p, st, it) {
-    const id = p.type === 'vocab' ? 'vocab' : p.id, A = st && st.ans && st.ans[id], N = st && st.nb && st.nb[id], q = String(it.id || it.q || '');
+    const id = p.type === 'vocab' && p.id === 'vocab' ? 'vocab' : p.id, A = st && st.ans && st.ans[id], N = st && st.nb && st.nb[id], q = String(it.id || it.q || '');
     const has = x => x != null && String(x).trim() !== '';
     let best = null;
     // a step not opened since 22 Nov 2026 has no .ok yet: today's check (checkNow); an own sentence waits until the step is opened again
@@ -207,7 +207,7 @@ window.ELExam = (function () {
     return best;
   }
   function firstTry(p, st, tx) {
-    const IT = (st && st.items) || {}, id = p.type === 'vocab' ? 'vocab' : p.id, src = p.type === 'vocab' ? p.practice : p.items;
+    const IT = (st && st.items) || {}, id = p.type === 'vocab' && p.id === 'vocab' ? 'vocab' : p.id, src = p.type === 'vocab' ? p.practice : p.items;
     if (!src) return null;
     const rec = Object.keys(IT).filter(k => k.slice(0, id.length + 1) === id + '_' && ROUTES.includes(k.slice(id.length + 1))).map(k => IT[k]).filter(r => r && Array.isArray(r.q))
       .sort((x, y) => String(x.date || '').localeCompare(String(y.date || '')))[0];
