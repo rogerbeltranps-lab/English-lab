@@ -994,15 +994,19 @@ var LS2 = (function () {
          no typing; full screen on the first turn. The step is done when the student knows 10 cards (all of them if there are fewer),
          as with the old set of 10. */
       const known = new Set(), goal = () => Math.min(10, deck().length);
+      let pracNote = null;   // redraws the sentences' result once the cards are done (a word step of its own)
       if (D === 'vocab') { if (WC) WC.gone(); } else if (WCX[D]) WCX[D].gone();
       const wc = ELWordCards.mount($('#' + WK), {
         cards: () => deck().map(x => { const en = dir() === 'ca' ? x[1] : x[0]; return { front: x[0], back: x[1], en, ex: x[3], src: x[2] }; }),
         ca,
         how: () => dir() === 'ca' ? (ca() ? 'Llegeix la paraula en català, digues-la en anglès en veu alta i després gira la targeta.' : 'Read the Catalan, say the English out loud, then turn the card over.')
           : (ca() ? 'Mira la paraula, digues-la en veu alta i pensa què vol dir. Després gira la targeta.' : 'Look at the word, say it out loud and think what it means. Then turn the card over.'),
-        note: () => vHas(p, 'cards') ? (ca() ? '✓ Pas fet. Pots continuar practicant tant com vulguis.' : '✓ Step done. Keep practising as much as you like.')
+        // a word step of its own (🎄 xmas) is done only with its cards AND its sentences (problem report, 4ESOA, 9 Dec 2026: "i did but it
+        // marks like i don't do it": the sentences said "Step complete ✓" while the 10 cards were still to do), so each part says what is left
+        note: () => vHas(p, 'cards') && vk(p).own && p.practice && !vHas(p, 'practice') ? (ca() ? '✓ Targetes fetes. Ara completa les frases de sota per acabar el pas.' : '✓ Cards done. Now complete the sentences below to finish the step.')
+          : vHas(p, 'cards') ? (ca() ? '✓ Pas fet. Pots continuar practicant tant com vulguis.' : '✓ Step done. Keep practising as much as you like.')
           : (ca() ? 'El pas queda fet quan sàpigues ' + goal() + ' targetes (' + known.size + '/' + goal() + ').' : 'The step is done when you know ' + goal() + ' cards (' + known.size + '/' + goal() + ').'),
-        onKnow: w => { known.add(w.front); if (!vHas(p, 'cards') && known.size >= goal()) vPart(p, 'cards'); }
+        onKnow: w => { known.add(w.front); if (!vHas(p, 'cards') && known.size >= goal()) { vPart(p, 'cards'); if (pracNote) pracNote(); } }
       });
       if (D === 'vocab') WC = wc; else WCX[D] = wc;
       showDir();
@@ -1012,7 +1016,7 @@ var LS2 = (function () {
         const K = vk(p);
         $('#' + D + 'Practice').innerHTML = typedHtml(items, K.pre, p.practiceMode, null, true); bindModes(items, K.pre, p.practiceMode);
         const all = allIx(items);
-        stays(K.ans, K.pre, D + 'Practice', items, (count, only) => { checkTyped(items, K.pre, false, count, only); if (count) firsts(K.prac, K.ans, p.practice, items, all, marked(items, K.pre, only), got); const C = chk(K.ans), s = all.filter(i => C.has(i) && got[i][0]).length, ok = doneNow(K.ans, K.prac, items, K.pre, all); result($('#' + D + 'Result'), s, items.length, ok); if (ok) { if (K.own) vPart(p, 'practice'); else if (count) complete('practice'); else doneFrom('practice', 'practice'); }; }, p.practice, all);
+        stays(K.ans, K.pre, D + 'Practice', items, (count, only) => { checkTyped(items, K.pre, false, count, only); if (count) firsts(K.prac, K.ans, p.practice, items, all, marked(items, K.pre, only), got); const C = chk(K.ans), s = all.filter(i => C.has(i) && got[i][0]).length, ok = doneNow(K.ans, K.prac, items, K.pre, all); result($('#' + D + 'Result'), s, items.length, ok && (!K.own || vHas(p, 'cards'))); if (ok && K.own && !vHas(p, 'cards')) { const el = $('#' + D + 'Result'); pracNote = () => { el.textContent = s + ' / ' + items.length + (ca() ? ' correctes · Pas completat ✓' : ' correct · Step complete ✓'); }; el.textContent = s + ' / ' + items.length + (ca() ? ' correctes · Frases fetes ✓ Per acabar el pas, a les Targetes de dalt has de saber ' + goal() + ' targetes (✓ Ho sabia).' : ' correct · Sentences done ✓ To finish the step, know ' + goal() + ' cards in Study cards above (✓ I knew it).'); } if (ok) { if (K.own) vPart(p, 'practice'); else if (count) complete('practice'); else doneFrom('practice', 'practice'); }; }, p.practice, all);
       }
     }
   }; };
