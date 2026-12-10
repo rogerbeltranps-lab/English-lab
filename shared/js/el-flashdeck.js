@@ -13,7 +13,8 @@
    Days start at 4:00 (as in Anki), so a late-night review counts for the same day.
 
    ELFlashDeck.mount(host, {
-     decks: () => [{ id, name, cards: [{ id, kind: 'v'|'g'|'e', part, front (html), back (html), say, ex, star, opts, check }] }],
+     decks: () => [{ id, name, cards: [{ id, kind: 'v'|'g'|'e', part, front (html), back (html), say, ex, star, opts, bank, check }] }],
+                                    // bank: options shown as a word bank over a typed card (Core and up; problem report, 10 Dec 2026)
                                     // check: val => null (empty) | { ok } | { slip: html }: the card asks to write, so it is typed (or, with
                                     // opts, one option is tapped) before it turns over (Roger, 27 Nov 2026)
      ca: () => bool,                // Catalan (Starter)
@@ -434,7 +435,7 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
       }
       const tag = `<div class="elfd-tag ${c.kind}">${icon(c.kind)} ${c.kind === 'v' ? t('Vocabulari', 'Vocabulary') : c.kind === 'e' ? 'Expressions' : t('Gramàtica', 'Grammar')} · ${esc(c.part)}</div>`;
       const rev = caFirst(c);
-      const front = `<div class="elfd-front${c.kind === 'v' ? '' : ' s'}">${rev ? esc(c.ca) : c.front}${c.star ? ' <span class="elfd-star">⭐</span>' : ''}</div>${c.opts && c.opts.length ? `<div class="elfd-opts">${c.opts.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}`;
+      const front = `<div class="elfd-front${c.kind === 'v' ? '' : ' s'}">${rev ? esc(c.ca) : c.front}${c.star ? ' <span class="elfd-star">⭐</span>' : ''}</div>${(c.opts && c.opts.length ? c.opts : c.bank || []).length ? `<div class="elfd-opts">${(c.opts && c.opts.length ? c.opts : c.bank).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}`;
       const listen = c.say ? `<button class="b g sm" data-fd="say">🔊 ${t('Escolta', 'Listen')}</button>` : '';
       const help = c.kind === 'v' ? t('Digues què vol dir en veu alta. Després gira la targeta.', 'Say what it means out loud. Then turn the card over.') : t('Digues la frase completa en veu alta. Després gira la targeta.', 'Say the whole sentence out loud. Then turn the card over.');
       const help2 = rev ? t('Digues-ho en anglès en veu alta. Després gira la targeta.', 'Say it in English out loud. Then turn the card over.') : help;
@@ -442,9 +443,10 @@ html.elfd-on,html.elfd-on body{overflow:hidden}
       const typed = c.check && !rev, pickIt = typed && c.opts && c.opts.length;
       if (!ses.shown && typed) {
         const f0 = `<div class="elfd-front s">${c.front}${c.star ? ' <span class="elfd-star">⭐</span>' : ''}</div>`;
+        const bank = !pickIt && c.bank && c.bank.length ? `<div class="elfd-opts">${c.bank.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
         const box = pickIt ? `<div class="elfd-opts">${c.opts.map((x, i) => `<button data-fd="opt" data-v="${i}">${esc(x)}</button>`).join('')}</div>`
           : `<input class="elfd-type" id="elfdIn" type="text" value="${esc(ses.val)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${esc(t('La teva resposta', 'Your answer'))}" placeholder="${esc(t('Escriu la resposta…', 'Type your answer…'))}">`;
-        return top + `<div class="elfd-card">${tag}${f0}${box}<p class="elfd-fbk" role="status">${ses.fb}</p><p class="elfd-tag">${pickIt ? t('Tria la resposta correcta.', 'Choose the right answer.') : t('Escriu la resposta i prem Comprova.', 'Type the answer and press Check.')}</p></div>
+        return top + `<div class="elfd-card">${tag}${f0}${bank}${box}<p class="elfd-fbk" role="status">${ses.fb}</p><p class="elfd-tag">${pickIt ? t('Tria la resposta correcta.', 'Choose the right answer.') : t('Escriu la resposta i prem Comprova.', 'Type the answer and press Check.')}</p></div>
           <div class="elfd-btns">${pickIt ? '' : `<button class="b elfd-show" data-fd="check">✓ ${t('Comprova', 'Check')}</button>`}</div><p class="elfd-keys">${pickIt ? '' : t('Enter: comprova', 'Enter: check')}</p>`;
       }
       if (!ses.shown) return top + `<div class="elfd-card">${tag}${front}${c.kind === 'v' && !rev ? listen : ''}<p class="elfd-tag">${help2}</p></div><button class="b elfd-show" data-fd="show">${t('Gira la targeta', 'Turn over')}</button><p class="elfd-keys">${t('Espai: girar', 'Space: turn over')}</p>`;
