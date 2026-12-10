@@ -24,10 +24,10 @@ window.EL_SECTIONS={
   "2eso/ls2-what-are-they-doing":[["recall","Recall"],["vocab","Vocabulary"],["vocabEx","💬 Expressions"],["read","Reading"],["log","Reading log"],["listen","Listening"],["again","Listen again"],["shadow","Shadowing"],["grammar","Grammar"],["mixed","Mixed"],["write","Writing"],["speak","Speaking"],["talk","Talk"]],
   "2eso/ls2-now-or-usually":[["recall","Recall"],["vocab","Vocabulary"],["vocabEx","💬 Expressions"],["listen","Listening"],["chart","Listening chart"],["shadow","Shadowing"],["grammar","Grammar"],["mixed","Mixed"],["write","Writing"],["speak","Speaking"],["talk","Talk"]],
   "2eso/ls2-likes-and-screen-tips":[["recall","Recall"],["vocab","Vocabulary"],["listen","Listening"],["again","Listen again"],["shadow","Shadowing"],["grammar","Grammar"],["mixed","Mixed"],["write","Writing"],["speak","Speaking"],["talk","Talk"]],
-  "2eso/ls2-write-your-vlog-script":[["recall","Recall"],["vocab","Vocabulary"],["read","Reading"],["parts","Script parts"],["again","Listen again"],["shadow","Shadowing"],["grammar","Grammar"],["write","Writing"],["speak","Speaking"],["talk","Talk"]],
+  "2eso/ls2-write-your-vlog-script":[["recall","Recall"],["vocab","Vocabulary"],["read","Reading"],["parts","Script parts"],["again","Listen again"],["shadow","Shadowing"],["grammar","Grammar"],["write","Writing"],["speak","Speaking"],["talk","Talk"],["xmas","🎄 Christmas words"]],
   "2eso/ls2-check-the-source":[["recall","Recall"],["vocab","Vocabulary"],["read","Reading"],["sources","Sources"],["credit","Credits"],["again","Listen to a source"],["shadow","Shadowing"],["talk","Talk"],["factfile","Fact file"]],
   "2eso/ls2-sample-exam":[["how","How it works"],["listen","Listening"],["chart","Listening chart"],["read","Reading"],["log","Reading log"],["vocab","Vocabulary"],["grammar","Grammar"],["write","Writing"],["score","My score"]],
   "2eso/ls2-free-time-vlog":[["task","The task"],["rubric","Rubric"],["prep","Step 0 · My pieces"],["source","Step 1 · My source"],["slides","Step 2 · My slides"],["script","Step 3 · My script"],["video","Video"],["edit","Step 4 · Record and edit"],["feedback","Feedback for my buddy"],["submit","Submit"],["tips","Step 5 · My tip"]],
-  "2eso/ls2-live-show-project":[["day1","Day 1 · Our group work"],["scriptDraft","Day 2 · ✍️ Our vlog script"]],
+  "2eso/ls2-live-show-project":[["day1","Day 1 · Our group work"],["scriptDraft","Day 2 · ✍️ Our vlog script"],["final","Day 3 · My vlog script"]],
   "2eso/ls2-reflect":[["self","Self-assessment"],["scores","My checkpoints"],["reflect","Reflection"]]
 };
