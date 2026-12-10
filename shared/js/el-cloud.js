@@ -1769,7 +1769,7 @@ const onPage=u=>{try{return new URL(u,ROOT).pathname===location.pathname}catch(e
 const tabP=(u,p)=>window.elTabOf?elTabOf(String(u||""),p||""):p||"";
 function cmEn(g){if(!g||!g.cm)return [];const t=String(g.t||""),out=[{u:g.u,p:tabP(g.u,g.p),n:(t.match(/^LP\d+/)||[t])[0]+(g.pn?" · "+String(g.pn).replace(/^\d+\s+/,""):""),me:true}];
   (Array.isArray(g.ps)?g.ps:[]).forEach(x=>{const xp=x&&tabP(x.u,x.p);if(x&&x.u&&!out.some(y=>y.u===x.u&&y.p===xp))out.push({u:x.u,p:xp,n:x.n||x.p||""})});
-  const f=ffRead(g);if(f)f.gs.forEach(x=>{if(!x||!x.u)return;const xp=tabP(x.u,x.p);if(!out.some(y=>y.u===x.u&&y.p===xp))out.push({u:x.u,p:xp,n:x.n||"",ff:true,hide:!!x.hide})});return out}
+  const f=ffRead(g);if(f)f.gs.forEach(x=>{if(!x||!x.u)return;const xp=tabP(x.u,x.p);if(!out.some(y=>y.u===x.u&&y.p===xp))out.push({u:x.u,p:xp,n:x.n||"",h:x.h||"",ff:true,hide:!!x.hide})});return out}
 const cmHere=g=>cmEn(g).filter(x=>onPage(x.u));
 // the tab the student is on: the active tab, or the panel shown when the page opened on a #tab link without marking a tab (the bar then
 // said "Go there" to a student already on the teacher's tab)
@@ -1786,6 +1786,11 @@ const curPanel=()=>{const t=document.querySelector(".tab.active[data-panel]");if
 //      stopped (no row when today has no Book). Both are open at once, pending tasks first (Roger, 4 Dec 2026: "I want them to be able to
 //      do pending task too (the first option)"; it was the book first, then the tasks);
 //   3. 🎲 only with no pending task and the book read: the Games page (lab/), the LS vocabulary games and the exam's 🏗 games.
+// 9 Dec 2026 (Roger: "I want to add activities for fast finishers, so that they do that when they say i've finished, and then the book,
+// learn from my mistakes, flashcards, and games (as a default)"): ⚡ the activities Roger picks in 📋 Today's ⚡ For fast finishers
+// (live/{group}.go.fx = [{u, p, n}], el-cm-agenda.js) come first, one at a time in his order, right after today's class work; then the default
+// list, all open at once: ✅ pending tasks, 📖 the book, 🔁 Learn from your mistakes (the board's #mistakes), 🧠 Flashcards (lab/practice.html
+// #deck), and 🎲 games once nothing is pending (the book no longer holds the games back: it is one choice of the list).
 // What the card opens is given to this student alone while this class mode lasts (sessionStorage el_cm_ff = {s, until, k, gs: [{u, p, n,
 // hide}]}; page-only, like the Time plan's 🏫 tabs): a chip on the bar (hide: a page the games link to, no chip of its own), not moved
 // by the teacher's next move, freed with elSecFree / EL_CM_FREE on load. Each stage replaces the one before. Nothing new is made: it only
@@ -1810,13 +1815,17 @@ async function ffPending(){for(let i=0;i<30&&!window.elTodoReady;i++)await new P
   if(!window.elTodoReady)return [];const f=await Promise.race([window.elTodoReady,new Promise(r=>setTimeout(()=>r(null),4000))]);
   try{return f?f():[]}catch(e){console.warn("todo",e);return []}}
 // 🎲 the Games page and the pages its cards open (the LS vocabulary games): one chip, the others only let the student through
+const ffMist=ca=>[{u:"today.html",p:"",h:"#mistakes",n:"🔁 "+(ca?"Aprèn dels teus errors":"Learn from your mistakes")}];
+const ffFlash=ca=>[{u:"lab/practice.html",p:"",h:"#deck",n:"🧠 "+(ca?"Targetes":"Flashcards")}];
 const ffGames=ca=>[{u:"lab/",p:"",n:"🎲 "+(ca?"Jocs":"Games")},{u:"lab/index.html",p:"",n:"",hide:true}]
   .concat((window.EL_LS||[]).filter(l=>!l.personal).map(l=>({u:l.id.replace("-","/")+"/vocabulary-games.html",p:"",n:"",hide:true})));
 async function ffState(g){const left=cmEn(g).filter(x=>!x.ff&&!ffDone(x)),bk=ffBook(g),chs=bk?((window.EL_ACTIONS||{})[bk.id]||[]):[];
   const d=bk?ffDoneSet(bk):null,read=chs.filter(k=>d.has(k)).length,book=bk&&chs.length?{a:bk,read,n:chs.length,done:read>=chs.length}:null;
   const todo=(await ffPending()).filter(x=>!(bk&&samePath(x.u,bk.path)));
-  // 1 = something to do (pending tasks and/or the book, both open at once: Roger, 4 Dec 2026), 3 = only the games are left
-  return {left,book,todo,stage:left.length?0:todo.length||book&&!book.done?1:3}}
+  // ⚡ the teacher's activities for fast finishers (go.fx), each done or not on this student's progress
+  const fx=(Array.isArray(g.fx)?g.fx:[]).filter(x=>x&&x.u).map(x=>({u:x.u,p:tabP(x.u,x.p),n:x.n||x.p||"",done:ffDone({u:x.u,p:tabP(x.u,x.p)})})),fxNext=fx.find(x=>!x.done)||null;
+  // 0 = today's class work first, 1 = the teacher's extra activities, 2 = the default list (🎲 games only with nothing pending)
+  return {left,book,todo,fx,fxNext,stage:left.length?0:fxNext?1:2}}
 // give this student a stage's steps (replacing the last ones) and take them to the first
 function ffGrant(g,k,gs){const f={s:g.s,until:g.until||Date.now()+60*60e3,k,gs};try{sessionStorage.setItem(FF_K,JSON.stringify(f))}catch(e){}
   const here=gs.filter(x=>x.p&&onPage(x.u)).map(x=>tabP(x.u,x.p));
@@ -1839,7 +1848,7 @@ const FF_CSS=`#el-ff{position:fixed;left:50%;top:calc(var(--el-lock-h,52px) + 10
 #el-ff .tasks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #el-ff button.go{border:0;border-radius:999px;background:#0f766e;color:#fff;font:800 14.5px system-ui,sans-serif;padding:9px 16px;cursor:pointer;margin-top:8px}
 #el-ff .tasks button.go{margin:0;padding:7px 13px;font-size:13.5px;text-align:left}#el-ff .more{font-size:13px;color:#713f12;margin-top:6px}
-#el-ff .wait{padding:18px 4px;color:#475569}
+#el-ff .wait{padding:18px 4px;color:#475569}#el-ff .tasks .dn{font-size:13px;color:#166534;font-weight:700;padding:7px 4px}#el-ff .tasks .nx{font-size:13px;color:#94a3b8;padding:7px 4px}
 @media (max-width:640px){#el-ff{top:calc(var(--el-lock-h,52px) + 6px);border-radius:14px}#el-ff .hd b{font-size:16.5px}}`;
 // ⚡ Finished early? card: the order, the stage the student is on (yellow), the ones done (green) and the button(s) for the next step
 async function ffGo(){const g=LOCK;if(!g||!g.cm)return;if(document.getElementById("el-ff"))return ffClose();const ca=lockCa(),t=(c,e)=>ca?c:e;
@@ -1851,21 +1860,31 @@ async function ffGo(){const g=LOCK;if(!g||!g.cm)return;if(document.getElementByI
   // ✅ pending tasks first and 📖 the book beside them (Roger, 4 Dec 2026: "after the finish the task earlier (I have finished) I want
   // them to be able to do pending task too (the first option)"): once today's class work is done both are open at once, pending tasks
   // first; 🎲 games only with nothing pending and the book read
-  const free=S.stage>0,rows=[],go=(k,i,txt)=>`<button type="button" class="go" data-ffk="${k}" data-ffi="${i}">${ffEsc(txt)} →</button>`;
-  const td=S.todo,show=td.slice(0,6);
-  rows.push({k:"todo",ok:!td.length,b:"✅ "+t("Fes les tasques pendents","Do your pending tasks"),s:td.length?t(td.length===1?"1 tasca pendent":`${td.length} tasques pendents`,td.length===1?"1 task to do":`${td.length} tasks to do`):"✓ "+t("No en tens cap","You have none"),
+  const free=S.stage>1,rows=[],go=(k,i,txt)=>`<button type="button" class="go" data-ffk="${k}" data-ffi="${i}">${ffEsc(txt)} →</button>`;
+  const td=S.todo,show=td.slice(0,6),later=t("Després de les activitats extra","After the extra activities");
+  // ⚡ the teacher's extra activities, in his order: the next one not done has the button
+  if(S.fx.length){const nd=S.fx.filter(x=>x.done).length,nx=S.fxNext;rows.push({k:"fx",ok:!nx,act:S.stage>0,b:"⚡ "+t("Activitats extra del teu professor","Extra activities from your teacher"),
+    s:nx?t(`${nd} de ${S.fx.length} fetes`,`${nd} of ${S.fx.length} done`):"✓ "+t("Totes fetes","All done"),
+    x:S.stage===1?`<div class="tasks">${S.fx.map((x,i)=>x.done?`<span class="dn">✓ ${ffEsc(x.n)}</span>`:x===nx?go("fx",i,x.n):`<span class="nx">${ffEsc(x.n)}</span>`).join("")}</div>`:""})}
+  rows.push({k:"todo",ok:!td.length,b:"✅ "+t("Fes les tasques pendents","Do your pending tasks"),s:S.stage===1&&td.length?later:td.length?t(td.length===1?"1 tasca pendent":`${td.length} tasques pendents`,td.length===1?"1 task to do":`${td.length} tasks to do`):"✓ "+t("No en tens cap","You have none"),
     x:free&&td.length?`<div class="tasks">${show.map((x,i)=>go("todo",i,x.n||x.p||"")).join("")}</div>`+(td.length>show.length?`<div class="more">${t(`I ${td.length-show.length} més a ✅ Per fer`,`And ${td.length-show.length} more in ✅ To do`)}</div>`:""):""});
   if(S.book){const b=S.book,nx=Math.min(b.read+1,b.n);rows.push({k:"book",ok:b.done,b:"📖 "+t("Llegeix el llibre","Read the book"),
-    s:b.done?"✓ "+t("Llegit sencer","You've read it all"):t(`Capítol ${nx} de ${b.n}`,`Chapter ${nx} of ${b.n}`)+(b.read?t(` · ${b.read} llegits`,` · ${b.read} read`):""),
+    s:b.done?"✓ "+t("Llegit sencer","You've read it all"):S.stage===1?later:t(`Capítol ${nx} de ${b.n}`,`Chapter ${nx} of ${b.n}`)+(b.read?t(` · ${b.read} llegits`,` · ${b.read} read`):""),
     x:free&&!b.done?go("book",0,"📖 "+t("Continua el llibre","Go on with the book")):""})}
-  rows.push({k:"games",ok:false,b:"🎲 "+t("Juga","Play games"),s:S.stage===3?t("Jocs de vocabulari i els jocs de l'examen","Vocabulary games and the exam games"):t("Quan no tinguis res pendent","When you have nothing left to do"),x:S.stage===3?go("games",0,"🎲 "+t("Ves als jocs","Go to the games")):""});
+  rows.push({k:"mist",ok:false,b:"🔁 "+t("Aprèn dels teus errors","Learn from your mistakes"),s:free?t("Torna a fer les preguntes que vas fallar · 🏆 +1 punt per error","Fix the questions you got wrong · 🏆 +1 point a mistake"):later,x:free?go("mist",0,"🔁 "+t("Ves-hi","Go there")):""});
+  rows.push({k:"flash",ok:false,b:"🧠 "+t("Targetes","Flashcards"),s:free?t("Estudia les targetes de la teva LS","Study your LS flashcards"):later,x:free?go("flash",0,"🧠 "+t("Ves-hi","Go there")):""});
+  const gOk=free&&!td.length;
+  rows.push({k:"games",ok:false,b:"🎲 "+t("Juga","Play games"),s:gOk?t("Jocs de vocabulari i els jocs de l'examen","Vocabulary games and the exam games"):t("Quan no tinguis tasques pendents","When you have no pending tasks"),x:gOk?go("games",0,"🎲 "+t("Ves als jocs","Go to the games")):""});
   const first=S.stage===0?`<div class="first">✋ ${t("Primer acaba la feina d'avui:","First finish today's work:")}<div class="tasks" style="margin-top:8px">${S.left.map((x,i)=>go("left",i,x.n||x.p||"")).join("")}</div></div>`:"";
   c.querySelector(".bd").innerHTML=first+`<p class="ld">${t("Quan acabis la feina de classe, tria què fas:","When you finish the class work, choose what to do:")}</p><ol>`
-    +rows.map((r,j)=>`<li class="${free&&r.ok?"ok":r.x?"on":""}"><span class="n">${free&&r.ok?"✓":j+1}</span><span class="tx"><b>${r.b}</b><small>${ffEsc(r.s)}</small>${r.x}</span></li>`).join("")+`</ol>`;
+    +rows.map((r,j)=>`<li class="${(free||r.act)&&r.ok?"ok":r.x?"on":""}"><span class="n">${(free||r.act)&&r.ok?"✓":j+1}</span><span class="tx"><b>${r.b}</b><small>${ffEsc(r.s)}</small>${r.x}</span></li>`).join("")+`</ol>`;
   c.onclick=e=>{if(e.target.closest("[data-x]"))return ffClose();const x=e.target.closest("button[data-ffk]");if(!x)return;const k=x.dataset.ffk,i=+x.dataset.ffi;
     if(k==="left"){const y=S.left[i];ffClose();if(y)cmJump(y);return}
     if(k==="book")return ffGrant(g,"book",[{u:S.book.a.path,p:"book",n:ffName("book",ca)}]);
     if(k==="todo"){const y=S.todo[i];if(y)ffGrant(g,"todo",[{u:y.u,p:y.p||"",n:"✅ "+(y.n||y.p||"")}]);return}
+    if(k==="fx"){const y=S.fx[i];if(y)ffGrant(g,"fx",[{u:y.u,p:y.p||"",n:"⚡ "+(y.n||y.p||"")}]);return}
+    if(k==="mist")return ffGrant(g,"mist",ffMist(ca));
+    if(k==="flash")return ffGrant(g,"flash",ffFlash(ca));
     if(k==="games")return ffGrant(g,"games",ffGames(ca))}}
 function ffBtn(b,ca){const x=document.createElement("button");x.dataset.ff="1";x.textContent=ca?"⚡ He acabat":"⚡ I've finished";
   x.title=ca?"Has acabat abans d'hora? Mira què toca ara":"Finished early? See what to do next";
@@ -1890,9 +1909,9 @@ function cmAddTabs(vis){const ts=[...document.querySelectorAll(".tab[data-panel]
 function cmFree(g){const ps=cmHere(g).map(x=>x.p).filter(Boolean);if(!ps.length)return;const f=window.EL_CM_FREE=window.EL_CM_FREE||new Set(),nw=ps.filter(p=>!f.has(p));
   if(!nw.length)return;nw.forEach(p=>f.add(p));if(window.elSecFree)elSecFree(nw)}
 // a chip of the bar: the tab on this page, or the work saved and that page
-async function cmJump(x){if(onPage(x.u)){const t=x.p&&document.querySelector('.tab[data-panel="'+CSS.escape(x.p)+'"]');if(t){lockFrom=null;t.click()}else window.scrollTo(0,0);return}
+async function cmJump(x){if(onPage(x.u)){const t=x.p&&document.querySelector('.tab[data-panel="'+CSS.escape(x.p)+'"]');if(t){lockFrom=null;t.click()}else if(!x.p&&x.h&&location.hash!==x.h)location.hash=x.h;else window.scrollTo(0,0);return}
   try{const f=document.activeElement;if(f&&f!==document.body&&f.blur)f.blur()}catch(e){}
-  try{if(timer){clearTimeout(timer);await send()}}catch(e){console.warn("go",e)}const u=new URL(x.u,ROOT);u.hash=x.p||"";location.href=u.href}
+  try{if(timer){clearTimeout(timer);await send()}}catch(e){console.warn("go",e)}const u=new URL(x.u,ROOT);u.hash=x.p||x.h||"";location.href=u.href}
 function lockToast(t){const ca=lockCa();let n=document.getElementById("el-lock-toast");if(!n){n=document.createElement("div");n.id="el-lock-toast";
   n.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483001;max-width:92vw;padding:12px 18px;border-radius:12px;background:#7f1d1d;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);text-align:center";document.body.append(n)}
   n.textContent=t||(ca?"🔒 El professor t'ha fet venir aquí: no pots anar a cap altra part de la web fins que et deixi anar.":"🔒 Your teacher brought you here: you can't go to any other part of the website until they let you go.");
@@ -2313,7 +2332,7 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
   const micN=()=>{try{return +sessionStorage.getItem("el_cm_mic_n")||0}catch(e){return 0}};
   const micShow=names=>import(new URL("shared/js/el-mic-help.js",ROOT).href).then(m=>m.show({db,collection,getDocs,doc,deleteDoc,g:o.g,gname:gn,onCount:()=>draw()},names)).catch(e=>console.warn("mic help",e));
   try{if(sessionStorage.getItem("el_cm_mic")==="1"){sessionStorage.removeItem("el_cm_mic");if(!TRY)micShow(false)}}catch(e){}
-  const key=x=>x.u+"#"+x.p+"|"+JSON.stringify(x.ps||[])+"|"+(x.vis||[]).join(",")+"|"+(x.ff||[]).join(",");
+  const key=x=>x.u+"#"+x.p+"|"+JSON.stringify(x.ps||[])+"|"+(x.vis||[]).join(",")+"|"+(x.ff||[]).join(",")+"|"+JSON.stringify(x.fx||[]);
   // ✅ Correct (Roger, 12 Nov 2026: correct the reading with the whole class, every level): on a Reading or Reading log tab of an LS2-on
   // learning path, shared/correct/ over this tab (shared/correct/open.js); the students stay on the tab, nothing is sent
   let crM=null;const crLoad=()=>crM?Promise.resolve(crM):import(new URL("shared/correct/open.js",ROOT).href).then(m=>crM=m);
@@ -2352,7 +2371,7 @@ function cmTeacher(){const o=cmRead();if(!o||cmOn||onDash||onBoard)return;cmOn=t
     const pl=agM&&agM.plan?agM.plan():null;
     // only today's steps on this page for the class tab too: a tab now hidden goes to the first one shown
     if(pl)cmAddTabs(pl.vis);
-    const x=state();Object.assign(x,{ps:pl?pl.ps.filter(y=>!(onPage(y.u)&&y.p===x.p)):[],vis:pl?pl.vis:[],ff:pl&&pl.ff?pl.ff:[]});const k=key(x);   // always both: go is merged
+    const x=state();Object.assign(x,{ps:pl?pl.ps.filter(y=>!(onPage(y.u)&&y.p===x.p)):[],vis:pl?pl.vis:[],ff:pl&&pl.ff?pl.ff:[],fx:pl&&pl.fx?pl.fx:[]});const k=key(x);   // always both: go is merged
     if(k!==seen){seen=k;since=Date.now();return}
     if(Date.now()-since>=1000&&(!last||key(last)!==k||last.pn!==x.pn))send(x)},500);
 }
