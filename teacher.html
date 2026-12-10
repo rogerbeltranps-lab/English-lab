@@ -160,6 +160,7 @@ body.monfoc{max-width:none!important}body.monfoc .tshell{grid-template-columns:m
 @media (max-width:640px){.spkb{grid-template-columns:minmax(0,120px) minmax(0,1fr) 30px}}
 @media (max-width:1100px){.prgrid{grid-template-columns:minmax(0,1fr)}}@media (max-width:760px){.prstats{grid-template-columns:repeat(2,minmax(0,1fr))}.prradin{grid-template-columns:minmax(0,1fr)}}
 .todoyou{margin:3px 0 2px}.todoyou button{margin-left:4px}.need{margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#422006}.need.ok{background:#dcfce7;border-color:#86efac;color:#14532d}.need ul{margin:6px 0 0;padding-left:20px}.need li{margin:4px 0}.need .info{color:#475569;font-size:13px}details.opt{margin-top:10px;border:1px solid #e2e8f0;border-radius:10px;padding:6px 10px}details.opt>summary{cursor:pointer;font-weight:600;color:#475569}
+.awl{outline:none;display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;max-height:52vh;overflow:auto}.awd{display:flex;gap:8px;align-items:baseline;padding:7px 10px;border:1px solid #e2e8f0;border-radius:10px;cursor:pointer;flex-wrap:wrap}.awd.on{background:#fef2f2;border-color:#fca5a5}.awd input{transform:scale(1.2)}
 </style>
 <style>/* Simple dashboard (Roger, 6 Nov 2026: "make the teacher's board style like the students"): a side menu, a home with a few
    alerts, one big card for the class and tiles; every box of the old long page lives inside one place behind a tile */
@@ -559,7 +560,7 @@ const LAST=(()=>{try{return JSON.parse(localStorage.getItem("el_t_last"))||{}}ca
 const TAB_BACK=(()=>{try{const v=sessionStorage.getItem("el_t_tab");sessionStorage.setItem("el_t_tab","1");return !!v}catch(e){return false}})();   // true = this tab already had the dashboard open (reload)
 (()=>{const q=new URLSearchParams(location.search),gOf=id=>GR.find(g=>g.id===id),c=q.get("course"),ls=EL_LS.find(l=>l.id===q.get("ls")),cs=Object.assign({},LAST.c);
   // the teacher's menu on the other pages (elTeacherMenu, el-catalog.js) opens a place of the dashboard: ?g= a group or a menu item
-  // (plan = 🏠 Home, corr, lss…), ?p= a Home place (week, msgs, tt), ?do= annnew (📣 Announcement) or mtdlg (🛠 Maintenance), ?more=1
+  // (plan = 🏠 Home, corr, lss…), ?p= a Home place (week, msgs, tt), ?do= annnew (📣 Announcement), mtdlg (🛠 Maintenance) or away (🤒 Away days), ?more=1
   // (the phone's More sheet)
   const TABS=["plan","corr","flg","rlab","inc","qa","cres","online","mon","mat","pres","how","ref","lss","none","tn"];
   if(gOf(q.get("g")))S.g=q.get("g");
@@ -571,7 +572,7 @@ const TAB_BACK=(()=>{try{const v=sessionStorage.getItem("el_t_tab");sessionStora
   if(q.get("g")==="mon"&&gOf(q.get("mg")))S.mon={g:q.get("mg"),auto:false};   // 👀 Monitor of one group (a bookmark on the iPad)
   if(ls){S.ls=ls.id;S.lsHand=true}else if(LAST.t&&Date.now()-LAST.t<3*3600e3){S.year=!!LAST.year;if(LAST.ls&&LAST.hand){S.ls=LAST.ls;S.lsHand=true}}   // render() swaps an LS of another course for the group's current one; an LS only kept if Roger picked it (S.lsHand), else the group's current one
   CLS.link=["course","ls","g","p","do","more"].some(k=>q.has(k));
-  CLS.todo=["annnew","mtdlg","finish"].includes(q.get("do"))?q.get("do"):q.has("more")?"more":null;   // done once the dashboard is drawn (firstDraw)
+  CLS.todo=["annnew","mtdlg","finish","away"].includes(q.get("do"))?q.get("do"):q.has("more")?"more":null;   // done once the dashboard is drawn (firstDraw)
   if(CLS.link)history.replaceState(null,"",location.pathname+location.hash)})();
 const keepLast=()=>{const g=GR.find(x=>x.id===S.g),c=Object.assign({},LAST.c);if(g)c[g.course]=g.id;Object.assign(LAST,{g:S.g,ls:S.ls,hand:!!S.lsHand,year:!!S.year,c,t:Date.now()});try{localStorage.setItem("el_t_last",JSON.stringify(LAST))}catch(e){}};
 const LS_INFO={hidden:["Hidden","Students cannot do anything in it."],open:["Open","Students practise and their progress is saved, in the learning paths you open for their group."],closed:["Closed","Students can only review what they did and the feedback."]};
@@ -1774,7 +1775,7 @@ function tphMore(){const m=document.getElementById("tpmore");if(!m)return;m.hidd
     +`<h2>To check</h2><div class="tpl">${(n=>r('data-tph="msgs"',"📥","Inbox"+(n?` <b class="tpn">${n>99?"99+":n}</b>`:""),"messages, ⚠️ problem reports (the 🔔), ideas, comments, level requests"))(S.D?msgsN():0)}${(n=>r('data-do="tab" data-g="flg"',"🚩","Possible problems",n?n+" possible cop"+(n===1?"y":"ies")+" waiting for you":"redo, possible copies, odd checkpoints and exams"))(flgN())}</div>`
     +`<h2>Teaching</h2><div class="tpl">${r('data-tph="week"',"📅","Time plan · all groups","every group's week and exam day")}${r('data-do="tab" data-g="lss"',"🧭","Learning situations","every LS by course: learning paths, groups, materials")}${r('data-do="tab" data-g="qa"',"🔎","Questions","answered well or badly the first time")}${r('data-do="tab" data-g="cres"',"📊","Class results","grammar and reading together, lesson by lesson")}${r('data-do="tab" data-g="rlab"',"📄","Report lab","every group's term reports at once")}${r('data-do="tab" data-g="inc"',"🤝","Inclusion","PSI, newcomers and other needs: what the site does for each student")}</div>`
     +`<h2>Resources</h2><div class="tpl">${r('data-do="tab" data-g="mat"',"📚","Materials","class games, worksheets, study PDFs")}${r('data-do="tab" data-g="pres"',"📽","Presentations","grammar, Expressions and reading together, without class mode")}<a href="lab/practice.html#deck"><i aria-hidden="true">🧠</i><span>Flashcards<small>every LS at every level, with your own statistics</small></span></a>${r('data-do="tab" data-g="ref"',"📖","Reference","competences, criteria, grammar and lexicon")}</div>`
-    +`<h2>Tools</h2><div class="tpl">${r('data-tph="tt"',"🗓","Timetable","your classes with each group, other hours, days off")}${r('data-do="tab" data-g="online"',"🟢","Online","who is on the site now, visit history")}${r('data-do="tab" data-g="mon"',"👀","Who is in class","one group on the whole screen: who is in, who left")}${r('data-do="tab" data-g="how"',"🎬","How it works","guides for teachers and students")}${r('data-do="mtdlg"',"🛠","Maintenance",mtOn()?"ON: students see the maintenance message":"off")}${none?r('data-do="tab" data-g="none"',"❔",listed()?"Not on the list":"No group",""):""}</div>`
+    +`<h2>Tools</h2><div class="tpl">${r('data-tph="tt"',"🗓","Timetable","your classes with each group, other hours, days off")}${r('data-do="tab" data-g="online"',"🟢","Online","who is on the site now, visit history")}${r('data-do="tab" data-g="mon"',"👀","Who is in class","one group on the whole screen: who is in, who left")}${r('data-do="tab" data-g="how"',"🎬","How it works","guides for teachers and students")}${r('data-do="awaydlg"',"🤒","Away days",awayNext()?"next: "+awayDay(awayNext())+": full screen by itself":"full screen in your classes on days you are off sick")}${r('data-do="mtdlg"',"🛠","Maintenance",mtOn()?"ON: students see the maintenance message":"off")}${none?r('data-do="tab" data-g="none"',"❔",listed()?"Not on the list":"No group",""):""}</div>`
     +((window.TN_LS||[]).length&&!DEMO?`<h2>Mine</h2><div class="tpl">${r('data-do="tab" data-g="tn"',"✦","Towards Nativeness","your own course: progress, Roig's corrections, your mistakes")}</div>`:"")
     // the box that floated above the tab bar (name, ⚠️ Problem, 🔔, Sign out) lives here now (Roger, 29 Nov 2026: "it should be part of the more option")
     +`<h2>${esc(window.EL_WHO_NAME||"Account")}</h2><div class="tpl">${r('data-tph="prob"',"⚠️","Report a problem","something on this page doesn't work: Beltran looks at it straight away")}${r('data-tph="out"',"🚪","Sign out","")}</div>`
@@ -1952,13 +1953,13 @@ function ttApply(D){if(DEMO&&DEMO.tt)D.tt=DEMO.tt;
   if(D.tt&&D.tt.groups)window.EL_TIMETABLE=elTTRead(D.tt);
   else if(D.ttOk&&!DEMO&&window.EL_TIMETABLE)ttSave(window.EL_TIMETABLE).catch(e=>console.warn("timetable",e))}   // the first time: el-plan.js's one
 function ttSave(T){const st=elTTStore(T),ps=[F.setDoc(F.doc(db(),"settings","timetable"),Object.assign({},st,{updated:F.serverTimestamp()}))];
-  GR.forEach(g=>ps.push(F.setDoc(F.doc(db(),"live",g.id),{tt:{slots:st.groups[g.id]||[],off:st.off,len:st.len}},{merge:true})));
+  GR.forEach(g=>ps.push(F.setDoc(F.doc(db(),"live",g.id),{tt:elTTLive(st,g.id)},{merge:true})));
   return Promise.all(ps)}
 // the group's copy is checked whenever its live document comes in (fsWatch), and written again if it is not the same
-function ttHeal(gid,x){if(DEMO||(S.D&&S.D.copy)||!x||!window.EL_TIMETABLE)return;const st=elTTStore(EL_TIMETABLE),want={slots:st.groups[gid]||[],off:st.off,len:st.len};
+function ttHeal(gid,x){if(DEMO||(S.D&&S.D.copy)||!x||!window.EL_TIMETABLE)return;const st=elTTStore(EL_TIMETABLE),want=elTTLive(st,gid);
   if(JSON.stringify(x.tt||null)!==JSON.stringify(want))F.setDoc(F.doc(db(),"live",gid),{tt:want},{merge:true}).catch(e=>console.warn("timetable",e))}
 const TTE={d:null,msg:""};   // the draft being edited
-const ttDraft=()=>TTE.d||(TTE.d={groups:Object.fromEntries(GR.map(g=>[g.id,((EL_TIMETABLE.groups||{})[g.id]||[]).slice()])),off:elOffList(EL_TIMETABLE.off).map(o=>o.slice()),len:+EL_TIMETABLE.len||60,other:(EL_TIMETABLE.other||[]).map(o=>Object.assign({},o))});
+const ttDraft=()=>TTE.d||(TTE.d={groups:Object.fromEntries(GR.map(g=>[g.id,((EL_TIMETABLE.groups||{})[g.id]||[]).slice()])),off:elOffList(EL_TIMETABLE.off).map(o=>o.slice()),len:+EL_TIMETABLE.len||60,other:(EL_TIMETABLE.other||[]).map(o=>Object.assign({},o)),away:elAwayList(EL_TIMETABLE.away)});
 const ttSort=a=>a.sort((x,y)=>{const f=v=>{const m=String(v).match(/^(\w{3}) (\d{1,2}):(\d\d)$/);return m?TT_DAYS.indexOf(m[1])*1440+ +m[2]*60+ +m[3]:1e9};return f(x)-f(y)});
 function ttPage(){const d=ttDraft(),dirty=JSON.stringify(elTTStore(d))!==JSON.stringify(elTTStore(EL_TIMETABLE));
   const slot=(gid,i,v)=>{const m=String(v).match(/^(\w{3}) (\d{1,2}):(\d\d)$/)||[],day=m[1]||"Mon",tm=m[2]?String(m[2]).padStart(2,"0")+":"+m[3]:"08:30";
@@ -7124,6 +7125,31 @@ function annDialog(keep){S.annSeq=S.annSeq||0;
   t.oninput=()=>{draw();later_()};at.oninput=at.onchange=draw;$("#annatx").onclick=()=>{at.value="";draw()};
   document.querySelectorAll("#dlg [data-annu]").forEach(c=>c.onchange=()=>{c.checked?S.annSel.add(c.dataset.annu):S.annSel.delete(c.dataset.annu);draw()});
   draw();t.focus()}
+// 🤒 Away days (Roger, 10 Dec 2026, ill the day before a class: "program fullscren mode for days that I'm ill. Sth like a button on the menu at
+// the bottom right where there's the mascot"): 🤒 in the bottom-right bar beside the mascot (every page: el-cloud.js; ?do=away), More › Tools
+// on a phone. One line per school day with English classes in the next weeks (days off left out); a ticked day is an away day: each class of
+// the timetable that day goes full screen by itself, from 5 minutes before it until it ends, as with 🎓 Class mode (elFsEff, el-catalog.js),
+// so leaving the full screen or the website is counted and shows on 👀 Who is in class. Nothing else: no page is pushed, the Time plan opens
+// its tabs as usual. Saved with the timetable (ttSave): settings/timetable.away and every live/{group}.tt.away; past days drop off at the next save.
+function awayYmd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function awayDay(y){return new Date(y+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}
+function awayNext(){const t=awayYmd(new Date());return elAwayList((window.EL_TIMETABLE||{}).away).find(d=>d>=t)||null}
+function awayClasses(y){const T=window.EL_TIMETABLE||{},dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(y+"T12:00:00").getDay()],out=[];
+  if(elOffList(T.off).some(o=>o[0]<=y&&y<=o[1]))return out;
+  GR.forEach(g=>((T.groups||{})[g.id]||[]).forEach(sl=>{const m=String(sl).match(/^(\w{3}) (\d{1,2}):(\d\d)$/);if(m&&m[1]===dn)out.push({g,hm:m[2]+":"+m[3],min:+m[2]*60+ +m[3]})}));
+  return out.sort((a,b)=>a.min-b.min)}
+function awayDialog(msg){const T=window.EL_TIMETABLE;if(!T){dlg(`<h3>🤒 Away days</h3><p>Your timetable isn't loaded yet. Try again in a moment.</p>`);return}
+  const set=new Set(elAwayList(T.away)),today=awayYmd(new Date()),days=[];
+  for(let i=0;days.length<15&&i<40;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);const y=awayYmd(d),c=awayClasses(y);if(c.length||set.has(y))days.push([y,c])}
+  dlg(`<h3>🤒 Away days</h3><p class="muted" style="margin:0 0 8px">Tick the days you won't be at school. In each of your classes those days, students' Chromebooks go <b>full screen by themselves</b>, from 5 minutes before the class until it ends, as with 🎓 Class mode: leaving the full screen or the website is counted, and 👀 Who is in class shows it (on your phone too). Nothing else changes: nobody is moved to a page, and the Time plan's tabs open as usual. Tell the class what to do with a 📣 Announcement. If you come to school after all, untick the day (🎓 Class mode works as always).</p>`
+    +`<div class="awl">${days.map(([y,c])=>`<label class="awd${set.has(y)?" on":""}"><input type="checkbox" data-awd="${y}"${set.has(y)?" checked":""} onchange="this.parentNode.classList.toggle('on',this.checked)"> <b>${awayDay(y)}${y===today?" · today":""}</b> <span class="muted">${c.length?c.map(x=>esc(x.g.name)+" "+x.hm).join(" · "):"no classes"}</span></label>`).join("")}</div>`
+    +`<div class="row" style="justify-content:flex-start"><button data-do="awaysave">💾 Save</button><span id="awmsg" class="muted">${msg||""}</span></div>`)}
+function awaySave(){const T=window.EL_TIMETABLE;if(!T)return;const today=awayYmd(new Date()),box=[...document.querySelectorAll("#dlgc [data-awd]")],shown=new Set(box.map(b=>b.dataset.awd));
+  const away=elAwayList([...elAwayList(T.away).filter(d=>d>=today&&!shown.has(d)),...box.filter(b=>b.checked).map(b=>b.dataset.awd)]);
+  const T2=elTTRead(elTTStore(Object.assign({},T,{away}))),m=$("#awmsg");if(m)m.textContent="Saving…";
+  (DEMO?Promise.resolve():ttSave(T2)).then(()=>{window.EL_TIMETABLE=T2;if(S.D)S.D.tt=elTTStore(T2);
+    awayDialog(away.length?"✓ Saved: full screen by itself on "+away.map(awayDay).join(", "):"✓ Saved: no away days");render()},
+    x=>{if(m)m.textContent="✗ Not saved: "+(x.message||x)})}
 // 🛠 Maintenance mode (Roger, 7 Nov 2026: "que els estudiants no puguin entrar a la web, deixant un missatge que estic fent manteniment"):
 // site/maintenance = {on, note, pdfs, since} (pdfs = {course: {route: [item ids]}}, ticked level by level). While it is on, every student page (el-cloud.js mtCheck) shows only the message of
 // shared/js/el-maintenance.js with the worksheets of the student's course and level (PDFS there); it opens again by itself when it goes
@@ -9102,7 +9128,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     rodel:()=>{const s=S.P[u];if(!confirm("Remove "+fullName(s)+" from the student list? They will not be able to sign in. Their work is kept."))return;$("#dlg").close();act(api.delRo(s.rid))},
     fold:()=>{S.unf.has(k.a)?S.unf.delete(k.a):S.unf.add(k.a);render()},unfold:()=>{EL_LS.forEach(l=>acts(l.id).forEach(x=>S.unf.add(x.id)));render()},gfs:()=>gfs(!S.gfs),vfs:()=>vfs(!(S.vfs&&!S.tfs)),tfs:()=>vfs(!(S.vfs&&S.tfs),true),hfs:()=>hfs(!S.hfs),gz:()=>gz(k.z),"fold-all":()=>{S.unf.clear();render()},pfull:()=>{S.pfull=!S.pfull;render()},
     sgopen:()=>{S.open.add("sugg");S.place="msgs";S.msgTab="sg";S.sgOpen=null;render();$("#sugg").scrollIntoView({behavior:"smooth"})},
-    annnew:()=>annDialog(),msgnew:()=>msgDialog(u,k.id),loginmail:()=>loginDialog(u),loginsend:()=>lateAsk(()=>loginSend(u)),msgsend:()=>lateAsk(()=>msgSend(u,k.id)),msgseen:()=>{const inStu=$("#dlg").open;act(api.annSeen(k.id)).then(()=>{if(inStu&&S.P[u])stuPanel(u)})},mtdlg:()=>mtDialog(),mton:()=>mtSave(true),mtoff:()=>mtSave(false),annsend:()=>annAtMs()?annSendNow():lateAsk(annSendNow),annto:()=>{annToggle(k.v);annDialog(true)},
+    annnew:()=>annDialog(),msgnew:()=>msgDialog(u,k.id),loginmail:()=>loginDialog(u),loginsend:()=>lateAsk(()=>loginSend(u)),msgsend:()=>lateAsk(()=>msgSend(u,k.id)),msgseen:()=>{const inStu=$("#dlg").open;act(api.annSeen(k.id)).then(()=>{if(inStu&&S.P[u])stuPanel(u)})},mtdlg:()=>mtDialog(),awaydlg:()=>{e.preventDefault();awayDialog()},awaysave:()=>{e.preventDefault();awaySave()},mton:()=>mtSave(true),mtoff:()=>mtSave(false),annsend:()=>annAtMs()?annSendNow():lateAsk(annSendNow),annto:()=>{annToggle(k.v);annDialog(true)},
     anndel:()=>{if(confirm("Delete this announcement? Students will no longer see it on their board."))act(api.annDel(k.id))},
     sgread:()=>act(api.sgRead(k.id,!!k.v)),sgdone:()=>act(api.sgDone(k.id,!!k.v)),msgtab:()=>{S.msgTab=k.t;S.pbOpen=S.sgOpen=null;S.ibBack=false;render()},ibgo:()=>ibGo(k,u),ibk:()=>{S.ibK=k.k;render()},ibg:()=>{S.ibG=k.g;render()},
     pbview:()=>{e.preventDefault();if(k.id)navKeepY();S.pbOpen=k.id||null;if(!k.id)ibBackTo();const x=k.id&&S.D.pb.find(y=>y.id===k.id);scrollTo(0,0);if(x&&!pbDone(x)&&!x.seen)act(api.pbSeen(x.id));else render()},
@@ -9258,7 +9284,7 @@ function firstDraw(){
   if(!CLS.ready){CLS.ready=true;const c=classNow();if(c&&CLS.done!==c.key&&!CLS.link&&S.g!==c.gid&&GR.some(g=>g.id===c.gid)){classGo(c);attSyncAll();if(hashPb()!=null)toProbs(hashPb());tmTodo();return}}
   render();corrFresh();attSyncAll();if(hashPb()!=null)toProbs(hashPb());tmTodo()}
 // 📣 Announcement, 🛠 Maintenance or the phone's More, asked from the teacher's menu on another page (?do=, ?more=1)
-function tmTodo(){const w=CLS.todo;CLS.todo=null;if(w==="finish"){if(GR.some(g=>g.id===S.g)&&finDay(S.g))cmFinish(S.g)}else if(w==="annnew")annDialog();else if(w==="mtdlg")mtDialog();else if(w==="more"&&document.getElementById("tpmore")){TPH.more=true;tphMore()}}
+function tmTodo(){const w=CLS.todo;CLS.todo=null;if(w==="finish"){if(GR.some(g=>g.id===S.g)&&finDay(S.g))cmFinish(S.g)}else if(w==="annnew")annDialog();else if(w==="mtdlg")mtDialog();else if(w==="away")awayDialog();else if(w==="more"&&document.getElementById("tpmore")){TPH.more=true;tphMore()}}
 // the light part read while the page shows the copy: then the page is drawn again from it (as liveDraw does: never while typing or
 // with a window open). Something that already replaced the copy (Update all, the daily update, a save's read-back) wins. Failed: again in 1 minute.
 async function freshen(){let D;try{D=await load()}catch(e){console.warn("load",e);S.copyErr=true;loadBar();setTimeout(freshen,60e3);return}
