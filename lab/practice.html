@@ -98,7 +98,7 @@
   <script src="../shared/js/el-voice.js"></script>
   <script src="../shared/js/el-wordcards.js"></script>
   <script src="../shared/js/el-plan.js"></script>
-  <script src="../shared/js/el-flashdeck.js?v=20261202a"></script>
+  <script src="../shared/js/el-flashdeck.js?v=20261210a"></script>
   <script src="../shared/js/el-mascot.js?v=20261126b"></script>
   <link rel="stylesheet" href="../shared/css/el-app.css">
 </head>
@@ -264,13 +264,18 @@ function gCard(it, items, kind, part, lv, salt) {
   // "People: who." on a card that shows who / that: "who / that: both are right."
   const two = alts.find(x => x.length > 1 && x.some(y => /^that$/i.test(y)));
   const why = why0 && two && !/\bthat\b/i.test(plain(why0)) ? plain(why0) + ' ' + two.join(' / ') + (elCa(lvB) ? ': les dues són correctes.' : ': both are right.') : why0;
-  const opts = lvB === 'beginners' ? (it.opts || choices(it, items, salt)) : lvB === 'insecure' ? (it.opts || null) : null;
+  // a question written with its own options (“I’m wearing ___.” · black trainers / trainers black…) can't be answered without them: Starter
+  // and Base tap one, Core and up see them as a word bank above the box and still type (problem report, 2ESOA, 10 Dec 2026); always mixed,
+  // since the author's first option is the right one
+  const mix = x => x.slice().sort((p, r) => hash(salt + p) - hash(salt + r));
+  const opts = lvB === 'beginners' ? (it.opts ? mix(it.opts) : choices(it, items, salt)) : lvB === 'insecure' ? (it.opts ? mix(it.opts) : null) : null;
+  const bank = !opts && it.opts && it.opts.length ? mix(it.opts) : null;
   // ✍ a card that asks to write ("Write the -ing form…", "Rewrite…", "Escriu…") is really typed before it turns over (Roger, 27 Nov 2026:
   // "pots fer que a les flashcards que diu escriu sigui de veritat que escriguin?"); Starter taps one of its options instead
   // ✍ every grammar and 💬 Expressions card is typed too, not only the ones that say Write (Roger, 1 Dec 2026, "yes go ahead", after a
   // 4ESOA problem report: "me gustaria escribir las respuestas"): the gap's words or the whole sentence, checked like the steps
   const check = (WRITE.test(plain(q)) || norm(a)) ? val => fcCheck(it, items, q, val, spoken) : null;
-  return { id: 'g:' + hash(plain(it.q) + '|' + a), kind, part, front: q.replace(G, '<span class="elfd-gap"></span>'), opts, check,
+  return { id: 'g:' + hash(plain(it.q) + '|' + a), kind, part, front: q.replace(G, '<span class="elfd-gap"></span>'), opts, bank, check,
     say: spoken && (it.fq ? !/→/.test(plain(spoken)) : !/→|:/.test(plain(spoken))) ? (T === q && !it.fq ? plain(spoken) : plain(spoken).replace(/\s+([.,!?;:])/g, '$1')) : '',
     back: `<div class="elfd-ans">${clean || mk(a)}</div>${why ? `<div class="elfd-why">💡 ${esc(plain(why))}</div>` : ''}` };
 }
