@@ -26,6 +26,7 @@ window.EL_GAMES=[
   // 🇺🇸 Idioms, American culture and expressions (Roger, 9 Dec 2026), one per course at its Core level; not tied to an LS's content
   {id:"4eso-ls2-usa",title:"🇺🇸 Idioms & American culture",course:"4eso",emoji:"🇺🇸",kind:"theme",ls:"LS2 · Seasons & Celebrations"},
   {id:"2eso-ls2-usa",title:"🇺🇸 Idioms & American life",course:"2eso",emoji:"🇺🇸",kind:"theme",ls:"LS2 · Free Time, Live!"},
+  {id:"2eso-ls2-christmas",title:"🎄 Christmas special",course:"2eso",emoji:"🎄",kind:"theme",ls:"LS2 · Free Time, Live!"},
 ];
 // A game's name starts with its learning path (Roger, 7 Nov 2026: "games should have the name of the LP … they should start with LP1 and the
 // name they already have"): "LP2 · Vocabulary · Clothes, kit and weather". g = an EL_GAMES entry, a deck id, or a saved result ({deck, title,

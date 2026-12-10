@@ -42,7 +42,27 @@
             + '<p>⚖️ Work in proportion: each of you writes about the same share of the text. Use Present Continuous for what is happening now, Present Simple for what usually happens, love / like / hate + -ing and one tip (You should…).</p>',
         frame: level => level === 'beginners'
           ? ['👋 Hola i on som: <em>Hi everyone, and welcome to Free Time, Live! We are at ___.</em>', '🔴 En directe (ara): <em>Right now, ___ is / are ___ing. Look!</em>', '🔁 Normalment: <em>On Saturdays, people usually ___. It opens at ___.</em>', '📌 Dades: <em>It costs ___. You need ___.</em>', '❤️ Què ens agrada: <em>I love ___ing. ___ doesn’t like ___ing.</em>', '💡 Consells i adeu: <em>You should ___. Don’t ___. Thanks for watching!</em>']
-          : ['👋 Hello and where we are: <em>Hi everyone, and welcome to Free Time, Live! We are at…</em>', '🔴 Live now: <em>Right now, … is / are …ing. Look!</em>', '🔁 Usually: <em>On Saturdays, people usually… It opens at…</em>', '📌 Facts: <em>It costs… You need…</em>', '❤️ Likes: <em>I love …ing. … doesn’t like …ing.</em>', '💡 Tips and goodbye: <em>You should… Don’t… Thanks for watching!</em>'] }
+          : ['👋 Hello and where we are: <em>Hi everyone, and welcome to Free Time, Live! We are at…</em>', '🔴 Live now: <em>Right now, … is / are …ing. Look!</em>', '🔁 Usually: <em>On Saturdays, people usually… It opens at…</em>', '📌 Facts: <em>It costs… You need…</em>', '❤️ Likes: <em>I love …ing. … doesn’t like …ing.</em>', '💡 Tips and goodbye: <em>You should… Don’t… Thanks for watching!</em>'] },
+      /* Day 3 · My vlog script (Roger, 10 Dec 2026, 2 ESO, like 4 ESO's party: "només faran una part escrita del vlog individual, no el
+         vídeo"; no live show, no video): each student writes their own script of the live vlog from their group's place, on the website,
+         from the group's script (Day 2) and Beltran's feedback on it, and hands it in. Beltran corrects it in the weekday run (5.1 level),
+         like every writing. Individual work. */
+      { id: 'final', type: 'writing', tab: { ca: 'Dia 3 · El meu guió del vlog', en: 'Day 3 · My vlog script' }, title: { ca: 'Dia 3 · El meu guió del vlog en directe', en: 'Day 3 · My live vlog script' },
+        intro: { ca: 'Ara cadascú escriu el seu guió del vlog, tot sol. Parteix del guió del teu grup i dels meus comentaris (pestanya Dia 2 · ✍️ El guió del grup).', en: 'Now each of you writes your own vlog script, on your own. Start from your group’s script and my feedback on it (the Day 2 · ✍️ Our vlog script tab).' },
+        task: {
+          beginners: 'Escriu el teu guió del vlog en directe des del lloc del teu grup (50–80 paraules). Fes servir les 6 parts de la pauta i el guió del teu grup, i corregeix el que et vaig marcar.',
+          insecure: 'Write your own script for the live vlog from your group’s place (60–100 words). Use the 6 parts, your group’s script and fix what I marked in my feedback.',
+          safe: 'Write your own script for the live vlog from your group’s place (80–130 words). Use the 6 parts: the Present Continuous for what is happening now, the Present Simple for what usually happens, love / like / hate + -ing and two tips (You should… / Don’t…). Fix what I marked in my feedback.',
+          daring: 'Write your own script for the live vlog from your group’s place (100–150 words). Use the 6 parts, now vs usually (Present Continuous and Present Simple, with time expressions), likes and dislikes with a reason, two or three tips with imperatives or should, and linkers (and, but, because, so). Fix what I marked in my feedback.' },
+        frame: {
+          beginners: '<strong>Pauta:</strong><br>1 Hola i on som: <em>Hi everyone, and welcome to Free Time, Live! I’m ___. We are at ___.</em><br>2 Ara: <em>Right now, ___ is / are ___ing. Look!</em><br>3 Normalment: <em>On Saturdays, people usually ___. It opens at ___.</em><br>4 Dades: <em>It costs ___. You need ___.</em><br>5 Què m’agrada: <em>I love ___ing. I don’t like ___ing.</em><br>6 Consells i adeu: <em>You should ___. Don’t ___. Thanks for watching!</em>',
+          insecure: '<strong>The 6 parts:</strong><br>1 Hello and where we are: <em>Hi everyone, and welcome to Free Time, Live! I’m… We are at…</em><br>2 Live now: <em>Right now, … is / are …ing. Look!</em><br>3 Usually: <em>On Saturdays, people usually… It opens at…</em><br>4 Facts: <em>It costs… You need…</em><br>5 Likes: <em>I love …ing because… I don’t like …ing.</em><br>6 Tips and goodbye: <em>You should… Don’t… Thanks for watching!</em>' },
+        min: { beginners: 50, insecure: 60, safe: 80, daring: 100 },
+        checklist: {
+          beginners: ['Hola, el meu nom i on som', 'Una frase amb is / are + -ing (ara)', 'Una frase amb usually', 'love / don’t like + -ing', 'Un consell i adeu', 'He corregit el que em vas marcar'],
+          insecure: ['The 6 parts, in order', 'Present Continuous for what is happening now', 'Present Simple with usually', 'love / like / hate + -ing', 'One tip and goodbye', 'I fixed what my teacher marked'],
+          safe: ['The 6 parts, in order', 'Present Continuous for now; Present Simple for usually', 'love / like / hate + -ing', 'Two tips (You should… / Don’t…)', 'Time expressions: right now, usually, on Saturdays', 'I fixed what my teacher marked'],
+          daring: ['The 6 parts, in order', 'Now vs usually, with time expressions', 'Likes and dislikes with a reason', 'Two or three tips', 'Linkers: and, but, because, so', 'I fixed what my teacher marked'] } }
     ]
   };
 })();

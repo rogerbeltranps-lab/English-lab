@@ -208,6 +208,34 @@ window.LP = {
         { r: 'safe', q: 'How do you start and end your vlog?' },
         { r: 'daring', q: 'What’s your tip for your viewers?' }
       ],
-      model: { beginners: 'My vlog is about skating. I’m at the skate park. I like it because it’s fun.', insecure: 'My vlog is about skating. I’m at the skate park near my school. I love skating because it’s fun and fast. I usually skate with my cousin.', safe: 'My vlog is about skateboarding. In the vlog, I’m at the skate park near my school and my cousin is trying a new trick behind me. I love skating because it’s fast and I feel free. I start with “Hi everyone, welcome to my vlog!” and I end with “See you next week!”.', daring: 'My vlog is about skateboarding, and it’s a bit different because my little cousin is filming it. I’m at the skate park near my school, and behind me some older skaters are practising for a competition. I usually skate there on Friday afternoons, but in the vlog I’m learning a new trick. I enjoy it because you improve a little every time. My tip for viewers: always wear a helmet, and don’t give up after you fall!' } }
+      model: { beginners: 'My vlog is about skating. I’m at the skate park. I like it because it’s fun.', insecure: 'My vlog is about skating. I’m at the skate park near my school. I love skating because it’s fun and fast. I usually skate with my cousin.', safe: 'My vlog is about skateboarding. In the vlog, I’m at the skate park near my school and my cousin is trying a new trick behind me. I love skating because it’s fast and I feel free. I start with “Hi everyone, welcome to my vlog!” and I end with “See you next week!”.', daring: 'My vlog is about skateboarding, and it’s a bit different because my little cousin is filming it. I’m at the skate park near my school, and behind me some older skaters are practising for a competition. I usually skate there on Friday afternoons, but in the vlog I’m learning a new trick. I enjoy it because you improve a little every time. My tip for viewers: always wear a helmet, and don’t give up after you fall!' } },
+    /* 🎄 Christmas words (Roger, 10 Dec 2026, 2 ESO, like 4 ESO's on 9 Dec: "activitats de Nadal i el joc"): the words of the 🎄 Christmas
+       special class game for 2 ESO (lab/game/decks/2eso-ls2-christmas.js), learnt before it is played. A second vocab panel with its own id:
+       ONE step 'xmas', done once 10 cards are known AND the sentences are done (ls2-engine.js vk / vPart). Last tab, so no tab students
+       already started moves. */
+    { id: 'xmas', type: 'vocab', tab: { ca: '🎄 Paraules de Nadal', en: '🎄 Christmas words' }, title: { ca: 'Paraules de Nadal', en: 'Christmas words' },
+      intro: { ca: 'Aprèn les paraules de Nadal abans del joc: explora-les, practica amb les targetes i completa les frases.', en: 'Learn the Christmas words before the game: explore them, practise with the cards and complete the sentences.' },
+      core: { beginners: ['Christmas tree', 'presents', 'decorations', 'snowman', 'Christmas Eve', 'nativity scene'], insecure: ['Christmas tree', 'presents', 'decorations', 'snowman', 'reindeer', 'Christmas Eve', 'Christmas Day', 'nativity scene'], safe: ['decorations', 'snowman', 'reindeer', 'sleigh', 'stocking', 'Christmas Eve', 'Christmas Day', 'nativity scene', 'carols', 'wrap'], daring: ['decorations', 'reindeer', 'sleigh', 'stocking', 'wreath', 'Christmas Eve', 'Boxing Day', 'nativity scene', 'carols', 'wrap', 'chimney', 'Christmas cracker'] },
+      groups: [
+        { g: 'Christmas at home', items: [['Christmas tree', 'arbre de Nadal', 'We are decorating the Christmas tree today.'], ['presents', 'regals', 'Children open their presents in the morning.'], ['decorations', 'guarniments', 'My sister is putting up the decorations.'], ['lights', 'llums', 'There are lights in every street.'], ['snowman', 'ninot de neu', 'The kids are making a snowman in the park.'], ['nativity scene', 'pessebre', 'We make a nativity scene with figures.'], ['the Tió', 'el tió', 'Children hit the Tió with sticks.']] },
+        { g: 'Christmas days', items: [['Christmas Eve', 'la vigília de Nadal (24 de desembre)', 'On Christmas Eve we have dinner with my grandparents.'], ['Christmas Day', 'Nadal (25 de desembre)', 'Christmas Day is on 25 December.'], ['New Year’s Eve', 'Cap d’Any (31 de desembre)', 'We eat twelve grapes on New Year’s Eve.'], ['the Three Kings', 'els Reis (6 de gener)', 'The Three Kings bring presents on 6 January.']] },
+        { r: 'insecure', g: 'Santa and his friends', items: [['Santa Claus', 'el Pare Noel', 'Santa Claus comes on the night of 24 December.'], ['reindeer', 'ren (one reindeer, two reindeer)', 'Santa has nine reindeer.']] },
+        { r: 'safe', g: 'More Christmas words (Core)', items: [['sleigh', 'trineu', 'The reindeer pull Santa’s sleigh.'], ['stocking', 'mitjó de Nadal', 'She hangs a stocking on her bed.'], ['carols', 'nadales', 'The choir is singing carols in the square.'], ['wrap', 'embolicar', 'I usually wrap my presents the night before.']] },
+        { r: 'daring', g: 'Christmas in the UK (Plus)', items: [['wreath', 'corona de Nadal (a la porta)', 'There’s a wreath on the front door.'], ['chimney', 'xemeneia', 'Santa comes down the chimney.'], ['Boxing Day', 'Sant Esteve (26 de desembre, al Regne Unit)', 'In the UK, Boxing Day is a holiday.'], ['Christmas cracker', 'petard de Nadal (amb un barret de paper)', 'We pull a Christmas cracker at lunch.']] }
+      ],
+      practice: [
+        { q: 'We put lights and balls on the Christmas ___.', a: ['tree'] },
+        { q: 'Children open their ___ on Christmas morning.', a: ['presents', 'gifts'] },
+        { q: 'Look! The kids are making a ___ with the snow.', a: ['snowman'] },
+        { q: '24 December is Christmas ___.', a: ['Eve'] },
+        { q: 'In Catalonia, children hit the ___ with sticks.', a: ['Tió', 'Tio', 'the Tió', 'the Tio'] },
+        { q: 'We make a ___ scene with Mary, Joseph and baby Jesus.', a: ['nativity'] },
+        { r: 'insecure', q: 'Santa has nine ___.', a: ['reindeer'] },
+        { r: 'safe', q: 'Santa’s ___ flies in the sky, pulled by reindeer.', a: ['sleigh'] },
+        { r: 'safe', q: 'The school choir is singing Christmas ___.', a: ['carols', 'songs'] },
+        { r: 'safe', q: 'I usually ___ my presents in colourful paper.', a: ['wrap'] },
+        { r: 'daring', q: 'Santa comes down the ___ at night.', a: ['chimney'] },
+        { r: 'daring', q: 'In the UK, 26 December is ___ Day.', a: ['Boxing', 'boxing'] }
+      ] }
   ]
 };

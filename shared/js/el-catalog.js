@@ -154,7 +154,7 @@ window.EL_CATALOG=(function(){
         L("check-the-source.html","Check the source",["4.2","6.2"],"ls2Source2ESO",10,{steps:[["factfile","Fact file"],["talk","Talk"]]}),
         L("sample-exam.html","Sample exam 1",["2.2","4.1","5.1"],"ls2SampleExam2ESO",7,{graded:false,optional:true}),   // Roger 19 Nov 2026: "let's label it first exam" (practice, LP1 + LP2 only)
         L("free-time-vlog.html","Final product: Free Time Vlog",["3.2","4.2","5.1","6.2","CD2 2.2","CD4 4.5"],"ls2FinalProduct2ESO",0,{manual:true,video:true,steps:[["prep","0 · My pieces"],["source","1 · My source"],["slides","2 · My slides"],["script","3 · My script"],["edit","4 · Record and edit"],["feedback","Feedback for my buddy"],["tips","5 · My tip"]],pieces:"ls2Products2ESO"}),
-        L("live-show-project.html","Final product: Our Free Time Live! show",["5.1"],"ls2Show2ESO",0,{steps:[["day1","Day 1 · Our group work"],["scriptDraft","Day 2 · ✍️ Our vlog script"]]}),   // short final product in groups, 4 classes (Roger, 30 Nov 2026), one tab per day
+        L("live-show-project.html","Final product: Our Free Time Live! show",["5.1"],"ls2Show2ESO",0,{steps:[["day1","Day 1 · Our group work"],["scriptDraft","Day 2 · ✍️ Our vlog script"],["final","Day 3 · My vlog script"]]}),   // short final product in groups, 4 classes (Roger, 30 Nov 2026), one tab per day
         L("reflect.html","Reflect",[],"ls2Reflect2ESO",2,{graded:false,self:"self"})
       ];
     })(),
@@ -733,7 +733,7 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "4eso/ls2-sample-exam":["listen","chart","read","log","vocab","grammar","write"],
     "4eso/ls2-celebration-day-proposal":["video","email","submit"],
     "4eso/ls2-party-project":["day1","formal","letterDraft"],
-    "2eso/ls2-live-show-project":["day1","scriptDraft"],
+    "2eso/ls2-live-show-project":["day1","scriptDraft","final"],
     "4eso/ls2-reflect":["self","reflect"]
   });
   // Revised programme (24 Oct 2026): 2.1, 3.1, 6.2 and CE2 2.3 are no longer LS2 criteria, so speaking steps practise the pitch (3.2).
@@ -752,7 +752,7 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "4eso/ls2-sample-exam":{listen:["2.2"],chart:["2.2"],read:["4.1"],log:["4.1"],write:["5.1"]},
     "4eso/ls2-celebration-day-proposal":{video:["3.2","1.1","1.2","CC3 3.2"],email:["5.1","CC1 1.3"],submit:[]},
     "4eso/ls2-party-project":{day1:["5.1"],formal:["5.1"],letterDraft:["5.1"]},
-    "2eso/ls2-live-show-project":{day1:["5.1"],scriptDraft:["5.1"]},
+    "2eso/ls2-live-show-project":{day1:["5.1"],scriptDraft:["5.1"],final:["5.1"]},
     "4eso/ls2-reflect":{self:[],reflect:[]}
   };
 })();
@@ -766,7 +766,7 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "2eso/ls2-now-or-usually":[...LP,"vocabEx","listen","chart","shadow","grammar","mixed","write","speak","talk"],
     "2eso/ls2-check-the-source":[...LP,"read","sources","credit","again","shadow","talk","factfile"],
     "2eso/ls2-likes-and-screen-tips":[...LP,"listen","again","shadow","grammar","mixed","write","speak","talk"],
-    "2eso/ls2-write-your-vlog-script":[...LP,"read","parts","again","shadow","grammar","write","speak","talk"],
+    "2eso/ls2-write-your-vlog-script":[...LP,"read","parts","again","shadow","grammar","write","speak","talk","xmas"],   // 🎄 Christmas words (Roger, 10 Dec 2026)
     "2eso/ls2-recall-checkpoint-1":["check"],"2eso/ls2-recall-checkpoint-2":["check"],"2eso/ls2-recall-checkpoint-3":["check"],"2eso/ls2-recall-checkpoint-4":["check"],
     "2eso/ls2-sample-exam":["listen","chart","read","log","vocab","grammar","write"],
     "2eso/ls2-free-time-vlog":["video","submit"],
@@ -779,7 +779,7 @@ window.elCheckpointMissing=function(a,done,enabled){if(!a||a.manual||a.optional)
     "2eso/ls2-now-or-usually":{shadow:SH,cards:RS,listen:["2.2"],chart:["2.2"],practice:LW,vocabEx:LW,grammar:LW,mixed:S,write:["5.1"],speak:["3.2"],talk:S},
     "2eso/ls2-check-the-source":{shadow:SH,cards:RS,read:["4.2"],sources:["4.2"],credit:["6.2"],practice:LW,again:["2.2"],talk:S,factfile:["4.2","6.2"]},
     "2eso/ls2-likes-and-screen-tips":{shadow:SH,cards:RS,listen:["2.2"],again:["2.2"],practice:LW,grammar:LW,mixed:S,write:["5.1","CD4 4.5"],speak:["3.2","CD4 4.5"],talk:S},
-    "2eso/ls2-write-your-vlog-script":{shadow:SH,cards:RS,read:["4.1"],parts:["5.1"],again:["2.2"],practice:LW,grammar:S,write:["5.1"],speak:["3.2"],talk:S},
+    "2eso/ls2-write-your-vlog-script":{shadow:SH,cards:RS,read:["4.1"],parts:["5.1"],again:["2.2"],practice:LW,grammar:S,write:["5.1"],speak:["3.2"],talk:S,xmas:["4.1","5.1"]},
     "2eso/ls2-recall-checkpoint-1":ck,"2eso/ls2-recall-checkpoint-2":ck,"2eso/ls2-recall-checkpoint-3":ck,"2eso/ls2-recall-checkpoint-4":ck,
     "2eso/ls2-sample-exam":{listen:["2.2"],chart:["2.2"],read:["4.1"],log:["4.1"],write:["5.1"]},
     "2eso/ls2-free-time-vlog":{video:["3.2","CD2 2.2"],submit:[]},
