@@ -509,15 +509,26 @@ window.elFsOn=f=>!!(f&&f.on&&f.at&&Date.now()<(f.until||f.at+70*60e3));
 // class"; "I want a section where the teacher can add the schedule"): tt = {slots: ["Tue 12:00", …], off: ["YYYY-MM-DD" | [from, to]],
 // len: minutes}. The teacher edits it on the dashboard (🗓 Timetable: settings/timetable) and every group's copy goes into live/{group}.tt,
 // the document every student page already listens to, so students need no extra read. elTT(gid) = the group's tt from window.EL_TIMETABLE.
-window.elTT=gid=>{const T=window.EL_TIMETABLE;return T&&T.groups&&T.groups[gid]?{slots:T.groups[gid],off:T.off||[],len:T.len||60}:null};
+window.elTT=gid=>{const T=window.EL_TIMETABLE;return T&&T.groups&&T.groups[gid]?Object.assign({slots:T.groups[gid],off:T.off||[],len:T.len||60},elAwayList(T.away).length?{away:elAwayList(T.away)}:{}):null};
+// 🤒 Away days (Roger, 10 Dec 2026, ill the day before a class: "program fullscren mode for days that I'm ill. Sth like a button on the menu at
+// the bottom right where there's the mascot"): away = ["YYYY-MM-DD", …], the days Roger is not at school. On those days every English class of
+// the timetable goes full screen by itself, as if he had pressed 🎓 Class mode (elFsEff below): students are asked for full screen, leaving
+// it or the page is counted and shows on 👀 Who is in class. Saved in settings/timetable and in every group's live/{group}.tt (no new reads).
+window.elAwayList=a=>[...new Set((Array.isArray(a)?a:[]).map(String).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)))].sort();
+const elYmd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+// the class of an away day going on at `at`: {start, end} (from 5 minutes before it starts), or null
+window.elAwayNow=function(tt,at){if(!tt||!elAwayList(tt.away).includes(elYmd(new Date(at||Date.now()))))return null;return elSlotNow(tt,at)};
 // days off as [from, to] pairs: "YYYY-MM-DD", ["from", "to"] or "from/to" (Firestore keeps no arrays inside arrays, so stored ones use "from/to")
 window.elOffList=off=>(off||[]).map(o=>Array.isArray(o)?[o[0],o[1]||o[0]]:String(o).includes("/")?String(o).split("/"):[String(o),String(o)]);
 // 🕐 other: the teacher's other hours (Roger, 4 Dec 2026: "Posa les altres hores q surten al meu horari"): guard duties, tutoring, meetings,
 // forums, other classes… [{d:"Mon", from:"8:15", to:"8:30", what:"Fòrum 15'", where:"4ESO A"}]. Only in settings/timetable (teacher only),
 // never in a group's live/{group}.tt; shown on Home › 📅 This week beside the English classes.
 const elOther=l=>(Array.isArray(l)?l:[]).filter(o=>o&&o.what).map(o=>({d:String(o.d||"Mon"),from:String(o.from||""),to:String(o.to||""),what:String(o.what),where:String(o.where||"")}));
-window.elTTStore=T=>Object.assign({groups:Object.assign({},T.groups),off:elOffList(T.off).map(([a,b])=>a===b?a:a+"/"+b),len:+T.len||60},elOther(T.other).length?{other:elOther(T.other)}:{});
-window.elTTRead=o=>Object.assign({groups:Object.assign({},o.groups),off:elOffList(o.off).map(([a,b])=>a===b?a:[a,b]),len:+o.len||60},elOther(o.other).length?{other:elOther(o.other)}:{});
+window.elTTStore=T=>Object.assign({groups:Object.assign({},T.groups),off:elOffList(T.off).map(([a,b])=>a===b?a:a+"/"+b),len:+T.len||60},elOther(T.other).length?{other:elOther(T.other)}:{},elAwayList(T.away).length?{away:elAwayList(T.away)}:{});
+window.elTTRead=o=>Object.assign({groups:Object.assign({},o.groups),off:elOffList(o.off).map(([a,b])=>a===b?a:[a,b]),len:+o.len||60},elOther(o.other).length?{other:elOther(o.other)}:{},elAwayList(o.away).length?{away:elAwayList(o.away)}:{});
+// a group's part of the timetable, as live/{group}.tt (st = elTTStore(…)); the dashboard writes it and checks it (ttSave, ttHeal)
+// (away always there, [] when none: a merged write keeps a nested field it does not name, so an away day taken away must be written over)
+window.elTTLive=(st,gid)=>({slots:st.groups[gid]||[],off:st.off,len:st.len,away:st.away||[]});
 // the icon of another hour, from its name
 window.elOtherIcon=w=>{w=String(w||"").toLowerCase();return /gu[àa]rdia|duty/.test(w)?"🛡️":/tutor/.test(w)?"🤝":/reuni|claustre|meeting/.test(w)?"👥":/f[òo]rum/.test(w)?"🗨️":/cercle|circle/.test(w)?"⭕":/pati|break|recess|esbarjo/.test(w)?(/lunch|dinar|migdia/.test(w)?"🍽️":"🌳"):/dinar|migdia|lunch/.test(w)?"🍽️":/free|lliure/.test(w)?"☕":/angl[èe]s|english|class|classe/.test(w)?"📘":"🕐"};
 // the class going on at `at` (ms): {start, end} in ms, from 5 minutes before it starts until it ends, or null (no class, a day off)
@@ -531,8 +542,11 @@ window.elSlotNow=function(tt,at){if(!tt||!tt.slots)return null;const d=new Date(
 // ⛶ The class full screen in force now, or null: only the teacher's switch, live/{group}.fs = {on, at, until} (🎓 Class mode writes it when it
 // starts and ⏹ Stop clears it). It no longer goes on by itself in a class of the timetable (Roger, 24 Nov 2026: "I only want students to go
 // full screen when I start class mode, not when it's English time"; it replaces "according to the teacher's timetable students should go full
-// screen when they have class", 6 Nov). Older {on: false, off: true} switches count as off. tt and at are kept for the callers.
-window.elFsEff=function(fs,tt,at){const now=at||Date.now();return fs&&fs.on&&fs.at&&now<(fs.until||fs.at+70*60e3)?fs:null};
+// screen when they have class", 6 Nov). Older {on: false, off: true} switches count as off. The one exception is a 🤒 away day (tt.away,
+// elAwayNow above, 10 Dec 2026): with no switch on, a class of the timetable that day is in full screen by itself, from 5 minutes before it
+// until it ends ({on, at: its start, until: its end, away: true}), the same for students' pages, the dashboard and 👀 Who is in class.
+window.elFsEff=function(fs,tt,at){const now=at||Date.now();if(fs&&fs.on&&fs.at&&now<(fs.until||fs.at+70*60e3))return fs;
+  const a=elAwayNow(tt,now);return a?{on:true,at:a.start,until:a.end,away:true}:null};
 // 🎓 Class mode (Roger, 6 Nov 2026: "instead of pulling students to the LS, I want to go class mode, and this makes students go wherever
 // you are in the LS"): live/{group}.go = {cm: true, u: page path from the site root, p: tab or "", pn: tab name, t: page title, at, s: when
 // class mode started, lock: true, until}. Written by the teacher's class tab each time it moves (el-cloud.js cmSend); open student pages go there.

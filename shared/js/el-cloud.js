@@ -946,6 +946,13 @@ function bar(){
         h.title="Go to the dashboard's Home";h.style.cssText="background:#0f172a;color:#fff;border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap";
         if(onDash){h.dataset.do="rfhome";h.addEventListener("click",e=>{e.preventDefault();setTimeout(()=>scrollTo(0,0),0)})}
         el.append(h," ")}   // it replaces the Dashboard link (Roger, 1 Dec 2026: "no need for dashboard")
+      // 🤒 Away days (Roger, 10 Dec 2026: "program fullscren mode for days that I'm ill. Sth like a button on the menu at the bottom right
+      // where there's the mascot"): opens the dashboard's 🤒 Away days window (teacher.html awayDialog; in place on the dashboard)
+      if(isTeacher(u)){const a=document.createElement("a");a.id="el-away-btn";a.textContent="🤒";a.href=new URL("teacher.html?do=away",ROOT).href;
+        a.title="Away days: on the days you're off sick, your classes go full screen by themselves, as with 🎓 Class mode";a.setAttribute("aria-label","Away days");
+        a.style.cssText="background:#fff;border:1px solid #fca5a5;border-radius:999px;padding:3px 8px;text-decoration:none;white-space:nowrap";
+        if(onDash)a.dataset.do="awaydlg";
+        el.append(a," ")}
       if(nbA)el.append(nbA," ");   // 📓 My notebook (nbFab below)
       if(isStudent(u)){const p=b("⚠️ "+(repEn()?"Problem":"Problema"),()=>reportProblem(u));p.style.background="#b45309";p.title=repEn()?"Report a problem: something on the website does not work":"Avisa d'un problema: alguna cosa de la web no funciona";el.append(p," ")}
       else if(isTeacher(u)){const p=b("⚠️ Problem",()=>reportProblem(u));p.style.background="#b45309";p.title="Report a problem on this page: Beltran looks at it straight away (technical ones are fixed and you get an email)";el.append(p," ")}
