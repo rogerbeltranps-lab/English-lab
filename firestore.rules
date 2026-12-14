@@ -261,6 +261,12 @@ service cloud.firestore {
     match /termReportsBak/{email} {
       allow read, write: if isTeacher();
     }
+    // termMarks/{group}_t{n}_{ms} = {g, n, at, src, s: {uid: {m, base, today, best, net, b, c, it}}}: a copy of every student's term mark with its
+    // parts and adjustments, kept when the dashboard makes the 🖨 PDF for ESFERA, publishes the final reports, closes a term or 📌 saves it by
+    // hand (Roger, 14 Dec 2026: where each term mark comes from and what changed since). Teacher only.
+    match /termMarks/{id} {
+      allow read, write: if isTeacher();
+    }
     match /live/{group} {
       allow read: if isTeacher() || inGroup(group);
       allow get: if guestIn(group);   // 🎟 a guest follows the game while their code works

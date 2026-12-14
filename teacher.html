@@ -80,6 +80,16 @@ ul.todo{margin:4px 0;padding-left:18px}ul.todo li{margin:6px 0}
 dialog{border:0;border-radius:14px;padding:0;max-width:520px;width:calc(100% - 32px);box-shadow:0 10px 40px #0004}dialog::backdrop{background:#0f172a66}.dlg{padding:16px 18px}.dlg h3{margin:0 0 4px}.dlg label{display:block;margin:10px 0 4px;font-weight:600}.dlg textarea{width:100%;min-height:90px;box-sizing:border-box;font:inherit}.dlg input,.dlg select{font:inherit;padding:4px}.dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.dlg table{width:100%}
 .lscard{border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin:12px 0;background:#fff}.badge{color:#fff;border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}button.opt{background:#fff;color:#0f172a;border:2px solid #cbd5e1;border-radius:10px;text-align:left;padding:8px 10px;display:block}button.opt small{display:block;color:#64748b;margin-top:2px}button.opt.sel{font-weight:600}table.acts{width:100%}table.acts td:first-child{text-align:left}button.tog{min-width:150px;font-weight:600}button.tog.yes{background:#16a34a}button.tog.no{background:#e2e8f0;color:#475569}button.sec{background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;margin:2px;font-size:13px}button.sec.off{background:#e2e8f0;color:#475569;border-color:#cbd5e1}button.sec.nmno{background:#ffedd5;color:#9a3412;border-color:#fdba74}button.sec.nmout{background:#fee2e2;color:#991b1b;border-color:#fca5a5}button.secall{background:none;color:#0f766e;padding:2px 6px;font-size:12px;text-decoration:underline}
 .ycards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin:8px 0}.ycard{border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;background:#f8fafc}.ycard ul{margin:6px 0;padding-left:18px}.ycard li{margin:2px 0}.yfree{border-style:dashed;background:#fff}.yterm.ynow{border:2px solid #0f766e}.cbar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:6px 0 4px;background:#e2e8f0}.cbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;border-right:1px solid #fff}.cbar span:last-child{border-right:0}.clegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#475569;margin-bottom:6px}.clegend i,i.cdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.dstat{margin:10px 0 8px}.dshead{font-size:14px;color:#0f172a;margin-bottom:4px}.dsbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e2e8f0;margin:4px 0 8px}.dsbar span{border-right:1px solid #fff}.dsbar span:last-child{border-right:0}.dscards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}.dsc{border:1px solid #e2e8f0;border-top:4px solid;border-radius:10px;padding:6px 10px;background:#fff;color:#0f172a}.dsk{display:block;font-size:12px;font-weight:700;color:#334155}.dsk i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.dsn b{font-size:22px}.dsn span{font-size:14px;color:#475569;margin-left:4px}
+/* 🔍 where a term mark comes from (tmWhyDlg) and the term table's Base · Then · mark · 0–4 · 📌 Saved columns */
+td.tmc{cursor:pointer;white-space:nowrap}td.tmc:hover{background:#eff6ff}.tmq{font-size:11px;opacity:.55}td.tmc:hover .tmq{opacity:1}td.tmb{color:#334155;white-space:nowrap}td.tmth{text-align:left;white-space:nowrap}
+.tmst{display:inline-block;border:1px solid #cbd5e1;background:#f8fafc;border-radius:999px;padding:0 7px;font-size:12px;margin:1px 0;color:#0f172a}td.tm04{font-weight:700;color:#334155}
+td.tmsc{cursor:pointer;white-space:nowrap;font-size:13px}td.tmsc.tm04x{background:#fef2f2}td.tmsc.tm04x b{color:#b91c1c}td.tmsc.tmdx{background:#fffbeb}td.tmsc.tmsame{color:#94a3b8}td.tmsc.tmsame .deg{color:#94a3b8!important}a.tmlink{color:inherit;text-decoration:none;border-bottom:1px dotted #94a3b8}a.tmlink:hover{background:#eff6ff}
+p.tmsave{margin:4px 0 8px}.tmbig{font-size:20px;margin:2px 0 10px}.tmbig b{font-size:26px}
+table.tmparts,table.tmhist{width:100%;border-collapse:collapse;font-size:13px}table.tmparts th,table.tmparts td,table.tmhist th,table.tmhist td{border-bottom:1px solid #e2e8f0;padding:4px 8px;text-align:left;vertical-align:top}table.tmparts td.n,table.tmhist td.n{text-align:right;white-space:nowrap}
+table.tmparts tfoot td{border-top:2px solid #0f172a;font-weight:700;text-align:right}tr.tmwait td{color:#64748b;background:#f8fafc}.tmnote{color:#92400e}p.tmnote{background:#fffbeb;border-radius:8px;padding:5px 9px;margin:4px 0 6px}
+.tmcomps{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:6px 0 10px}.tmcomp{white-space:nowrap}
+ol.tmsteps{list-style:none;padding:0;margin:4px 0 10px}ol.tmsteps li{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-left:3px solid #1d4ed8;margin:0 0 4px;background:#f8fafc;border-radius:0 8px 8px 0}ol.tmsteps li.off{border-left-color:#cbd5e1;color:#64748b}ol.tmsteps li:last-child{border-left-color:#166534;background:#f0fdf4}.tmic{font-size:18px;line-height:1.2}
+b.tm04x{color:#b91c1c}.tmalert{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:7px 12px;margin:8px 0;font-size:14px}.tmalert.on{border-color:#fca5a5;background:#fef2f2}.tmalert a{white-space:nowrap;margin-right:2px}
 details>summary{cursor:pointer;font-weight:700;font-size:1.15rem}details.key>summary{font-size:.9rem;font-weight:600;color:#475569}tr.away td{color:#94a3b8;background:#f8fafc}.tag{font-size:11px;font-weight:600;background:#e2e8f0;color:#475569;border-radius:999px;padding:1px 6px;margin-left:4px}label.btn,a.btn{background:#0f766e;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;text-decoration:none}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:4px 8px}.form input,.form select{width:100%;box-sizing:border-box}.pill{cursor:pointer}.pill:hover,.pill:focus{outline:2px solid #0f766e;outline-offset:1px}table.legend{width:100%}table.legend td{text-align:left;vertical-align:top}table.legend td:first-child{white-space:nowrap}
 button.lv{background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;padding:2px 7px;margin:1px;font-size:12px;font-weight:600}button.lv.on{color:#fff}td.gr{cursor:pointer;white-space:nowrap}.trbox{margin-top:14px;border-top:2px dashed #cbd5e1;padding-top:10px}table.trt td{text-align:center;white-space:nowrap}table.trt td.trup{background:#dcfce7}table.trt td.trdn{background:#fee2e2}.yterm summary .trtop{float:right;margin:-3px 0 0 10px;font-size:13px;padding:4px 10px}@media(max-width:640px){.yterm summary .trtop{float:none;display:block;margin:8px 0 0}}.trbox{scroll-margin-top:70px}th.trlh{cursor:pointer}th.trlh:hover{outline:2px solid #0f766e;outline-offset:-2px}.pill.trlV{background:#0e7490;color:#fff}.pill.trlG{background:#9333ea;color:#fff}table.trind td{vertical-align:top;white-space:normal}table.trind td:first-child{white-space:nowrap;text-align:center}table.trind tr.on td{background:color-mix(in srgb,var(--lc) 12%,#fff)}table.trind tr.on td:first-child{box-shadow:inset 4px 0 0 var(--lc)}td.gr .cdeg{font-size:12px;font-weight:700}td.tot{white-space:nowrap}td.gr:hover{outline:2px solid #0f766e;outline-offset:-2px}.sug{color:#64748b;font-style:italic}.deg{font-weight:700}td.tot{font-weight:700}.dlg input.ex{width:56px}table.lvt td{text-align:left}ul.pbl{list-style:none;padding:0;margin:6px 0}ul.pbl li{margin:10px 0;border-left:3px solid #b45309;padding-left:10px}ul.pbl li.fixed{border-color:#cbd5e1;color:#64748b}ul.pbl details>summary{font-size:13px;font-weight:600;color:#475569}ul.pbl code{font-size:12px;display:block;white-space:pre-wrap}.pbl .pbauto{margin:4px 0;padding:4px 8px;background:#f5f3ff;border-left:3px solid #7c3aed;border-radius:6px;font-size:13px}.pbl .pbst{display:inline-block;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:4px;font-size:12px}.pbl .pbst.fixed{background:#dcfce7;color:#166534}.pbl .pbst.nobug{background:#dbeafe;color:#1e40af}.pbl .pbst.you{background:#fef3c7;color:#92400e}.pbl .pbhold{margin-top:6px;padding:6px 10px;border-radius:8px;background:#fef9c3;color:#713f12;font-size:13px}.pbhold button{margin-left:6px;font-size:12px;padding:2px 10px}.pbtodo{margin-top:3px;font-weight:600;color:#92400e}.pbl .pbsug{margin:6px 0;padding:6px 10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:13px}.pbl .pbsug p{margin:4px 0;padding:6px 10px;background:#fff;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.pbl .pbsent p{margin:4px 0;padding:4px 8px;background:#eff6ff;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
 #pdf{display:none}body.pdfmode{max-width:none;background:#e2e8f0}body.pdfmode>*:not(#pdf){display:none!important}body.pdfmode #pdf{display:block}
@@ -5320,7 +5330,7 @@ function tclosePanel(gid,n,day){const grp=GR.find(g=>g.id===gid),T=EL_TERMS[n-1]
     +`<div class="row"><button class="p" data-do="tcsave" data-g="${gid}" data-n="${n}" data-d="${esc(day)}">🔒 ${cur?"Save the close day":"Close "+esc(T.en)} (${esc(ELWeek.date(day))})</button>${cur?`<button class="g" data-do="tcopen" data-g="${gid}" data-n="${n}">🔓 Reopen ${esc(T.en)}</button>`:""}</div>`,true)}
 async function tcloseSet(gid,n,day){const t=S.D.tm[gid]=S.D.tm[gid]||{};t.closed=Object.assign({},t.closed,{["t"+n]:day||null});if(!day)delete t.closed["t"+n];
   const w=put(["teams",gid],{closed:{["t"+n]:day||(DEMO?null:F.deleteField())}});$("#dlg").close();TDC={};render();
-  try{if(w)await w}catch(e){alert("Could not save it: "+e.message);return}grpSyncAll([gid])}
+  try{if(w)await w}catch(e){alert("Could not save it: "+e.message);return}grpSyncAll([gid]);if(day)tmsSave(gid,n,"close",true)}
 // "By how much it is worked" (Roger, 30 Oct 2026: "is it true that we do so little listening?"): each competence's share of an LS is how many
 // steps of its activities work on its criteria (EL_STEP_CRITERIA; a step with two criteria counts half for each), so listening, practised
 // in every learning path, weighs what it is worked and not only its exam section. Only the competences the LS assesses share its 100; the
@@ -5365,7 +5375,7 @@ function marksOf(s,items){const today=ELWeek.today(),out=[],four=!!incOf(s).four
     const dw=S.zero&&(it.b.id==="gv"||it.b.id==="other");
     withLs(it.l.id,()=>withS("zero",dw?false:z,()=>withS("dueZero",dw?(s.group||S.g):S.dueZero,()=>withS("tickZ",dw?null:S.tickZ,()=>it.pcs.forEach(p=>{const k=compOf(p.c);if(!k)return;
       if(four&&!isTr(k)&&!elIncComm(p.c))return;   // 🤝 only the four skills: CE1 and CE6 to CE10 are not assessed for this student
-      out.push({it,c:p.c,k,tr:isTr(k),w:p.w,n:p.n,eq:four&&elIncFourEq(it.term),m:s.away?null:fin[p.c]?lvMark(fin[p.c],it.term):p.m(s)})})))))});
+      out.push({it,c:p.c,k,tr:isTr(k),w:p.w,n:p.n,eq:four&&elIncFourEq(it.term),fx:!s.away&&!!fin[p.c],m:s.away?null:fin[p.c]?lvMark(fin[p.c],it.term):p.m(s)})})))))});
   return out}
 // competences of some pieces: {k: {w (share), m (mark or null)}}, and the overall mark (competences weighted by the share counted so far)
 function byComp(rows){const o={};rows.forEach(r=>{const x=o[r.k]=o[r.k]||{w:0,sw:0,sm:0};x.w+=r.w;if(r.m!=null){x.sw+=r.w;x.sm+=r.m*r.w}});
@@ -5407,6 +5417,120 @@ const incNet=(s,t,rows)=>{const I=incOf(s);if(!(I.net||I.near)||!s.uid||s.away||
   return withS("term",t.id,()=>{const m=ptMiss(s);if(!m)return false;if(I.net&&!m.length)return "net";if(!I.near)return false;
     const due=elDueWork(s.group,S.term,ls=>S.D.ls[ls]).length,base=byComp(rows||[]).mark;return elIncNearOk(base,I,due,m.length,rows?fpGiven(rows):null)?"near":false})};
 const tfCell=x=>x.m==null?"–":`<b>${f1(x.m)}</b>${x.best?` <small title="🧭 Tends to helps (🤝 Inclusion): today ${esc(f1(x.today))} by competence; the term's work tends to ${esc(f1(x.base))}, so the better one counts">🧭</small>`:""}${x.net==="near"?` <small title="🤏 Almost there (🤝 Inclusion): ${esc(f1(x.base))} by competence, the final product handed in and at least 3 in 4 of the activities due done, so the term counts 5">🤏</small>`:x.net?` <small title="🛟 Safety net (🤝 Inclusion): ${esc(f1(x.base))} by competence, every activity due in the term done, so the term counts 5">🛟</small>`:""}${x.b?` <small class="muted" title="${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} points bonus (class games, every activity due in the term done)">${esc(f1(x.base))} + ${esc(elNum(x.b,"en"))} ⭐</small>`:""}`;
+// ---- 🔍 Where a term mark comes from (Roger, 14 Dec 2026: "all the term reports and changes I made, where did they get the info? Why isnt
+// it clear to understand in the tables unless you check students term reports one by one?"). tmWhy(grp, s, n) = every step from the
+// student's work to their term n mark, worked out exactly as 📆 Term and year marks, the reports and the 🖨 PDF for ESFERA do:
+//   parts: each assessed item of the term (an LS's 📝 exam, 🎬 final product, 📚 daily work, 🧩 other competences) with its mark for this
+//     student, its weight in the term mark and the points it adds (mark × weight); the points add up to the base. Weight = its pieces'
+//     share of their competence × the competence's share of the term (each of CE2–CE5 25 % for 🎯 Only the four skills in Term 1).
+//   then the steps after the base: 🧭 Tends to helps, 🛟 Safety net / 🤏 Almost there, ⭐ the points bonus, capped at 10.
+// No reads: the same data the table uses.
+const TMB={exam:"📝",fp:"🎬",gv:"📚",other:"🧩"},TMORD=["exam","fp","gv","other"];
+function tmWhy(grp,s,n,its){const t=EL_TERMS[n-1];if(!grp||!s||!s.uid||!t)return null;
+  const items=its||EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id)),now=termOf(ELWeek.today()),pts=n<=now,I=incOf(s);
+  const rw=marksOf(s,items).filter(r=>!r.tr&&r.it.term===n),B=byComp(rw),C=B.c,mr=rw.filter(r=>r.m!=null),eq=!!(mr.length&&mr.every(r=>r.eq));
+  const ks=Object.keys(C).filter(k=>C[k].m!=null).sort(compSort),tot=ks.reduce((a,k)=>a+(eq?1:C[k].sw),0),W=k=>tot?(eq?1:C[k].sw)/tot:0;
+  const M=new Map();rw.forEach(r=>{let o=M.get(r.it);if(!o)M.set(r.it,o={it:r.it,share:0,add:0,sw:0,sm:0,cs:new Set(),fx:new Set(),wait:new Set()});o.cs.add(r.c);
+    if(r.m==null){o.wait.add(r.c);return}if(r.fx)o.fx.add(r.c);const f=C[r.k]&&C[r.k].sw?r.w/C[r.k].sw*W(r.k):0;o.share+=f;o.add+=r.m*f;o.sw+=r.w;o.sm+=r.m*r.w});
+  const parts=[...M.values()].map(o=>Object.assign(o,{m:o.sw?o.sm/o.sw:null})).sort((a,b)=>EL_LS.indexOf(a.it.l)-EL_LS.indexOf(b.it.l)||TMORD.indexOf(a.it.b.id)-TMORD.indexOf(b.it.b.id));
+  const best=pts?withS("term",t.id,()=>ptBestOk(grp.id)):0,miss=pts?withS("term",t.id,()=>ptMiss(s)):null,pt=pts?withS("term",t.id,()=>ptOn(s)):0,b=pts?termBonus(s,t,best):0;
+  const net=pts&&incNet(s,t,rw),tr=pts?incBest(s,grp,rw,items,n):null,x=termFinal(B.mark,b,net,tr);
+  return {n,t,s,grp,parts,comps:ks.map(k=>({k,m:C[k].m,w:W(k)})),eq,I,best,miss:miss||[],pt,b,net,tr,x}}
+// 0–4 whole number as ESFERA and Clickedu take it (NA 1 · AS 2 · AN 3 · AE 4), from the mark as shown
+const tm04=m=>m==null?"–":String(ESF_N4[elDegree(Math.round(m*10)/10)]||"–");
+const r2=v=>v==null||isNaN(v)?null:Math.round(v*100)/100;
+// a version of one student's term mark to keep (📌 saved versions below): the mark, each step and each part
+const tmRec=w=>{const x=w.x;return {m:r2(x.m),base:r2(x.base),today:r2(x.today),best:x.best?1:0,net:x.net||0,b:r2(x.b)||0,c:Object.fromEntries(w.comps.map(c=>[c.k,r2(c.m)])),
+  it:w.parts.filter(o=>o.m!=null).map(o=>[o.it.l.id,o.it.b.id,r2(o.m),Math.round(o.share*1000)])}};
+// ---- 📌 Saved versions of the term marks (Roger, 14 Dec 2026: what went to Clickedu or ESFERA, and when a mark changed since). Marks are
+// worked out live from the students' work, so the dashboard keeps a copy of every student's term mark (with its steps and parts) whenever
+// it is used outside: 🖨 PDF for ESFERA, ✅ Publish the final version, 🔒 Close a term, or 📌 Save today's marks. termMarks/{group}_t{n}_{ms} =
+// {g, n, at, src, s: {uid: tmRec}} (teacher only). Read once per group and session when a page shows them (one read per saved version).
+const TMS={d:{},busy:{},err:{}};
+const TMSRC={esfera:"🖨 PDF for ESFERA",final:"✅ Final reports published",close:"🔒 Term closed",hand:"📌 Saved by hand",import:"🖨 PDF for ESFERA"};
+if(DEMO)window.EL_TMS={TMS,save:(g,n,src)=>tmsSave(g,n,src),render:()=>render(),why:(gid,u,n)=>tmWhy(GR.find(g=>g.id===gid),S.P[u],n)};   // previews and tests make saved versions
+function tmsLoad(gid){if(TMS.d[gid]||TMS.busy[gid])return;if(DEMO){TMS.d[gid]=(window.EL_DEMO_TMS||{})[gid]||[];return}TMS.busy[gid]=1;
+  F.getDocs(F.query(F.collection(db(),"termMarks"),F.where("g","==",gid))).then(q=>{const a=[];q.forEach(x=>a.push(Object.assign({id:x.id},x.data())));TMS.d[gid]=a.sort((x,y)=>String(x.at).localeCompare(String(y.at)))},
+    e=>{TMS.err[gid]=e.message||String(e);TMS.d[gid]=[]}).then(()=>{TMS.busy[gid]=0;render()})}
+const tmsOf=(gid,n)=>(TMS.d[gid]||[]).filter(v=>+v.n===+n);
+const tmsWhen=v=>{const d=new Date(v);return isNaN(d)?String(v||""):d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+(String(v).length>10?", "+d.toTimeString().slice(0,5):"")};
+function tmsSave(gid,n,src,quiet){const grp=GR.find(g=>g.id===gid),t=EL_TERMS[n-1];if(!grp||!t)return null;
+  const studs=Object.values(S.P||{}).filter(s=>s.group===gid&&s.uid&&!s.away&&!s.tester),o={};
+  studs.forEach(s=>{try{const w=tmWhy(grp,s,n);if(w&&w.x.m!=null)o[s.uid]=tmRec(w)}catch(e){console.warn("📌 term mark",e)}});if(!Object.keys(o).length)return null;
+  const at=new Date().toISOString(),v={g:gid,n,at,src,s:o},id=`${gid}_t${n}_${Date.now()}`;
+  (TMS.d[gid]=TMS.d[gid]||[]).push(Object.assign({id},v));
+  if(DEMO)return Promise.resolve();
+  return F.setDoc(F.doc(db(),"termMarks",id),v).catch(e=>{if(!quiet)alert("Could not keep a copy of the term marks: "+e.message);console.warn("📌 term marks",e)})}
+// what changed between a saved version (rec) and now (w): the mark, the base, each step, each competence and each part
+function tmsDiff(rec,w){if(!rec)return [];const x=w.x,out=[],ch=(a,b)=>Math.abs((a??-1)-(b??-1))>=0.05,nm=id=>{const l=EL_LS.find(z=>z.id===id);return l?lsLabel(l).replace(/ · .*/,""):id};
+  if(rec.today!=null&&ch(rec.today,x.today))out.push(`📊 Base by competence ${f1(rec.today)} → ${f1(x.today)}`);
+  if(rec.base!=null&&!!rec.best!==!!x.best)out.push(x.best?`🧭 Tends to helps raised it (now ${f1(x.base)})`:`🧭 Tends to helps no longer raises it`);
+  if(rec.base!=null&&(rec.net||0)!==(x.net||0))out.push(x.net?`${x.net==="near"?"🤏 Almost there":"🛟 Safety net"} now takes it to 5`:`${rec.net==="near"?"🤏 Almost there":"🛟 Safety net"} no longer applies`);
+  if(rec.base!=null&&ch(rec.b||0,x.b||0))out.push(`⭐ Points bonus +${elNum(rec.b||0,"en")} → +${elNum(x.b||0,"en")}`);
+  const C=Object.fromEntries(w.comps.map(c=>[c.k,c.m]));[...new Set([...Object.keys(rec.c||{}),...Object.keys(C)])].sort(compSort).forEach(k=>{const a=(rec.c||{})[k],b=C[k];
+    if(ch(a,b))out.push(`${esc(compShort(k))} ${f1(a)} → ${f1(b)}`)});
+  if(rec.it){const now=new Map(w.parts.filter(o=>o.m!=null).map(o=>[o.it.l.id+"|"+o.it.b.id,o]));
+    rec.it.forEach(([l,b,m])=>{const o=now.get(l+"|"+b);if(!o)out.push(`${nm(l)} ${TMB[b]||""} ${esc(b==="gv"?"daily work":b==="fp"?"final product":b==="exam"?"exam":"other")} ${f1(m)} → not counted now`);else if(ch(m,o.m))out.push(`${nm(l)} ${TMB[b]||""} ${esc(o.it.b.name)} ${f1(m)} → ${f1(o.m)}`)});
+    w.parts.filter(o=>o.m!=null&&!rec.it.some(([l,b])=>l===o.it.l.id&&b===o.it.b.id)).forEach(o=>out.push(`${nm(o.it.l.id)} ${TMB[o.it.b.id]||""} ${esc(o.it.b.name)} now counts: ${f1(o.m)}`))}
+  return out}
+// the latest saved version of term n for a student, and whether today's mark differs from it (a different mark, degree or 0–4)
+function tmsLast(gid,n,uid){const vs=tmsOf(gid,n).filter(v=>v.s&&v.s[uid]);return vs.length?vs[vs.length-1]:null}
+// the 📌 cell of the term table: what the last saved version said, and ⚠ when the mark is not the same now
+function tmsCell(gid,n,s,x){const v=tmsLast(gid,n,s.uid);if(!v)return `<td class="muted">–</td>`;const r=v.s[s.uid],dm=x.m!=null&&r.m!=null&&Math.abs(r.m-x.m)>=0.05,d04=tm04(r.m)!==tm04(x.m);
+  return `<td class="tmsc${d04?" tm04x":dm?" tmdx":" tmsame"}" data-do="tmwhy" data-u="${esc(s.uid)}" data-n="${n}" title="${esc(TMSRC[v.src]||v.src)} · ${esc(tmsWhen(v.at))}${dm?`: it was ${f1(r.m)}, it is ${f1(x.m)} now`:": the same as now"}. Click to see what changed">${f1(r.m)} ${deg(elDegree(r.m))}${d04?` <b title="Its 0–4 number changed (${tm04(r.m)} → ${tm04(x.m)}): change it in ESFERA / Clickedu">⚠ ${tm04(r.m)}→${tm04(x.m)}</b>`:dm?` <span title="The mark changed, its 0–4 number didn't">${r.m<x.m?"↑":"↓"}</span>`:""}<br><small class="muted">${esc(tmsWhen(v.at).replace(/,.*/,""))}</small></td>`}
+// the steps after the base, as short chips for the table (🧭 +1.3 · 🛟 → 5 · ⭐ +0.38); "–" when nothing changes the base
+function tmSteps(x,four){const c=[];if(four)c.push(`<span class="tmst" title="🎯 Only the four skills (🤝 Inclusion): CE2 to CE5 only, already in the base">🎯</span>`);
+  if(x.best)c.push(`<span class="tmst" title="🧭 Tends to helps (🤝 Inclusion): ${esc(f1(x.today))} by competence, the term's work tends to ${esc(f1(x.base))}: the better one counts">🧭 ${esc(f1(x.today))}→${esc(f1(x.base))}</span>`);
+  if(x.net)c.push(`<span class="tmst" title="${x.net==="near"?"🤏 Almost there":"🛟 Safety net"} (🤝 Inclusion): ${esc(f1(x.base))} becomes 5">${x.net==="near"?"🤏":"🛟"} → 5</span>`);
+  if(x.b)c.push(`<span class="tmst" title="⭐ Points bonus: every activity due in the term done">⭐ +${esc(elNum(x.b,"en"))}</span>`);
+  return c.length?c.join(" "):`<span class="muted">–</span>`}
+// the 🗓 Term mark cell of 📄 Term reports and 📄 Report lab: the mark, its 0–4, the steps after the base, and ⚠ when it is not what the
+// last saved version said (that is, not what ESFERA / Clickedu got if the PDF was the last copy); a click opens 🔍
+function tmRepCell(grp,K,items){const n=K==="y"?0:+String(K).slice(1),now=termOf(ELWeek.today());if(!n||n>now)return null;tmsLoad(grp.id);
+  return s=>{let w=null;try{w=s.uid&&!s.away?tmWhy(grp,s,n,items):null}catch(e){console.warn("🔍 term mark",e)}const x=w&&w.x;if(!x||x.m==null)return `<td class="muted">–</td>`;
+    const v=tmsLast(grp.id,n,s.uid),r=v&&v.s[s.uid],d04=r&&tm04(r.m)!==tm04(x.m),dm=r&&Math.abs(r.m-x.m)>=0.05;
+    return `<td class="tmc" data-do="tmwhy" data-u="${esc(s.uid)}" data-n="${n}" title="🔍 Where this mark comes from">${f1(x.m)} ${deg(elDegree(x.m))} <small class="muted">· ${tm04(x.m)}</small> <span class="tmq">🔍</span>`
+      +`${x.best||x.net||x.b||w.I.four?`<br>${tmSteps(x,!!w.I.four)}`:""}${r?`<br><small class="${d04?"tm04x":dm?"":"muted"}" title="${esc(TMSRC[v.src]||v.src)} · ${esc(tmsWhen(v.at))}">📌 ${d04?`<b class="tm04x">⚠ was ${f1(r.m)} (${tm04(r.m)})</b>`:dm?`was ${f1(r.m)}`:"same as"} ${esc(tmsWhen(v.at).replace(/,.*/,""))}</small>`:""}</td>`}}
+// ⚠ the students whose 0–4 number is not what the last saved version said (what to change in ESFERA / Clickedu), above the tables;
+// xs = [[student, termFinal result]]
+function tmsAlert(gid,n,xs){const vs=tmsOf(gid,n);if(!vs.length)return "";const last=vs[vs.length-1];
+  const ch=xs.map(([s,x])=>{const v=tmsLast(gid,n,s.uid),r=v&&v.s[s.uid];return r&&x&&x.m!=null&&tm04(r.m)!==tm04(x.m)?{s,r,x,v}:null}).filter(Boolean);
+  const T=(EL_TERMS[n-1]||{}).en||"";
+  return `<div class="tmalert${ch.length?" on":""}">📌 Last saved: <b>${esc(tmsWhen(last.at))}</b> (${esc(TMSRC[last.src]||last.src)}). `
+    +(ch.length?`<b>⚠ ${ch.length} student${ch.length===1?"'s":"s'"} 0–4 number ${ch.length===1?"is":"are"} not the same now</b>, so ESFERA / Clickedu may need a change: ${ch.map(c=>`<a href="#" data-do="tmwhy" data-u="${esc(c.s.uid)}" data-n="${n}">${name(c.s)} ${tm04(c.r.m)} → <b>${tm04(c.x.m)}</b></a>`).join(" · ")}`
+      :`Every ${esc(T)} 0–4 number is the same now.`)+`</div>`}
+// a term mark anywhere (class list, a student's page, the reports lists): the mark as before, and a click opens 🔍 where it comes from
+const tmLink=(s,n,h)=>s&&s.uid&&n?`<a href="#" class="tmlink" data-do="tmwhy" data-u="${esc(s.uid)}" data-n="${n}" title="🔍 Where this mark comes from">${h}</a>`:h;
+// 🔍 the panel: 1 the parts (they add up to the base), 2 each step to the term mark, 3 the saved versions and what changed since
+function tmWhyDlg(u,n){redraw=null;const s=S.P[u],grp=s&&GR.find(g=>g.id===s.group);if(!grp)return;tmsLoad(grp.id);
+  const w=tmWhy(grp,s,n);if(!w){dlg(`<p class="muted">No term mark to show.</p>`);return}const x=w.x,T=w.t.en,nm=l=>lsLabel(l).replace(/ · .*/,"");
+  const pct=v=>`${Math.round(v*1000)/10} %`;
+  const rows=w.parts.map(o=>{const cs=[...o.cs].sort((a,b)=>String(a).localeCompare(String(b),"en",{numeric:true}));
+    const note=[o.fx.size?`✋ your confirmed level for ${esc([...o.fx].join(", "))}`:"",o.wait.size&&o.m!=null?`${esc([...o.wait].join(", "))} not counted yet`:""].filter(Boolean).join(" · ");
+    return o.m==null?`<tr class="tmwait"><td>${esc(nm(o.it.l))}</td><td>${TMB[o.it.b.id]||""} ${esc(o.it.b.name)} <small class="muted">${esc(cs.join(" · "))}</small></td><td colspan="3" class="muted">not counted yet${o.it.date?" (its day: "+esc(ELWeek.date(o.it.date))+")":""}</td></tr>`
+      :`<tr><td>${esc(nm(o.it.l))}</td><td>${TMB[o.it.b.id]||""} ${esc(o.it.b.name)} <small class="muted">${esc(cs.join(" · "))}</small>${note?`<br><small class="tmnote">${note}</small>`:""}</td><td class="n"><b>${f1(o.m)}</b> ${deg(elDegree(o.m))}</td><td class="n">${pct(o.share)}</td><td class="n">${(Math.round(o.add*100)/100).toFixed(2)}</td></tr>`}).join("");
+  const comps=w.comps.map(c=>`<span class="tmcomp"><i class="cdot" style="background:${compCol(c.k)}"></i>${esc(compShort(c.k))} <b>${f1(c.m)}</b> <small class="muted">${pct(c.w)}</small></span>`).join("");
+  const four=w.I.four?`<p class="tmnote">🎯 <b>Only the four skills</b> (🤝 Inclusion): only CE2 Listening, CE3 Speaking, CE4 Reading and CE5 Writing count${w.eq?`, <b>25 % each</b> (${esc(T)} rule)`:", each by how much it was worked"}; CE1 and CE6 to CE10 are left out (never 0).</p>`:"";
+  const step=(ic,h,sub,on)=>`<li class="${on?"on":"off"}"><span class="tmic">${ic}</span><div>${h}${sub?`<br><small class="muted">${sub}</small>`:""}</div></li>`;
+  const I=w.I,today=x.today,missN=w.miss.length?ptTabsN(s,w.miss):0;
+  const st=[step("📊",`Base by competence: <b>${f1(today)}</b> ${deg(elDegree(today))}`,"the parts above, each competence weighted by its share",1)];
+  if(I.best)st.push(w.tr==null?step("🧭","Tends to helps: no trend yet","too little work with a level in the term",0)
+    :x.best?step("🧭",`Tends to helps: the term's work tends to <b>${f1(w.tr)}</b>, higher than ${f1(today)}, so <b>${f1(x.base)}</b> counts`,"newer work and exams weigh more (the 🧭 trial of 📆 Term and year marks)",1)
+    :step("🧭",`Tends to helps: the work tends to ${f1(w.tr)}, not higher, so ${f1(today)} stays`,"",0));
+  if(I.net||I.near){const b5=x.base!=null&&x.base<5;st.push(x.net?step(x.net==="near"?"🤏":"🛟",`${x.net==="near"?"Almost there":"Safety net"}: ${f1(x.base)} becomes <b>5</b>`,x.net==="near"?"4.7 to 4.99, the final product handed in and 3 in 4 of the activities due done":"under 5 with every activity due in the term done",1)
+    :step(I.net?"🛟":"🤏",`${I.net?"Safety net":"Almost there"}: not used`,!b5?"the mark is 5 or more":missN?`${missN} activities due still not done`:I.near&&x.base<EL_INC_NEAR.from?`under ${EL_INC_NEAR.from}`:"its conditions are not met",0))}
+  st.push(x.b?step("⭐",`Points bonus: <b>+${elNum(x.b,"en")}</b>`,`${w.pt} points (class games, 🔁 mistakes fixed, 🧠 flashcard days) of the group's best ${w.best}, with every activity due in the term done`,1)
+    :step("⭐","Points bonus: 0",missN?`${missN} activit${missN===1?"y":"ies"} due in the term still not done (the bonus needs all of them)`:w.pt?`${w.pt} points`:"no points yet",0));
+  st.push(step("🗓",`<b>${esc(T)} mark: ${f1(x.m)}</b> ${deg(elDegree(x.m))} · <b>0–4: ${tm04(x.m)}</b> <small class="muted">(${esf4(x.m)} with one decimal)</small>`,x.base!=null&&(x.net?5:x.base)+(x.b||0)>10?"capped at 10":"what 📆 Term and year marks, the 📄 report and the 🖨 PDF for ESFERA show",1));
+  const vs=tmsOf(grp.id,n).filter(v=>v.s&&v.s[u]).slice().reverse();
+  const hist=TMS.busy[grp.id]?`<p class="muted">Loading the saved versions…</p>`:!vs.length?`<p class="muted">No saved version yet. One is kept every time you make the 🖨 PDF for ESFERA, ✅ publish the final reports or 🔒 close the term, or with 📌 Save today's marks on 📆 Term and year marks.</p>`
+    :`<table class="tmhist"><thead><tr><th>Saved</th><th>Mark</th><th>0–4</th><th>What changed since</th></tr></thead><tbody>${vs.map(v=>{const r=v.s[u],d=tmsDiff(r,w);
+      return `<tr><td>${esc(tmsWhen(v.at))}<br><small class="muted">${esc(TMSRC[v.src]||v.src)}</small></td><td class="n"><b>${f1(r.m)}</b> ${deg(elDegree(r.m))}</td><td class="n">${tm04(r.m)}${tm04(r.m)!==tm04(x.m)?` <b class="tm04x">→ ${tm04(x.m)} now</b>`:""}</td><td>${d.length?d.map(z=>`<div>${z}</div>`).join(""):'<span class="muted">nothing: the same as now</span>'}</td></tr>`}).join("")}</tbody></table>`;
+  dlg(`<h3>🔍 Where ${name(s)}'s ${esc(T)} mark comes from</h3><p class="tmbig"><b>${f1(x.m)}</b> ${deg(elDegree(x.m))} <span class="muted">· 0–4 for ESFERA / Clickedu: <b>${tm04(x.m)}</b></span></p>`
+    +`<h4>1 · The work it is made of</h4>${four}<div class="wrap"><table class="tmparts"><thead><tr><th>LS</th><th>Part <small class="muted">(criteria)</small></th><th>Its mark</th><th title="How much of the ${esc(T)} mark it is">Weight</th><th title="Its mark × its weight">Adds</th></tr></thead><tbody>${rows||`<tr><td colspan="5" class="muted">Nothing assessed in ${esc(T)} yet.</td></tr>`}</tbody>`
+    +`<tfoot><tr><td colspan="4">= Base by competence</td><td class="n"><b>${f1(today)}</b></td></tr></tfoot></table></div><p class="tmcomps">${comps}</p>`
+    +`<h4>2 · From the base to the ${esc(T)} mark</h4><ol class="tmsteps">${st.join("")}</ol>`
+    +`<h4>3 · Saved versions</h4>${hist}`,true)}
 // Map of the integrated competences per LS (Roger, 31 Oct 2026: "we should also have this map in the year distribution"): one row per
 // competence (CE1, CE6–CE10), one column per LS of the course. ● = assessed, with its criteria: from the LS's grading plan once the LS is on
 // the site (its items' pieces), else from the programme (EL_COMP_MAP prog). ○ worked implicitly, ◇ planned, — not worked: EL_COMP_MAP work
@@ -5477,7 +5601,7 @@ function repFinal(gid,on,k=repTerm(),quiet){const g=GR.find(x=>x.id===gid);if(!g
     :`Take the ${repTNs(k)} of ${g.name} back to draft?\n\nStudents still see them, labelled draft again, and they change with their work.`))return;
   // the final version is published too; back to draft keeps the draft shown
   const v=on?new Date().toISOString():null,t=S.D.tm[gid]=S.D.tm[gid]||{},pv=((t.repPub||{})[k])||v;t.repFinal=Object.assign({},t.repFinal,{[k]:v});
-  const o={repFinal:{[k]:v}};if(on){t.repPub=Object.assign({},t.repPub,{[k]:pv});o.repPub={[k]:pv}}const p=put(["teams",gid],o);render();if(p)p.catch(e=>alert("Could not save it: "+e.message))}
+  const o={repFinal:{[k]:v}};if(on){t.repPub=Object.assign({},t.repPub,{[k]:pv});o.repPub={[k]:pv};if(k!=="y")tmsSave(gid,+k.slice(1),"final",true)}const p=put(["teams",gid],o);render();if(p)p.catch(e=>alert("Could not save it: "+e.message))}
 // 🔄 Rebuild the reports (Roger, 28 Nov 2026: "I could press a button to generate a term report and everthing and even the comments get
 // generated out of fixed sentences"; "yes"): the same build as tools/term-report/draft.mjs, in Roger's browser, no Claude or AI. For every
 // student of the group (not the tester, not away): their work already on the dashboard (S.D.pg, S.D.rs, S.D.lv, S.D.ls), their class games
@@ -5561,7 +5685,7 @@ function repBakBox(grp){const B=REPS.bak&&REPS.bak.g===grp.id&&(REPS.bak.k||"t1"
   return `<div class="box" style="margin:0 0 10px"><b>↩ Earlier versions of the reports</b> <button class="chip" data-do="repbakx" style="float:right">✕ Close</button>`
     +(rows?`<ul style="margin:8px 0 0;padding-left:18px">${rows}</ul>`:`<p class="muted" style="margin:6px 0 0">None yet: the first 🔄 Rebuild keeps the reports it replaces here.</p>`)+`</div>`}
 // one student's line of a group's 📄 Term reports list (also 📄 Report lab, with pre = the group cell before the name)
-function repRowFn(grp,K,pre){const RD=repsOf(K);
+function repRowFn(grp,K,pre){const RD=repsOf(K),TMC=tmRepCell(grp,K,EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id)));
   const PF={steady:["🟢","Steady"],behind:["🟡","Behind"],last:["🟠","Last minute"],none:["🔴","Nothing done"]};
   // every English sentence has its Catalan, to copy into the butlletí de notes (Roger, 28 Nov 2026); older saved reports have only their own language
   const tx=h=>String(h||"").replace(/<[^>]+>/g,""),CP0=[];((((window.EL_TREP||{}).t1||{})[grp.course]||{}).lss||[]).forEach(l=>l.pts.forEach(p=>CP0.push(p.ca||p.en)));
@@ -5575,7 +5699,7 @@ function repRowFn(grp,K,pre){const RD=repsOf(K);
   const incTag=s=>incHas(s)?` <span title="${esc("🤝 Inclusion: "+(EL_INC_ADAPT.filter(a=>incOf(s)[a[0]]).map(a=>a[2]).join(" · ")||"a profile, no adaptation")+(piCa(s)?" · 📋 Copy the comment in Catalan adds the PI line":""))}">🤝</span>`:"";
   const rb1=s=>{const e=String(s.email||"").toLowerCase(),on=REPS.rb1===e;return `<button class="chip" data-do="reprb1" data-g="${grp.id}" data-v="${esc(e)}" ${REPS.rb?"disabled":""} title="Rebuild this report from their work now">${on?"⏳":"🔄"} Rebuild</button>`};
   return s=>{const R=RD[String(s.email||"").toLowerCase()],T=(R&&R.time)||{},pf=PF[T.profile]||["",""];
-    return `<tr data-rq="${esc(String(name(s)).replace(/<[^>]+>/g,"").toLowerCase())}">${pre?pre(s):""}<td style="text-align:left"><a href="today.html?student=${encodeURIComponent(s.uid)}${hashK}" target="_blank" rel="noopener"><b>${name(s)}</b></a>${incTag(s)}</td>`
+    return `<tr data-rq="${esc(String(name(s)).replace(/<[^>]+>/g,"").toLowerCase())}">${pre?pre(s):""}<td style="text-align:left"><a href="today.html?student=${encodeURIComponent(s.uid)}${hashK}" target="_blank" rel="noopener"><b>${name(s)}</b></a>${incTag(s)}</td>${TMC?TMC(s):""}`
       +(R?`<td>${pf[0]} ${pf[1]}</td><td class="n">${T.done??"–"} / ${T.due??"–"}</td><td class="n" style="color:${elPctCol(T.inWeek||0)};font-weight:700">${T.inWeek??"–"}%</td><td class="n">${T.lastMin??"–"}%</td>`
         +`<td style="text-align:left;font-size:13px;max-width:460px"><details><summary style="font:400 13px system-ui,sans-serif;cursor:pointer;text-align:left">${esc(String(R.comment||"").replace(/<[^>]+>/g,"").slice(0,90))}…</summary><p style="margin:6px 0;font-size:13.5px;line-height:1.45">${esc(tx(R.comment))}</p>${R.lang==="en"&&R.commentCa?`<p style="margin:6px 0;font-size:13.5px;line-height:1.45;color:#475569"><b>Català:</b> ${esc(tx(R.commentCa))}</p>`:""}`
         +`<div class="bar" style="gap:6px"><button class="chip" data-do="hwcopy" data-msg="${esc(tx(R.commentCa||R.comment)+piCa(s))}">📋 Copy the comment in Catalan</button>${ptsCa(R)?`<button class="chip" data-do="hwcopy" data-msg="${esc(ptsCa(R))}">📋 Copy each point in Catalan</button>`:""}</div></details></td>`
@@ -5587,6 +5711,7 @@ function repView(grp,studs,place){repLoad();(REPS.studs=REPS.studs||{})[grp.id]=
   if(!REPS.d)return back+`<div class="box"><p class="muted">Loading the reports…</p></div>`;
   const K=repTerm(),RD=repsOf(K);
   const rows=studs.filter(s=>!s.tester&&s.uid).map(repRowFn(grp,K)).join("");
+  const tn=K==="y"?0:+K.slice(1),tAl=tn&&tn<=termOf(ELWeek.today())&&tmsOf(grp.id,tn).length?(its=>tmsAlert(grp.id,tn,studs.filter(s=>s.uid&&!s.tester&&!s.away).map(s=>{try{const w=tmWhy(grp,s,tn,its);return [s,w&&w.x]}catch(e){return [s,null]}})))(EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id))):"";
   const n=k=>studs.filter(s=>{const R=RD[String(s.email||"").toLowerCase()];return R&&R.time&&R.time.profile===k}).length;
   const pub=((S.D.tm[grp.id]||{}).repPub||{})[K];
   const fin=((S.D.tm[grp.id]||{}).repFinal||{})[K],when=v=>esc(new Date(v).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+", "+new Date(v).toTimeString().slice(0,5));
@@ -5609,8 +5734,8 @@ function repView(grp,studs,place){repLoad();(REPS.studs=REPS.studs||{})[grp.id]=
     +`<button class="chip" data-do="rlabopen" style="margin-left:auto" title="Every group's reports on one page: rebuild, show, publish and print them all at once">🗂 All groups at once: 📄 Report lab</button>`
     +`<button class="chip" data-do="esfopen" data-g="${grp.id}" title="Every student's competences, criteria and mark (NA–AE, 0–10, 0–4) and the comment, one page each, sorted by first surname, to post the marks on ESFERA">🖨 PDF for ESFERA</button>`
     +`<button class="chip" data-do="repbak" data-g="${grp.id}" ${REPS.rb?"disabled":""} title="The reports as they were before each 🔄 Rebuild: put them back if something went wrong">↩ Earlier versions</button></div>`+(DEMO?"":repBakBox(grp));
-  return back+`<div class="box"><h2>📄 ${esc(repTNs(K).replace(/^f/,"F"))} · ${esc(grp.name)}</h2>${tBar}${tNote}${pubBar}${lvBar}${rbBar}<p class="muted">🟢 ${n("steady")} steady · 🟡 ${n("behind")} behind · 🟠 ${n("last")} last minute · 🔴 ${n("none")} nothing done.</p>`
-    +`<div style="overflow-x:auto"><table class="t"><thead><tr><th>Student</th><th>How they worked</th><th>Done</th><th>In the class week</th><th>Last minute</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+  return back+`<div class="box"><h2>📄 ${esc(repTNs(K).replace(/^f/,"F"))} · ${esc(grp.name)}</h2>${tBar}${tNote}${pubBar}${lvBar}${rbBar}${tAl}<p class="muted">🟢 ${n("steady")} steady · 🟡 ${n("behind")} behind · 🟠 ${n("last")} last minute · 🔴 ${n("none")} nothing done.</p>`
+    +`<div style="overflow-x:auto"><table class="t"><thead><tr><th>Student</th>${K==="y"||+K.slice(1)>termOf(ELWeek.today())?"":`<th title="The mark of 📆 Term and year marks, its 0–4 number, what changed the base (🧭 🛟 🤏 ⭐) and the last 📌 saved version. Click one to see where it comes from">🗓 Term mark</th>`}<th>How they worked</th><th>Done</th><th>In the class week</th><th>Last minute</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
 // ---- 📄 Report lab (Roger, 29 Nov 2026: "I want a report lab where I can manage all the groups at once"): every group's term reports on one
 // page, for the report chosen at the top (Term 1, 2, 3 or the year: the same el_rep_term as each group's 📄 Term reports). One line per
 // group: its students, the reports saved and when, how they worked, what students see (🔒 hidden · 📣 draft · ✅ final), 🔢 only the level,
@@ -5683,7 +5808,7 @@ function rlabPage(){repLoad();GR.forEach(g=>{(REPS.studs=REPS.studs||{})[g.id]=r
   const rows=sel.map(g=>{const f=repRowFn(g,K,()=>`<td style="text-align:left;white-space:nowrap"><b>${esc(g.name)}</b></td>`);
     return all.filter(x=>x.g===g&&okPf(x)).map(x=>f(x.s).replace("<tr ",`<tr${q&&!rlabTx(name(x.s)).toLowerCase().includes(q)?" hidden":""} `)).join("")}).join("");
   const sBox=`<div class="box"><h2>👥 Every student <small class="muted">${all.length} in ${esc(names)}</small></h2>${fbar}`
-    +(rows?`<div style="overflow-x:auto"><table class="t" id="rlabt"><thead><tr><th>Group</th><th>Student</th><th>How they worked</th><th>Done</th><th>In the class week</th><th>Last minute</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="muted">No student here.</p>`)+`</div>`;
+    +(rows?`<div style="overflow-x:auto"><table class="t" id="rlabt"><thead><tr><th>Group</th><th>Student</th>${K==="y"||+K.slice(1)>termOf(ELWeek.today())?"":`<th title="The mark of 📆 Term and year marks, its 0–4 number, what changed the base (🧭 🛟 🤏 ⭐) and the last 📌 saved version. Click one to see where it comes from">🗓 Term mark</th>`}<th>How they worked</th><th>Done</th><th>In the class week</th><th>Last minute</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="muted">No student here.</p>`)+`</div>`;
   return head+tBar+bulk+gBox+sBox}
 // one confirm, then every ticked group
 async function rlabRebuild(){const K=repTerm(),gs=rlabSel();if(!gs.length||RLAB.run||REPS.rb)return;
@@ -5746,6 +5871,8 @@ function esfOpen(gid){const g=gid==="all"?{name:rlabSel().map(x=>x.name).join(",
 // gid "all" = the groups ticked in 📄 Report lab, one after the other (each sorted by first surname), in one PDF
 function esfMake(gid){const gs=gid==="all"?rlabSel():GR.filter(x=>x.id===gid);if(!gs.length)return;const K=repTerm(),RD=repsOf(K),gN=gs.map(x=>x.name).join(", ");
   const GAPS=new Set(),key=s=>{const n=nameOf(s)||{};return [n.surname1||fullName(s),n.surname2||"",n.first||""].join(" ")};
+  // 📌 a copy of every term mark as the PDF shows it, so later you can see what ESFERA got and what changed since (tmsSave)
+  if(K!=="y")gs.forEach(g=>tmsSave(g.id,+K.slice(1),"esfera",true));
   const D=gs.flatMap(g=>esfData(g,((REPS.studs||{})[g.id]||[]),K).sort((a,b)=>key(a.s).localeCompare(key(b.s),"ca",{sensitivity:"base"})).map(x=>Object.assign(x,{g})));
   const L=ESF.lang,en=L!=="ca",ca=L!=="en",two=(e,c)=>en&&ca?`${e} / ${c}`:en?e:c,tx=h=>String(h||"").replace(/<[^>]+>/g,"");
   const tName=K==="y"?two("Whole year","Curs sencer"):two((REP_TS.find(([k])=>k===K)||[,""])[1],{t1:"1r trimestre",t2:"2n trimestre",t3:"3r trimestre"}[K]);
@@ -5815,7 +5942,7 @@ function yearCalc(grp,items){const now=termOf(ELWeek.today()),tn=EL_TERMS.map((t
       if(w&&ts.some(([,x])=>x.best))yy=Math.max(yy,Math.min(10,ts.reduce((a,[n,x])=>a+n*x.m,0)/w));   // 🧭 a term raised by Tends to helps: the year is never under its terms × 1, 2, 3
       return (incOf(s).net||incOf(s).near)&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy};   // 🛟🤏 every term passed (with the safety net or Almost there) = the year is not under 5
   return {tn,yTerm,yMark}}
-function yearView(grp,studs){
+function yearView(grp,studs){tmsLoad(grp.id);
   if(!S.yOpen){S.yOpen=1;S.open.add("yt"+termOf(ELWeek.today()));S.open.add("ymap")}   // the current term starts unfolded
   const lss=EL_LS.filter(l=>l.course===grp.course),items=lss.flatMap(l=>lsItems(l,grp.id)),now=termOf(ELWeek.today()),live=studs.filter(s=>!s.away&&!s.tester);   // averages and level counts: never the teacher's or tester accounts
   const R={},TR={};studs.forEach(s=>{const all=marksOf(s,items);R[s.uid]=all.filter(r=>!r.tr);TR[s.uid]=all.filter(r=>r.tr)});S.yR={R,TR,items};
@@ -5844,19 +5971,23 @@ function yearView(grp,studs){
     const cards=mine.map(card).join("")+free.map(k=>`<div class="ycard yfree"><b>LS${k}</b><p class="muted">Not created yet: it appears here when it is added.</p></div>`).join("")
       +(from.length?`<div class="ycard"><b>From earlier LSs</b><ul>${from.map(it=>`<li>${lsLabel(it.l).replace(/ · .*/,"")} · ${esc(it.b.name)} <b>${it.b.w} %</b> <small class="muted">${when(it)}</small></li>`).join("")}</ul></div>`:"");
     const best=withS("term",t.id,()=>ptBestOk(grp.id)),pts=n<=now,TF=s=>{const rw=R[s.uid].filter(f);return termFinal(byComp(rw).mark,pts?termBonus(s,t,best):0,pts&&incNet(s,t,rw),pts&&incBest(s,grp,rw,items,n))},ga=avg(live.map(s=>TF(s).m).filter(v=>v!=null));
-    const extra={n:pts?2:1,head:`<th class="first" title="By competence, plus the points bonus when every activity due in the term is done">${esc(t.en)} mark</th>${pts?`<th title="Points bonus of this term (Points box), already in the mark: only with every activity due in the term done">⭐ Bonus</th>`:""}`,
-      row:s=>{const x=TF(s),b=pts?termBonus(s,t,best):null;return `<td class="first tot">${tfCell(x)} ${deg(elDegree(x.m))}</td>${pts?`<td>${b?"+"+elNum(b,"en"):b===0?"0":"–"}</td>`:""}`}};
+    // 🔍 where each mark comes from (Roger, 14 Dec 2026): the base by competence, the steps after it (🧭 🛟 🤏 ⭐), the mark with its 0–4
+    // number for ESFERA / Clickedu and, once a version was saved (📌), what it said then; a click on a row's mark opens the whole story
+    const sv=tmsOf(grp.id,n).length>0;
+    const extra={n:sv?5:4,head:`<th class="first tmh" title="The term's work by competence, before any adjustment">Base</th><th class="tmh" title="What changes the base: 🎯 only the four skills, 🧭 Tends to helps, 🛟 Safety net, 🤏 Almost there, ⭐ points bonus">Then</th><th class="first" title="The mark: base, then the adjustments. Click one to see where it comes from">${esc(t.en)} mark</th><th title="The 0–4 whole number for ESFERA / Clickedu: NA 1 · AS 2 · AN 3 · AE 4">0–4</th>${sv?`<th class="first" title="The last saved version (🖨 PDF for ESFERA, ✅ final reports, 🔒 term closed, 📌 saved by hand). ⚠ = its 0–4 number is not the same now">📌 Saved</th>`:""}`,
+      row:s=>{const x=TF(s);return `<td class="first tmb">${x.today==null?"–":`${f1(x.today)} ${deg(elDegree(x.today))}`}</td><td class="tmth">${x.m==null?"–":tmSteps(x,!!incOf(s).four)}</td><td class="first tot tmc" data-do="tmwhy" data-u="${esc(s.uid)}" data-n="${n}" title="🔍 Where this mark comes from">${x.m==null?"–":`<b>${f1(x.m)}</b> ${deg(elDegree(x.m))} <span class="tmq">🔍</span>`}</td><td class="tm04">${tm04(x.m)}</td>${sv?tmsCell(grp.id,n,s,x):""}`}};
     const cd=closeDay(grp.id,n),head=`${esc(t.en)} <small class="muted">· ${span}${n===now?" · now":n<now?" · ended":""}${cd?" · 🔒 closed on "+esc(ELWeek.date(cd)):""}${ga==null?"":" · group average "+f1(ga)}</small>`
       // the trial's button on the term's own line, so it shows while the term is folded (Roger, 30 Nov 2026: "where?", with Term 1 folded)
       +(its.length&&n<=now&&window.elTrend?` <button class="g trtop" data-do="trshow" data-n="${n}" title="Today's level beside the level the newest and biggest pieces of work point to. Only you see it, and no mark changes.">${S.trOn===n?"✕ Hide “tends to”":"🧭 Compare with “tends to” (trial)"}</button>`:"");
+    const sbtn=n<=now?`<p class="tmsave"><button class="g" data-do="tmsave" data-g="${grp.id}" data-n="${n}" title="Keeps a copy of every student's ${esc(t.en)} mark as it is now, with its parts and adjustments, so you can see later what changed">📌 Save today's marks</button> <small class="muted">${(v=>v?`Last saved ${esc(tmsWhen(v.at))} (${esc(TMSRC[v.src]||v.src)}). `:"")(tmsOf(grp.id,n).slice(-1)[0])}A copy is also kept by itself when you make the 🖨 PDF for ESFERA, ✅ publish the final reports or 🔒 close the term. Click a mark to see where it comes from.</small></p>`:"";
     const cbtn=n<=now&&n<EL_TERMS.length?`<p><button class="g" data-do="tclose" data-g="${grp.id}" data-n="${n}">🔒 ${cd?`Closed on ${esc(ELWeek.date(cd))}: change or reopen`:`Close ${esc(t.en)}…`}</button> <small class="muted">${cd?`Only the learning-path work ticked done by then counts here; the rest is in ${esc(EL_TERMS[n].en)}.`:`Counts only what you ticked done in the Time plan; the rest of the learning paths goes to ${esc(EL_TERMS[n].en)}.`}</small></p>`:"";
-    const body=cbtn+(its.length?`<h3>Competences in ${esc(t.en)}</h3>${compBar(shareOf(its),grpAvg(f))}`:"")+`<div class="ycards">${cards}</div>`
-      +(its.length?degStats(live,s=>TF(s).m,`${t.en} mark`)+table(r=>f(r),"t"+n,extra)+trTable(f,"t"+n)+(n<=now&&window.elTrend?trendBox(grp,studs,n):""):`<p class="muted">Nothing assessed in this term yet.</p>`);
+    const body=cbtn+sbtn+(its.length?`<h3>Competences in ${esc(t.en)}</h3>${compBar(shareOf(its),grpAvg(f))}`:"")+`<div class="ycards">${cards}</div>`
+      +(its.length?degStats(live,s=>TF(s).m,`${t.en} mark`)+(sv?tmsAlert(grp.id,n,live.map(s=>[s,TF(s)])):"")+table(r=>f(r),"t"+n,extra)+trTable(f,"t"+n)+(n<=now&&window.elTrend?trendBox(grp,studs,n):""):`<p class="muted">Nothing assessed in this term yet.</p>`);
     return `<div class="box yterm ${n===now?"ynow":""}">${fold("yt"+n,head,body)}</div>`}).join("");
   // each term with its points bonus; the year mark adds each term's bonus with the term's weight (×1, ×2, ×3), like the term marks (yearCalc)
   const Y=yearCalc(grp,items),tn=Y.tn,yTerm=(s,n,j)=>Y.yTerm(s,R[s.uid],n,j),yMark=s=>Y.yMark(s,R[s.uid]);
   const yextra={n:tn.length+1,head:tn.map((n,j)=>`<th class="${j?"":"first"}">${esc(EL_TERMS[n-1].en)}</th>`).join("")+`<th class="first" title="Each competence's term marks × 1, 2, 3, plus each term's points bonus with the same weights">Year mark</th>`,
-    row:s=>tn.map((n,j)=>(x=>`<td class="${j?"":"first"} tot">${tfCell(x)}${x.m!=null?" "+deg(elDegree(x.m)):""}</td>`)(yTerm(s,n,j))).join("")+(y=>`<td class="first tot"><b>${f1(y)}</b> ${deg(elDegree(y))}</td>`)(yMark(s))};
+    row:s=>tn.map((n,j)=>(x=>`<td class="${j?"":"first"} tot">${tmLink(s,n,tfCell(x))}${x.m!=null?" "+deg(elDegree(x.m)):""}</td>`)(yTerm(s,n,j))).join("")+(y=>`<td class="first tot"><b>${f1(y)}</b> ${deg(elDegree(y))}</td>`)(yMark(s))};
   const summary=!items.length?"":`<div class="box"><h2>Whole year · ${esc(grp.name)}</h2>${compBar(shareOf(items),grpAvg(()=>true,"y"))}${degStats(live,yMark,"Year mark")}${table(()=>true,"y",yextra)}${trTable(()=>true,"y")}</div>`;
   const key=`<p class="muted">Each term shows its two LSs (LS1–LS2 in ${esc(EL_TERMS[0].en)}, LS3–LS4 in the next one…). A new LS appears in its slot as soon as it is added to the site, and its items as soon as its grading plan is added. An item counts in the term of its date in the time plan (exam day, last due day of its activities), so an LS can give items to the next term (→).</p>`
     +`<p class="muted"><b>By competence.</b> Every item is split among the criteria it assesses, and each criterion belongs to a competence. <b>By how much it is worked</b> (default): a competence's share of an LS is how many steps of the LS activities work on its criteria, among the competences the LS assesses (LS1 has no step criteria, so it uses the grading plan). <b>By the grading plan</b>: its criteria's weight in the LS mark (exam sections by their points, final product rubric rows by their weight, grammar and vocabulary by the criteria of its steps, other competences equally). Either way each LS weighs 100, a competence assessed in two LSs counts twice, and the competence worked more in an LS counts more. The coloured bars show each competence's share in the LS, the term and the year. <b>Competence mark</b>: its criteria weighted; a degree you confirmed in “Result per assessment criterion” replaces the marks of that criterion in that LS. <b>Term mark</b>: the competences weighted by their share. <b>Year mark</b> (continuous assessment): each competence's year mark is its term marks weighted by the term number (Term 1 ×1, Term 2 ×2, Term 3 ×3), only the terms with a mark for it, so a competence assessed in one term keeps that mark and the four communicative competences show where the student ends up; then the competences are weighted by their share of the year. <b>Transversal competences</b> (CC, CD, CPSAA, entrepreneurial) are not part of the English mark: they are left out of the shares, bars and marks and shown apart with their own marks. Process and teamwork rows have no competence, so they are left out. An item whose day has not come yet (or, with no date, in an LS that is still Hidden) is not counted; after that, missing work counts 0 or is left out as the switch says. Click a mark to see its criteria and items.</p>`;
@@ -7695,7 +7826,7 @@ function classList(grp,studs){attLoad(grp.id);const q=norm(S.stuQ||""),lss=EL_LS
       +`<td>${H&&H.due?`<b style="color:${elPctCol(H.done/H.due*100)}">${H.done}/${H.due}</b>`:'<span class="muted">–</span>'}</td>`
       +`<td>${H&&H.due?`<b style="color:${elPctCol(H.inWeek)}">${H.inWeek} %</b>`:'<span class="muted">–</span>'}</td>`
       +`<td>${lv?`<b class="deg" style="color:${LVCOL[lv]}" title="${esc(f1(x.lvl)+" / 10")}">${lv}</b>`:'<span class="muted">–</span>'}</td>`
-      +`<td>${x.mark&&x.mark.m!=null?`${tfCell(x.mark)} <small>${deg(elDegree(x.mark.m))}</small>`:'<span class="muted">–</span>'}</td>`
+      +`<td>${x.mark&&x.mark.m!=null?`${tmLink(s,tm,tfCell(x.mark))} <small>${deg(elDegree(x.mark.m))}</small>`:'<span class="muted">–</span>'}</td>`
       +`<td>${a&&a.pct!=null?`<b style="color:${elPctCol(a.pct)}" title="${esc(a.abs+" absent · "+a.late+" late, of "+a.n+" classes saved")}">${a.pct} %</b>`:'<span class="muted">–</span>'}</td>`
       +`<td>${f?(f.streak?`⚡ ${f.streak}`:f.used?"⚡ 0":'<span class="muted">not used</span>'):'<span class="muted">–</span>'}</td>`
       +`<td class="muted">${s.away?"–":esc(stuAgo(x.last))}</td>`
@@ -7723,7 +7854,7 @@ function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"
       let need=[];try{need=corrScan().wait.filter(i=>i.u===u&&i.k==="copy")}catch(e){}
       const marks=lss.filter(l=>mineLs.includes(l)).map(l=>{const r=lsPtsOf(s,l.id);return r&&r.m!=null?`${esc(lsLabel(l).split(" · ")[0])} <b>${f1(r.m)}</b> ${deg(elDegree(r.m))}`:r&&r.pt?`${esc(lsLabel(l).split(" · ")[0])} <span class="muted">${esc(f1(r.pt.sum??0))} points so far</span>`:""}).filter(Boolean);
       const terms=EL_TERMS.slice(0,CT.nowN).map((T0,i)=>{const m=x.tm===i+1?x.mark:withS("term",T0.id,()=>{try{const TI=lss.flatMap(l=>lsItems(l,grp.id));const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1);return termFinal(byComp(rw).mark,termBonus(s,T0,ptBestOk(grp.id)),incNet(s,T0,rw),incBest(s,grp,rw,TI,i+1))}catch(e){return null}});
-        return m&&m.m!=null?`${esc(T0.en)}${i+1===CT.nowN?" so far":""}: ${tfCell(m)} ${deg(elDegree(m.m))}`:""}).filter(Boolean);
+        return m&&m.m!=null?`${esc(T0.en)}${i+1===CT.nowN?" so far":""}: ${tmLink(s,i+1,tfCell(m))} ${deg(elDegree(m.m))}`:""}).filter(Boolean);
       return `<div class="scards">${card(x.mark&&x.mark.m!=null?f1(x.mark.m):"–",`🗓 ${esc(x.tName)}${CT.past?" mark":" so far"}${x.mark&&x.mark.m!=null?" ("+elDegree(x.mark.m)+")":""}`)}`
         +card(H&&H.due?`${H.done}/${H.due}`:"–",`activities done in class in ${esc(x.tName)}${H&&H.due?` · ${H.inWeek} % within a week`:""}`,H&&H.due?elPctCol(H.done/H.due*100):"")
         +card(lv||"–","📐 level of activities",lv?LVCOL[lv]:"")+card(H&&STU_PF[H.profile]?STU_PF[H.profile].join(" "):"–","how they work")
@@ -9147,7 +9278,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-do]");if(!
     vopen:()=>{if(e.target.closest("a[href]:not([data-do])"))return;S.on.open=S.on.open===k.id?null:k.id;render()},vstu:()=>{e.preventDefault();S.on.stu=k.u||null;S.on.open=null;if(k.u)S.on.v="hist";render();scrollTo(0,0)},cro:()=>{S.cr.open=S.cr.open===k.id?null:k.id;render()},
     pdfask:()=>pdfAsk(),pdf:()=>{$("#dlg").close();markingPdf(k.r)},pdfprint:()=>print(),pdfback:()=>{document.body.classList.remove("pdfmode");$("#pdf").innerHTML=""},
     // assessment: one click saves and redraws
-    grade:()=>gradePanel(u),ygrade:()=>{S.ls=k.ls;gradePanel(u)},ycomp:()=>compPanel(u,k.s,k.k,k.tr==="1"),trshow:()=>{S.trOn=S.trOn===+k.n?null:+k.n;if(S.trOn)S.open.add("yt"+S.trOn);render();const tb=S.trOn&&document.querySelector("#main .trbox");if(tb)requestAnimationFrame(()=>tb.isConnected&&tb.scrollIntoView({block:"start",behavior:"smooth"}))},trcell:()=>trendPanel(u,k.c),trline:()=>trendLinePanel(u,k.v),trind:()=>trIndPanel(k.v),yshare:()=>{S.yShare=k.v;render()},yls:()=>{S.year=S.reps=false;S.ls=k.ls;S.lsHand=true;render();scrollTo(0,0)},deg:()=>degPanel(u,k.c),zero:()=>{S.zero=k.z==="1";render();again()},
+    grade:()=>gradePanel(u),ygrade:()=>{S.ls=k.ls;gradePanel(u)},ycomp:()=>compPanel(u,k.s,k.k,k.tr==="1"),tmwhy:()=>{e.preventDefault();tmWhyDlg(k.u,+k.n)},tmsave:()=>{const p=tmsSave(k.g,+k.n,"hand");if(!p)alert("No term marks to save yet.");else Promise.resolve(p).then(()=>render())},trshow:()=>{S.trOn=S.trOn===+k.n?null:+k.n;if(S.trOn)S.open.add("yt"+S.trOn);render();const tb=S.trOn&&document.querySelector("#main .trbox");if(tb)requestAnimationFrame(()=>tb.isConnected&&tb.scrollIntoView({block:"start",behavior:"smooth"}))},trcell:()=>trendPanel(u,k.c),trline:()=>trendLinePanel(u,k.v),trind:()=>trIndPanel(k.v),yshare:()=>{S.yShare=k.v;render()},yls:()=>{S.year=S.reps=false;S.ls=k.ls;S.lsHand=true;render();scrollTo(0,0)},deg:()=>degPanel(u,k.c),zero:()=>{S.zero=k.z==="1";render();again()},
     lv:()=>{const cur=((res(u,k.a).levels||{})[k.s]||{})[k.c];quick(patch(u,k.a,{levels:{[k.s]:{[k.c]:cur===k.l?null:k.l}}}))},
     glv:()=>{const cur=((res(u,k.a).levels||{}).group||{})[k.c],v=cur===k.l?null:k.l,ms=teamMates(k.a,teamOf(u,k.a),S.P[u].group);if(!ms.some(m=>m.uid===u))ms.push(S.P[u]);
       quick(ms.map(m=>patch(m.uid,k.a,{levels:{group:{[k.c]:v}}})))},
