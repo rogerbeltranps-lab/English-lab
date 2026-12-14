@@ -82,7 +82,7 @@ dialog{border:0;border-radius:14px;padding:0;max-width:520px;width:calc(100% - 3
 .ycards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin:8px 0}.ycard{border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;background:#f8fafc}.ycard ul{margin:6px 0;padding-left:18px}.ycard li{margin:2px 0}.yfree{border-style:dashed;background:#fff}.yterm.ynow{border:2px solid #0f766e}.cbar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:6px 0 4px;background:#e2e8f0}.cbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;border-right:1px solid #fff}.cbar span:last-child{border-right:0}.clegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#475569;margin-bottom:6px}.clegend i,i.cdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.dstat{margin:10px 0 8px}.dshead{font-size:14px;color:#0f172a;margin-bottom:4px}.dsbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e2e8f0;margin:4px 0 8px}.dsbar span{border-right:1px solid #fff}.dsbar span:last-child{border-right:0}.dscards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}.dsc{border:1px solid #e2e8f0;border-top:4px solid;border-radius:10px;padding:6px 10px;background:#fff;color:#0f172a}.dsk{display:block;font-size:12px;font-weight:700;color:#334155}.dsk i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.dsn b{font-size:22px}.dsn span{font-size:14px;color:#475569;margin-left:4px}
 /* 🔍 where a term mark comes from (tmWhyDlg) and the term table's Base · Then · mark · 0–4 · 📌 Saved columns */
 td.tmc{cursor:pointer;white-space:nowrap}td.tmc:hover{background:#eff6ff}.tmq{font-size:11px;opacity:.55}td.tmc:hover .tmq{opacity:1}td.tmb{color:#334155;white-space:nowrap}td.tmth{text-align:left;white-space:nowrap}
-.tmst{display:inline-block;border:1px solid #cbd5e1;background:#f8fafc;border-radius:999px;padding:0 7px;font-size:12px;margin:1px 0;color:#0f172a}td.tm04{font-weight:700;color:#334155}
+.tmst.tmdec{border-color:#7c3aed;background:#f5f3ff;color:#4c1d95;font-weight:600}.tmdecf{margin:10px 0 4px;padding:10px 12px;border:1px solid #c4b5fd;background:#faf5ff;border-radius:10px}.tmst{display:inline-block;border:1px solid #cbd5e1;background:#f8fafc;border-radius:999px;padding:0 7px;font-size:12px;margin:1px 0;color:#0f172a}td.tm04{font-weight:700;color:#334155}
 td.tmsc{cursor:pointer;white-space:nowrap;font-size:13px}td.tmsc.tm04x{background:#fef2f2}td.tmsc.tm04x b{color:#b91c1c}td.tmsc.tmdx{background:#fffbeb}td.tmsc.tmsame{color:#94a3b8}td.tmsc.tmsame .deg{color:#94a3b8!important}a.tmlink{color:inherit;text-decoration:none;border-bottom:1px dotted #94a3b8}a.tmlink:hover{background:#eff6ff}
 p.tmsave{margin:4px 0 8px}.tmbig{font-size:20px;margin:2px 0 10px}.tmbig b{font-size:26px}
 table.tmparts,table.tmhist{width:100%;border-collapse:collapse;font-size:13px}table.tmparts th,table.tmparts td,table.tmhist th,table.tmhist td{border-bottom:1px solid #e2e8f0;padding:4px 8px;text-align:left;vertical-align:top}table.tmparts td.n,table.tmhist td.n{text-align:right;white-space:nowrap}
@@ -4959,7 +4959,7 @@ function progress(studs,list,stu,ids){
     openE=e=>!e.mark&&!e.exam&&!fpIds.has(e.a.id)&&S.unf.has(e.a.id)&&e.cols.length>0,any=row.some(e=>openE(e))||multi,rs=any?' rowspan="2"':"",
     firstE=new Set(ids.map(id=>row.find(e=>!e.mark&&!e.exam&&e.a.ls===id)).filter(Boolean)),lsbE=e=>multi&&firstE.has(e)?" lsb":"",
     tBest=TN&&EL_TERMS[TN-1]?withS("term",EL_TERMS[TN-1].id,()=>ptBestOk(S.g)):0,
-    tMark=s=>{const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===TN);return termFinal(byComp(rw).mark,TN&&EL_TERMS[TN-1]?termBonus(s,EL_TERMS[TN-1],tBest):0,TN&&incNet(s,EL_TERMS[TN-1],rw),TN&&incBest(s,GR.find(g=>g.id===S.g),rw,TI,TN))},
+    tMark=s=>{const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===TN);return termFinal(byComp(rw).mark,TN&&EL_TERMS[TN-1]?termBonus(s,EL_TERMS[TN-1],tBest):0,TN&&incNet(s,EL_TERMS[TN-1],rw),TN&&incBest(s,GR.find(g=>g.id===S.g),rw,TI,TN),TN&&tmDec(s,TN))},
     markTh=`<th class="first cx-lvl"${rs} title="📐 The level of the activities done in ${esc(tName(TN))} so far, from the levels NA · AS · AN · AE (from Mon 30 Nov 2026: a tab not handed in two weeks after its class counts NA). The average of every step with a level">📐 Level of<br>activities</th><th class="first lsb tmk"${rs} title="${esc(tName(TN))} mark so far: every assessed item of ${esc(tName(TN))} by competence (the same mark as 📆 Term and year marks). On its left what counts in ${esc(tName(TN))}; on its right what goes in a later term.">🗓 ${esc(tName(TN))}<br>mark<br><small class="muted">so far</small></th>`,
     markTd=s=>{const x=s.away?termFinal(null):tMark(s);return lvlTd(s)+`<td class="first lsb tmk">${x.m==null?"–":`${tfCell(x)}<br><small>${deg(elDegree(x.m))}</small>`}</td>`};
   // 🧩 📚 class game circles: in Students a column of their own after the points (Roger, 9 Nov 2026: "I want the circles of percentage of
@@ -5401,8 +5401,14 @@ const termBonus=(s,t,best)=>withS("term",t.id,()=>s.away||!pkey(s)?null:ptGets(s
 // 🤏 near (🤝 Inclusion "Almost there", el-inclusion.js elIncNearOk): 4.7 to 4.99 with the term's final product handed in and 3 in 4 of the
 // activities due done counts 5 too. net = "net", "near" or false; the cell says which (🛟 or 🤏)
 // 🧭 tr = the mark the term's work tends to, for a student with "Tends to helps" (🤝 Inclusion, incBest): the better of the two is the base
-const termFinal=(base,b,net,tr)=>{const today=base,bt=typeof tr==="number"&&base!=null&&tr>base;if(bt)base=tr;const up=!!net&&base!=null&&base<5&&(net!=="near"||base>=EL_INC_NEAR.from);
-  return {base,today,best:bt,b:b||0,net:up?(net==="near"?"near":"net"):false,m:base==null?null:Math.min(10,(up?5:base)+(b||0))}};
+// dec = ✍ Roger's own decision for that term (tmDec): it is the term mark, and auto keeps the mark the work gives
+const termFinal=(base,b,net,tr,dec)=>{const today=base,bt=typeof tr==="number"&&base!=null&&tr>base;if(bt)base=tr;const up=!!net&&base!=null&&base<5&&(net!=="near"||base>=EL_INC_NEAR.from);
+  const m=base==null?null:Math.min(10,(up?5:base)+(b||0)),o={base,today,best:bt,b:b||0,net:up?(net==="near"?"near":"net"):false,m,auto:m};
+  if(typeof dec==="number"&&!isNaN(dec)){o.dec=dec;o.m=dec}return o};
+// ✍ Your decision (Roger, 14 Dec 2026, after two Term 1 marks he raised by hand in Clickedu: "Yes, my mark wins"): roster/{email}.dec =
+// {t1: 5, …}, the term mark he decided for that student (the student reads it with their list entry, as 🧭 best); the reason and when go
+// in a 📌 saved version with src "dec" (teacher only). It replaces the term mark everywhere and moves the year mark by its term's weight.
+const tmDec=(s,n)=>{const v=s&&s.ro&&s.ro.dec&&n?s.ro.dec["t"+n]:null;return typeof v==="number"&&!isNaN(v)?v:null};
 // 🧭 Tends to helps (Roger, 2 Dec 2026: "the tendency should help students with PSI"; he chose "Yes, every PSI student"): the mark the
 // term's work tends to (trendOne, the same as the 🧭 trial table) for a student with inc.best; null otherwise. rows = their marksOf rows of
 // term n (no transferred rows), items = every item of the course (lsItems). Kept 5 seconds per data copy, as STUC.
@@ -5434,13 +5440,13 @@ function tmWhy(grp,s,n,its){const t=EL_TERMS[n-1];if(!grp||!s||!s.uid||!t)return
     if(r.m==null){o.wait.add(r.c);return}if(r.fx)o.fx.add(r.c);const f=C[r.k]&&C[r.k].sw?r.w/C[r.k].sw*W(r.k):0;o.share+=f;o.add+=r.m*f;o.sw+=r.w;o.sm+=r.m*r.w});
   const parts=[...M.values()].map(o=>Object.assign(o,{m:o.sw?o.sm/o.sw:null})).sort((a,b)=>EL_LS.indexOf(a.it.l)-EL_LS.indexOf(b.it.l)||TMORD.indexOf(a.it.b.id)-TMORD.indexOf(b.it.b.id));
   const best=pts?withS("term",t.id,()=>ptBestOk(grp.id)):0,miss=pts?withS("term",t.id,()=>ptMiss(s)):null,pt=pts?withS("term",t.id,()=>ptOn(s)):0,b=pts?termBonus(s,t,best):0;
-  const net=pts&&incNet(s,t,rw),tr=pts?incBest(s,grp,rw,items,n):null,x=termFinal(B.mark,b,net,tr);
+  const net=pts&&incNet(s,t,rw),tr=pts?incBest(s,grp,rw,items,n):null,x=termFinal(B.mark,b,net,tr,tmDec(s,n));
   return {n,t,s,grp,parts,comps:ks.map(k=>({k,m:C[k].m,w:W(k)})),eq,I,best,miss:miss||[],pt,b,net,tr,x}}
 // 0–4 whole number as ESFERA and Clickedu take it (NA 1 · AS 2 · AN 3 · AE 4), from the mark as shown
 const tm04=m=>m==null?"–":String(ESF_N4[elDegree(Math.round(m*10)/10)]||"–");
 const r2=v=>v==null||isNaN(v)?null:Math.round(v*100)/100;
 // a version of one student's term mark to keep (📌 saved versions below): the mark, each step and each part
-const tmRec=w=>{const x=w.x;return {m:r2(x.m),base:r2(x.base),today:r2(x.today),best:x.best?1:0,net:x.net||0,b:r2(x.b)||0,c:Object.fromEntries(w.comps.map(c=>[c.k,r2(c.m)])),
+const tmRec=w=>{const x=w.x;return {m:r2(x.m),...(x.dec!=null?{dec:r2(x.dec),auto:r2(x.auto)}:{}),base:r2(x.base),today:r2(x.today),best:x.best?1:0,net:x.net||0,b:r2(x.b)||0,c:Object.fromEntries(w.comps.map(c=>[c.k,r2(c.m)])),
   it:w.parts.filter(o=>o.m!=null).map(o=>({l:o.it.l.id,b:o.it.b.id,m:r2(o.m),s:Math.round(o.share*1000)}))}};   // objects: Firestore takes no nested arrays
 const tmIt=rec=>(rec.it||[]).map(z=>Array.isArray(z)?z:[z.l,z.b,z.m,z.s]);
 // ---- 📌 Saved versions of the term marks (Roger, 14 Dec 2026: what went to Clickedu or ESFERA, and when a mark changed since). Marks are
@@ -5448,7 +5454,7 @@ const tmIt=rec=>(rec.it||[]).map(z=>Array.isArray(z)?z:[z.l,z.b,z.m,z.s]);
 // it is used outside: 🖨 PDF for ESFERA, ✅ Publish the final version, 🔒 Close a term, or 📌 Save today's marks. termMarks/{group}_t{n}_{ms} =
 // {g, n, at, src, s: {uid: tmRec}} (teacher only). Read once per group and session when a page shows them (one read per saved version).
 const TMS={d:{},busy:{},err:{}};
-const TMSRC={esfera:"🖨 PDF for ESFERA",final:"✅ Final reports published",close:"🔒 Term closed",hand:"📌 Saved by hand",import:"🖨 PDF for ESFERA"};
+const TMSRC={dec:"✍ Your decision",esfera:"🖨 PDF for ESFERA",final:"✅ Final reports published",close:"🔒 Term closed",hand:"📌 Saved by hand",import:"🖨 PDF for ESFERA"};
 if(DEMO)window.EL_TMS={TMS,save:(g,n,src)=>tmsSave(g,n,src),render:()=>render(),why:(gid,u,n)=>tmWhy(GR.find(g=>g.id===gid),S.P[u],n)};   // previews and tests make saved versions
 function tmsLoad(gid){if(TMS.d[gid]||TMS.busy[gid])return;if(DEMO){TMS.d[gid]=(window.EL_DEMO_TMS||{})[gid]||[];return}TMS.busy[gid]=1;
   F.getDocs(F.query(F.collection(db(),"termMarks"),F.where("g","==",gid))).then(q=>{const a=[];q.forEach(x=>a.push(Object.assign({id:x.id},x.data())));TMS.d[gid]=a.sort((x,y)=>String(x.at).localeCompare(String(y.at)))},
@@ -5468,6 +5474,7 @@ function tmsDiff(rec,w){if(!rec)return [];const x=w.x,out=[],ch=(a,b)=>Math.abs(
   if(rec.today!=null&&ch(rec.today,x.today))out.push(`📊 Base by competence ${f1(rec.today)} → ${f1(x.today)}`);
   if(rec.base!=null&&!!rec.best!==!!x.best)out.push(x.best?`🧭 Tends to helps raised it (now ${f1(x.base)})`:`🧭 Tends to helps no longer raises it`);
   if(rec.base!=null&&(rec.net||0)!==(x.net||0))out.push(x.net?`${x.net==="near"?"🤏 Almost there":"🛟 Safety net"} now takes it to 5`:`${rec.net==="near"?"🤏 Almost there":"🛟 Safety net"} no longer applies`);
+  if((rec.dec??null)!==(x.dec??null)&&(rec.dec==null||x.dec==null||ch(rec.dec,x.dec)))out.push(x.dec==null?`✍ Your decision (${f1(rec.dec)}) was taken away`:rec.dec==null?`✍ Your decision: ${f1(x.dec)}`:`✍ Your decision ${f1(rec.dec)} → ${f1(x.dec)}`);
   if(rec.base!=null&&ch(rec.b||0,x.b||0))out.push(`⭐ Points bonus +${elNum(rec.b||0,"en")} → +${elNum(x.b||0,"en")}`);
   const C=Object.fromEntries(w.comps.map(c=>[c.k,c.m]));[...new Set([...Object.keys(rec.c||{}),...Object.keys(C)])].sort(compSort).forEach(k=>{const a=(rec.c||{})[k],b=C[k];
     if(ch(a,b))out.push(`${esc(compShort(k))} ${f1(a)} → ${f1(b)}`)});
@@ -5485,6 +5492,7 @@ function tmSteps(x,four){const c=[];if(four)c.push(`<span class="tmst" title="�
   if(x.best)c.push(`<span class="tmst" title="🧭 Tends to helps (🤝 Inclusion): ${esc(f1(x.today))} by competence, the term's work tends to ${esc(f1(x.base))}: the better one counts">🧭 ${esc(f1(x.today))}→${esc(f1(x.base))}</span>`);
   if(x.net)c.push(`<span class="tmst" title="${x.net==="near"?"🤏 Almost there":"🛟 Safety net"} (🤝 Inclusion): ${esc(f1(x.base))} becomes 5">${x.net==="near"?"🤏":"🛟"} → 5</span>`);
   if(x.b)c.push(`<span class="tmst" title="⭐ Points bonus: every activity due in the term done">⭐ +${esc(elNum(x.b,"en"))}</span>`);
+  if(x.dec!=null)c.push(`<span class="tmst tmdec" title="✍ Your decision: the work gives ${esc(f1(x.auto))}, you decided ${esc(f1(x.dec))}">✍ ${esc(f1(x.auto))}→${esc(f1(x.dec))}</span>`);
   return c.length?c.join(" "):`<span class="muted">–</span>`}
 // the 🗓 Term mark cell of 📄 Term reports and 📄 Report lab: the mark, its 0–4, the steps after the base, and ⚠ when it is not what the
 // last saved version said (that is, not what ESFERA / Clickedu got if the PDF was the last copy); a click opens 🔍
@@ -5492,10 +5500,10 @@ function tmRepCell(grp,K,items){const n=K==="y"?0:+String(K).slice(1),now=termOf
   return s=>{let w=null;try{w=s.uid&&!s.away?tmWhy(grp,s,n,items):null}catch(e){console.warn("🔍 term mark",e)}const x=w&&w.x;if(!x||x.m==null)return `<td class="muted">–</td>`;
     const v=tmsLast(grp.id,n,s.uid),r=v&&v.s[s.uid],d04=r&&tm04(r.m)!==tm04(x.m),dm=r&&Math.abs(r.m-x.m)>=0.05;
     return `<td class="tmc" data-do="tmwhy" data-u="${esc(s.uid)}" data-n="${n}" title="🔍 Where this mark comes from">${f1(x.m)} ${deg(elDegree(x.m))} <small class="muted">· ${tm04(x.m)}</small> <span class="tmq">🔍</span>`
-      +`${x.best||x.net||x.b||w.I.four?`<br>${tmSteps(x,!!w.I.four)}`:""}${r?`<br><small class="${d04?"tm04x":dm?"":"muted"}" title="${esc(TMSRC[v.src]||v.src)} · ${esc(tmsWhen(v.at))}">📌 ${d04?`<b class="tm04x">⚠ was ${f1(r.m)} (${tm04(r.m)})</b>`:dm?`was ${f1(r.m)}`:"same as"} ${esc(tmsWhen(v.at).replace(/,.*/,""))}</small>`:""}</td>`}}
+      +`${x.best||x.net||x.b||x.dec!=null||w.I.four?`<br>${tmSteps(x,!!w.I.four)}`:""}${r?`<br><small class="${d04?"tm04x":dm?"":"muted"}" title="${esc(TMSRC[v.src]||v.src)} · ${esc(tmsWhen(v.at))}">📌 ${d04?`<b class="tm04x">⚠ was ${f1(r.m)} (${tm04(r.m)})</b>`:dm?`was ${f1(r.m)}`:"same as"} ${esc(tmsWhen(v.at).replace(/,.*/,""))}</small>`:""}</td>`}}
 // ⚠ the students whose 0–4 number is not what the last saved version said (what to change in ESFERA / Clickedu), above the tables;
 // xs = [[student, termFinal result]]
-function tmsAlert(gid,n,xs){const vs=tmsOf(gid,n);if(!vs.length)return "";const last=vs[vs.length-1];
+function tmsAlert(gid,n,xs){const vs=tmsOf(gid,n).filter(v=>v.src!=="dec");if(!vs.length)return "";const last=vs[vs.length-1];
   const ch=xs.map(([s,x])=>{const v=tmsLast(gid,n,s.uid),r=v&&v.s[s.uid];return r&&x&&x.m!=null&&tm04(r.m)!==tm04(x.m)?{s,r,x,v}:null}).filter(Boolean);
   const T=(EL_TERMS[n-1]||{}).en||"";
   return `<div class="tmalert${ch.length?" on":""}">📌 Last saved: <b>${esc(tmsWhen(last.at))}</b> (${esc(TMSRC[last.src]||last.src)}). `
@@ -5503,6 +5511,27 @@ function tmsAlert(gid,n,xs){const vs=tmsOf(gid,n);if(!vs.length)return "";const 
       :`Every ${esc(T)} 0–4 number is the same now.`)+`</div>`}
 // a term mark anywhere (class list, a student's page, the reports lists): the mark as before, and a click opens 🔍 where it comes from
 const tmLink=(s,n,h)=>s&&s.uid&&n?`<a href="#" class="tmlink" data-do="tmwhy" data-u="${esc(s.uid)}" data-n="${n}" title="🔍 Where this mark comes from">${h}</a>`:h;
+// ✍ Your decision in the 🔍 panel: a mark (or a level: the lowest mark of it) and why; 💾 saves it, 🗑 takes it away (the mark of the work again)
+function tmDecForm(s,n,x,why){const on=x.dec!=null,T=(EL_TERMS[n-1]||{}).en||"";
+  if(!s.rid)return `<div class="tmdecf"><b>✍ Your decision</b> <span class="muted">· this student has no line in the student list, so a decision can't be kept.</span></div>`;
+  return `<div class="tmdecf" data-u="${esc(s.uid)}" data-n="${n}"><b>✍ Your decision</b> <span class="muted">· the ${esc(T)} mark you decided (for example what you put in Clickedu). It replaces the mark of the work everywhere: the tables, the student's pages and report, the 🖨 PDF for ESFERA and the year mark.</span>`
+    +`<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px">${[["NA",4],["AS",5],["AN",7],["AE",9]].map(([l,m])=>`<button class="g" data-tmdec="lv" data-m="${m}" title="${l}: ${m}">${deg(l)} ${m}</button>`).join("")}`
+    +`<label>Mark <input type="number" class="tmdecm" min="0" max="10" step="0.1" value="${on?x.dec:""}" placeholder="${x.auto!=null?f1(x.auto):""}" style="width:5em"></label>`
+    +`<input type="text" class="tmdecw" maxlength="200" placeholder="Why (only you see it)" value="${esc(why||"")}" style="flex:1;min-width:14em">`
+    +`<button data-tmdec="save" style="background:#166534;color:#fff">💾 Save my decision</button>${on?`<button class="g" data-tmdec="del">🗑 Use the mark of the work (${f1(x.auto)})</button>`:""}</div></div>`}
+// saving: roster/{email}.dec.t{n} (the student's list entry: their pages read it) + a 📌 saved version with src "dec" and the reason
+async function tmDecSave(u,n,m){const s=S.P[u],grp=s&&GR.find(g=>g.id===s.group);if(!s||!s.rid||!grp)return;const k="t"+n;
+  s.ro.dec=Object.assign({},s.ro.dec);if(m==null)delete s.ro.dec[k];else s.ro.dec[k]=m;if(S.D&&S.D.ro&&S.D.ro[s.rid])S.D.ro[s.rid].dec=s.ro.dec;
+  if(!DEMO){try{await put(["roster",s.rid],{dec:{[k]:m==null?F.deleteField():m}});saveCache()}catch(e){alert("Could not save your decision: "+e.message);return}}
+  const why=(($("#dlgc .tmdecw")||{}).value||"").trim().slice(0,200),w=tmWhy(grp,s,n);
+  if(w&&w.x.m!=null){const v={g:grp.id,n,at:new Date().toISOString(),src:"dec",s:{[s.uid]:tmRec(w)},why:{[s.uid]:m==null?"":why}},id=`${grp.id}_t${n}_${Date.now()}`;
+    (TMS.d[grp.id]=TMS.d[grp.id]||[]).push(Object.assign({id},v));if(!DEMO)try{await F.setDoc(F.doc(db(),"termMarks",id),v)}catch(e){console.warn("✍ decision",e)}}
+  tmWhyDlg(u,n);render()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tmdec]");if(!b)return;e.preventDefault();const f=b.closest(".tmdecf");if(!f)return;const inp=f.querySelector(".tmdecm");
+  if(b.dataset.tmdec==="lv"){inp.value=b.dataset.m;inp.focus();return}
+  if(b.dataset.tmdec==="del"){tmDecSave(f.dataset.u,+f.dataset.n,null);return}
+  const m=parseFloat(String(inp.value).replace(",","."));if(isNaN(m)||m<0||m>10){alert("Write a mark from 0 to 10 (or press a level).");inp.focus();return}
+  tmDecSave(f.dataset.u,+f.dataset.n,Math.round(m*10)/10)});
 // 🔍 the panel: 1 the parts (they add up to the base), 2 each step to the term mark, 3 the saved versions and what changed since
 function tmWhyDlg(u,n){redraw=null;const s=S.P[u],grp=s&&GR.find(g=>g.id===s.group);if(!grp)return;tmsLoad(grp.id);
   const w=tmWhy(grp,s,n);if(!w){dlg(`<p class="muted">No term mark to show.</p>`);return}const x=w.x,T=w.t.en,nm=l=>lsLabel(l).replace(/ · .*/,"");
@@ -5523,15 +5552,17 @@ function tmWhyDlg(u,n){redraw=null;const s=S.P[u],grp=s&&GR.find(g=>g.id===s.gro
     :step(I.net?"🛟":"🤏",`${I.net?"Safety net":"Almost there"}: not used`,!b5?"the mark is 5 or more":missN?`${missN} activities due still not done`:I.near&&x.base<EL_INC_NEAR.from?`under ${EL_INC_NEAR.from}`:"its conditions are not met",0))}
   st.push(x.b?step("⭐",`Points bonus: <b>+${elNum(x.b,"en")}</b>`,`${w.pt} points (class games, 🔁 mistakes fixed, 🧠 flashcard days) of the group's best ${w.best}, with every activity due in the term done`,1)
     :step("⭐","Points bonus: 0",missN?`${missN} activit${missN===1?"y":"ies"} due in the term still not done (the bonus needs all of them)`:w.pt?`${w.pt} points`:"no points yet",0));
-  st.push(step("🗓",`<b>${esc(T)} mark: ${f1(x.m)}</b> ${deg(elDegree(x.m))} · <b>0–4: ${tm04(x.m)}</b> <small class="muted">(${esf4(x.m)} with one decimal)</small>`,x.base!=null&&(x.net?5:x.base)+(x.b||0)>10?"capped at 10":"what 📆 Term and year marks, the 📄 report and the 🖨 PDF for ESFERA show",1));
+  const dv=tmsOf(grp.id,n).filter(v=>v.src==="dec"&&v.s&&v.s[u]).pop(),dwhy=dv&&dv.why&&dv.why[u];
+  if(x.dec!=null)st.push(step("✍",`Your decision: <b>${f1(x.dec)}</b> ${deg(elDegree(x.dec))} instead of ${f1(x.auto)} ${deg(elDegree(x.auto))}`,(dwhy?`“${esc(dwhy)}” · `:"")+(dv?`saved ${esc(tmsWhen(dv.at))}`:"it replaces the mark of the work"),1));
+  st.push(step("🗓",`<b>${esc(T)} mark: ${f1(x.m)}</b> ${deg(elDegree(x.m))} · <b>0–4: ${tm04(x.m)}</b> <small class="muted">(${esf4(x.m)} with one decimal)</small>`,x.dec!=null?"your decision: what every page, the year mark and the 🖨 PDF for ESFERA show":x.base!=null&&(x.net?5:x.base)+(x.b||0)>10?"capped at 10":"what 📆 Term and year marks, the 📄 report and the 🖨 PDF for ESFERA show",1));
   const vs=tmsOf(grp.id,n).filter(v=>v.s&&v.s[u]).slice().reverse();
   const hist=TMS.busy[grp.id]?`<p class="muted">Loading the saved versions…</p>`:!vs.length?`<p class="muted">No saved version yet. One is kept every time you make the 🖨 PDF for ESFERA, ✅ publish the final reports or 🔒 close the term, or with 📌 Save today's marks on 📆 Term and year marks.</p>`
     :`<table class="tmhist"><thead><tr><th>Saved</th><th>Mark</th><th>0–4</th><th>What changed since</th></tr></thead><tbody>${vs.map(v=>{const r=v.s[u],d=tmsDiff(r,w);
-      return `<tr><td>${esc(tmsWhen(v.at))}<br><small class="muted">${esc(TMSRC[v.src]||v.src)}</small></td><td class="n"><b>${f1(r.m)}</b> ${deg(elDegree(r.m))}</td><td class="n">${tm04(r.m)}${tm04(r.m)!==tm04(x.m)?` <b class="tm04x">→ ${tm04(x.m)} now</b>`:""}</td><td>${d.length?d.map(z=>`<div>${z}</div>`).join(""):'<span class="muted">nothing: the same as now</span>'}</td></tr>`}).join("")}</tbody></table>`;
+      return `<tr><td>${esc(tmsWhen(v.at))}<br><small class="muted">${esc(TMSRC[v.src]||v.src)}${v.src==="dec"&&v.why&&v.why[u]?`: “${esc(v.why[u])}”`:""}</small></td><td class="n"><b>${f1(r.m)}</b> ${deg(elDegree(r.m))}</td><td class="n">${tm04(r.m)}${tm04(r.m)!==tm04(x.m)?` <b class="tm04x">→ ${tm04(x.m)} now</b>`:""}</td><td>${d.length?d.map(z=>`<div>${z}</div>`).join(""):'<span class="muted">nothing: the same as now</span>'}</td></tr>`}).join("")}</tbody></table>`;
   dlg(`<h3>🔍 Where ${name(s)}'s ${esc(T)} mark comes from</h3><p class="tmbig"><b>${f1(x.m)}</b> ${deg(elDegree(x.m))} <span class="muted">· 0–4 for ESFERA / Clickedu: <b>${tm04(x.m)}</b></span></p>`
     +`<h4>1 · The work it is made of</h4>${four}<div class="wrap"><table class="tmparts"><thead><tr><th>LS</th><th>Part <small class="muted">(criteria)</small></th><th>Its mark</th><th title="How much of the ${esc(T)} mark it is">Weight</th><th title="Its mark × its weight">Adds</th></tr></thead><tbody>${rows||`<tr><td colspan="5" class="muted">Nothing assessed in ${esc(T)} yet.</td></tr>`}</tbody>`
     +`<tfoot><tr><td colspan="4">= Base by competence</td><td class="n"><b>${f1(today)}</b></td></tr></tfoot></table></div><p class="tmcomps">${comps}</p>`
-    +`<h4>2 · From the base to the ${esc(T)} mark</h4><ol class="tmsteps">${st.join("")}</ol>`
+    +`<h4>2 · From the base to the ${esc(T)} mark</h4><ol class="tmsteps">${st.join("")}</ol>`+tmDecForm(s,n,x,dwhy)
     +`<h4>3 · Saved versions</h4>${hist}`,true)}
 // Map of the integrated competences per LS (Roger, 31 Oct 2026: "we should also have this map in the year distribution"): one row per
 // competence (CE1, CE6–CE10), one column per LS of the course. ● = assessed, with its criteria: from the LS's grading plan once the LS is on
@@ -5862,7 +5893,7 @@ function esfData(grp,studs,K){const lss=EL_LS.filter(l=>l.course===grp.course),i
       crits:[...new Set(rw.filter(r=>r.k===k).map(r=>r.c))].sort(num).map(c=>{const rc=rw.filter(r=>r.k===k&&r.c===c);
         // the indicators used: for each LS that assessed the criterion, the level reached there and that level's indicator (esfInd)
         return {c,m:(agg(rc).c[k]||{}).m,by:[...new Set(rc.map(r=>r.it.l))].sort((a,b)=>EL_LS.indexOf(a)-EL_LS.indexOf(b)).map(l=>({l,m:(agg(rc.filter(r=>r.it.l===l)).c[k]||{}).m})).filter(x=>x.m!=null)}}).filter(x=>x.m!=null)}));
-    const mark=n?termFinal(byComp(rw).mark,n<=now?termBonus(s,t,best):0,n<=now&&incNet(s,t,rw),n<=now&&incBest(s,grp,rw,items,n)):(y=>({m:y,base:yearOf(all).mark,b:0,net:false}))(Y.yMark(s,all));
+    const mark=n?termFinal(byComp(rw).mark,n<=now?termBonus(s,t,best):0,n<=now&&incNet(s,t,rw),n<=now&&incBest(s,grp,rw,items,n),tmDec(s,n)):(y=>({m:y,base:yearOf(all).mark,b:0,net:false}))(Y.yMark(s,all));
     return {s,comps,mark}})}
 function esfOpen(gid){const g=gid==="all"?{name:rlabSel().map(x=>x.name).join(", ")}:GR.find(x=>x.id===gid);if(!g||!g.name)return;const K=repTerm(),ch=(d,v,on,l)=>`<button class="chip${on?" on":""}" data-do="${d}" data-g="${gid}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
   dlg(`<h3>🖨 PDF for ESFERA · ${esc(g.name)} · ${esc(K==="y"?"Whole year":(REP_TS.find(([k])=>k===K)||[,""])[1])}</h3>`
@@ -5938,9 +5969,10 @@ tr.avg td{background:#eff6ff;border-top:2px solid #1d4ed8;font-size:13px}.cm{mar
 // (termFinal), and the year = each competence's term marks × 1, 2, 3 (yearOf) plus each term's bonus with the same weights. rows = marksOf.
 function yearCalc(grp,items){const now=termOf(ELWeek.today()),tn=EL_TERMS.map((t,i)=>i+1).filter(n=>items.some(it=>it.term===n));
   const yBest=tn.map(n=>n<=now?withS("term",EL_TERMS[n-1].id,()=>ptBestOk(grp.id)):0),
-    yTerm=(s,rows,n,j)=>{const rw=rows.filter(r=>r.it.term===n);return termFinal(byComp(rw).mark,n<=now?termBonus(s,EL_TERMS[n-1],yBest[j]):0,n<=now&&incNet(s,EL_TERMS[n-1],rw),n<=now&&incBest(s,grp,rw,items,n))},
+    yTerm=(s,rows,n,j)=>{const rw=rows.filter(r=>r.it.term===n);return termFinal(byComp(rw).mark,n<=now?termBonus(s,EL_TERMS[n-1],yBest[j]):0,n<=now&&incNet(s,EL_TERMS[n-1],rw),n<=now&&incBest(s,grp,rw,items,n),tmDec(s,n))},
     yMark=(s,rows)=>{const y=yearOf(rows).mark;if(y==null)return null;const ts=tn.map((n,j)=>[n,yTerm(s,rows,n,j)]).filter(([,x])=>x.m!=null),w=ts.reduce((a,[n])=>a+n,0);
       let yy=Math.min(10,y+(w?ts.reduce((a,[n,x])=>a+n*x.b,0)/w:0));
+      if(w&&ts.some(([,x])=>x.dec!=null&&x.auto!=null))yy=Math.max(0,Math.min(10,yy+ts.reduce((a,[n,x])=>a+(x.dec!=null&&x.auto!=null?n*(x.dec-x.auto):0),0)/w));   // ✍ your decision for a term moves the year by that term's weight
       if(w&&ts.some(([,x])=>x.best))yy=Math.max(yy,Math.min(10,ts.reduce((a,[n,x])=>a+n*x.m,0)/w));   // 🧭 a term raised by Tends to helps: the year is never under its terms × 1, 2, 3
       return (incOf(s).net||incOf(s).near)&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy};   // 🛟🤏 every term passed (with the safety net or Almost there) = the year is not under 5
   return {tn,yTerm,yMark}}
@@ -5972,7 +6004,7 @@ function yearView(grp,studs){tmsLoad(grp.id);
           :`<p class="muted">No assessed items yet: they appear here when its grading plan is added.</p>`)+`</div>`};
     const cards=mine.map(card).join("")+free.map(k=>`<div class="ycard yfree"><b>LS${k}</b><p class="muted">Not created yet: it appears here when it is added.</p></div>`).join("")
       +(from.length?`<div class="ycard"><b>From earlier LSs</b><ul>${from.map(it=>`<li>${lsLabel(it.l).replace(/ · .*/,"")} · ${esc(it.b.name)} <b>${it.b.w} %</b> <small class="muted">${when(it)}</small></li>`).join("")}</ul></div>`:"");
-    const best=withS("term",t.id,()=>ptBestOk(grp.id)),pts=n<=now,TF=s=>{const rw=R[s.uid].filter(f);return termFinal(byComp(rw).mark,pts?termBonus(s,t,best):0,pts&&incNet(s,t,rw),pts&&incBest(s,grp,rw,items,n))},ga=avg(live.map(s=>TF(s).m).filter(v=>v!=null));
+    const best=withS("term",t.id,()=>ptBestOk(grp.id)),pts=n<=now,TF=s=>{const rw=R[s.uid].filter(f);return termFinal(byComp(rw).mark,pts?termBonus(s,t,best):0,pts&&incNet(s,t,rw),pts&&incBest(s,grp,rw,items,n),tmDec(s,n))},ga=avg(live.map(s=>TF(s).m).filter(v=>v!=null));
     // 🔍 where each mark comes from (Roger, 14 Dec 2026): the base by competence, the steps after it (🧭 🛟 🤏 ⭐), the mark with its 0–4
     // number for ESFERA / Clickedu and, once a version was saved (📌), what it said then; a click on a row's mark opens the whole story
     const sv=tmsOf(grp.id,n).length>0;
@@ -7793,7 +7825,7 @@ function stuData(s,grp,tm){if(STUC.d!==S.D||Date.now()-STUC.t>5000)STUC={d:S.D,t
       const x=k==="recall"||isCpStep(r.a.id,k)?firstV(s.uid,r.a.id,k,grp.id):lvV(s.uid,r.a.id,k,grp.id);if(x!=null)v.push(x)})});o.lvl=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
   if(T&&s.uid)withS("term",T.id,()=>{try{const TI=EL_LS.filter(l=>l.course===grp.course).flatMap(l=>lsItems(l,grp.id)),bk="best|"+grp.id+"|"+tm;
     if(!STUC.m.has(bk))STUC.m.set(bk,ptBestOk(grp.id));
-    o.mark=(rw=>termFinal(byComp(rw).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)),incNet(s,T,rw),incBest(s,grp,rw,TI,tm)))(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm))}catch(e){console.warn("class list mark",e)}});
+    o.mark=(rw=>termFinal(byComp(rw).mark,s.away?0:termBonus(s,T,STUC.m.get(bk)),incNet(s,T,rw),incBest(s,grp,rw,TI,tm),tmDec(s,tm)))(marksOf(s,TI).filter(r=>!r.tr&&r.it.term===tm))}catch(e){console.warn("class list mark",e)}});
   STUC.m.set(key,o);return o}
 // the last day the student finished any step of any LS (whatever the term): their progress copy's doneAt
 function stuLast(u){if(!u)return "";const k="last|"+u;if(STUC.m.has(k))return STUC.m.get(k);let m="";
@@ -7855,7 +7887,7 @@ function stuPage(grp,s){const u=s.uid,t=STU_TABS.some(x=>x[0]===S.stuT)?S.stuT:"
     ov:()=>{const pr=prStu(u),sk=PR_K.map(k=>{const v=mineLs.map(l=>(pr.act[l.id]||{})[k]).filter(z=>z&&z.n),z=v.reduce((o,y)=>({s:o.s+y.s,n:o.n+y.n}),{s:0,n:0});return [k,z.n?Math.round(z.s/z.n*100):null]});
       let need=[];try{need=corrScan().wait.filter(i=>i.u===u&&i.k==="copy")}catch(e){}
       const marks=lss.filter(l=>mineLs.includes(l)).map(l=>{const r=lsPtsOf(s,l.id);return r&&r.m!=null?`${esc(lsLabel(l).split(" · ")[0])} <b>${f1(r.m)}</b> ${deg(elDegree(r.m))}`:r&&r.pt?`${esc(lsLabel(l).split(" · ")[0])} <span class="muted">${esc(f1(r.pt.sum??0))} points so far</span>`:""}).filter(Boolean);
-      const terms=EL_TERMS.slice(0,CT.nowN).map((T0,i)=>{const m=x.tm===i+1?x.mark:withS("term",T0.id,()=>{try{const TI=lss.flatMap(l=>lsItems(l,grp.id));const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1);return termFinal(byComp(rw).mark,termBonus(s,T0,ptBestOk(grp.id)),incNet(s,T0,rw),incBest(s,grp,rw,TI,i+1))}catch(e){return null}});
+      const terms=EL_TERMS.slice(0,CT.nowN).map((T0,i)=>{const m=x.tm===i+1?x.mark:withS("term",T0.id,()=>{try{const TI=lss.flatMap(l=>lsItems(l,grp.id));const rw=marksOf(s,TI).filter(r=>!r.tr&&r.it.term===i+1);return termFinal(byComp(rw).mark,termBonus(s,T0,ptBestOk(grp.id)),incNet(s,T0,rw),incBest(s,grp,rw,TI,i+1),tmDec(s,i+1))}catch(e){return null}});
         return m&&m.m!=null?`${esc(T0.en)}${i+1===CT.nowN?" so far":""}: ${tmLink(s,i+1,tfCell(m))} ${deg(elDegree(m.m))}`:""}).filter(Boolean);
       return `<div class="scards">${card(x.mark&&x.mark.m!=null?f1(x.mark.m):"–",`🗓 ${esc(x.tName)}${CT.past?" mark":" so far"}${x.mark&&x.mark.m!=null?" ("+elDegree(x.mark.m)+")":""}`)}`
         +card(H&&H.due?`${H.done}/${H.due}`:"–",`activities done in class in ${esc(x.tName)}${H&&H.due?` · ${H.inWeek} % within a week`:""}`,H&&H.due?elPctCol(H.done/H.due*100):"")

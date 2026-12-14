@@ -517,8 +517,8 @@ async function load(u){
     AS?null:ELCloud.announcements().then(a=>{D.ann=a}).catch(e=>console.warn("announcements",e)),
     // 🤝 Inclusion: the student's adaptations (roster/{email}.inc; el-inclusion.js). Their own page has them from sign-in (ELCloud.inc, no
     // read); the teacher's student view reads the list entry once
-    AS&&mail?F.getDoc(F.doc(db,"roster",mail)).then(r=>{D.inc=r.exists()?r.data().inc||null:null;D.best=r.exists()?r.data().best||null:null}).catch(()=>{}):null]);
-  if(!AS&&ELCloud.inc)D.inc=ELCloud.inc();if(!AS&&ELCloud.best)D.best=ELCloud.best();   // 🧭 Tends to helps: each term's "tends to" mark, kept by the dashboard (bestSync)
+    AS&&mail?F.getDoc(F.doc(db,"roster",mail)).then(r=>{D.inc=r.exists()?r.data().inc||null:null;D.best=r.exists()?r.data().best||null:null;D.dec=r.exists()?r.data().dec||null:null}).catch(()=>{}):null]);
+  if(!AS&&ELCloud.inc)D.inc=ELCloud.inc();if(!AS&&ELCloud.best)D.best=ELCloud.best();if(!AS&&ELCloud.dec)D.dec=ELCloud.dec();   // ✍ the term mark Roger decided (teacher.html tmDec)   // 🧭 Tends to helps: each term's "tends to" mark, kept by the dashboard (bestSync)
   return D;
 }
 const all=()=>!DEMO&&!AS&&(ELCloud.isTeacher(U)||(ELCloud.isTester(U)&&!ELCloud.viewGroup()));   // teacher and testers see every LS (not in a group's student view)
@@ -1406,7 +1406,8 @@ const withBonus=(m,n,ps)=>{const T=EL_TERMS[n-1];if(m==null||!T||EL_TERMS.findIn
   // 🤏 Almost there (el-inclusion.js elIncNearOk): 4.7 to 4.99, the term's final product handed in (ps = that term's pieces) and 3 in 4 done
   if(INC().near&&m<5&&D.me.group&&!all())try{const f=(ps||[]).filter(y=>y.fp),due=elDueWork(D.me.group,T.id,ls=>D.ls[ls]).length;
     if(elIncNearOk(m,INC(),due,ptMissOf(T.id).length,ps&&f.length?f.some(y=>y.m!=null&&y.m>0):null))m=5}catch(e){}
-  return {m:Math.min(10,m+x.b),base:m,b:x.b,x}};
+  const auto=Math.min(10,m+x.b),dv=D.dec&&D.dec[T.id];   // ✍ a term mark Roger decided replaces the mark of the work (teacher.html tmDec)
+  return typeof dv==="number"&&!isNaN(dv)?{m:dv,auto,dec:dv,base:m,b:x.b,x}:{m:auto,base:m,b:x.b,x}};
 function pointsLine(){
   const p={},bestOf=ptBestOf,missOf=ptMissOf;EL_TERMS.forEach(x=>p[x.id]=ptMine(x.id));
   if(!EL_TERMS.some(x=>+p[x.id]>0)&&!bestOf(elTerm()))return "";   // no points in my group yet
@@ -2343,7 +2344,8 @@ function yearPcs(ps){const by={};ps.forEach(y=>{if(y.m==null||!(y.w>0))return;co
     return Object.assign({},y,{w:y.w/K.t[y.term]*(+y.term||1)/tn*K.sw})})}
 // the year mark with each term's points bonus, weighted the same way (as teacher.html yMark)
 function yearMark(ps){const m=termMark(yearPcs(ps));if(m==null)return {m};const ts=EL_TERMS.map((_,i)=>[i+1,(q=>withBonus(termMark(q),i+1,q))(ps.filter(y=>y.term===i+1))]).filter(([,x])=>x.m!=null),
-  w=ts.reduce((a,[n])=>a+n,0),b=w?Math.round(ts.reduce((a,[n,x])=>a+n*(x.b||0),0)/w*100)/100:0,yy=Math.min(10,m+b);
+  w=ts.reduce((a,[n])=>a+n,0),b=w?Math.round(ts.reduce((a,[n,x])=>a+n*(x.b||0),0)/w*100)/100:0,
+  yy=Math.max(0,Math.min(10,m+b+(w?ts.reduce((a,[n,x])=>a+(x.dec!=null?n*(x.dec-x.auto):0),0)/w:0)));   // ✍ a decided term moves the year by its weight
   return {m:(INC().net||INC().near)&&ts.length&&ts.every(([,x])=>x.m>=5)?Math.max(5,yy):yy,base:m,b,ts}}   // 🛟🤏 every term passed (safety net or Almost there) = the year is not under 5
 // the reports this page can open (the teacher's student view: all four), as chips at the top when there is more than one
 function repSwitch(term){const ks=REP_TS.filter(k=>repSeen(k)||k===term);if(ks.length<2)return "";
