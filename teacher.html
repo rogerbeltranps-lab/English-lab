@@ -5441,7 +5441,8 @@ const tm04=m=>m==null?"–":String(ESF_N4[elDegree(Math.round(m*10)/10)]||"–")
 const r2=v=>v==null||isNaN(v)?null:Math.round(v*100)/100;
 // a version of one student's term mark to keep (📌 saved versions below): the mark, each step and each part
 const tmRec=w=>{const x=w.x;return {m:r2(x.m),base:r2(x.base),today:r2(x.today),best:x.best?1:0,net:x.net||0,b:r2(x.b)||0,c:Object.fromEntries(w.comps.map(c=>[c.k,r2(c.m)])),
-  it:w.parts.filter(o=>o.m!=null).map(o=>[o.it.l.id,o.it.b.id,r2(o.m),Math.round(o.share*1000)])}};
+  it:w.parts.filter(o=>o.m!=null).map(o=>({l:o.it.l.id,b:o.it.b.id,m:r2(o.m),s:Math.round(o.share*1000)}))}};   // objects: Firestore takes no nested arrays
+const tmIt=rec=>(rec.it||[]).map(z=>Array.isArray(z)?z:[z.l,z.b,z.m,z.s]);
 // ---- 📌 Saved versions of the term marks (Roger, 14 Dec 2026: what went to Clickedu or ESFERA, and when a mark changed since). Marks are
 // worked out live from the students' work, so the dashboard keeps a copy of every student's term mark (with its steps and parts) whenever
 // it is used outside: 🖨 PDF for ESFERA, ✅ Publish the final version, 🔒 Close a term, or 📌 Save today's marks. termMarks/{group}_t{n}_{ms} =
@@ -5460,7 +5461,8 @@ function tmsSave(gid,n,src,quiet){const grp=GR.find(g=>g.id===gid),t=EL_TERMS[n-
   const at=new Date().toISOString(),v={g:gid,n,at,src,s:o},id=`${gid}_t${n}_${Date.now()}`;
   (TMS.d[gid]=TMS.d[gid]||[]).push(Object.assign({id},v));
   if(DEMO)return Promise.resolve();
-  return F.setDoc(F.doc(db(),"termMarks",id),v).catch(e=>{if(!quiet)alert("Could not keep a copy of the term marks: "+e.message);console.warn("📌 term marks",e)})}
+  const bad=e=>{if(!quiet)alert("Could not keep a copy of the term marks: "+e.message);console.warn("📌 term marks",e)};   // never stops the PDF, publish or close
+  try{return F.setDoc(F.doc(db(),"termMarks",id),v).catch(bad)}catch(e){bad(e);return Promise.resolve()}}
 // what changed between a saved version (rec) and now (w): the mark, the base, each step, each competence and each part
 function tmsDiff(rec,w){if(!rec)return [];const x=w.x,out=[],ch=(a,b)=>Math.abs((a??-1)-(b??-1))>=0.05,nm=id=>{const l=EL_LS.find(z=>z.id===id);return l?lsLabel(l).replace(/ · .*/,""):id};
   if(rec.today!=null&&ch(rec.today,x.today))out.push(`📊 Base by competence ${f1(rec.today)} → ${f1(x.today)}`);
@@ -5469,9 +5471,9 @@ function tmsDiff(rec,w){if(!rec)return [];const x=w.x,out=[],ch=(a,b)=>Math.abs(
   if(rec.base!=null&&ch(rec.b||0,x.b||0))out.push(`⭐ Points bonus +${elNum(rec.b||0,"en")} → +${elNum(x.b||0,"en")}`);
   const C=Object.fromEntries(w.comps.map(c=>[c.k,c.m]));[...new Set([...Object.keys(rec.c||{}),...Object.keys(C)])].sort(compSort).forEach(k=>{const a=(rec.c||{})[k],b=C[k];
     if(ch(a,b))out.push(`${esc(compShort(k))} ${f1(a)} → ${f1(b)}`)});
-  if(rec.it){const now=new Map(w.parts.filter(o=>o.m!=null).map(o=>[o.it.l.id+"|"+o.it.b.id,o]));
-    rec.it.forEach(([l,b,m])=>{const o=now.get(l+"|"+b);if(!o)out.push(`${nm(l)} ${TMB[b]||""} ${esc(b==="gv"?"daily work":b==="fp"?"final product":b==="exam"?"exam":"other")} ${f1(m)} → not counted now`);else if(ch(m,o.m))out.push(`${nm(l)} ${TMB[b]||""} ${esc(o.it.b.name)} ${f1(m)} → ${f1(o.m)}`)});
-    w.parts.filter(o=>o.m!=null&&!rec.it.some(([l,b])=>l===o.it.l.id&&b===o.it.b.id)).forEach(o=>out.push(`${nm(o.it.l.id)} ${TMB[o.it.b.id]||""} ${esc(o.it.b.name)} now counts: ${f1(o.m)}`))}
+  if(rec.it){const RI=tmIt(rec),now=new Map(w.parts.filter(o=>o.m!=null).map(o=>[o.it.l.id+"|"+o.it.b.id,o]));
+    RI.forEach(([l,b,m])=>{const o=now.get(l+"|"+b);if(!o)out.push(`${nm(l)} ${TMB[b]||""} ${esc(b==="gv"?"daily work":b==="fp"?"final product":b==="exam"?"exam":"other")} ${f1(m)} → not counted now`);else if(ch(m,o.m))out.push(`${nm(l)} ${TMB[b]||""} ${esc(o.it.b.name)} ${f1(m)} → ${f1(o.m)}`)});
+    w.parts.filter(o=>o.m!=null&&!RI.some(([l,b])=>l===o.it.l.id&&b===o.it.b.id)).forEach(o=>out.push(`${nm(o.it.l.id)} ${TMB[o.it.b.id]||""} ${esc(o.it.b.name)} now counts: ${f1(o.m)}`))}
   return out}
 // the latest saved version of term n for a student, and whether today's mark differs from it (a different mark, degree or 0–4)
 function tmsLast(gid,n,uid){const vs=tmsOf(gid,n).filter(v=>v.s&&v.s[uid]);return vs.length?vs[vs.length-1]:null}
