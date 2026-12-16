@@ -447,7 +447,7 @@ data it already has (parent.elExamEmbed: no Firestore read, no sign-in, no stude
 <script src="shared/js/el-term-report.js?v=20261209a"></script>
 <script src="shared/js/el-week.js"></script>
 <script src="shared/js/el-cheer.js"></script>
-<script src="shared/js/el-points.js?v=20261208b"></script><script src="shared/js/el-inclusion.js?v=9"></script>
+<script src="shared/js/el-points.js?v=20261216a"></script><script src="shared/js/el-inclusion.js?v=9"></script>
 <script src="shared/js/el-sound.js"></script>
 <script src="shared/js/el-garden.js"></script>
 <script src="shared/js/el-step-titles.js"></script>
@@ -1412,7 +1412,7 @@ function pointsLine(){
   const p={},bestOf=ptBestOf,missOf=ptMissOf;EL_TERMS.forEach(x=>p[x.id]=ptMine(x.id));
   if(!EL_TERMS.some(x=>+p[x.id]>0)&&!bestOf(elTerm()))return "";   // no points in my group yet
   const L=lang(),term=elTerm(),mine=+p[term]||0,best=bestOf(term),miss=missOf(term),could=elBonus(mine,best),bonus=miss.length?0:could,nm=tabsMiss(miss),gm=ptGame(term),mx=ptMx(term),fc=ptFc(term);
-  const past=EL_TERMS.filter(x=>x.id<term&&+p[x.id]>0).map(x=>`${elTermName(x.id,L)}: ${p[x.id]} ${t("punts","points")} → +${elNum(missOf(x.id).length?0:elBonus(+p[x.id],bestOf(x.id)),L)}`);
+  const past=EL_TERMS.filter(x=>x.id<term&&+p[x.id]>0).map(x=>`${elTermName(x.id,L)}: ${p[x.id]} ${t("punts","points")}`+(D.dec&&D.dec[x.id]!=null?"":` → +${elNum(missOf(x.id).length?0:elBonus(+p[x.id],bestOf(x.id)),L)}`));   // a term mark Roger fixed (✍): its points, no bonus number (the report shows it when it adds up)
   const lock=!miss.length?`<span class="mkunl">✓ ${t("Compta: tens la feina al dia","It counts: your work is up to date")}</span>`
     :could>0?`<span class="mklock">🔒 ${nm===1?t(`Fes l'activitat endarrerida i recuperes +${elNum(could,L)}`,`Do the late activity and get +${elNum(could,L)} back`):t(`Fes les ${nm} endarrerides i recuperes +${elNum(could,L)}`,`Do the ${nm} late ones and get +${elNum(could,L)} back`)}</span>`
     :`<span class="mklock">🔒 ${t("Amb activitats endarrerides no hi ha bonus","No bonus with late activities")}</span>`;
@@ -2308,7 +2308,7 @@ const repTxt=s=>esc(s).replace(/&lt;(\/?)i&gt;/g,"<$1i>");   // the draft's line
 // the level names: English with the official Catalan in brackets (Roger, 23 Nov 2026: "students must see the translation though")
 const REP_DEG=[["No assoliment","Not satisfactory"],["Assoliment satisfactori","Satisfactory"],["Assoliment notable","Very good"],["Assoliment excel·lent","Excellent"]];
 // under a term mark: the points bonus it includes, or why it has none (only when there was a bonus to win)
-const bonusNote=B=>{if(!B||B.base==null||!B.x||!(B.x.could>0)||S.repLv)return "";const L=lang(),n=tabsMiss(B.x.miss);
+const bonusNote=B=>{if(!B||B.base==null||!B.x||!(B.x.could>0)||S.repLv||B.dec!=null&&Math.abs(B.dec-(B.base+B.b))>=0.06)return "";   // a term mark Roger fixed (✍ dec): the bonus line only when it still adds up to itconst L=lang(),n=tabsMiss(B.x.miss);
   return B.b?`<small class="bnote">⭐ ${t(`Inclou +${elNum(B.b,L)} de bonus: punts dels jocs de classe i totes les activitats fetes (${f1(B.base)} + ${elNum(B.b,L)})`,`Includes a +${elNum(B.b,L)} bonus: class game points and every activity done (${f1(B.base)} + ${elNum(B.b,L)})`)}</small>`
     :`<small class="bnote off">🔒 ${t(`Sense bonus: et ${n===1?"falta 1 activitat que tocava":`falten ${n} activitats que tocaven`} (podries tenir +${elNum(B.x.could,L)})`,`No bonus: ${n===1?"1 activity that was due is":`${n} activities that were due are`} not done (you could have +${elNum(B.x.could,L)})`)}</small>`};
 const repDeg=(m,big)=>{const i=dgIdx(m);if(i<0)return `<span class="pgna">${t("encara no","not yet")}</span>`;const [ca,en]=REP_DEG[i];
