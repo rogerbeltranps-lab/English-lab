@@ -58,7 +58,8 @@ window.elDueWork=function(gid,term,infoOf){
   const [from,to]=elTermSpan(term),today=ELWeek.today(),out=[];
   ELWeek.plans(gid).forEach(x=>{const info=infoOf(x.ls)||{status:"hidden"};if(info.status==="hidden")return;
     // a term that has ended: only the tabs taught by its last day (Roger, 25 Nov 2026: "all the activities that were due to before the Monday exam")
-    const db=window.EL_RAW_OPEN||!window.elDueBefore?null:elDueBefore(info,gid,to<today?ELWeek.add(to,1):undefined);
+    // the dashboard too (Roger, 16 Dec 2026: it counted tabs never taught, so most students lost the bonus and the best student was 0)
+    const db=!window.elDueBefore?null:elDueBefore(info,gid,to<today?ELWeek.add(to,1):undefined);
     Object.keys(x.p.due||{}).forEach(id=>{const a=(window.EL_CATALOG||[]).find(y=>y.id===id),d=ELWeek.due(x.p,id,x.gi);
       if(!a||!d||a.manual||d<=from||d>to||d>=today||!elLpOpen(a,info,gid)||elSecNeverOpened(a,info,gid).length)return;
       const tabs=elTaughtTabs(a,db);if(tabs===false)return;
