@@ -130,6 +130,10 @@ const CSS=`#el-cmag{position:fixed;left:12px;bottom:68px;z-index:2147481400;widt
 #el-cmag .acts button.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}#el-cmag .acts button:hover{border-color:#4338ca}
 #el-cmag .tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#el-cmag .tools button{flex:1 1 auto;min-width:0;max-width:100%;padding:6px 8px;border:1.5px solid #c7d2fe;border-radius:999px;background:#fff;color:#3730a3;font:800 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 #el-cmag .tools button.on{background:#dcfce7;border-color:#22c55e;color:#166534}#el-cmag .tools button:hover{border-color:#4338ca}
+#el-cmag .ffx{margin:14px 0 4px;padding:8px 10px 10px;border:1.5px solid #fde047;border-radius:14px;background:#fffbeb}#el-cmag .ffh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-weight:800;color:#713f12}#el-cmag .ffh small{font-weight:600;font-size:12.5px;color:#92400e}
+#el-cmag .ffi{display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 10px;border:1.5px solid #fde68a;border-radius:12px;background:#fff;font-size:15px;color:#422006}#el-cmag .ffi span{flex:1;min-width:0}#el-cmag .ffi b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f59e0b;color:#fff;font-size:12.5px;margin-right:4px}
+#el-cmag .ffi button{border:0;background:#fef3c7;color:#92400e;border-radius:999px;width:28px;height:28px;cursor:pointer;font-weight:800}#el-cmag .ffn,#el-cmag .ffd{margin:6px 2px 0;font-size:13px;color:#92400e;font-weight:500}
+#el-cmag .ffa{display:block;width:100%;margin:6px 0 0;padding:6px 10px;border:1.5px dashed #f59e0b;border-radius:999px;background:#fff;color:#92400e;font:800 14px system-ui,sans-serif;cursor:pointer}#el-cmag .ffa:hover{background:#fef3c7}
 #el-cmag .hint{margin:0 0 6px;font-size:13px;color:#166534;font-weight:700}#el-cmag .ok{margin:4px 2px 8px;padding:6px 10px;border-radius:10px;background:#dcfce7;color:#166534;font-size:13px;font-weight:700}
 #el-cmag .ok.err{background:#fee2e2;color:#991b1b}
 #el-cmag details{margin:6px 0;border:1.5px solid #e0e7ff;border-radius:12px;padding:4px 8px}#el-cmag summary{cursor:pointer;font-weight:800;padding:4px 0;list-style-position:inside}
@@ -188,7 +192,7 @@ export function close(){if(box){box.remove();box=null}clearInterval(placeT);want
 // the scripts and the agendas, also with the panel closed: the class tab needs today's steps for live/{group}.go (plan)
 let ready=null;
 const scripts=()=>Promise.all([load("shared/js/el-sections.js",()=>window.EL_SECTIONS),load("shared/js/el-plan.js",()=>window.EL_PLAN),load("shared/js/el-week.js",()=>window.ELWeek),load("lab/game/decks/index.js",()=>window.EL_GAMES),load("shared/js/el-grading.js",()=>window.EL_GRADING)]);
-export function init(){return ready||(ready=(async()=>{await scripts();L=await agendas();await bookOpen()})().catch(e=>{ready=null;throw e}))}
+export function init(){return ready||(ready=(async()=>{await scripts();L=await agendas();await bookOpen();await ffxOpen()})().catch(e=>{ready=null;throw e}))}
 // ⚡ I've finished (Roger, 12 Nov 2026: fast finishers go on with "the book section"): the 📖 Book learning path of each LS with steps
 // today. Class mode opens it for the group (rules level, so the answers save; ensureOpen, once) and names it on live/{group}.go.ff; the
 // students' ⚡ I've finished (el-cloud.js ffGo) opens its next chapter for a student who has done today's open steps. Its chapters keep
@@ -196,6 +200,16 @@ export function init(){return ready||(ready=(async()=>{await scripts();L=await a
 const bookOf=x=>(window.EL_CATALOG||[]).find(a=>a.ls===x.ls.id&&/\/book\.html$/.test(a.path||""));
 const todayLs=()=>{const t=today();return (L||[]).filter(x=>((x.ag.days||{})[t]||[]).some(it=>it!=="self"&&!/^note:/.test(it)&&it.indexOf("#")>0))};
 async function bookOpen(){for(const x of todayLs()){const a=bookOf(x);if(a&&window.elLpOpen&&!elLpOpen(a,x.info,C.g,true))try{await ensureOpen(x,a,"")}catch(e){console.warn("book",e)}}}
+// ⚡ Activities for fast finishers (Roger, 9 Dec 2026: "I want to add activities for fast finishers, so that they do that when they say
+// i've finished, and then the book, learn from my mistakes, flashcards, and games (as a default)"): 📋 Today has a ⚡ For fast finishers box
+// where Roger picks any tab of the course's LSs for that class day. They are kept on the LS's agenda, apart from the class's own steps
+// (ag.ffx = {day: ["path id#tab", …]}), so they are never ✅ To do, homework, ticked or in the marks. Class mode opens them for the group
+// (ffxOpen, like the book, so the answers save) and names them on live/{group}.go.fx = [{u, p, n}]; the students' ⚡ I've finished (el-cloud.js
+// ffGo) gives them first, once today's class work is done, then the default list.
+const ffxOf=(x,d)=>((x.ag.ffx||{})[d]||[]).map(String);
+function ffxItems(day){if(!L)return [];const d=day||today();
+  return L.flatMap(x=>ffxOf(x,d).map(it=>{const i=it.indexOf("#");if(i<0)return null;const a=byId(it.slice(0,i));return a?{x,it,a,p:it.slice(i+1)}:null}).filter(Boolean))}
+async function ffxOpen(){for(const z of ffxItems())try{await ensureOpen(z.x,z.a,z.p)}catch(e){console.warn("fast finishers",e)}}
 // 🔓 the steps students may work on now (as well as the class tab's own step), for this class mode in this browser tab
 const EN_K="el_cm_en";let EN=new Set();
 function enLoad(){try{const o=JSON.parse(sessionStorage.getItem(EN_K)||"null");EN=new Set(o&&o.s===C.s&&Array.isArray(o.en)?o.en:[])}catch(e){EN=new Set()}}
@@ -210,7 +224,8 @@ const stepName=z=>z.p?itName(z.a,z.p):lpLab(z.x,z.a);
 // what the class tab writes on live/{group}.go: vis = today's steps ("path#tab", "path#" = the whole page), ps = the 🔓 ones [{u, p, n}]
 export function plan(){if(!L)return null;const its=todayItems().filter(z=>!isGame(z.p));
   const ff=todayLs().map(x=>[x,bookOf(x)]).filter(([x,a])=>a&&window.elLpOpen&&elLpOpen(a,x.info,C.g,true)).map(([,a])=>a.path);
-  return {vis:its.map(z=>z.a.path+"#"+z.p),ps:its.filter(z=>EN.has(z.it)).map(z=>({u:z.a.path,p:z.p,n:lpShort(z.x,z.a)+(z.p?" · "+itName(z.a,z.p):"")})),ff}}
+  const fx=ffxItems().map(z=>({u:z.a.path,p:z.p,n:lpShort(z.x,z.a)+(z.p?" · "+itName(z.a,z.p):"")}));
+  return {vis:its.map(z=>z.a.path+"#"+z.p),ps:its.filter(z=>EN.has(z.it)).map(z=>({u:z.a.path,p:z.p,n:lpShort(z.x,z.a)+(z.p?" · "+itName(z.a,z.p):"")})),ff,fx}}
 export const hasToday=()=>todayItems().length>0;
 // 🔥 the warm-up's class games (el-warmup.js, Roger 13 Nov 2026): the vocabulary and grammar games of today's learning paths (and any game on
 // today), else of the paths on the latest earlier class day of the agenda: {decks: [ids], title}
@@ -240,7 +255,8 @@ const addIt=(ag,d,it)=>{const a=ag.days[d]=ag.days[d]||[];if(a.includes(it))retu
 function mvIt(ag,from,to,it){rmIt(ag,from,it);addIt(ag,to,it);["min","wk","solo"].forEach(f=>{const m=ag[f];if(!m||!(from+"|"+it in m))return;m[to+"|"+it]=m[from+"|"+it];delete m[from+"|"+it]})}
 function tidy(ag){Object.keys(ag.days).forEach(d=>{if(!ag.days[d].some(it=>it!=="self"))delete ag.days[d]});
   ["min","wk","solo"].forEach(f=>{const m=ag[f];if(!m)return;Object.keys(m).forEach(q=>{const i=q.indexOf("|");if(!(ag.days[q.slice(0,i)]||[]).includes(q.slice(i+1)))delete m[q]});if(!Object.keys(m).length)delete ag[f]});
-  if(ag.man){Object.keys(ag.man).forEach(d=>{if(!ag.days[d])delete ag.man[d]});if(!Object.keys(ag.man).length)delete ag.man}}
+  if(ag.man){Object.keys(ag.man).forEach(d=>{if(!ag.days[d])delete ag.man[d]});if(!Object.keys(ag.man).length)delete ag.man}
+  if(ag.ffx){Object.keys(ag.ffx).forEach(d=>{if(!(ag.ffx[d]||[]).length)delete ag.ffx[d]});if(!Object.keys(ag.ffx).length)delete ag.ffx}}
 // the LS document read again (the dashboard may have changed it since this page read it), its agenda changed by fn and saved
 async function fresh(x){try{const s=await C.getDoc(C.doc(C.db,"ls",x.ls.id));if(!s.exists())return;const d=s.data(),i=x.info;
   ["planEdits","homework","open","locked","lockedKeys","secLocked","secOpened"].forEach(f=>{if(d[f])i[f]=d[f]})}catch(e){console.warn("agenda",e)}}
@@ -289,7 +305,7 @@ export async function open(){if(!C)return;want(true);
   box.innerHTML='<div class="hd"><b>📋 Today</b><button class="x" data-x="1" title="Close">✕</button></div><p class="msg">Loading the agenda…</p>';
   await scripts();
   await draw()}
-let L=null,D=null,MO=null,ADD=false,MSG=null;
+let L=null,D=null,MO=null,ADD=false,FFA=false,MSG=null;
 const msg=()=>MSG?`<p class="ok ${MSG.err?"err":""}">${E(MSG.t)}</p>`:"";
 const say=(t,err)=>{MSG={t,err:!!err};clearTimeout(say.k);say.k=setTimeout(()=>{MSG=null;if(box)draw()},err?9000:5000)};
 // 🧭 Class steps (Roger, 19 Nov 2026, voyage mockups v11/v14: "in class mode the left column gets two tabs, 📋 Today | 🧭 Class steps"): in
@@ -322,6 +338,7 @@ async function draw(){if(!box)return;
   try{L=await agendas()}catch(e){L=[]}
   D=pickDay(L);const t=today(),live=D===t;
   if(ADD)return drawAdd();
+  if(FFA)return drawFfAdd();
   if(TB==="steps"&&voyC())return drawSteps();
   const its=[];let body="",tot=0,nTab=0;
   L.forEach(x=>{const ag=x.ag,mn=it=>+((ag.min||{})[D+"|"+it])||0;
@@ -352,8 +369,35 @@ async function draw(){if(!box)return;
     +`<div class="tools">${live&&nTab>1?`<button data-all="1" class="${allOn?"on":""}" title="${allOn?"Back to one step: students follow your tab":"Students can move between all of today's steps"}">🔓 ${allOn?"Only mine":"Open all"}</button>`:""}<button data-agd="1" title="Show today's plan on the projector: what we are going to do in this class">📋 Today's plan</button><button data-wu="1" title="A quick whole-class game with the words and grammar of today’s learning path (hangman, word order…): you tap what the students call out">🔥 Warm-up</button><button data-add="1" title="Put another step on today's class: it opens and students can do it">➕ Add a step</button></div>`
     +(live&&nOn?`<p class="hint">🔓 Students can move between ${nOn+1} steps.</p>`:"")+msg()
     +(tot?`<p class="tot ${tot>len?"over":""}">⏱ ${tot} of ${len} min planned</p>`:"")
-    +(body||`<p class="msg">Nothing on the agenda${live?" today":""} for ${E(C.gname)}. Plan it in the dashboard's Time plan, or ➕ add a step.</p>`);
+    +(body||`<p class="msg">Nothing on the agenda${live?" today":""} for ${E(C.gname)}. Plan it in the dashboard's Time plan, or ➕ add a step.</p>`)
+    +ffxBox();
   box._its=its}
+// ⚡ For fast finishers, under the day's steps: the activities Roger picked for this class day (✕ takes one off), ＋ to add one, and the
+// default list that follows them on the students' ⚡ I've finished card
+function ffxBox(){const zs=ffxItems(D);box._ffx=zs;
+  return `<div class="ffx"><div class="ffh">⚡ For fast finishers<small>when a student presses ⚡ I've finished</small></div>`
+    +(zs.length?zs.map((z,i)=>`<div class="ffi"><span><b>${i+1}</b> ${E(lpShort(z.x,z.a))} · ${E(itName(z.a,z.p))}</span><button type="button" data-ffr="${i}" title="Take it off the fast finishers' list">✕</button></div>`).join("")
+      :`<p class="ffn">No extra activities yet: fast finishers go straight to the list below.</p>`)
+    +`<button type="button" class="ffa" data-ffa="1" title="Pick any tab of the course's learning paths: fast finishers do it first, after today's class work">＋ Add an activity for fast finishers</button>`
+    +`<p class="ffd">Then, as always: ✅ their pending tasks · 📖 the book · 🔁 Learn from your mistakes · 🧠 Flashcards · 🎲 Games (once nothing is pending)</p></div>`}
+// ＋ Add an activity for fast finishers: every learning path tab of the course's LSs (the latest LS first)
+function drawFfAdd(){const on=new Set(ffxItems(D).map(z=>z.it)),its=[];let body="";const many=L.length>1;
+  [...L].reverse().forEach(x=>{const as=(window.EL_CATALOG||[]).filter(a=>a.ls===x.ls.id&&secs(a).length&&!a.checkpoint&&!a.optional&&!/\/book\.html$/.test(a.path||""));if(!as.length)return;
+    if(many)body+=`<div class="lp">${E(x.ls.title.replace(/^\dESO · /,""))}</div>`;
+    as.forEach(a=>{body+=`<details ${hereIs(a,"")?"open":""}><summary>${E(lpLab(x,a))}</summary><div class="chips">`
+      +secs(a).filter(([p])=>!isGame(p)).map(([p,nm])=>{const it=a.id+"#"+p;if(on.has(it))return `<span class="chip done" title="Already on the fast finishers' list">✓ ${E(nm)}</span>`;
+        const n=its.push({x,a,p,it})-1;return `<button class="chip" data-ffp="${n}" title="Add it to the fast finishers' list">${E(nm)}</button>`}).join("")+`</div></details>`})});
+  box.innerHTML=`<div class="hd"><b>⚡ For fast finishers · ${E(dLab(D))}</b><button class="x" data-x="1" title="Hide">✕</button></div><button class="back" data-back="1">‹ Back to today</button>`+msg()
+    +`<p class="msg" style="margin-top:0">Students who finish today's class work do these first, in this order. They are not class work: never To do, homework or marked.</p>`+(body||`<p class="msg">No learning paths found.</p>`);
+  box._ffp=its}
+// add one to the day's list (opened for the group when it is today, so the answers save), or take one off
+function ffxAdd(y,b){if(!y)return;const d=D,live=d===today();return busy(b,async()=>{
+  if(live)await ensureOpen(y.x,y.a,y.p);
+  await agWrite(y.x,ag=>{const f=ag.ffx=ag.ffx||{},a=f[d]=f[d]||[];if(a.includes(y.it))return false;a.push(y.it)});
+  FFA=false;say("⚡ "+lpShort(y.x,y.a)+" · "+itName(y.a,y.p)+" is for fast finishers"+(live?" today":" on "+dLab(d)))})}
+function ffxRm(z,b){if(!z)return;const d=D;return busy(b,async()=>{
+  await agWrite(z.x,ag=>{const a=(ag.ffx||{})[d];if(!a||!a.includes(z.it))return false;a.splice(a.indexOf(z.it),1)});
+  say("⚡ "+itName(z.a,z.p)+" is no longer for fast finishers")})}
 // ➕ Add a step: every learning path with tabs of the course's LSs (the latest LS first), the tabs not on today yet
 function drawAdd(){const t=today(),on=new Set(todayItems().map(z=>z.it)),its=[];let body="";const many=L.length>1;
   [...L].reverse().forEach(x=>{const as=(window.EL_CATALOG||[]).filter(a=>a.ls===x.ls.id&&secs(a).length&&!a.checkpoint&&!a.optional);if(!as.length)return;
@@ -372,7 +416,7 @@ function drawAdd(){const t=today(),on=new Set(todayItems().map(z=>z.it)),its=[];
   box.innerHTML=`<div class="hd"><b>➕ Add a step</b><button class="x" data-x="1" title="Hide">✕</button></div><button class="back" data-back="1">‹ Back to today</button>`+msg()
     +`<p class="msg" style="margin-top:0">It goes on today's class on the Time plan, opens for ${E(C.gname)} and students can do it (🔓).</p>`+(body||`<p class="msg">No learning paths found.</p>`);
   box._add=its}
-function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.agd)return agendaOpen();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.std)return studySet(null).then(draw);if(b.dataset.mx){const x=todayLs()[0]||(L&&L.length?L[L.length-1]:null);if(x)return addStep({x,std:"mistakes"},b);return studySet("mistakes").then(()=>{say("📚 Study time: students are going to 🔁 Learn from your mistakes");draw()})}if(b.dataset.fcs){location.href=new URL("lab/practice.html#deck",C.root).href;return}if(b.dataset.tb){TB=b.dataset.tb;ADD=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
+function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dataset.x)return close();if(b.dataset.agd)return agendaOpen();if(b.dataset.map)return mapOpen();if(b.dataset.rep)return repSet(!repIs()).then(draw);if(b.dataset.self)return selfSet(!selfIs()).then(draw);if(b.dataset.std)return studySet(null).then(draw);if(b.dataset.mx){const x=todayLs()[0]||(L&&L.length?L[L.length-1]:null);if(x)return addStep({x,std:"mistakes"},b);return studySet("mistakes").then(()=>{say("📚 Study time: students are going to 🔁 Learn from your mistakes");draw()})}if(b.dataset.fcs){location.href=new URL("lab/practice.html#deck",C.root).href;return}if(b.dataset.tb){TB=b.dataset.tb;ADD=false;FFA=false;MO=null;return draw()}if(b.dataset.wu)return warmOpen();
   if(b.dataset.ex){location.href=new URL(b.dataset.ex,C.root).href;return}
   if(b.dataset.pr){let its=(box._its||[]).filter(x=>x.a).map(x=>x.it);if(!its.length)its=hereTab();   // 🖨 always there (Roger, 23 Nov 2026)
     if(!its.length)return say("Open a learning path tab first: 🖨 Print session prints the tab the class is on when today's plan has none.",true),draw();
@@ -381,7 +425,10 @@ function click(e){const b=e.target.closest("button");if(!b||!box)return;if(b.dat
   if(b.dataset.sl)return slOpen(b.dataset.sl);
   if(b.dataset.c!=null){const y=(box._its||[])[+b.dataset.c];if(y&&readingOf(y.a.path,y.p))crGo(y,b);return}
   if(b.dataset.add){ADD=true;MO=null;return draw()}
-  if(b.dataset.back){ADD=false;return draw()}
+  if(b.dataset.ffa){FFA=true;MO=null;return draw()}
+  if(b.dataset.ffp)return ffxAdd((box._ffp||[])[+b.dataset.ffp],b);
+  if(b.dataset.ffr)return ffxRm((box._ffx||[])[+b.dataset.ffr],b);
+  if(b.dataset.back){ADD=false;FFA=false;return draw()}
   if(b.dataset.ad)return addStep((box._add||[])[+b.dataset.ad],b);
   if(b.dataset.all){const tabs=(box._its||[]).filter(z=>z.a&&!isGame(z.p)),all=tabs.every(z=>EN.has(z.it)||hereIs(z.a,z.p));tabs.forEach(z=>all?EN.delete(z.it):EN.add(z.it));enSave();return draw()}
   const z=(box._its||[])[+(b.dataset.i||b.dataset.en||b.dataset.mo||b.dataset.hw||b.dataset.nx)];if(!z)return;
