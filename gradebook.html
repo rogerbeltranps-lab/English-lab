@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>📒 Gradebook (LS3 structure preview) · English Lab</title>
+<style>
+:root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--act:#f7f9fa;--exam:#ebf0f5;--fp:#e9f1ee;--sum:#eef0f4;--grade:#e8e7f0}
+*{box-sizing:border-box}body{margin:0;font:13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fff}
+header{padding:14px 18px 8px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}.sub{color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:4px 11px;cursor:pointer;font:inherit}
+.chip.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.note{margin:8px 18px;color:var(--mut);font-size:12px}
+.wrap{overflow:auto;max-height:calc(100vh - 120px);margin:0 18px 18px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:separate;border-spacing:0;font-size:12px}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 5px;text-align:center;white-space:nowrap;background:#fff}
+thead th{position:sticky;z-index:2}thead tr:nth-child(1) th{top:0;height:26px}thead tr:nth-child(2) th{top:26px;height:24px}thead tr:nth-child(3) th{top:50px}thead tr:nth-child(4) th{top:192px}
+.fx{position:sticky;z-index:3}.fx1{left:0;min-width:64px}.fx2{left:64px;min-width:150px;text-align:left;border-right:2px solid #cbd5e1}
+thead .fx{z-index:4}
+.g-act{background:#e2e8f0}.g-exam{background:#23456b;color:#fff}.g-fp{background:#34605a;color:#fff}.g-sum{background:#e8edf0}.g-bon{background:#e6ede6}.g-gr{background:#36505d;color:#fff}
+.sg{background:var(--act);font-weight:600;color:#334155}
+.vt{writing-mode:vertical-rl;transform:rotate(180deg);height:136px;font-weight:500;text-align:left;margin:auto;line-height:1.15;white-space:normal;max-height:136px}
+.colh{vertical-align:bottom;cursor:help;min-width:42px}.colh.act{background:var(--act)}.colh.exam{background:var(--exam)}.colh.fp{background:var(--fp)}
+.code{font-size:11px;color:#334155;line-height:1.2}.code b{font-size:12px}.date{font-size:10.5px;color:var(--mut)}
+.off{opacity:.33}
+tbody tr:nth-child(even) td{background:#fafbfc}tbody tr:hover td{background:#fff8e1}
+.lv{display:inline-block;min-width:30px;padding:2px 4px;border-radius:5px;font-weight:700;font-size:11.5px;cursor:help}
+.NA{background:#fde2e1;color:#b91c1c}.AS{background:#ffedd5;color:#c2410c}.AN{background:#dcfce7;color:#15803d}.AE{background:#ede9fe;color:#6d28d9}
+.miss{background:#fde2e1;color:#b91c1c;border:1px dashed #ef4444}.wait{background:#f1f5f9;color:#64748b}.none{color:#cbd5e1}
+.tr{font-size:11px;color:var(--mut);display:block;margin-top:1px}
+.num{font-weight:700;cursor:help}.small{font-size:10.5px;color:var(--mut);font-weight:400;display:block}
+.fin{cursor:pointer}.fin .pen{font-size:10px;color:#64748b}
+.dec{outline:2px solid #7c3aed;outline-offset:-2px}
+#tip{position:fixed;z-index:50;max-width:380px;background:#111827;color:#f9fafb;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;display:none;white-space:normal}
+#tip h4{margin:0 0 4px;font-size:13px}#tip .ca{color:#cbd5e1;font-style:italic}#tip hr{border:0;border-top:1px solid #374151;margin:6px 0}
+#tip table{font-size:11.5px;margin-top:4px}#tip td{background:transparent!important;color:#f9fafb;border:0;border-bottom:1px solid #374151;padding:2px 4px;text-align:left}
+.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.demo{background:#fef3c7;color:#92400e;border-radius:6px;padding:3px 8px;font-size:12px}
+</style>
+<style>.g-comp{background:#e8edf0}.pct{font-weight:700}.cap{font-size:10.5px;color:#b45309;display:block}</style>
+</head><body>
+<header>
+  <div><h1>📒 Gradebook · <span id="grp"></span></h1><div class="sub"><span id="lst"></span> · how an LS is marked from LS3 on</div></div>
+  <div class="legend"><span class="lv NA">NA</span><span class="lv AS">AS</span><span class="lv AN">AN</span><span class="lv AE">AE</span><span class="lv miss">✗</span> not done after its 2 weeks (counts NA)<span class="lv wait">⏳</span> still in its 2 weeks (left out)</div>
+  <span class="demo">Preview · LS3 structure, no topic yet · invented students</span>
+</header>
+<div class="note">No learning paths: the columns are the LS's activities, exam sections and final product rows, in class order. The mark is where each competence's work tends to (newer and bigger pieces weigh more). Under 90 % of the activities done = at most AS; under 95 % = at most AN; work missing = no ⭐ bonus. Hover over anything to see why.</div>
+<div class="wrap"><table id="t"></table></div>
+<div id="tip"></div>
+<script src="shared/js/el-trend.js"></script>
+<script src="shared/js/el-gradebook.js"></script>
+<script src="shared/js/el-gradebook-demo.js"></script>
+<script>
+window.elDegree=m=>{if(m==null||isNaN(m))return null;m=Math.round(m*10)/10;return m<5?"NA":m<7?"AS":m<9?"AN":"AE"};
+const D=EL_GB_DEMO,ACTS=D.acts.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.order-b.order),STU=D.students,TODAY=D.today;
+const LVN={NA:"Not satisfactory (No assoliment)",AS:"Satisfactory (Assoliment satisfactori)",AN:"Very good (Assoliment notable)",AE:"Excellent (Assoliment excel·lent)"};
+const CRIT={"2.2":"CE2 · Listening","3.2":"CE3 · Speaking","4.1":"CE4 · Reading","5.1":"CE5 · Writing"};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const fmt=d=>d.slice(8,10)+"/"+d.slice(5,7);
+document.getElementById("grp").textContent=D.group;document.getElementById("lst").textContent=D.title;
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const MISS={"S-05":["a03","a04","a07","a09"],"S-03":["a10"],"S-07":["a12"]},WAIT={"S-03":["f2"],"S-07":["f2"]};
+const CELLS=STU.map(s=>Object.fromEntries(ACTS.map(a=>{if((MISS[s[0]]||[]).includes(a.id))return[a.id,{miss:true}];if((WAIT[s[0]]||[]).includes(a.id))return[a.id,{wait:true}];
+  let x=Math.max(0,Math.min(3,Math.round(s[2]+(rnd()-.5)*1.6)));return[a.id,{lv:["NA","AS","AN","AE"][x]}]})));
+const eligible=STU.map((s,i)=>!Object.values(CELLS[i]).some(x=>x.miss)),best=Math.max(1,...STU.filter((s,i)=>eligible[i]).map(s=>s[3]));
+const R=STU.map((s,i)=>elGbStudent(ACTS,CELLS[i],{ref:TODAY,bonus:Math.round(.5*s[3]/best*100)/100}));
+function critTip(k,lv){if(EL_GB_OWN[k]){const c=EL_GB_OWN[k],cp=k.slice(0,2)==="CG"?"🧩 CG · Grammar":"🔤 CV · Vocabulary";
+    return`<b>${cp} · ${k} ${esc(c.name)}</b> (own competence, not official)<br>${lv?esc(c.ind[lv])+`<br><span class="ca">${esc(c.indCa[lv])}</span>`:esc(c.text)+`<br><span class="ca">${esc(c.textCa)}</span>`}`}
+  return`<b>${esc(CRIT[k]||k)} · criterion ${esc(k)}</b><br><span class="ca">The LS's own indicator${lv?" for "+lv:""} goes here once the LS is written (EL_GRADING[ls].ind / .indCa).</span>`}
+function headTip(a){let h=`<h4>${a.type==="exam"?"Exam · ":a.type==="fp"?"Final product · ":""}${esc(a.title)}</h4>${esc(D.title)} · ${fmt(a.date)} · stage ${a.stage}`+(a.cambridge?` · Cambridge-type task (${esc(a.cambridge)})`:"");
+  a.crit.forEach(k=>h+="<hr>"+critTip(k));h+=`<hr>Weight in the trend: ${a.size===3?"3 (exam section or final product row)":a.size===2?"2 (hand-in judged with the indicator)":"1 (auto-checked)"}`;return h}
+function cellTip(a,x){if(x.wait)return`<h4>⏳ Still in its two weeks</h4>Not handed in yet. Until its two weeks pass it is left out, never NA.`;
+  if(x.miss)return`<h4>✗ Not done · NA</h4>Its two weeks have passed: it counts NA in the trend of ${esc(a.crit.map(elGbComp).filter((v,i,s)=>s.indexOf(v)===i).join(", "))}, it lowers the % of work done and it takes away the ⭐ bonus.`;
+  let h=`<h4>${x.lv} · ${esc(LVN[x.lv])}</h4>`;a.crit.forEach(k=>h+=critTip(k,x.lv)+"<br>");
+  h+=`<hr><b>Why this level</b><br>`+(a.level==="tries"?"Score by tries: right at the first check 1, after one wrong try ½, after the answer was shown 0 (≥90 % AE · ≥70 % AN · ≥50 % AS).":a.level==="handin"?"Level given with the criterion's indicator in the weekday correction; you can change it with ✏️ Correct it.":"Exam section or final product row: its level from the key or the rubric.")+`<br>Number behind it: ${x.lv} = ${EL_GB.num[x.lv]}.`;return h}
+function trTip(si,k){const r=R[si].comps[k],c=EL_GB_COMPS.find(x=>x.k===k);if(!r)return"No evidence yet.";
+  let h=`<h4>${c.ico} ${k} · ${esc(c.name)}: tends to ${r.level}</h4>${r.first?"First evidence (fewer than 3 pieces): the plain average.":"The level that holds most of the weight wins; newer and bigger pieces weigh more."} Its share of the term mark: ${Math.round((r.share||0)*100)} %.<table>`;
+  r.pieces.forEach(p=>{const a=ACTS.find(x=>x.id===p.id);h+=`<tr><td>${fmt(p.t)}</td><td>${esc(a.title)}</td><td>${p.miss?"✗ NA":elDegree(p.v)}</td><td>${Math.round(p.share*100)} %</td></tr>`});return h+"</table>"}
+function render(){const types=[["activity","ACTIVITIES","g-act"],["exam","EXAM","g-exam"],["fp","FINAL PRODUCT","g-fp"]];
+  let h=`<thead><tr><th class="fx fx1" rowspan="2" style="background:#fff">${esc(D.group)}</th><th class="fx fx2" rowspan="2" style="background:#fff;vertical-align:top">Term 2<div class="small">${esc(D.title)}</div></th>`;
+  h+=types.map(([t,l,c])=>{const n=ACTS.filter(a=>a.type===t).length;return n?`<th class="${c}" colspan="${n}">${l}</th>`:""}).join("");
+  h+=`<th class="g-comp" colspan="${EL_GB_COMPS.length}">TREND PER COMPETENCE</th><th class="g-sum" colspan="2">WORK</th><th class="g-sum">BASE</th><th class="g-bon">BONUS</th><th class="g-gr" colspan="2">MARK</th></tr><tr>`;
+  h+=ACTS.map((a,i)=>`<th class="colh ${a.type==="activity"?"act":a.type}" data-tip="col:${i}"><div class="vt">${esc(a.title)}</div><div class="date">${fmt(a.date)}</div><div class="code"><b>${a.skill}</b><br>${esc(a.crit.join("\n"))}</div></th>`).join("");
+  h+=EL_GB_COMPS.map(c=>`<th class="sg" data-tip="comp:${c.k}" style="cursor:help">${c.ico} ${c.k}<span class="small">${esc(c.name)}</span></th>`).join("");
+  h+=`<th class="sg" data-tip="h:pct">Done<span class="small">% due</span></th><th class="sg" data-tip="h:cap">Ceiling</th><th class="sg" data-tip="h:base">Base</th><th class="sg" data-tip="h:bon">⭐</th><th class="sg" data-tip="h:prov">Prov.</th><th class="sg" data-tip="h:fin">Final</th></tr></thead><tbody>`;
+  STU.forEach((s,si)=>{const r=R[si];h+=`<tr><td class="fx fx1">${s[0]}</td><td class="fx fx2">${esc(s[1])}</td>`;
+    ACTS.forEach((a,ci)=>{const x=CELLS[si][a.id];h+=`<td data-tip="cell:${si}:${ci}">`+(x.wait?`<span class="lv wait">⏳</span>`:x.miss?`<span class="lv miss">✗</span>`:`<span class="lv ${x.lv}">${x.lv}</span>`)+`</td>`});
+    EL_GB_COMPS.forEach(c=>{const t=r.comps[c.k];h+=`<td data-tip="tr:${si}:${c.k}">`+(t?`<span class="lv ${t.level}">${t.level}</span><span class="tr">${t.mark.toFixed(1)} ${t.first?"1st ev.":t.arrow==="up"?"↗":t.arrow==="down"?"↘":"→"}</span>`:`<span class="none">·</span>`)+`</td>`});
+    const pc=Math.round(r.pct*100);
+    h+=`<td data-tip="pct:${si}"><span class="pct" style="color:${pc<90?"#b91c1c":pc<95?"#c2410c":"#15803d"}">${pc} %</span><span class="small">${r.done}/${r.due}</span></td>`;
+    h+=`<td data-tip="pct:${si}">${r.ceil?`<span class="lv ${r.ceil.level}">≤ ${r.ceil.level}</span>`:`<span class="none">—</span>`}</td>`;
+    h+=`<td data-tip="base:${si}"><span class="num">${r.base.toFixed(1)}</span><span class="small">${elDegree(r.base)}</span></td>`;
+    h+=`<td data-tip="bon:${si}">${r.bonus?"+"+r.bonus.toFixed(2):`<span class="small">0${r.missing.length?" · "+r.missing.length+" missing":""}</span>`}</td>`;
+    h+=`<td data-tip="prov:${si}"><span class="num">${r.mark.toFixed(1)}</span><span class="small">${r.level}</span>${r.ceil&&r.base+r.bonus>r.ceil.max?`<span class="cap">capped</span>`:""}</td>`;
+    h+=`<td class="fin" data-tip="h:fin"><span class="num" style="color:#94a3b8">${r.mark.toFixed(1)}</span><span class="pen">= prov.</span></td></tr>`});
+  document.getElementById("t").innerHTML=h+"</tbody>"}
+const HT={pct:"<h4>Work done</h4>The activities due in the term (taught, and past their two weeks) that the student did. Under 90 % = at most AS; under 95 % = at most AN.",
+  cap:"<h4>Ceiling by work done</h4>Under 90 % of the activities done: the mark can be at most AS (6.9). Under 95 %: at most AN (8.9). AE only with 95 % or more.",
+  base:"<h4>Base</h4>Each competence's trend, weighted by how much it was worked (the weights of its pieces). 🧩 CG and 🔤 CV together count at most a third.",
+  bon:"<h4>⭐ Bonus</h4>Up to +0.5 from the term's points (class games, 🔁 Learn from your mistakes, 🧠 Flashcards), the best student of the group +0.5, the others in proportion. Only with no activity missing.",
+  prov:"<h4>Provisional</h4>Base + ⭐ bonus, capped at 10 and then at the ceiling by work done.",
+  fin:"<h4>Final</h4>The provisional mark, unless you write ✍ your decision and why (here or in the Drive sheet)."};
+function tipFor(k){const a=k.split(":");
+  if(a[0]==="col")return headTip(ACTS[+a[1]]);if(a[0]==="cell")return cellTip(ACTS[+a[2]],CELLS[+a[1]][ACTS[+a[2]].id]);
+  if(a[0]==="tr")return trTip(+a[1],a[2]);if(a[0]==="h")return HT[a[1]];
+  if(a[0]==="comp"){const c=EL_GB_COMPS.find(x=>x.k===a[1]);return`<h4>${c.ico} ${c.k} · ${esc(c.name)} (${esc(c.nameCa)})</h4>`+(c.own?Object.keys(EL_GB_OWN).filter(x=>x.startsWith(c.k)).map(x=>critTip(x)).join("<hr>")+"<hr>Own competence of the department, from the vertical maps; not official, never in place of CE1–CE10.":"A communicative competence of the curriculum: the trend of every piece of the term that gives evidence for its criteria.")}
+  const si=+a[1],r=R[si];
+  if(a[0]==="pct")return`<h4>${r.done} of ${r.due} activities done (${Math.round(r.pct*100)} %)</h4>`+(r.ceil?`Under ${Math.round(r.ceil.lim*100)} %: at most ${r.ceil.level}.`:"No ceiling.")+(r.missing.length?`<br>Missing: ${r.missing.map(id=>esc(ACTS.find(x=>x.id===id).title)).join(", ")}`:"");
+  if(a[0]==="base")return`<h4>Base ${r.base.toFixed(2)}</h4><table>`+EL_GB_COMPS.filter(c=>r.comps[c.k]).map(c=>`<tr><td>${c.ico} ${c.k}</td><td>${r.comps[c.k].mark.toFixed(1)}</td><td>${Math.round(r.comps[c.k].share*100)} %</td></tr>`).join("")+"</table>";
+  if(a[0]==="bon")return r.bonus?`<h4>+${r.bonus.toFixed(2)}</h4>${STU[si][3]} points; the best student with nothing missing has ${best}.`:`<h4>No bonus</h4>`+(r.missing.length?`${r.missing.length} activit${r.missing.length>1?"ies":"y"} missing.`:"No points yet.");
+  if(a[0]==="prov")return`<h4>${r.mark.toFixed(1)} · ${esc(LVN[r.level])}</h4>Base ${r.base.toFixed(2)} + bonus ${r.bonus.toFixed(2)}`+(r.ceil&&r.base+r.bonus>r.ceil.max?` = ${(r.base+r.bonus).toFixed(2)}, capped at ${r.ceil.max} (${Math.round(r.pct*100)} % of the work done).`:".");return""}
+const tip=document.getElementById("tip");
+document.addEventListener("mouseover",e=>{const el=e.target.closest("[data-tip]");if(!el){tip.style.display="none";return}const h=tipFor(el.dataset.tip);if(!h){tip.style.display="none";return}tip.innerHTML=h;tip.style.display="block"});
+document.addEventListener("mousemove",e=>{if(tip.style.display!=="block")return;const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=Math.max(8,innerHeight-hh-8);tip.style.left=x+"px";tip.style.top=y+"px"});
+render();
+</script>
+</body></html>
