@@ -1,0 +1,27 @@
+// 📒 Gradebook preview data: the LS3 STRUCTURE with no topic yet (Roger, 18 Dec 2026: "Prepara directament la LS3. Només la estructura ja que
+// encara no hem triat el tema") and invented students only (never real ones, never Ona or Martí). Activity records as el-gradebook.js describes.
+window.EL_GB_DEMO={ls:"ls3-new",title:"LS3 · (topic to choose)",group:"2ESO A",today:"2027-02-26",
+  acts:[
+    {id:"a01",order:1,stage:1,type:"activity",title:"Vocabulary 1: words in context",skill:"V",crit:["CV1"],size:1,level:"tries",date:"2027-01-11"},
+    {id:"a02",order:2,stage:1,type:"activity",title:"Grammar 1: form and practice",skill:"G",crit:["CG1"],size:1,level:"tries",date:"2027-01-12"},
+    {id:"a03",order:3,stage:1,type:"activity",title:"Reading 1",skill:"R",crit:["4.1"],size:1,level:"tries",date:"2027-01-13"},
+    {id:"a04",order:4,stage:1,type:"activity",title:"Listening 1",skill:"L",crit:["2.2"],size:1,level:"tries",date:"2027-01-18"},
+    {id:"a05",order:5,stage:1,type:"activity",title:"Speaking 1: talk in pairs",skill:"S",crit:["3.2","CG2","CV2"],size:2,level:"handin",date:"2027-01-19"},
+    {id:"a06",order:6,stage:1,type:"activity",title:"Writing 1",skill:"W",crit:["5.1","CG2","CV2"],size:2,level:"handin",date:"2027-01-20"},
+    {id:"a07",order:7,stage:2,type:"activity",title:"Vocabulary 2: collocations",skill:"V",crit:["CV1"],size:1,level:"tries",date:"2027-01-25"},
+    {id:"a08",order:8,stage:2,type:"activity",title:"Grammar 2: form and practice",skill:"G",crit:["CG1"],size:1,level:"tries",date:"2027-01-26"},
+    {id:"a09",order:9,stage:2,type:"activity",title:"Reading 2: reading log",skill:"R",crit:["4.1"],size:2,level:"handin",date:"2027-01-27"},
+    {id:"a10",order:10,stage:2,type:"activity",title:"Listening 2: listening chart",skill:"L",crit:["2.2"],size:2,level:"handin",date:"2027-02-01"},
+    {id:"a11",order:11,stage:2,type:"activity",title:"Speaking 2",skill:"S",crit:["3.2","CG2","CV2"],size:2,level:"handin",date:"2027-02-02"},
+    {id:"a12",order:12,stage:2,type:"activity",title:"Cambridge-type task: multiple-choice cloze",skill:"V",crit:["CV1"],size:1,level:"tries",cambridge:"mc-cloze",date:"2027-02-08"},
+    {id:"a13",order:13,stage:2,type:"activity",title:"Cambridge-type task: open cloze",skill:"G",crit:["CG1"],size:1,level:"tries",cambridge:"open-cloze",date:"2027-02-09"},
+    {id:"a14",order:14,stage:2,type:"activity",title:"Writing 2",skill:"W",crit:["5.1","CG2","CV2"],size:2,level:"handin",date:"2027-02-10"},
+    {id:"e1",order:15,stage:2,type:"exam",title:"Listening",skill:"L",crit:["2.2"],size:3,level:"rubric",date:"2027-02-17"},
+    {id:"e2",order:16,stage:2,type:"exam",title:"Reading",skill:"R",crit:["4.1"],size:3,level:"rubric",date:"2027-02-17"},
+    {id:"e3",order:17,stage:2,type:"exam",title:"Language in Use: multiple-choice cloze",skill:"V",crit:["CV1"],size:3,level:"rubric",cambridge:"mc-cloze",date:"2027-02-17"},
+    {id:"e4",order:18,stage:2,type:"exam",title:"Language in Use: open cloze",skill:"G",crit:["CG1"],size:3,level:"rubric",cambridge:"open-cloze",date:"2027-02-17"},
+    {id:"e5",order:19,stage:2,type:"exam",title:"Writing",skill:"W",crit:["5.1","CG2","CV2"],size:3,level:"rubric",date:"2027-02-17"},
+    {id:"f1",order:20,stage:2,type:"fp",title:"Final product: content and task",skill:"W",crit:["5.1"],size:3,level:"rubric",date:"2027-02-24"},
+    {id:"f2",order:21,stage:2,type:"fp",title:"Final product: speaking",skill:"S",crit:["3.2","CG2","CV2"],size:3,level:"rubric",date:"2027-02-24"}],
+  students:[["S-01","Alex Sample",2.4,140],["S-02","Pau Exemple",1.7,95],["S-03","Nil Prova",0.8,30],["S-04","Carla Mostra",2.8,160],
+    ["S-05","Iker Demo",2.9,15],["S-06","Laia Assaig",1.9,118],["S-07","Joan Proves",1.2,60]]};
