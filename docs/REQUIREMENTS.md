@@ -377,7 +377,7 @@ Starter (Beginners) sits below Base, and Pro (Native, 4 ESO) above Plus; student
 - **My goal / How did it go?** opens and closes each learning path: about a minute, never marked, not a step; the teacher reads both on the dashboard.
 - **🎲 Surprise questions** (Roger, 21 Nov 2026: "they will press record and then a random question about the LS will pop up"; "like a game or shadowing that are anywhere"): a speaking activity Roger makes on the **Time plan**, not a learning path step. He ticks the SLPs it draws questions from and puts it on a class day or sets it as homework; it then appears as a stop on the students' road and as a 🎲 column in the Learning paths and activities table. The recording starts first and four questions the student hasn't seen pop up one by one, easy to harder, at their level (Starter gets the Catalan and a sentence start, Base word chips in English; Core a 💡 Help on a tap; Plus none). Questions only from the SLPs chosen: written ones where the LS has them, automatic ones from the SLP's words and grammar for the rest (Roger chose "both"). Marked like the rest of speaking (teacher-only analysis, criterion 3.2); students see Done / Not done, **Things to improve** and, from term 2, the level (📐, section 8).
 - **Class presentations** introduce new vocabulary and grammar and **ask before they explain**: the class guesses each word, then sees it, hears it and gets its Catalan meaning. Teams win points (a bonus of up to +0.5 on the term grade), with a buzzer and a class quiz on the Chromebooks.
-- **Recall checkpoints** every two weeks: on the LS page each sits right after the learning path it reviews and asks only about paths done before it; students must finish it to open what comes after (section 8).
+- **Recall checkpoints** every two weeks, **in LS1 and LS2 only: none from LS3** (Roger, 18 Dec 2026: "El check point no tenen sentit, no em vull fer"; 🧠 Flashcards and 🔁 Learn from your mistakes do the remembering): on the LS page each sits right after the learning path it reviews and asks only about paths done before it; students must finish it to open what comes after (section 8).
 - **Criteria**: every assessment criterion has at least one activity that gives evidence for it, and four levels (NA · AS · AN · AE) with indicators. **Every criterion an LS assesses has its four indicators in English and in Catalan on the site from the day the LS is added** (Roger, 29 Nov 2026: "la web ha d'estar preparada per fer-los ja des del moment que incorpora una LS"): `EL_GRADING[ls].ind` and `.indCa`, from the LS's `indicators.md`; the 🖨 PDF for ESFERA, the 📄 Term report and 🧩 My competences show them. The *Indicators* check (`tools/indicators/check.mjs`) fails a PR that adds an LS without them. The LS template Roger plans (an AI fills it in, the website imports the LS without AI) must carry them.
 
 **Research audit content rules** (approved 26 Oct 2026; status in section 13)
@@ -464,7 +464,8 @@ The base is Roger's guide ***How we make exams*** (28 Oct 2026), updated with wh
 | LS | LS mark |
 | --- | --- |
 | LS1 (both courses) | Exam **75 %** · final product **25 %** (learning paths were practice) |
-| LS2 and every later LS | Exam **35 %** · final product **25 %** · daily work in the learning paths **40 %** (2 Nov 2026) |
+| LS2 | Exam **35 %** · final product **25 %** · daily work in the learning paths **40 %** (2 Nov 2026) |
+| LS3 and every later LS | **No percentages by type**: the mark is the trend of each competence (📒 in section 8; Roger, 18 Dec 2026) |
 
 - **One exam per LS. Grade = points ÷ 10** (exam out of 100), the same for every level; no maximum-grade caps (Exams doc). **Marks are never converted between levels** (Roger, 21 Nov 2026: "we won't do this"; the 1 Nov idea "an 8 from a Base will be a 6" is dropped).
 - Each section carries its criteria; vocabulary and grammar count for **4.1 and 5.1** alike (Use of English is reading and writing, 30 Oct 2026).
@@ -637,7 +638,16 @@ From ***How we make rubrics*** (27 Oct 2026), for every rubric: exam writings, f
 - Answers and hints never in the repo: keys in project files and Drive, uploaded to `cpKeys` only on Roger's "apply", before the checkpoint opens.
 - The dashboard warns (⚠️) when a checkpoint is 35 points or more above the student's usual level: worth a look, not proof.
 
-**Daily work** (the 40 %)
+**📒 From LS3: the mark is where each competence's work tends to** (Roger, 18 Dec 2026, thread on his *Proposta v6* sheet: "Ara parlen de tendències de cada competència… les comunicatives i les de gramàtica i vocabulary. Ara penalitza no fer les activitats tant a la tendència com al bonus i no fer activitats com a mínim el 90 marca un sostre d'AS i no fer un 95 marca AN"; "Les regles noves les farem per a la Ls3 per no liar el sistema"). LS1 and LS2 keep the rules below; from LS3:
+
+- **No percentages by type** (exam 35 · final product 25 · daily work 40 are gone). Every activity, exam section and final product row is a piece of evidence with its level NA · AS · AN · AE (NA 4 · AS 6 · AN 8 · AE 10) for the criteria it assesses, and each competence's mark is the 🧭 trend of its pieces (newer and bigger pieces weigh more, the level that holds most of the weight wins: section 3). The competences are the four communicative ones (CE2 Listening, CE3 Speaking, CE4 Reading, CE5 Writing) and the department's own **🧩 CG Grammar** (CG1 Control, CG2 Use) and **🔤 CV Vocabulary** (CV1 Knowledge, CV2 Use), from Roger's vertical maps of grammar and vocabulary 1r–4t ESO (Roger approved them 18 Dec 2026; their indicators are in `el-gradebook.js`; not official, never in place of CE1–CE10). Transversal competences still never count.
+- **The term mark** = the competences' trends, each weighted by how much it was worked, CG and CV together at most a third (Claude's recommendation, 18 Dec 2026, until Roger decides: 13.3).
+- **An activity not done counts**: within its two weeks it is left out; after them it is **NA in the trend**, and a student with an activity missing gets **no ⭐ bonus** (points still add up for the term rankings).
+- **Ceiling by work done**: with under **90 %** of the activities due done, the term mark is at most **AS**; under **95 %**, at most **AN**; AE only with 95 % or more.
+- **Grammar and vocabulary come back in all four skills**, with **Cambridge-type tasks** in class before the exam (multiple-choice cloze, open cloze; word formation in 4 ESO; key word transformation only for Plus and Pro) as CG1 / CV1 evidence, and the exam's Language in Use as texts with gaps in the same formats. 🧠 Flashcards and 🔁 Learn from your mistakes give points but are not evidence.
+- **One 📒 Gradebook per group**, like *Proposta v6*: the activities, exam sections and final product rows as columns in class order (no learning paths: Roger, 18 Dec 2026), then each competence's trend, the % of work done, the ceiling, the base, the ⭐ bonus, the provisional mark and the final (✍ his decision). Preview of the structure with invented students: `gradebook.html`. Each activity's record (type, date from the Time plan, skill, criteria, size) is in AGENTS.md *📒 Gradebook*.
+
+**Daily work** (the 40 %, LS1 and LS2)
 
 - Recall checkpoints 10 · recall warm-ups 2.5 (both their first try: the recall exception, 22 Nov 2026) · practice/grammar/mixed done 5 · class games 2.5 · skills tabs done 15 (= 35, "Grammar, vocabulary and skills") + other competences 5. Transversal criteria never count.
 - **Missing work = 0 only if the tab was done in class (ticked on the Time plan) and its day has passed.**
@@ -827,6 +837,8 @@ Roger, 21 Nov 2026: "when it comes to contradictions, my last decisions are the 
 | 37 | Level of an auto-checked step | Its score by tries: right at the first check 1, after one wrong try ½, after the answer shown 0 (Roger, 30 Nov 2026). | The level of its latest score (24 Nov 2026). |
 
 ### 13.3 Still open: nothing newer was decided
+
+- **📒 How the competences' trends make the term mark from LS3** (section 8): weighted by how much each was worked, CG and CV together at most a third, is Claude's recommendation (18 Dec 2026) until Roger chooses; also where CG and CV go on ESFERA (recommended: folded into CE4 / CE5, their levels in the comment).
 
 - **4 ESO and 2 ESO LS2 final products without the video** (8 and 10 Dec 2026): the rubric still has the group video rows (1.1 meaning, 1.2 local link). Proposal to bring Roger: mark the final product on the individual letter, and take 1.1 / 1.2 from the group's paper plan. No mark changes until he decides.
 
